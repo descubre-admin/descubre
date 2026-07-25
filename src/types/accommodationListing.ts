@@ -1,0 +1,16 @@
+export type AccommodationListing = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  whatsapp: string | null;
+  pricePerNight: number | null;
+  currencyCode: string;
+  capacity: number;
+  bedrooms: number;
+  bathrooms: number;
+  distanceToBeach: number | null;
+  hasGarage: boolean;
+  allowsPets: boolean;
+  isAvailable: boolean;
+};

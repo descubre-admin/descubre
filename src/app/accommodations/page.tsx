@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 
-import { AccommodationCard } from "@/components/accommodation/AccommodationCard";
-
-import { accommodations } from "@/data/accommodations";
+import { getPublishedAccommodations } from "@/services/accommodationService";
+import { formatCurrency } from "@/utils/formatCurrency";
 
 export const metadata: Metadata = {
   title: "Alojamientos en Reta",
@@ -10,7 +9,10 @@ export const metadata: Metadata = {
     "Encontrá casas, departamentos y cabañas para hospedarte en Reta.",
 };
 
-export default function AccommodationsPage() {
+export default async function AccommodationsPage() {
+  const accommodations =
+    await getPublishedAccommodations("reta");
+
   return (
     <div className="bg-slate-50">
       <section className="border-b bg-white">
@@ -23,25 +25,37 @@ export default function AccommodationsPage() {
             Alojamientos
           </h1>
 
-          <p className="mt-4 max-w-2xl text-lg leading-8 text-slate-600">
-            Encontrá el lugar ideal para disfrutar tu estadía en Reta.
+          <p className="mt-4 text-slate-600">
+            {accommodations.length} alojamientos encontrados
           </p>
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="mb-8 flex items-center justify-between">
-          <p className="text-sm text-slate-600">
-            {accommodations.length} alojamientos encontrados
-          </p>
-        </div>
-
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {accommodations.map((accommodation) => (
-            <AccommodationCard
+            <article
               key={accommodation.id}
-              accommodation={accommodation}
-            />
+              className="rounded-2xl border bg-white p-6 shadow-sm"
+            >
+              <h2 className="text-xl font-semibold text-slate-950">
+                {accommodation.name}
+              </h2>
+
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                {accommodation.description}
+              </p>
+
+              <p className="mt-5 text-2xl font-bold text-slate-950">
+                {accommodation.pricePerNight !== null
+                  ? formatCurrency(accommodation.pricePerNight)
+                  : "Consultar"}
+              </p>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Capacidad para {accommodation.capacity} personas
+              </p>
+            </article>
           ))}
         </div>
       </section>

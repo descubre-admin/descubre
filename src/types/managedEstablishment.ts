@@ -1,0 +1,18 @@
+export type EstablishmentStatus =
+  | "draft"
+  | "pending_review"
+  | "rejected"
+  | "published"
+  | "paused"
+  | "suspended";
+
+export type ManagedEstablishment = {
+  id: string;
+  name: string;
+  slug: string;
+  status: EstablishmentStatus;
+  categoryName: string;
+  cityName: string;
+  memberRole: "owner" | "manager";
+  updatedAt: string;
+};

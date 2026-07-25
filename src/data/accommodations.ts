@@ -1,0 +1,55 @@
+import type { Accommodation } from "@/types/accommodation";
+
+export const accommodations: Accommodation[] = [
+  {
+    id: "acc_001",
+    slug: "casa-del-mar",
+    name: "Casa del Mar",
+    description:
+      "Casa amplia y luminosa, ideal para familias que buscan descansar cerca de la playa.",
+    image: "/images/accommodations/beach-house.jpg",
+    pricePerNight: 85000,
+    capacity: 6,
+    bedrooms: 3,
+    bathrooms: 2,
+    distanceToBeach: 250,
+    hasGarage: true,
+    allowsPets: true,
+    isAvailable: true,
+    whatsapp: "5492983123456",
+  },
+  {
+    id: "acc_002",
+    slug: "cabana-los-pinos",
+    name: "Cabaña Los Pinos",
+    description:
+      "Cabaña cómoda y tranquila, rodeada de naturaleza y preparada para cuatro personas.",
+    image: "/images/accommodations/family-cabin.jpg",
+    pricePerNight: 62000,
+    capacity: 4,
+    bedrooms: 2,
+    bathrooms: 1,
+    distanceToBeach: 600,
+    hasGarage: true,
+    allowsPets: false,
+    isAvailable: true,
+    whatsapp: "5492983123456",
+  },
+  {
+    id: "acc_003",
+    slug: "departamento-oceano",
+    name: "Departamento Océano",
+    description:
+      "Departamento moderno para parejas, con excelente ubicación y acceso rápido al centro.",
+    image: "/images/accommodations/ocean-apartment.jpg",
+    pricePerNight: 48000,
+    capacity: 2,
+    bedrooms: 1,
+    bathrooms: 1,
+    distanceToBeach: 150,
+    hasGarage: false,
+    allowsPets: false,
+    isAvailable: false,
+    whatsapp: "5492983123456",
+  },
+];

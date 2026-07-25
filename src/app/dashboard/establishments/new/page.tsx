@@ -6,6 +6,7 @@ import { createEstablishmentDraft } from "@/actions/establishmentActions";
 import { CategoryChoiceCard } from "@/components/dashboard/CategoryChoiceCard";
 import { createClient } from "@/lib/supabase/server";
 import { getEstablishmentFormOptions } from "@/services/catalogService";
+import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
 
 type NewEstablishmentPageProps = {
   searchParams: Promise<{
@@ -115,7 +116,11 @@ export default async function NewEstablishmentPage({
           name="categoryId"
           value={selectedCategory.id}
         />
-
+        <input
+          type="hidden"
+          name="categorySlug"
+          value={selectedCategory.slug}
+        />
         <div>
           <label
             htmlFor="name"
@@ -241,6 +246,10 @@ export default async function NewEstablishmentPage({
             Ingresalo con código de país y sin espacios.
           </p>
         </div>
+        {selectedCategory.slug ===
+          "accommodations" && (
+          <AccommodationFields />
+        )}
 
         <div className="flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">
           <Link

@@ -5,36 +5,65 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { generateSlug } from "@/utils/generateSlug";
 
+function getRequiredString(
+  formData: FormData,
+  fieldName: string,
+): string {
+  return String(formData.get(fieldName) ?? "").trim();
+}
+
+function getOptionalNumber(
+  formData: FormData,
+  fieldName: string,
+): number | null {
+  const value = String(
+    formData.get(fieldName) ?? "",
+  ).trim();
+
+  if (!value) {
+    return null;
+  }
+
+  const parsedValue = Number(value);
+
+  return Number.isFinite(parsedValue)
+    ? parsedValue
+    : null;
+}
+
 export async function createEstablishmentDraft(
   formData: FormData,
 ) {
-  const name = String(
-    formData.get("name") ?? "",
-  ).trim();
+  const name = getRequiredString(formData, "name");
+  const cityId = getRequiredString(
+    formData,
+    "cityId",
+  );
+  const categoryId = getRequiredString(
+    formData,
+    "categoryId",
+  );
+  const categorySlug = getRequiredString(
+    formData,
+    "categorySlug",
+  );
 
-  const cityId = String(
-    formData.get("cityId") ?? "",
-  ).trim();
-
-  const categoryId = String(
-    formData.get("categoryId") ?? "",
-  ).trim();
-
-  const shortDescription = String(
-    formData.get("shortDescription") ?? "",
-  ).trim();
-
-  const description = String(
-    formData.get("description") ?? "",
-  ).trim();
-
-  const address = String(
-    formData.get("address") ?? "",
-  ).trim();
-
-  const whatsapp = String(
-    formData.get("whatsapp") ?? "",
-  ).trim();
+  const shortDescription = getRequiredString(
+    formData,
+    "shortDescription",
+  );
+  const description = getRequiredString(
+    formData,
+    "description",
+  );
+  const address = getRequiredString(
+    formData,
+    "address",
+  );
+  const whatsapp = getRequiredString(
+    formData,
+    "whatsapp",
+  );
 
   if (!name || !cityId || !categoryId) {
     redirect(
@@ -44,15 +73,13 @@ export async function createEstablishmentDraft(
 
   if (name.length < 3) {
     redirect(
-      "/dashboard/establishments/new?error=El nombre debe tener al menos 3 caracteres.",
+      `/dashboard/establishments/new?category=${categoryId}&error=El nombre debe tener al menos 3 caracteres.`,
     );
   }
 
-  if (
-    shortDescription.length > 160
-  ) {
+  if (shortDescription.length > 160) {
     redirect(
-      "/dashboard/establishments/new?error=La descripción corta no puede superar los 160 caracteres.",
+      `/dashboard/establishments/new?category=${categoryId}&error=La descripción corta no puede superar los 160 caracteres.`,
     );
   }
 
@@ -60,15 +87,90 @@ export async function createEstablishmentDraft(
 
   if (!baseSlug) {
     redirect(
-      "/dashboard/establishments/new?error=No pudimos generar un identificador válido.",
+      `/dashboard/establishments/new?category=${categoryId}&error=No pudimos generar un identificador válido.`,
     );
   }
 
-  /*
-   * A short random suffix avoids collisions when two
-   * establishments in the same city use the same name.
-   */
-  const slug = `${baseSlug}-${crypto.randomUUID().slice(0, 8)}`;
+  const accommodationPricePerNight =
+    getOptionalNumber(
+      formData,
+      "pricePerNight",
+    );
+
+  const accommodationCapacity =
+    getOptionalNumber(
+      formData,
+      "capacity",
+    );
+
+  const accommodationBedrooms =
+    getOptionalNumber(
+      formData,
+      "bedrooms",
+    );
+
+  const accommodationBathrooms =
+    getOptionalNumber(
+      formData,
+      "bathrooms",
+    );
+
+  const accommodationDistanceToBeachMeters =
+    getOptionalNumber(
+      formData,
+      "distanceToBeachMeters",
+    );
+
+  const accommodationHasGarage =
+    formData.get("hasGarage") === "on";
+
+  const accommodationAllowsPets =
+    formData.get("allowsPets") === "on";
+
+  const accommodationIsAvailable =
+    formData.get("isAvailable") === "on";
+
+  if (categorySlug === "accommodations") {
+    if (
+      accommodationCapacity === null ||
+      accommodationCapacity <= 0
+    ) {
+      redirect(
+        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá una capacidad válida.`,
+      );
+    }
+
+    if (
+      accommodationBedrooms === null ||
+      accommodationBedrooms < 0
+    ) {
+      redirect(
+        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá una cantidad válida de dormitorios.`,
+      );
+    }
+
+    if (
+      accommodationBathrooms === null ||
+      accommodationBathrooms < 0
+    ) {
+      redirect(
+        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá una cantidad válida de baños.`,
+      );
+    }
+
+    if (
+      accommodationPricePerNight !== null &&
+      accommodationPricePerNight < 0
+    ) {
+      redirect(
+        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá un precio válido.`,
+      );
+    }
+  }
+
+  const slug = `${baseSlug}-${crypto
+    .randomUUID()
+    .slice(0, 8)}`;
 
   const supabase = await createClient();
 
@@ -87,6 +189,23 @@ export async function createEstablishmentDraft(
       establishment_description: description,
       establishment_address: address,
       establishment_whatsapp: whatsapp,
+
+      accommodation_price_per_night:
+        accommodationPricePerNight,
+      accommodation_capacity:
+        accommodationCapacity,
+      accommodation_bedrooms:
+        accommodationBedrooms,
+      accommodation_bathrooms:
+        accommodationBathrooms,
+      accommodation_distance_to_beach_meters:
+        accommodationDistanceToBeachMeters,
+      accommodation_has_garage:
+        accommodationHasGarage,
+      accommodation_allows_pets:
+        accommodationAllowsPets,
+      accommodation_is_available:
+        accommodationIsAvailable,
     },
   );
 
@@ -97,7 +216,7 @@ export async function createEstablishmentDraft(
     );
 
     redirect(
-      "/dashboard/establishments/new?error=No pudimos crear el establecimiento.",
+      `/dashboard/establishments/new?category=${categoryId}&error=No pudimos crear el establecimiento.`,
     );
   }
 

@@ -9,7 +9,7 @@ export default async function HomePage() {
     await getFeaturedAccommodations("reta", 6);
 
   return (
-    <main className="min-h-screen bg-[#F7F3EA]">
+    <div className="min-h-screen bg-[#F7F3EA]">
       <Hero />
 
       <FeaturedAccommodations
@@ -18,6 +18,6 @@ export default async function HomePage() {
 
       <DiscoveryCategories />
       <DiscoverReta />
-    </main>
+    </div>
   );
 }

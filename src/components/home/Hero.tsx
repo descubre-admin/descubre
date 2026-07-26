@@ -1,9 +1,9 @@
 import { HeroContent } from "@/components/home/HeroContent";
-import { HeroNavbar } from "@/components/home/HeroNavbar";
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-[780px] flex-col overflow-hidden bg-emerald-950 sm:min-h-[820px] lg:min-h-[760px]">      <div
+    <section className="relative flex min-h-[680px] flex-col overflow-hidden bg-emerald-950 sm:min-h-[720px] lg:min-h-[700px]">      
+      <div
         className="absolute inset-0 bg-cover bg-center"
         style={{
           backgroundImage:
@@ -21,8 +21,6 @@ export function Hero() {
         className="absolute inset-0 bg-gradient-to-r from-slate-950/45 via-transparent to-transparent"
         aria-hidden="true"
       />
-
-      <HeroNavbar />
 
       <HeroContent />
     </section>

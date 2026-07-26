@@ -27,7 +27,16 @@ export function FeaturedAccommodations({
           actionHref="/accommodations"
         />
 
-        <div className="mt-8 grid gap-x-6 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+        <div
+        className={[
+            "mt-8 grid gap-x-6 gap-y-10",
+            accommodations.length === 1
+            ? "max-w-xl"
+            : accommodations.length === 2
+                ? "md:grid-cols-2"
+                : "md:grid-cols-2 xl:grid-cols-3",
+        ].join(" ")}
+        >
           {accommodations.map(
             (accommodation) => (
               <FeaturedAccommodationCard

@@ -112,7 +112,7 @@ function DiscoveryCategoryCard({
         )}
       </div>
 
-      <div className="mt-8">
+      <div className="mt-6">
         <h3 className="text-xl font-bold tracking-tight text-slate-950">
           {title}
         </h3>
@@ -131,7 +131,7 @@ function DiscoveryCategoryCard({
   );
 
   const className =
-    "group flex min-h-64 flex-col rounded-3xl border border-slate-200 bg-slate-50 p-6 transition";
+    "group flex min-h-56 flex-col rounded-3xl border border-slate-200 bg-slate-50 p-6 transition";
 
   if (!available) {
     return (

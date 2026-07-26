@@ -31,12 +31,12 @@ export function FeaturedAccommodationCard({
       : null;
 
   return (
-    <article className="group min-w-0">
+    <article className="group min-w-0 overflow-hidden rounded-3xl bg-white p-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-950/10">
       <Link
         href={`/establishments/${accommodation.slug}`}
         className="block"
       >
-        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-slate-200">
+        <div className="relative aspect-[16/11] overflow-hidden rounded-[1.35rem] bg-slate-200">
           {accommodation.coverImageUrl ? (
             <img
               src={accommodation.coverImageUrl}
@@ -69,7 +69,7 @@ export function FeaturedAccommodationCard({
           )}
         </div>
 
-        <div className="pt-5">
+        <div className="px-2 pb-3 pt-5">
           <div className="flex items-start justify-between gap-4">
             <h3 className="text-xl font-bold tracking-tight text-slate-950 transition group-hover:text-emerald-700">
               {accommodation.name}

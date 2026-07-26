@@ -52,7 +52,7 @@ export function DiscoverReta() {
                 href="/accommodations"
                 className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-emerald-950 transition hover:bg-emerald-100"
               >
-                Conocer Reta
+                Ver alojamientos
                 <ArrowRight className="size-4" />
               </Link>
             </div>

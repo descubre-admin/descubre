@@ -1,66 +1,74 @@
 import { createClient } from "@/lib/supabase/server";
 
+type AccommodationRow = {
+  price_per_night: number | null;
+  currency_code: string;
+  capacity: number;
+  bedrooms: number;
+  bathrooms: number;
+  distance_to_beach: number | null;
+  has_garage: boolean;
+  allows_pets: boolean;
+  is_available: boolean;
+};
+
 type PublicEstablishmentRow = {
   id: string;
-  name: string;
   slug: string;
+  name: string;
   description: string | null;
-  phone: string | null;
   whatsapp: string | null;
-  address: string | null;
-  status: "published";
   cities: {
     name: string;
+    slug: string;
   };
   categories: {
     name: string;
     slug: string;
   };
-  accommodations:
-    | {
-        price_per_night: number | null;
-        max_guests: number | null;
-        bedrooms: number | null;
-        bathrooms: number | null;
-        parking: boolean | null;
-        pets_allowed: boolean | null;
-      }
-    | null;
-  establishment_images: {
-    id: string;
-    storage_path: string;
-    alt_text: string | null;
-    display_order: number;
-    is_cover: boolean;
-  }[];
+  accommodations: AccommodationRow | null;
+};
+
+type EstablishmentImageRow = {
+  id: string;
+  storage_path: string;
+  alt_text: string | null;
+  display_order: number;
+  is_cover: boolean;
+};
+
+export type PublicEstablishmentImage = {
+  id: string;
+  publicUrl: string;
+  altText: string | null;
+  displayOrder: number;
+  isCover: boolean;
+};
+
+export type PublicAccommodationDetails = {
+  pricePerNight: number | null;
+  currencyCode: string;
+  capacity: number;
+  bedrooms: number;
+  bathrooms: number;
+  distanceToBeach: number | null;
+  hasGarage: boolean;
+  allowsPets: boolean;
+  isAvailable: boolean;
 };
 
 export type PublicEstablishment = {
   id: string;
-  name: string;
   slug: string;
+  name: string;
   description: string | null;
-  phone: string | null;
   whatsapp: string | null;
-  address: string | null;
   cityName: string;
+  citySlug: string;
   categoryName: string;
   categorySlug: string;
-  accommodation: {
-    pricePerNight: number | null;
-    maxGuests: number | null;
-    bedrooms: number | null;
-    bathrooms: number | null;
-    parking: boolean | null;
-    petsAllowed: boolean | null;
-  } | null;
-  images: {
-    id: string;
-    publicUrl: string;
-    altText: string | null;
-    displayOrder: number;
-    isCover: boolean;
-  }[];
+  accommodation: PublicAccommodationDetails | null;
+  images: PublicEstablishmentImage[];
 };
 
 export async function findPublicEstablishmentBySlug(
@@ -68,19 +76,20 @@ export async function findPublicEstablishmentBySlug(
 ): Promise<PublicEstablishment | null> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
+  const {
+    data: establishment,
+    error: establishmentError,
+  } = await supabase
     .from("establishments")
     .select(`
       id,
-      name,
       slug,
+      name,
       description,
-      phone,
       whatsapp,
-      address,
-      status,
       cities!inner (
-        name
+        name,
+        slug
       ),
       categories!inner (
         name,
@@ -88,90 +97,114 @@ export async function findPublicEstablishmentBySlug(
       ),
       accommodations (
         price_per_night,
-        max_guests,
+        currency_code,
+        capacity,
         bedrooms,
         bathrooms,
-        parking,
-        pets_allowed
-      ),
-      establishment_images (
-        id,
-        storage_path,
-        alt_text,
-        display_order,
-        is_cover
+        distance_to_beach,
+        has_garage,
+        allows_pets,
+        is_available
       )
     `)
     .eq("slug", slug)
     .eq("status", "published")
-    .order("is_cover", {
-      referencedTable: "establishment_images",
-      ascending: false,
-    })
-    .order("display_order", {
-      referencedTable: "establishment_images",
-      ascending: true,
-    })
     .maybeSingle()
     .overrideTypes<
       PublicEstablishmentRow | null,
       { merge: false }
     >();
 
-  if (error) {
+  if (establishmentError) {
     throw new Error(
-      `Could not load public establishment: ${error.message}`,
+      `Could not load public establishment: ${establishmentError.message}`,
     );
   }
 
-  if (!data) {
+  if (!establishment) {
     return null;
   }
 
+  const { data: images, error: imagesError } =
+    await supabase
+      .from("establishment_images")
+      .select(`
+        id,
+        storage_path,
+        alt_text,
+        display_order,
+        is_cover
+      `)
+      .eq(
+        "establishment_id",
+        establishment.id,
+      )
+      .order("is_cover", {
+        ascending: false,
+      })
+      .order("display_order", {
+        ascending: true,
+      })
+      .overrideTypes<
+        EstablishmentImageRow[],
+        { merge: false }
+      >();
+
+  if (imagesError) {
+    throw new Error(
+      `Could not load public establishment images: ${imagesError.message}`,
+    );
+  }
+
+  const accommodation =
+    establishment.accommodations;
+
   return {
-    id: data.id,
-    name: data.name,
-    slug: data.slug,
-    description: data.description,
-    phone: data.phone,
-    whatsapp: data.whatsapp,
-    address: data.address,
-    cityName: data.cities.name,
-    categoryName: data.categories.name,
-    categorySlug: data.categories.slug,
-    accommodation: data.accommodations
+    id: establishment.id,
+    slug: establishment.slug,
+    name: establishment.name,
+    description: establishment.description,
+    whatsapp: establishment.whatsapp,
+    cityName: establishment.cities.name,
+    citySlug: establishment.cities.slug,
+    categoryName:
+      establishment.categories.name,
+    categorySlug:
+      establishment.categories.slug,
+
+    accommodation: accommodation
       ? {
           pricePerNight:
-            data.accommodations.price_per_night,
-          maxGuests:
-            data.accommodations.max_guests,
-          bedrooms:
-            data.accommodations.bedrooms,
-          bathrooms:
-            data.accommodations.bathrooms,
-          parking:
-            data.accommodations.parking,
-          petsAllowed:
-            data.accommodations.pets_allowed,
+            accommodation.price_per_night,
+          currencyCode:
+            accommodation.currency_code,
+          capacity: accommodation.capacity,
+          bedrooms: accommodation.bedrooms,
+          bathrooms: accommodation.bathrooms,
+          distanceToBeach:
+            accommodation.distance_to_beach,
+          hasGarage:
+            accommodation.has_garage,
+          allowsPets:
+            accommodation.allows_pets,
+          isAvailable:
+            accommodation.is_available,
         }
       : null,
-    images: data.establishment_images.map(
-      (image) => {
-        const { data: publicUrlData } =
-          supabase.storage
-            .from("establishment-images")
-            .getPublicUrl(image.storage_path);
 
-        return {
-          id: image.id,
-          publicUrl:
-            publicUrlData.publicUrl,
-          altText: image.alt_text,
-          displayOrder:
-            image.display_order,
-          isCover: image.is_cover,
-        };
-      },
-    ),
+    images: (images ?? []).map((image) => {
+      const { data: publicUrlData } =
+        supabase.storage
+          .from("establishment-images")
+          .getPublicUrl(image.storage_path);
+
+      return {
+        id: image.id,
+        publicUrl: publicUrlData.publicUrl,
+        altText: image.alt_text,
+        displayOrder: image.display_order,
+        isCover: image.is_cover,
+      };
+    }),
   };
 }

@@ -1,0 +1,299 @@
+"use client";
+
+/* eslint-disable @next/next/no-img-element */
+
+import { useEffect, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  ImageIcon,
+  X,
+} from "lucide-react";
+
+type GalleryImage = {
+  id: string;
+  publicUrl: string;
+  altText: string | null;
+  isCover: boolean;
+};
+
+type PublicEstablishmentGalleryProps = {
+  establishmentName: string;
+  images: GalleryImage[];
+};
+
+export function PublicEstablishmentGallery({
+  establishmentName,
+  images,
+}: PublicEstablishmentGalleryProps) {
+  const [selectedImageIndex, setSelectedImageIndex] =
+    useState<number | null>(null);
+
+  const orderedImages = [...images].sort(
+    (firstImage, secondImage) =>
+      Number(secondImage.isCover) -
+      Number(firstImage.isCover),
+  );
+
+  const coverImage = orderedImages[0];
+
+  const secondaryImages = orderedImages.slice(1, 5);
+
+  const remainingImages =
+    orderedImages.length -
+    1 -
+    secondaryImages.length;
+
+  const selectedImage =
+    selectedImageIndex !== null
+      ? orderedImages[selectedImageIndex]
+      : null;
+
+  function getImageAlt(
+    image: GalleryImage,
+    position: number,
+  ) {
+    return (
+      image.altText ??
+      `${establishmentName} - imagen ${position}`
+    );
+  }
+
+  function openGallery(imageId: string) {
+    const imageIndex = orderedImages.findIndex(
+      (image) => image.id === imageId,
+    );
+
+    if (imageIndex >= 0) {
+      setSelectedImageIndex(imageIndex);
+    }
+  }
+
+  function closeGallery() {
+    setSelectedImageIndex(null);
+  }
+
+  function showPreviousImage() {
+    setSelectedImageIndex((currentIndex) => {
+      if (currentIndex === null) {
+        return null;
+      }
+
+      return currentIndex === 0
+        ? orderedImages.length - 1
+        : currentIndex - 1;
+    });
+  }
+
+  function showNextImage() {
+    setSelectedImageIndex((currentIndex) => {
+      if (currentIndex === null) {
+        return null;
+      }
+
+      return currentIndex ===
+        orderedImages.length - 1
+        ? 0
+        : currentIndex + 1;
+    });
+  }
+
+  useEffect(() => {
+    if (selectedImageIndex === null) {
+      return;
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        closeGallery();
+      }
+
+      if (event.key === "ArrowLeft") {
+        showPreviousImage();
+      }
+
+      if (event.key === "ArrowRight") {
+        showNextImage();
+      }
+    }
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener(
+      "keydown",
+      handleKeyDown,
+    );
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown,
+      );
+    };
+  }, [selectedImageIndex]);
+
+  if (orderedImages.length === 0) {
+    return (
+      <div className="flex aspect-[16/9] items-center justify-center rounded-3xl bg-slate-100 text-slate-400">
+        <div className="flex flex-col items-center">
+          <div className="flex size-16 items-center justify-center rounded-full bg-white shadow-sm">
+            <ImageIcon className="size-7" />
+          </div>
+
+          <p className="mt-4 text-sm font-medium">
+            Sin imágenes disponibles
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {orderedImages.length === 1 ? (
+        <button
+          type="button"
+          onClick={() =>
+            openGallery(coverImage.id)
+          }
+          className="block aspect-[16/9] w-full overflow-hidden rounded-3xl bg-slate-100"
+          aria-label={`Abrir galería de ${establishmentName}`}
+        >
+          <img
+            src={coverImage.publicUrl}
+            alt={getImageAlt(coverImage, 1)}
+            className="size-full object-cover transition duration-300 hover:scale-[1.02]"
+          />
+        </button>
+      ) : (
+        <section
+          aria-label={`Galería de imágenes de ${establishmentName}`}
+          className="grid h-[320px] gap-2 overflow-hidden rounded-3xl sm:h-[430px] lg:h-[520px] lg:grid-cols-2"
+        >
+          <button
+            type="button"
+            onClick={() =>
+              openGallery(coverImage.id)
+            }
+            className="min-h-0 overflow-hidden"
+            aria-label="Abrir imagen principal"
+          >
+            <img
+              src={coverImage.publicUrl}
+              alt={getImageAlt(coverImage, 1)}
+              className="size-full object-cover transition duration-300 hover:scale-[1.02]"
+            />
+          </button>
+
+          <div className="hidden min-h-0 grid-cols-2 grid-rows-2 gap-2 lg:grid">
+            {secondaryImages.map(
+              (image, index) => {
+                const isLastVisibleImage =
+                  index ===
+                  secondaryImages.length - 1;
+
+                return (
+                  <button
+                    key={image.id}
+                    type="button"
+                    onClick={() =>
+                      openGallery(image.id)
+                    }
+                    className="relative min-h-0 overflow-hidden bg-slate-100"
+                    aria-label={`Abrir imagen ${index + 2}`}
+                  >
+                    <img
+                      src={image.publicUrl}
+                      alt={getImageAlt(
+                        image,
+                        index + 2,
+                      )}
+                      className="size-full object-cover transition duration-300 hover:scale-[1.03]"
+                    />
+
+                    {isLastVisibleImage &&
+                      remainingImages > 0 && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-slate-950/55 text-white">
+                          <span className="text-lg font-semibold">
+                            +{remainingImages} fotos
+                          </span>
+                        </div>
+                      )}
+                  </button>
+                );
+              },
+            )}
+
+            {Array.from({
+              length:
+                4 - secondaryImages.length,
+            }).map((_, index) => (
+              <div
+                key={`empty-gallery-space-${index}`}
+                className="flex min-h-0 items-center justify-center bg-slate-100 text-slate-300"
+              >
+                <ImageIcon className="size-6" />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {selectedImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Galería de ${establishmentName}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 px-4 py-6"
+        >
+          <button
+            type="button"
+            onClick={closeGallery}
+            className="absolute right-4 top-4 flex size-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+            aria-label="Cerrar galería"
+          >
+            <X className="size-6" />
+          </button>
+
+          {orderedImages.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={showPreviousImage}
+                className="absolute left-3 flex size-12 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:left-6"
+                aria-label="Ver imagen anterior"
+              >
+                <ChevronLeft className="size-7" />
+              </button>
+
+              <button
+                type="button"
+                onClick={showNextImage}
+                className="absolute right-3 flex size-12 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:right-6"
+                aria-label="Ver imagen siguiente"
+              >
+                <ChevronRight className="size-7" />
+              </button>
+            </>
+          )}
+
+          <div className="flex max-h-full max-w-6xl flex-col items-center">
+            <img
+              src={selectedImage.publicUrl}
+              alt={getImageAlt(
+                selectedImage,
+                selectedImageIndex! + 1,
+              )}
+              className="max-h-[82vh] max-w-full object-contain"
+            />
+
+            <p className="mt-4 text-sm font-medium text-white">
+              {selectedImageIndex! + 1} de{" "}
+              {orderedImages.length}
+            </p>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

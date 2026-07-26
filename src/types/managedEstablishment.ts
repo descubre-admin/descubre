@@ -15,4 +15,6 @@ export type ManagedEstablishment = {
   cityName: string;
   memberRole: "owner" | "manager";
   updatedAt: string;
+  coverImageUrl: string | null;
+  coverImageAlt: string | null;
 };

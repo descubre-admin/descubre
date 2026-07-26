@@ -3,6 +3,7 @@ import { FeaturedAccommodations } from "@/components/home/FeaturedAccommodations
 import { Hero } from "@/components/home/Hero";
 import { getFeaturedAccommodations } from "@/services/homeService";
 import { DiscoverReta } from "@/components/home/DiscoverReta";
+import { BusinessCTA } from "@/components/shared/BusinessCTA";
 
 export default async function HomePage() {
   const featuredAccommodations =
@@ -18,6 +19,7 @@ export default async function HomePage() {
 
       <DiscoveryCategories />
       <DiscoverReta />
+      <BusinessCTA />
     </div>
   );
 }

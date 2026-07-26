@@ -13,4 +13,6 @@ export type Accommodation = {
   allowsPets: boolean;
   isAvailable: boolean;
   whatsapp: string;
+  minimumNights: number;
+  menityIds: string[];
 };

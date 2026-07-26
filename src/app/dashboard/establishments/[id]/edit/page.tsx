@@ -8,6 +8,7 @@ import {
 import { updateEstablishmentDraft } from "@/actions/updateEstablishmentActions";
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
 import { createClient } from "@/lib/supabase/server";
+import { getActiveAmenitiesService } from "@/services/amenityService";
 
 type EditEstablishmentPageProps = {
   params: Promise<{
@@ -33,15 +34,20 @@ type EstablishmentEditRow = {
   };
 
   accommodations: {
-    price_per_night: string | number | null;
-    capacity: number | null;
-    bedrooms: number | null;
-    bathrooms: number | null;
-    distance_to_beach_meters: number | null;
-    has_garage: boolean;
-    allows_pets: boolean;
-    is_available: boolean;
-    } | null;
+  establishment_id: string;
+  price_per_night: string | number | null;
+  capacity: number | null;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  minimum_nights: number | null;
+  distance_to_beach_meters: number | null;
+  has_garage: boolean;
+  allows_pets: boolean;
+  is_available: boolean;
+  accommodation_amenities: {
+    amenity_id: string;
+  }[];
+} | null;
 };
 
 export default async function EditEstablishmentPage({
@@ -79,14 +85,19 @@ export default async function EditEstablishmentPage({
         slug
       ),
       accommodations (
+        establishment_id,
         price_per_night,
         capacity,
         bedrooms,
         bathrooms,
+        minimum_nights,
         distance_to_beach_meters,
         has_garage,
         allows_pets,
-        is_available
+        is_available,
+        accommodation_amenities (
+          amenity_id
+        )
       )
     `)
     .eq("id", id)
@@ -97,6 +108,13 @@ export default async function EditEstablishmentPage({
   }
 
   const accommodation = establishment.accommodations;
+  const amenities =
+    await getActiveAmenitiesService(supabase);
+
+  const selectedAmenityIds =
+    accommodation?.accommodation_amenities.map(
+      (item) => item.amenity_id,
+    ) ?? [];
 
   return (
     <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
@@ -248,196 +266,31 @@ export default async function EditEstablishmentPage({
             Código de país, sin espacios ni símbolos.
           </p>
         </div>
-
-        {establishment.categories.slug ===
-          "accommodations" && (
-          <fieldset className="space-y-6 border-t pt-8">
-            <div>
-              <legend className="text-xl font-semibold text-slate-950">
-                Datos del alojamiento
-              </legend>
-
-              <p className="mt-2 text-sm text-slate-600">
-                Actualizá los datos específicos de la publicación.
-              </p>
-            </div>
-
-            <div>
-              <label
-                htmlFor="pricePerNight"
-                className="text-sm font-medium text-slate-700"
-              >
-                Precio por noche
-              </label>
-
-              <div className="relative mt-2">
-                <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-500">
-                  $
-                </span>
-
-                <input
-                  id="pricePerNight"
-                  name="pricePerNight"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  defaultValue={
-                    accommodation?.price_per_night ??
-                    ""
-                  }
-                  className="w-full rounded-lg border py-2.5 pl-8 pr-3 outline-none focus:ring-2 focus:ring-sky-600"
-                />
-              </div>
-            </div>
-
-            <div className="grid gap-6 sm:grid-cols-3">
-              <div>
-                <label
-                  htmlFor="capacity"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  Capacidad
-                </label>
-
-                <input
-                  id="capacity"
-                  name="capacity"
-                  type="number"
-                  min="1"
-                  step="1"
-                  required
-                  defaultValue={
-                    accommodation?.capacity ?? ""
-                  }
-                  className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="bedrooms"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  Dormitorios
-                </label>
-
-                <input
-                  id="bedrooms"
-                  name="bedrooms"
-                  type="number"
-                  min="0"
-                  step="1"
-                  required
-                  defaultValue={
-                    accommodation?.bedrooms ?? ""
-                  }
-                  className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="bathrooms"
-                  className="text-sm font-medium text-slate-700"
-                >
-                  Baños
-                </label>
-
-                <input
-                  id="bathrooms"
-                  name="bathrooms"
-                  type="number"
-                  min="0"
-                  step="1"
-                  required
-                  defaultValue={
-                    accommodation?.bathrooms ?? ""
-                  }
-                  className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="distanceToBeachMeters"
-                className="text-sm font-medium text-slate-700"
-              >
-                Distancia a la playa
-              </label>
-
-              <div className="relative mt-2">
-                <input
-                  id="distanceToBeachMeters"
-                  name="distanceToBeachMeters"
-                  type="number"
-                  min="0"
-                  step="1"
-                  defaultValue={
-                    accommodation
-                      ?.distance_to_beach_meters ??
-                    ""
-                  }
-                  className="w-full rounded-lg border py-2.5 pl-3 pr-20 outline-none focus:ring-2 focus:ring-sky-600"
-                />
-
-                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">
-                  metros
-                </span>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4">
-                <input
-                  name="hasGarage"
-                  type="checkbox"
-                  defaultChecked={
-                    accommodation?.has_garage ??
-                    false
-                  }
-                  className="mt-1 size-4"
-                />
-
-                <span className="text-sm font-medium text-slate-950">
-                  Cochera
-                </span>
-              </label>
-
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4">
-                <input
-                  name="allowsPets"
-                  type="checkbox"
-                  defaultChecked={
-                    accommodation?.allows_pets ??
-                    false
-                  }
-                  className="mt-1 size-4"
-                />
-
-                <span className="text-sm font-medium text-slate-950">
-                  Acepta mascotas
-                </span>
-              </label>
-
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4">
-                <input
-                  name="isAvailable"
-                  type="checkbox"
-                  defaultChecked={
-                    accommodation?.is_available ??
-                    true
-                  }
-                  className="mt-1 size-4"
-                />
-
-                <span className="text-sm font-medium text-slate-950">
-                  Disponible
-                </span>
-              </label>
-            </div>
-          </fieldset>
+        {establishment.categories.slug === "accommodations" && (
+          <AccommodationFields
+            amenities={amenities}
+            values={{
+              pricePerNight:
+                accommodation?.price_per_night ?? "",
+              capacity: accommodation?.capacity ?? null,
+              bedrooms: accommodation?.bedrooms ?? null,
+              bathrooms: accommodation?.bathrooms ?? null,
+              minimumNights:
+                accommodation?.minimum_nights ?? 1,
+              distanceToBeachMeters:
+                accommodation?.distance_to_beach_meters ??
+                null,
+              hasGarage:
+                accommodation?.has_garage ?? false,
+              allowsPets:
+                accommodation?.allows_pets ?? false,
+              isAvailable:
+                accommodation?.is_available ?? true,
+              amenityIds: selectedAmenityIds,
+            }}
+          />
         )}
+        
 
         <div className="flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">
           <Link

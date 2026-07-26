@@ -7,7 +7,29 @@ import {
   Waves,
 } from "lucide-react";
 
-export function AccommodationFields() {
+import { AmenitySelector } from "@/components/accommodation/AmenitySelector";
+import type { Amenity } from "@/types/amenity";
+
+type AccommodationFieldsProps = {
+  amenities: Amenity[];
+  values?: {
+    pricePerNight?: number | string | null;
+    capacity?: number | null;
+    bedrooms?: number | null;
+    bathrooms?: number | null;
+    minimumNights?: number | null;
+    distanceToBeachMeters?: number | null;
+    hasGarage?: boolean;
+    allowsPets?: boolean;
+    isAvailable?: boolean;
+    amenityIds?: string[];
+  };
+};
+
+export function AccommodationFields({
+  amenities,
+  values,
+}: AccommodationFieldsProps) {
   return (
     <fieldset className="space-y-6 border-t pt-8">
       <div>
@@ -20,34 +42,63 @@ export function AccommodationFields() {
         </p>
       </div>
 
-      <div>
-        <label
-          htmlFor="pricePerNight"
-          className="text-sm font-medium text-slate-700"
-        >
-          Precio por noche
-        </label>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="pricePerNight"
+            className="text-sm font-medium text-slate-700"
+          >
+            Precio por noche
+          </label>
 
-        <div className="relative mt-2">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-500">
-            $
-          </span>
+          <div className="relative mt-2">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-500">
+              $
+            </span>
 
-          <input
-            id="pricePerNight"
-            name="pricePerNight"
-            type="number"
-            min="0"
-            step="0.01"
-            inputMode="decimal"
-            placeholder="85000"
-            className="w-full rounded-lg border py-2.5 pl-8 pr-3 outline-none focus:ring-2 focus:ring-sky-600"
-          />
+            <input
+              id="pricePerNight"
+              name="pricePerNight"
+              type="number"
+              min="0"
+              step="0.01"
+              inputMode="decimal"
+              placeholder="85000"
+              defaultValue={values?.pricePerNight ?? ""}
+              className="w-full rounded-lg border py-2.5 pl-8 pr-3 outline-none focus:ring-2 focus:ring-sky-600"
+            />
+          </div>
+
+          <p className="mt-2 text-xs text-slate-500">
+            Podés dejarlo vacío si el precio se consulta por WhatsApp.
+          </p>
         </div>
 
-        <p className="mt-2 text-xs text-slate-500">
-          Podés dejarlo vacío si el precio se consulta por WhatsApp.
-        </p>
+        <div>
+          <label
+            htmlFor="minimumNights"
+            className="text-sm font-medium text-slate-700"
+          >
+            Estadía mínima
+          </label>
+
+          <div className="relative mt-2">
+            <input
+              id="minimumNights"
+              name="minimumNights"
+              type="number"
+              min="1"
+              step="1"
+              required
+              defaultValue={values?.minimumNights ?? 1}
+              className="w-full rounded-lg border py-2.5 pl-3 pr-20 outline-none focus:ring-2 focus:ring-sky-600"
+            />
+
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">
+              noches
+            </span>
+          </div>
+        </div>
       </div>
 
       <div className="grid gap-6 sm:grid-cols-3">
@@ -68,6 +119,7 @@ export function AccommodationFields() {
             step="1"
             required
             placeholder="6"
+            defaultValue={values?.capacity ?? ""}
             className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
           />
         </div>
@@ -89,6 +141,7 @@ export function AccommodationFields() {
             step="1"
             required
             placeholder="2"
+            defaultValue={values?.bedrooms ?? ""}
             className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
           />
         </div>
@@ -110,6 +163,7 @@ export function AccommodationFields() {
             step="1"
             required
             placeholder="1"
+            defaultValue={values?.bathrooms ?? ""}
             className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
           />
         </div>
@@ -132,6 +186,7 @@ export function AccommodationFields() {
             min="0"
             step="1"
             placeholder="300"
+            defaultValue={values?.distanceToBeachMeters ?? ""}
             className="w-full rounded-lg border py-2.5 pl-3 pr-20 outline-none focus:ring-2 focus:ring-sky-600"
           />
 
@@ -141,11 +196,29 @@ export function AccommodationFields() {
         </div>
       </div>
 
+      <div className="space-y-4 border-t pt-6">
+        <div>
+          <h2 className="text-base font-semibold text-slate-950">
+            Servicios y comodidades
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-600">
+            Seleccioná todo lo que ofrece el alojamiento.
+          </p>
+        </div>
+
+        <AmenitySelector
+          amenities={amenities}
+          selectedIds={values?.amenityIds ?? []}
+        />
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-3">
         <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition hover:bg-slate-50">
           <input
             name="hasGarage"
             type="checkbox"
+            defaultChecked={values?.hasGarage ?? false}
             className="mt-1 size-4"
           />
 
@@ -165,6 +238,7 @@ export function AccommodationFields() {
           <input
             name="allowsPets"
             type="checkbox"
+            defaultChecked={values?.allowsPets ?? false}
             className="mt-1 size-4"
           />
 
@@ -184,7 +258,7 @@ export function AccommodationFields() {
           <input
             name="isAvailable"
             type="checkbox"
-            defaultChecked
+            defaultChecked={values?.isAvailable ?? true}
             className="mt-1 size-4"
           />
 

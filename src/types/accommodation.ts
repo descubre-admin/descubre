@@ -14,5 +14,5 @@ export type Accommodation = {
   isAvailable: boolean;
   whatsapp: string;
   minimumNights: number;
-  menityIds: string[];
+  amenityIds: string[];
 };

@@ -7,6 +7,7 @@ import { CategoryChoiceCard } from "@/components/dashboard/CategoryChoiceCard";
 import { createClient } from "@/lib/supabase/server";
 import { getEstablishmentFormOptions } from "@/services/catalogService";
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
+import { getActiveAmenitiesService } from "@/services/amenityService";
 
 type NewEstablishmentPageProps = {
   searchParams: Promise<{
@@ -33,6 +34,9 @@ export default async function NewEstablishmentPage({
 
   const { cities, categories } =
     await getEstablishmentFormOptions();
+
+  const amenities =
+    await getActiveAmenitiesService(supabase);
 
   const selectedCategory = categories.find(
     (category) =>
@@ -248,7 +252,7 @@ export default async function NewEstablishmentPage({
         </div>
         {selectedCategory.slug ===
           "accommodations" && (
-          <AccommodationFields />
+          <AccommodationFields amenities={amenities}  />
         )}
 
         <div className="flex flex-col-reverse gap-3 border-t pt-6 sm:flex-row sm:justify-end">

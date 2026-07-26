@@ -1,24 +1,23 @@
+import { DiscoveryCategories } from "@/components/home/DiscoveryCategories";
+import { FeaturedAccommodations } from "@/components/home/FeaturedAccommodations";
 import { Hero } from "@/components/home/Hero";
-import { Container } from "@/components/layout/Container";
-import { Section } from "@/components/layout/Section";
-import { SectionHeader } from "@/components/layout/SectionHeader";
+import { getFeaturedAccommodations } from "@/services/homeService";
+import { DiscoverReta } from "@/components/home/DiscoverReta";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const featuredAccommodations =
+    await getFeaturedAccommodations("reta", 6);
+
   return (
     <main className="min-h-screen bg-[#F7F3EA]">
       <Hero />
 
-      <Section>
-        <Container>
-          <SectionHeader
-            eyebrow="Dónde hospedarte"
-            title="Alojamientos destacados"
-            description="Elegí el lugar ideal para disfrutar tu próxima escapada."
-            actionLabel="Ver todos"
-            actionHref="/accommodations"
-          />
-        </Container>
-      </Section>
+      <FeaturedAccommodations
+        accommodations={featuredAccommodations}
+      />
+
+      <DiscoveryCategories />
+      <DiscoverReta />
     </main>
   );
 }

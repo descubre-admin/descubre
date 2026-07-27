@@ -14,6 +14,7 @@ import { FormSection } from "@/components/dashboard/FormSection";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveAmenitiesService } from "@/services/amenityService";
 import { getEstablishmentFormOptions } from "@/services/catalogService";
+import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard";
 
 type NewEstablishmentPageProps = {
   searchParams: Promise<{
@@ -76,6 +77,7 @@ export default async function NewEstablishmentPage({
   }
 
   return (
+  <UnsavedChangesGuard formId="new-establishment-form">
     <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div className="sticky top-0 z-20 -mx-4 border-b border-slate-200/80 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
@@ -113,7 +115,7 @@ export default async function NewEstablishmentPage({
         </div>
       )}
 
-      <form action={createEstablishmentDraft} className="mt-8 space-y-6">
+      <form id="new-establishment-form" action={createEstablishmentDraft} className="mt-8 space-y-6">
         <input type="hidden" name="categoryId" value={selectedCategory.id} />
         <input type="hidden" name="categorySlug" value={selectedCategory.slug} />
 
@@ -253,5 +255,7 @@ export default async function NewEstablishmentPage({
         </div>
       </form>
     </section>
+  </UnsavedChangesGuard>
+    
   );
 }

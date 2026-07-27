@@ -35,6 +35,27 @@ function formatUpdatedAt(value: string) {
   return dateFormatter.format(date);
 }
 
+function getStatusDescription(
+  status: ManagedEstablishment["status"],
+): string {
+  switch (status) {
+    case "published":
+      return "Tu establecimiento está visible para los visitantes.";
+    case "pending_review":
+      return "Tu establecimiento está siendo revisado antes de publicarse.";
+    case "draft":
+      return "Completá la información necesaria para enviarlo a revisión.";
+    case "paused":
+      return "La publicación está pausada y no es visible para los visitantes.";
+    case "rejected":
+      return "La publicación necesita correcciones antes de volver a enviarse.";
+    case "suspended":
+      return "La publicación se encuentra suspendida y no es visible.";
+    default:
+      return "Revisá el estado actual de la publicación.";
+  }
+}
+
 export function EstablishmentCard({
   establishment,
 }: EstablishmentCardProps) {
@@ -51,6 +72,8 @@ export function EstablishmentCard({
             alt={
               establishment.coverImageAlt ?? `Foto de ${establishment.name}`
             }
+            loading="lazy"
+            decoding="async"
             className="size-full object-cover transition duration-700 ease-out group-hover:scale-[1.045]"
           />
         ) : (
@@ -129,9 +152,7 @@ export function EstablishmentCard({
               Estado de la publicación
             </p>
             <p className="mt-0.5 text-sm font-medium text-slate-800">
-              {isPublished
-                ? "Tu establecimiento está visible para los visitantes."
-                : "Administrá la información para avanzar con la publicación."}
+              {getStatusDescription(establishment.status)}
             </p>
           </div>
         </div>

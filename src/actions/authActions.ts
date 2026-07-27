@@ -1,6 +1,5 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
@@ -24,9 +23,12 @@ export async function register(formData: FormData) {
       "/register?error=La contraseña debe tener al menos 8 caracteres.",
     );
   }
+  
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
-  const requestHeaders = await headers();
-  const origin = requestHeaders.get("origin");
+  if (!siteUrl) {
+    throw new Error("NEXT_PUBLIC_SITE_URL is not configured.");
+  }
 
   const supabase = await createClient();
 

@@ -45,9 +45,11 @@ export default async function DashboardPage() {
       getManagedEstablishments(user.id),
     ]);
 
-  if (profileError) {
-    throw new Error(`Could not load profile: ${profileError.message}`);
-  }
+  if (profileError || !profile) {
+    throw new Error(
+      `Could not load profile: ${profileError?.message ?? "Profile not found"}`,
+    );
+ }
 
   const publishedCount = establishments.filter(
     (establishment) => establishment.status === "published",
@@ -61,6 +63,8 @@ export default async function DashboardPage() {
   const inactiveCount = establishments.filter((establishment) =>
     ["paused", "rejected", "suspended"].includes(establishment.status),
   ).length;
+
+  const attentionCount = draftCount + inactiveCount;
 
   const summaryItems = [
     {
@@ -82,10 +86,17 @@ export default async function DashboardPage() {
       icon: Clock3,
     },
     {
-      label: draftCount > 0 ? "Borradores" : "Inactivos",
-      value: draftCount > 0 ? draftCount : inactiveCount,
-      helper: draftCount > 0 ? "para completar" : "requieren atención",
-      icon: draftCount > 0 ? FilePenLine : CirclePause,
+      label: "Requieren atención",
+      value: attentionCount,
+      helper:
+        draftCount > 0 && inactiveCount > 0
+          ? `${draftCount} borradores · ${inactiveCount} inactivos`
+          : draftCount > 0
+            ? `${draftCount} para completar`
+            : inactiveCount > 0
+              ? `${inactiveCount} inactivos`
+              : "todo al día",
+      icon: attentionCount > 0 ? FilePenLine : CirclePause,
     },
   ];
 

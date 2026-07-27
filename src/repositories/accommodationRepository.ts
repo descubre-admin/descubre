@@ -25,14 +25,15 @@ type EstablishmentRow = {
 
 function mapAccommodationListing(
   establishment: EstablishmentRow,
-): AccommodationListing {
-  const accommodation =
-    establishment.accommodations[0];
+): AccommodationListing | null {
+  const accommodation = establishment.accommodations[0];
 
   if (!accommodation) {
-    throw new Error(
-      `Establishment ${establishment.id} does not have accommodation data.`,
+    console.warn(
+      `Skipping establishment ${establishment.id}: accommodation data is missing.`,
     );
+
+    return null;
   }
 
   return {
@@ -41,19 +42,15 @@ function mapAccommodationListing(
     name: establishment.name,
     description: establishment.description,
     whatsapp: establishment.whatsapp,
-    pricePerNight:
-      accommodation.price_per_night,
-    currencyCode:
-      accommodation.currency_code,
+    pricePerNight: accommodation.price_per_night,
+    currencyCode: accommodation.currency_code,
     capacity: accommodation.capacity,
     bedrooms: accommodation.bedrooms,
     bathrooms: accommodation.bathrooms,
-    distanceToBeach:
-      accommodation.distance_to_beach_meters,
+    distanceToBeach: accommodation.distance_to_beach_meters,
     hasGarage: accommodation.has_garage,
     allowsPets: accommodation.allows_pets,
-    isAvailable:
-      accommodation.is_available,
+    isAvailable: accommodation.is_available,
   };
 }
 
@@ -89,11 +86,9 @@ export async function findPublishedAccommodationsByCity(
       )
     `)
     .eq("cities.slug", citySlug)
-    .eq(
-      "categories.slug",
-      "accommodations",
-    )
+    .eq("categories.slug", "accommodations")
     .eq("status", "published")
+    .eq("accommodations.is_available", true)
     .returns<EstablishmentRow[]>();
 
   if (error) {
@@ -102,7 +97,10 @@ export async function findPublishedAccommodationsByCity(
     );
   }
 
-  return (data ?? []).map(
-    mapAccommodationListing,
-  );
+  return (data ?? [])
+    .map(mapAccommodationListing)
+    .filter(
+      (accommodation): accommodation is AccommodationListing =>
+        accommodation !== null,
+    );
 }

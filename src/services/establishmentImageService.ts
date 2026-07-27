@@ -6,9 +6,7 @@ import {
   uploadEstablishmentImageFile,
 } from "@/repositories/establishmentImageRepository";
 
-import type {
-  EstablishmentImage,
-} from "@/types/establishmentImage";
+import type { EstablishmentImage } from "@/types/establishmentImage";
 
 import {
   createEstablishmentImagePath,
@@ -22,19 +20,20 @@ export type UploadEstablishmentImageInput = {
   altText?: string;
 };
 
+type EstablishmentImageServiceErrorCode =
+  | "INVALID_IMAGE"
+  | "LOAD_IMAGES_FAILED"
+  | "UPLOAD_FAILED"
+  | "CREATE_FAILED";
+
 export class EstablishmentImageServiceError extends Error {
   constructor(
-    public readonly code:
-      | "INVALID_IMAGE"
-      | "LOAD_IMAGES_FAILED"
-      | "UPLOAD_FAILED"
-      | "CREATE_FAILED",
+    public readonly code: EstablishmentImageServiceErrorCode,
     message: string,
   ) {
     super(message);
 
-    this.name =
-      "EstablishmentImageServiceError";
+    this.name = "EstablishmentImageServiceError";
   }
 }
 
@@ -42,9 +41,7 @@ export async function getEstablishmentImages(
   establishmentId: string,
 ): Promise<EstablishmentImage[]> {
   try {
-    return await findEstablishmentImages(
-      establishmentId,
-    );
+    return await findEstablishmentImages(establishmentId);
   } catch (error) {
     console.error(
       "Could not load establishment images:",
@@ -71,11 +68,7 @@ export async function uploadEstablishmentImageService(
     );
   }
 
-  let currentImages: Awaited<
-    ReturnType<
-      typeof findCurrentEstablishmentImages
-    >
-  >;
+  let currentImages;
 
   try {
     currentImages =
@@ -95,12 +88,10 @@ export async function uploadEstablishmentImageService(
   }
 
   const hasCover = currentImages.some(
-    (currentImage) =>
-      currentImage.is_cover,
+    (currentImage) => currentImage.isCover,
   );
 
-  const displayOrder =
-    currentImages.length;
+  const displayOrder = currentImages.length;
 
   const storagePath =
     createEstablishmentImagePath(
@@ -128,11 +119,9 @@ export async function uploadEstablishmentImageService(
 
   try {
     await createEstablishmentImage({
-      establishmentId:
-        input.establishmentId,
+      establishmentId: input.establishmentId,
       storagePath,
-      altText:
-        input.altText?.trim() || null,
+      altText: input.altText?.trim() || null,
       displayOrder,
       isCover: !hasCover,
     });

@@ -10,8 +10,11 @@ export const ALLOWED_ESTABLISHMENT_IMAGE_TYPES = [
   "image/webp",
 ] as const;
 
+export type EstablishmentImageType =
+  (typeof ALLOWED_ESTABLISHMENT_IMAGE_TYPES)[number];
+
 export const ESTABLISHMENT_IMAGE_EXTENSIONS: Record<
-  string,
+  EstablishmentImageType,
   string
 > = {
   "image/jpeg": "jpg",

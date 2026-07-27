@@ -1,6 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
-
 import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
+import { createClient } from "@/lib/supabase/server";
 import type { EstablishmentImage } from "@/types/establishmentImage";
 
 type EstablishmentImageRow = {
@@ -12,18 +11,34 @@ type EstablishmentImageRow = {
   is_cover: boolean;
 };
 
-type CurrentEstablishmentImageRow = {
+export type CurrentEstablishmentImage = {
   id: string;
-  is_cover: boolean;
+  storagePath: string;
+  isCover: boolean;
 };
 
-type CreateEstablishmentImageInput = {
+export type CreateEstablishmentImageInput = {
   establishmentId: string;
   storagePath: string;
   altText: string | null;
   displayOrder: number;
   isCover: boolean;
 };
+
+function mapEstablishmentImageRow(
+  row: EstablishmentImageRow,
+  publicUrl: string,
+): EstablishmentImage {
+  return {
+    id: row.id,
+    establishmentId: row.establishment_id,
+    storagePath: row.storage_path,
+    publicUrl,
+    altText: row.alt_text,
+    displayOrder: row.display_order,
+    isCover: row.is_cover,
+  };
+}
 
 export async function findEstablishmentImages(
   establishmentId: string,
@@ -55,35 +70,41 @@ export async function findEstablishmentImages(
     );
   }
 
-  return (data ?? []).map((image) => {
-    const { data: publicUrlData } =
-      supabase.storage
-        .from(ESTABLISHMENT_IMAGE_BUCKET)
-        .getPublicUrl(image.storage_path);
+  return (data ?? []).map((row) => {
+    const { data: publicUrlData } = supabase.storage
+      .from(ESTABLISHMENT_IMAGE_BUCKET)
+      .getPublicUrl(row.storage_path);
 
-    return {
-      id: image.id,
-      establishmentId:
-        image.establishment_id,
-      storagePath: image.storage_path,
-      publicUrl: publicUrlData.publicUrl,
-      altText: image.alt_text,
-      displayOrder: image.display_order,
-      isCover: image.is_cover,
-    };
+    return mapEstablishmentImageRow(
+      row,
+      publicUrlData.publicUrl,
+    );
   });
 }
 
 export async function findCurrentEstablishmentImages(
   establishmentId: string,
-): Promise<CurrentEstablishmentImageRow[]> {
+): Promise<CurrentEstablishmentImage[]> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("establishment_images")
-    .select("id, is_cover")
+    .select(`
+      id,
+      storage_path,
+      is_cover
+    `)
     .eq("establishment_id", establishmentId)
-    .returns<CurrentEstablishmentImageRow[]>();
+    .order("display_order", {
+      ascending: true,
+    })
+    .returns<
+      {
+        id: string;
+        storage_path: string;
+        is_cover: boolean;
+      }[]
+    >();
 
   if (error) {
     throw new Error(
@@ -91,7 +112,11 @@ export async function findCurrentEstablishmentImages(
     );
   }
 
-  return data ?? [];
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    storagePath: row.storage_path,
+    isCover: row.is_cover,
+  }));
 }
 
 export async function uploadEstablishmentImageFile(
@@ -110,7 +135,7 @@ export async function uploadEstablishmentImageFile(
 
   if (error) {
     throw new Error(
-      `Could not upload establishment image: ${error.message}`,
+      `Could not upload establishment image file: ${error.message}`,
     );
   }
 }
@@ -123,8 +148,7 @@ export async function createEstablishmentImage(
   const { error } = await supabase
     .from("establishment_images")
     .insert({
-      establishment_id:
-        input.establishmentId,
+      establishment_id: input.establishmentId,
       storage_path: input.storagePath,
       alt_text: input.altText,
       display_order: input.displayOrder,
@@ -133,7 +157,7 @@ export async function createEstablishmentImage(
 
   if (error) {
     throw new Error(
-      `Could not create establishment image: ${error.message}`,
+      `Could not create establishment image record: ${error.message}`,
     );
   }
 }
@@ -150,6 +174,23 @@ export async function removeEstablishmentImageFile(
   if (error) {
     throw new Error(
       `Could not remove establishment image file: ${error.message}`,
+    );
+  }
+}
+
+export async function removeEstablishmentImage(
+  imageId: string,
+): Promise<void> {
+  const supabase = await createClient();
+
+  const { error } = await supabase
+    .from("establishment_images")
+    .delete()
+    .eq("id", imageId);
+
+  if (error) {
+    throw new Error(
+      `Could not remove establishment image record: ${error.message}`,
     );
   }
 }

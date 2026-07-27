@@ -4,6 +4,9 @@ import {
   MAX_ESTABLISHMENT_IMAGE_SIZE,
 } from "@/constants/establishmentImages";
 
+type AllowedEstablishmentImageType =
+  (typeof ALLOWED_ESTABLISHMENT_IMAGE_TYPES)[number];
+
 export type ImageValidationResult =
   | {
       valid: true;
@@ -13,38 +16,41 @@ export type ImageValidationResult =
       message: string;
     };
 
+function isAllowedEstablishmentImageType(
+  imageType: string,
+): imageType is AllowedEstablishmentImageType {
+  return ALLOWED_ESTABLISHMENT_IMAGE_TYPES.includes(
+    imageType as AllowedEstablishmentImageType,
+  );
+}
+
+function formatMegabytes(bytes: number): string {
+  return `${bytes / (1024 * 1024)} MB`;
+}
+
 export function validateEstablishmentImage(
   image: File,
 ): ImageValidationResult {
   if (image.size === 0) {
     return {
       valid: false,
-      message:
-        "Seleccioná una imagen para subir.",
+      message: "Seleccioná una imagen para subir.",
     };
   }
 
-  if (
-    !ALLOWED_ESTABLISHMENT_IMAGE_TYPES.includes(
-      image.type as
-        (typeof ALLOWED_ESTABLISHMENT_IMAGE_TYPES)[number],
-    )
-  ) {
+  if (!isAllowedEstablishmentImageType(image.type)) {
     return {
       valid: false,
-      message:
-        "La imagen debe ser JPG, PNG o WebP.",
+      message: "La imagen debe ser JPG, PNG o WebP.",
     };
   }
 
-  if (
-    image.size >
-    MAX_ESTABLISHMENT_IMAGE_SIZE
-  ) {
+  if (image.size > MAX_ESTABLISHMENT_IMAGE_SIZE) {
     return {
       valid: false,
-      message:
-        "La imagen no puede superar los 5 MB.",
+      message: `La imagen no puede superar los ${formatMegabytes(
+        MAX_ESTABLISHMENT_IMAGE_SIZE,
+      )}.`,
     };
   }
 
@@ -56,11 +62,11 @@ export function validateEstablishmentImage(
 export function getEstablishmentImageExtension(
   image: File,
 ): string {
-  return (
-    ESTABLISHMENT_IMAGE_EXTENSIONS[
-      image.type
-    ] ?? "jpg"
-  );
+  if (!isAllowedEstablishmentImageType(image.type)) {
+    return "jpg";
+  }
+
+  return ESTABLISHMENT_IMAGE_EXTENSIONS[image.type];
 }
 
 export function createEstablishmentImagePath(
@@ -71,9 +77,11 @@ export function createEstablishmentImagePath(
   const extension =
     getEstablishmentImageExtension(image);
 
+  const fileName = `${crypto.randomUUID()}.${extension}`;
+
   return [
     userId,
     establishmentId,
-    `${crypto.randomUUID()}.${extension}`,
+    fileName,
   ].join("/");
 }

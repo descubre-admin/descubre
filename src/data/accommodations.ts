@@ -17,6 +17,8 @@ export const accommodations: Accommodation[] = [
     allowsPets: true,
     isAvailable: true,
     whatsapp: "5492983123456",
+    minimumNights: 3,
+    amenityIds: [],
   },
   {
     id: "acc_002",
@@ -34,6 +36,8 @@ export const accommodations: Accommodation[] = [
     allowsPets: false,
     isAvailable: true,
     whatsapp: "5492983123456",
+    minimumNights: 2,
+    amenityIds: [],
   },
   {
     id: "acc_003",
@@ -51,5 +55,7 @@ export const accommodations: Accommodation[] = [
     allowsPets: false,
     isAvailable: false,
     whatsapp: "5492983123456",
+    minimumNights: 1,
+    amenityIds: [],
   },
 ];

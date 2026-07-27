@@ -5,13 +5,13 @@ import {
 } from "next/cache";
 import { redirect } from "next/navigation";
 import {
-  createEstablishmentImagePath,
-  validateEstablishmentImage,
-} from "@/utils/establishmentImages";
-import {
   ESTABLISHMENT_IMAGE_BUCKET,
 } from "@/constants/establishmentImages";
 import { createClient } from "@/lib/supabase/server";
+import {
+  EstablishmentImageServiceError,
+  uploadEstablishmentImageService,
+} from "@/services/establishmentImageService";
 
 function getString(
   formData: FormData,
@@ -60,23 +60,26 @@ function getPhotosUrl(
 export async function uploadEstablishmentImage(
   formData: FormData,
 ) {
-  const establishmentId =
-    getString(
-      formData,
-      "establishmentId",
-    );
+  const establishmentId = getString(
+    formData,
+    "establishmentId",
+  );
 
-  const altText =
-    getString(formData, "altText");
+  const altText = getString(
+    formData,
+    "altText",
+  );
 
-  const image =
-    formData.get("image");
+  const image = formData.get("image");
 
   if (!establishmentId) {
     redirect("/dashboard");
   }
 
-  if (!(image instanceof File)) {
+  if (
+  !(image instanceof File) ||
+  image.size === 0
+  ) {
     redirect(
       getPhotosUrl(establishmentId, {
         error:
@@ -85,19 +88,7 @@ export async function uploadEstablishmentImage(
     );
   }
 
-  const validation =
-    validateEstablishmentImage(image);
-
-  if (!validation.valid) {
-    redirect(
-      getPhotosUrl(establishmentId, {
-        error: validation.message,
-      }),
-    );
-  }
-
-  const supabase =
-    await createClient();
+  const supabase = await createClient();
 
   const {
     data: { user },
@@ -107,114 +98,34 @@ export async function uploadEstablishmentImage(
     redirect("/login");
   }
 
-  const storagePath =
-    createEstablishmentImagePath(
-      user.id,
+  try {
+    await uploadEstablishmentImageService({
       establishmentId,
+      userId: user.id,
       image,
-    );
-  const {
-    data: currentImages,
-    error: imagesError,
-  } = await supabase
-    .from("establishment_images")
-    .select("id, is_cover")
-    .eq(
-      "establishment_id",
-      establishmentId,
-    );
-
-  if (imagesError) {
-    console.error(
-      "Could not verify current images:",
-      imagesError,
-    );
-
-    redirect(
-      getPhotosUrl(establishmentId, {
-        error:
-          "No pudimos verificar las imágenes existentes.",
-      }),
-    );
-  }
-
-  const hasCover =
-    (currentImages ?? []).some(
-      (currentImage) =>
-        currentImage.is_cover,
-    );
-
-  const displayOrder =
-    currentImages?.length ?? 0;
-
-  const {
-    error: uploadError,
-  } = await supabase.storage
-    .from(ESTABLISHMENT_IMAGE_BUCKET)
-    .upload(storagePath, image, {
-      contentType: image.type,
-      cacheControl: "3600",
-      upsert: false,
+      altText,
     });
+  } catch (error) {
+    if (
+      error instanceof
+      EstablishmentImageServiceError
+    ) {
+      redirect(
+        getPhotosUrl(establishmentId, {
+          error: error.message,
+        }),
+      );
+    }
 
-  if (uploadError) {
     console.error(
-      "Could not upload image:",
-      uploadError,
+      "Unexpected establishment image upload error:",
+      error,
     );
 
     redirect(
       getPhotosUrl(establishmentId, {
         error:
-          "No pudimos subir la imagen.",
-      }),
-    );
-  }
-
-  const {
-    error: insertError,
-  } = await supabase
-    .from("establishment_images")
-    .insert({
-      establishment_id:
-        establishmentId,
-
-      storage_path:
-        storagePath,
-
-      alt_text:
-        altText || null,
-
-      display_order:
-        displayOrder,
-
-      /*
-       * La primera imagen se convierte
-       * automáticamente en portada.
-       */
-      is_cover:
-        !hasCover,
-    });
-
-  if (insertError) {
-    /*
-     * Si falla la base de datos,
-     * eliminamos el archivo para no dejar
-     * una imagen huérfana en Storage.
-     */
-    await supabase.storage
-      .from(ESTABLISHMENT_IMAGE_BUCKET)
-      .remove([storagePath]);
-
-    console.error(
-      "Could not register image:",
-      insertError,
-    );
-
-    redirect(
-      getPhotosUrl(establishmentId, {
-        error:
-          "La imagen se subió, pero no pudimos registrarla.",
+          "Ocurrió un error inesperado al subir la imagen.",
       }),
     );
   }

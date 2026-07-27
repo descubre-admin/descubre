@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Images,
   ImageIcon,
   X,
 } from "lucide-react";
@@ -168,7 +169,7 @@ export function PublicEstablishmentGallery({
       ) : (
         <section
           aria-label={`Galería de imágenes de ${establishmentName}`}
-          className="grid h-[320px] gap-2 overflow-hidden rounded-3xl sm:h-[430px] lg:h-[520px] lg:grid-cols-2"
+          className="relative grid h-[300px] gap-2 overflow-hidden rounded-3xl bg-slate-100 shadow-sm sm:h-[430px] lg:h-[520px] lg:grid-cols-2"
         >
           <button
             type="button"
@@ -236,6 +237,16 @@ export function PublicEstablishmentGallery({
               </div>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={() => openGallery(coverImage.id)}
+            className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-sm font-bold text-slate-800 shadow-lg backdrop-blur transition hover:bg-white hover:shadow-xl"
+            aria-label={`Ver todas las fotos de ${establishmentName}`}
+          >
+            <Images className="size-4" />
+            Ver {orderedImages.length} {orderedImages.length === 1 ? "foto" : "fotos"}
+          </button>
         </section>
       )}
 

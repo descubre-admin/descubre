@@ -5,9 +5,11 @@ import {
   PawPrint,
   Users,
   Waves,
+  Home,
 } from "lucide-react";
 
 import { AmenitySelector } from "@/components/accommodation/AmenitySelector";
+import { FormSection } from "@/components/dashboard/FormSection";
 import type { Amenity } from "@/types/amenity";
 
 type AccommodationFieldsProps = {
@@ -31,16 +33,7 @@ export function AccommodationFields({
   values,
 }: AccommodationFieldsProps) {
   return (
-    <fieldset className="space-y-6 border-t pt-8">
-      <div>
-        <legend className="text-xl font-semibold text-slate-950">
-          Datos del alojamiento
-        </legend>
-
-        <p className="mt-2 text-sm text-slate-600">
-          Esta información aparecerá en la publicación del alojamiento.
-        </p>
-      </div>
+    <FormSection title="Datos del alojamiento" description="Capacidad, precio, comodidades y disponibilidad de la propiedad." icon={Home}>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
@@ -65,7 +58,7 @@ export function AccommodationFields({
               inputMode="decimal"
               placeholder="85000"
               defaultValue={values?.pricePerNight ?? ""}
-              className="w-full rounded-lg border py-2.5 pl-8 pr-3 outline-none focus:ring-2 focus:ring-sky-600"
+              className="w-full rounded-xl border border-slate-200 py-2.5 pl-8 pr-3 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
             />
           </div>
 
@@ -91,7 +84,7 @@ export function AccommodationFields({
               step="1"
               required
               defaultValue={values?.minimumNights ?? 1}
-              className="w-full rounded-lg border py-2.5 pl-3 pr-20 outline-none focus:ring-2 focus:ring-sky-600"
+              className="w-full rounded-xl border border-slate-200 py-2.5 pl-3 pr-20 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
             />
 
             <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">
@@ -120,7 +113,7 @@ export function AccommodationFields({
             required
             placeholder="6"
             defaultValue={values?.capacity ?? ""}
-            className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
+            className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
           />
         </div>
 
@@ -142,7 +135,7 @@ export function AccommodationFields({
             required
             placeholder="2"
             defaultValue={values?.bedrooms ?? ""}
-            className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
+            className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
           />
         </div>
 
@@ -164,7 +157,7 @@ export function AccommodationFields({
             required
             placeholder="1"
             defaultValue={values?.bathrooms ?? ""}
-            className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
+            className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
           />
         </div>
       </div>
@@ -187,7 +180,7 @@ export function AccommodationFields({
             step="1"
             placeholder="300"
             defaultValue={values?.distanceToBeachMeters ?? ""}
-            className="w-full rounded-lg border py-2.5 pl-3 pr-20 outline-none focus:ring-2 focus:ring-sky-600"
+            className="w-full rounded-xl border border-slate-200 py-2.5 pl-3 pr-20 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
           />
 
           <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">
@@ -273,6 +266,6 @@ export function AccommodationFields({
           </span>
         </label>
       </div>
-    </fieldset>
+    </FormSection>
   );
 }

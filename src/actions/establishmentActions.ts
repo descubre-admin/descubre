@@ -1,7 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+
 import { createEstablishmentDraft as createEstablishmentDraftService } from "@/services/establishmentService";
+import { createClient } from "@/lib/supabase/server";
 import { generateSlug } from "@/utils/generateSlug";
 import {
   getFormCheckbox,
@@ -10,39 +12,75 @@ import {
   getOptionalFormNumber,
 } from "@/utils/formData";
 
+const ACCOMMODATION_CATEGORY_SLUG =
+  "accommodations";
+
+const MIN_NAME_LENGTH = 3;
+const MAX_NAME_LENGTH = 120;
+const MAX_SHORT_DESCRIPTION_LENGTH = 160;
+const MAX_DESCRIPTION_LENGTH = 5_000;
+const MAX_ADDRESS_LENGTH = 250;
+const MIN_WHATSAPP_DIGITS = 8;
+const MAX_WHATSAPP_DIGITS = 15;
+
+type CategoryRow = {
+  id: string;
+  slug: string;
+};
+
+type IdRow = {
+  id: string;
+};
+
 export async function createEstablishmentDraft(
   formData: FormData,
 ) {
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
   const name = getFormString(formData, "name");
+
   const cityId = getFormString(
     formData,
     "cityId",
   );
+
   const categoryId = getFormString(
     formData,
     "categoryId",
-  );
-  const categorySlug = getFormString(
-    formData,
-    "categorySlug",
   );
 
   const shortDescription = getFormString(
     formData,
     "shortDescription",
   );
+
   const description = getFormString(
     formData,
     "description",
   );
+
   const address = getFormString(
     formData,
     "address",
   );
-  const whatsapp = getFormString(
+
+  const rawWhatsapp = getFormString(
     formData,
     "whatsapp",
   );
+
+  const formUrl =
+    `/dashboard/establishments/new?category=${encodeURIComponent(
+      categoryId,
+    )}`;
 
   if (!name || !cityId || !categoryId) {
     redirect(
@@ -50,130 +88,244 @@ export async function createEstablishmentDraft(
     );
   }
 
-  if (name.length < 3) {
+  if (
+    name.length < MIN_NAME_LENGTH ||
+    name.length > MAX_NAME_LENGTH
+  ) {
     redirect(
-      `/dashboard/establishments/new?category=${categoryId}&error=El nombre debe tener al menos 3 caracteres.`,
+      `${formUrl}&error=El nombre debe tener entre ${MIN_NAME_LENGTH} y ${MAX_NAME_LENGTH} caracteres.`,
     );
   }
 
-  if (shortDescription.length > 160) {
+  if (
+    shortDescription.length >
+    MAX_SHORT_DESCRIPTION_LENGTH
+  ) {
     redirect(
-      `/dashboard/establishments/new?category=${categoryId}&error=La descripción corta no puede superar los 160 caracteres.`,
+      `${formUrl}&error=La descripción corta no puede superar los ${MAX_SHORT_DESCRIPTION_LENGTH} caracteres.`,
     );
   }
+
+  if (
+    description.length >
+    MAX_DESCRIPTION_LENGTH
+  ) {
+    redirect(
+      `${formUrl}&error=La descripción completa no puede superar los ${MAX_DESCRIPTION_LENGTH} caracteres.`,
+    );
+  }
+
+  if (address.length > MAX_ADDRESS_LENGTH) {
+    redirect(
+      `${formUrl}&error=La dirección no puede superar los ${MAX_ADDRESS_LENGTH} caracteres.`,
+    );
+  }
+
+  const whatsapp =
+    normalizeWhatsapp(rawWhatsapp);
+
+  if (
+    rawWhatsapp &&
+    !isValidWhatsapp(whatsapp)
+  ) {
+    redirect(
+      `${formUrl}&error=Ingresá un número de WhatsApp válido con código de país.`,
+    );
+  }
+
+  const [
+    categoryResult,
+    cityResult,
+  ] = await Promise.all([
+    supabase
+      .from("categories")
+      .select("id, slug")
+      .eq("id", categoryId)
+      .eq("is_active", true)
+      .maybeSingle<CategoryRow>(),
+
+    supabase
+      .from("cities")
+      .select("id")
+      .eq("id", cityId)
+      .eq("is_active", true)
+      .maybeSingle<IdRow>(),
+  ]);
+
+  if (
+    categoryResult.error ||
+    !categoryResult.data
+  ) {
+    console.error(
+      "Could not validate category:",
+      categoryResult.error,
+    );
+
+    redirect(
+      "/dashboard/establishments/new?error=La categoría seleccionada no es válida.",
+    );
+  }
+
+  if (cityResult.error || !cityResult.data) {
+    console.error(
+      "Could not validate city:",
+      cityResult.error,
+    );
+
+    redirect(
+      `${formUrl}&error=La ciudad seleccionada no es válida.`,
+    );
+  }
+
+  const categorySlug =
+    categoryResult.data.slug;
 
   const baseSlug = generateSlug(name);
 
   if (!baseSlug) {
     redirect(
-      `/dashboard/establishments/new?category=${categoryId}&error=No pudimos generar un identificador válido.`,
+      `${formUrl}&error=No pudimos generar un identificador válido.`,
     );
   }
 
-  const accommodationPricePerNight =
+  const pricePerNight =
     getOptionalFormNumber(
       formData,
       "pricePerNight",
     );
 
-  const accommodationCapacity =
+  const capacity =
     getOptionalFormNumber(
       formData,
       "capacity",
     );
 
-  const accommodationBedrooms =
+  const bedrooms =
     getOptionalFormNumber(
       formData,
       "bedrooms",
     );
 
-  const accommodationBathrooms =
+  const bathrooms =
     getOptionalFormNumber(
       formData,
       "bathrooms",
     );
 
-  const accommodationMinimumNights =
+  const minimumNights =
     getOptionalFormNumber(
       formData,
       "minimumNights",
     );
 
-  const accommodationAmenityIds =
-    getFormStringArray(
-      formData,
-      "amenityIds",
-    );
-
-  const accommodationDistanceToBeachMeters =
+  const distanceToBeachMeters =
     getOptionalFormNumber(
       formData,
       "distanceToBeachMeters",
     );
 
-  const accommodationHasGarage =
-  getFormCheckbox(formData, "hasGarage");
+  const submittedAmenityIds =
+    getFormStringArray(
+      formData,
+      "amenityIds",
+    );
 
-  const accommodationAllowsPets =
-    getFormCheckbox(formData, "allowsPets");
+  const hasGarage =
+    getFormCheckbox(
+      formData,
+      "hasGarage",
+    );
 
-  const accommodationIsAvailable =
-    getFormCheckbox(formData, "isAvailable");
+  const allowsPets =
+    getFormCheckbox(
+      formData,
+      "allowsPets",
+    );
 
-  if (categorySlug === "accommodations") {
+  const isAvailable =
+    getFormCheckbox(
+      formData,
+      "isAvailable",
+    );
+
+  let amenityIds: string[] = [];
+
+  if (
+    categorySlug ===
+    ACCOMMODATION_CATEGORY_SLUG
+  ) {
     if (
-      accommodationCapacity === null ||
-      accommodationCapacity <= 0
+      capacity === null ||
+      !Number.isInteger(capacity) ||
+      capacity < 1
     ) {
       redirect(
-        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá una capacidad válida.`,
+        `${formUrl}&error=Ingresá una capacidad válida en números enteros.`,
       );
     }
 
     if (
-      accommodationBedrooms === null ||
-      accommodationBedrooms < 0
+      bedrooms === null ||
+      !Number.isInteger(bedrooms) ||
+      bedrooms < 0
     ) {
       redirect(
-        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá una cantidad válida de dormitorios.`,
+        `${formUrl}&error=Ingresá una cantidad válida de dormitorios.`,
       );
     }
 
     if (
-      accommodationBathrooms === null ||
-      accommodationBathrooms < 0
+      bathrooms === null ||
+      !Number.isInteger(bathrooms) ||
+      bathrooms < 0
     ) {
       redirect(
-        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá una cantidad válida de baños.`,
+        `${formUrl}&error=Ingresá una cantidad válida de baños.`,
       );
     }
 
     if (
-      accommodationMinimumNights === null ||
-      !Number.isInteger(
-        accommodationMinimumNights,
+      minimumNights === null ||
+      !Number.isInteger(minimumNights) ||
+      minimumNights < 1
+    ) {
+      redirect(
+        `${formUrl}&error=Ingresá una estadía mínima válida.`,
+      );
+    }
+
+    if (
+      pricePerNight !== null &&
+      pricePerNight < 0
+    ) {
+      redirect(
+        `${formUrl}&error=Ingresá un precio válido.`,
+      );
+    }
+
+    if (
+      distanceToBeachMeters !== null &&
+      (!Number.isInteger(
+        distanceToBeachMeters,
       ) ||
-      accommodationMinimumNights < 1
+        distanceToBeachMeters < 0)
     ) {
       redirect(
-        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá una estadía mínima válida.`,
+        `${formUrl}&error=Ingresá una distancia válida en metros enteros.`,
       );
     }
 
-    if (
-      accommodationPricePerNight !== null &&
-      accommodationPricePerNight < 0
-    ) {
-      redirect(
-        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá un precio válido.`,
+    amenityIds =
+      await getValidAmenityIds(
+        supabase,
+        submittedAmenityIds,
       );
-    }
   }
 
   const slug = `${baseSlug}-${crypto
     .randomUUID()
     .slice(0, 8)}`;
+
   let establishmentId: string;
 
   try {
@@ -188,26 +340,16 @@ export async function createEstablishmentDraft(
         address,
         whatsapp,
         accommodation: {
-          pricePerNight:
-            accommodationPricePerNight,
-          capacity:
-            accommodationCapacity,
-          bedrooms:
-            accommodationBedrooms,
-          bathrooms:
-            accommodationBathrooms,
-          minimumNights:
-            accommodationMinimumNights,
-          distanceToBeachMeters:
-            accommodationDistanceToBeachMeters,
-          hasGarage:
-            accommodationHasGarage,
-          allowsPets:
-            accommodationAllowsPets,
-          isAvailable:
-            accommodationIsAvailable,
-          amenityIds:
-            accommodationAmenityIds,
+          pricePerNight,
+          capacity,
+          bedrooms,
+          bathrooms,
+          minimumNights,
+          distanceToBeachMeters,
+          hasGarage,
+          allowsPets,
+          isAvailable,
+          amenityIds,
         },
       });
   } catch (error) {
@@ -217,12 +359,58 @@ export async function createEstablishmentDraft(
     );
 
     redirect(
-      `/dashboard/establishments/new?category=${categoryId}&error=No pudimos crear el establecimiento.`,
+      `${formUrl}&error=No pudimos crear el establecimiento.`,
     );
   }
 
-
   redirect(
     `/dashboard/establishments/${establishmentId}?message=El establecimiento fue creado como borrador.`,
+  );
+}
+
+function normalizeWhatsapp(
+  value: string,
+): string {
+  return value.replace(/\D/g, "");
+}
+
+function isValidWhatsapp(
+  value: string,
+): boolean {
+  return (
+    value.length >= MIN_WHATSAPP_DIGITS &&
+    value.length <= MAX_WHATSAPP_DIGITS
+  );
+}
+
+async function getValidAmenityIds(
+  supabase: Awaited<
+    ReturnType<typeof createClient>
+  >,
+  amenityIds: string[],
+): Promise<string[]> {
+  const uniqueAmenityIds = [
+    ...new Set(amenityIds.filter(Boolean)),
+  ];
+
+  if (uniqueAmenityIds.length === 0) {
+    return [];
+  }
+
+  const { data, error } = await supabase
+    .from("amenities")
+    .select("id")
+    .in("id", uniqueAmenityIds)
+    .eq("is_active", true)
+    .returns<IdRow[]>();
+
+  if (error) {
+    throw new Error(
+      `Could not validate amenities: ${error.message}`,
+    );
+  }
+
+  return (data ?? []).map(
+    (amenity) => amenity.id,
   );
 }

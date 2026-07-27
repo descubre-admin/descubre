@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+
+import { createClient } from "@/lib/supabase/server";
 import { updateEstablishmentDraft as updateEstablishmentDraftService } from "@/services/establishmentService";
 import {
   getFormCheckbox,
@@ -9,6 +11,28 @@ import {
   getOptionalFormNumber,
 } from "@/utils/formData";
 
+const ACCOMMODATION_CATEGORY_SLUG =
+  "accommodations";
+
+const MIN_NAME_LENGTH = 3;
+const MAX_NAME_LENGTH = 120;
+const MAX_SHORT_DESCRIPTION_LENGTH = 160;
+const MAX_DESCRIPTION_LENGTH = 5_000;
+const MAX_ADDRESS_LENGTH = 250;
+const MIN_WHATSAPP_DIGITS = 8;
+const MAX_WHATSAPP_DIGITS = 15;
+
+type EstablishmentAccessRow = {
+  id: string;
+  categories: {
+    slug: string;
+  };
+};
+
+type IdRow = {
+  id: string;
+};
+
 export async function updateEstablishmentDraft(
   formData: FormData,
 ) {
@@ -16,6 +40,80 @@ export async function updateEstablishmentDraft(
     formData,
     "establishmentId",
   );
+
+  if (!establishmentId) {
+    redirect("/dashboard");
+  }
+
+  const editUrl =
+    `/dashboard/establishments/${establishmentId}/edit`;
+
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const {
+    data: membership,
+    error: membershipError,
+  } = await supabase
+    .from("establishment_members")
+    .select("establishment_id")
+    .eq(
+      "establishment_id",
+      establishmentId,
+    )
+    .eq("user_id", user.id)
+    .maybeSingle<{
+      establishment_id: string;
+    }>();
+
+  if (membershipError || !membership) {
+    console.error(
+      "Could not validate establishment access:",
+      membershipError,
+    );
+
+    redirect(
+      "/dashboard?error=No tenés permiso para editar ese establecimiento.",
+    );
+  }
+
+  const {
+    data: establishment,
+    error: establishmentError,
+  } = await supabase
+    .from("establishments")
+    .select(`
+      id,
+      categories!inner (
+        slug
+      )
+    `)
+    .eq("id", establishmentId)
+    .maybeSingle<EstablishmentAccessRow>();
+
+  if (
+    establishmentError ||
+    !establishment
+  ) {
+    console.error(
+      "Could not load establishment category:",
+      establishmentError,
+    );
+
+    redirect(
+      "/dashboard?error=No pudimos encontrar el establecimiento.",
+    );
+  }
+
+  const categorySlug =
+    establishment.categories.slug;
 
   const name = getFormString(formData, "name");
 
@@ -34,64 +132,85 @@ export async function updateEstablishmentDraft(
     "address",
   );
 
-  const whatsapp = getFormString(
+  const rawWhatsapp = getFormString(
     formData,
     "whatsapp",
   );
 
-  const categorySlug = getFormString(
-    formData,
-    "categorySlug",
-  );
-
-  if (!establishmentId) {
-    redirect("/dashboard");
-  }
-
-  const editUrl =
-    `/dashboard/establishments/${establishmentId}/edit`;
-
-  if (name.length < 3) {
+  if (
+    name.length < MIN_NAME_LENGTH ||
+    name.length > MAX_NAME_LENGTH
+  ) {
     redirect(
-      `${editUrl}?error=El nombre debe tener al menos 3 caracteres.`,
+      `${editUrl}?error=El nombre debe tener entre ${MIN_NAME_LENGTH} y ${MAX_NAME_LENGTH} caracteres.`,
     );
   }
 
-  if (shortDescription.length > 160) {
+  if (
+    shortDescription.length >
+    MAX_SHORT_DESCRIPTION_LENGTH
+  ) {
     redirect(
-      `${editUrl}?error=La descripción corta no puede superar los 160 caracteres.`,
+      `${editUrl}?error=La descripción corta no puede superar los ${MAX_SHORT_DESCRIPTION_LENGTH} caracteres.`,
     );
   }
 
-  const pricePerNight = getOptionalFormNumber(
-    formData,
-    "pricePerNight",
-  );
+  if (
+    description.length >
+    MAX_DESCRIPTION_LENGTH
+  ) {
+    redirect(
+      `${editUrl}?error=La descripción completa no puede superar los ${MAX_DESCRIPTION_LENGTH} caracteres.`,
+    );
+  }
 
-  const capacity = getOptionalFormNumber(
-    formData,
-    "capacity",
-  );
+  if (address.length > MAX_ADDRESS_LENGTH) {
+    redirect(
+      `${editUrl}?error=La dirección no puede superar los ${MAX_ADDRESS_LENGTH} caracteres.`,
+    );
+  }
 
-  const bedrooms = getOptionalFormNumber(
-    formData,
-    "bedrooms",
-  );
+  const whatsapp =
+    normalizeWhatsapp(rawWhatsapp);
 
-  const bathrooms = getOptionalFormNumber(
-    formData,
-    "bathrooms",
-  );
+  if (
+    rawWhatsapp &&
+    !isValidWhatsapp(whatsapp)
+  ) {
+    redirect(
+      `${editUrl}?error=Ingresá un número de WhatsApp válido con código de país.`,
+    );
+  }
 
-  const minimumNights = getOptionalFormNumber(
-    formData,
-    "minimumNights",
-  );
+  const pricePerNight =
+    getOptionalFormNumber(
+      formData,
+      "pricePerNight",
+    );
 
-  const amenityIds = getFormStringArray(
-    formData,
-    "amenityIds",
-  );
+  const capacity =
+    getOptionalFormNumber(
+      formData,
+      "capacity",
+    );
+
+  const bedrooms =
+    getOptionalFormNumber(
+      formData,
+      "bedrooms",
+    );
+
+  const bathrooms =
+    getOptionalFormNumber(
+      formData,
+      "bathrooms",
+    );
+
+  const minimumNights =
+    getOptionalFormNumber(
+      formData,
+      "minimumNights",
+    );
 
   const distanceToBeachMeters =
     getOptionalFormNumber(
@@ -99,29 +218,61 @@ export async function updateEstablishmentDraft(
       "distanceToBeachMeters",
     );
 
+  const submittedAmenityIds =
+    getFormStringArray(
+      formData,
+      "amenityIds",
+    );
+
   const hasGarage =
-    getFormCheckbox(formData, "hasGarage");
+    getFormCheckbox(
+      formData,
+      "hasGarage",
+    );
 
   const allowsPets =
-    getFormCheckbox(formData, "allowsPets");
+    getFormCheckbox(
+      formData,
+      "allowsPets",
+    );
 
   const isAvailable =
-    getFormCheckbox(formData, "isAvailable");
+    getFormCheckbox(
+      formData,
+      "isAvailable",
+    );
 
-  if (categorySlug === "accommodations") {
-    if (capacity === null || capacity <= 0) {
+  let amenityIds: string[] = [];
+
+  if (
+    categorySlug ===
+    ACCOMMODATION_CATEGORY_SLUG
+  ) {
+    if (
+      capacity === null ||
+      !Number.isInteger(capacity) ||
+      capacity < 1
+    ) {
       redirect(
-        `${editUrl}?error=Ingresá una capacidad válida.`,
+        `${editUrl}?error=Ingresá una capacidad válida en números enteros.`,
       );
     }
 
-    if (bedrooms === null || bedrooms < 0) {
+    if (
+      bedrooms === null ||
+      !Number.isInteger(bedrooms) ||
+      bedrooms < 0
+    ) {
       redirect(
         `${editUrl}?error=Ingresá una cantidad válida de dormitorios.`,
       );
     }
 
-    if (bathrooms === null || bathrooms < 0) {
+    if (
+      bathrooms === null ||
+      !Number.isInteger(bathrooms) ||
+      bathrooms < 0
+    ) {
       redirect(
         `${editUrl}?error=Ingresá una cantidad válida de baños.`,
       );
@@ -148,13 +299,23 @@ export async function updateEstablishmentDraft(
 
     if (
       distanceToBeachMeters !== null &&
-      distanceToBeachMeters < 0
+      (!Number.isInteger(
+        distanceToBeachMeters,
+      ) ||
+        distanceToBeachMeters < 0)
     ) {
       redirect(
-        `${editUrl}?error=Ingresá una distancia válida.`,
+        `${editUrl}?error=Ingresá una distancia válida en metros enteros.`,
       );
     }
+
+    amenityIds =
+      await getValidAmenityIds(
+        supabase,
+        submittedAmenityIds,
+      );
   }
+
   try {
     await updateEstablishmentDraftService({
       establishmentId,
@@ -187,8 +348,54 @@ export async function updateEstablishmentDraft(
     );
   }
 
-
   redirect(
     `/dashboard/establishments/${establishmentId}?message=Los cambios se guardaron correctamente.`,
+  );
+}
+
+function normalizeWhatsapp(
+  value: string,
+): string {
+  return value.replace(/\D/g, "");
+}
+
+function isValidWhatsapp(
+  value: string,
+): boolean {
+  return (
+    value.length >= MIN_WHATSAPP_DIGITS &&
+    value.length <= MAX_WHATSAPP_DIGITS
+  );
+}
+
+async function getValidAmenityIds(
+  supabase: Awaited<
+    ReturnType<typeof createClient>
+  >,
+  amenityIds: string[],
+): Promise<string[]> {
+  const uniqueAmenityIds = [
+    ...new Set(amenityIds.filter(Boolean)),
+  ];
+
+  if (uniqueAmenityIds.length === 0) {
+    return [];
+  }
+
+  const { data, error } = await supabase
+    .from("amenities")
+    .select("id")
+    .in("id", uniqueAmenityIds)
+    .eq("is_active", true)
+    .returns<IdRow[]>();
+
+  if (error) {
+    throw new Error(
+      `Could not validate amenities: ${error.message}`,
+    );
+  }
+
+  return (data ?? []).map(
+    (amenity) => amenity.id,
   );
 }

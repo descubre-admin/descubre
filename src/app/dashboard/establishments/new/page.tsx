@@ -6,15 +6,16 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { redirect } from "next/navigation";
-import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
+
 import { createEstablishmentDraft } from "@/actions/establishmentActions";
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
 import { CategoryChoiceCard } from "@/components/dashboard/CategoryChoiceCard";
 import { FormSection } from "@/components/dashboard/FormSection";
+import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
+import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveAmenitiesService } from "@/services/amenityService";
 import { getEstablishmentFormOptions } from "@/services/catalogService";
-import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard";
 
 type NewEstablishmentPageProps = {
   searchParams: Promise<{
@@ -29,19 +30,30 @@ const inputClassName =
 export default async function NewEstablishmentPage({
   searchParams,
 }: NewEstablishmentPageProps) {
-  const { category: selectedCategoryId, error } = await searchParams;
+  const {
+    category: selectedCategoryId,
+    error,
+  } = await searchParams;
+
   const supabase = await createClient();
 
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) redirect("/login");
+  if (!user) {
+    redirect("/login");
+  }
 
-  const { cities, categories } = await getEstablishmentFormOptions();
-  const amenities = await getActiveAmenitiesService(supabase);
+  const { cities, categories } =
+    await getEstablishmentFormOptions();
+
+  const amenities =
+    await getActiveAmenitiesService(supabase);
+
   const selectedCategory = categories.find(
-    (category) => category.id === selectedCategoryId,
+    (category) =>
+      category.id === selectedCategoryId,
   );
 
   if (!selectedCategory) {
@@ -51,7 +63,10 @@ export default async function NewEstablishmentPage({
           href="/dashboard"
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-950"
         >
-          <ArrowLeft className="size-4" />
+          <ArrowLeft
+            className="size-4"
+            aria-hidden="true"
+          />
           Volver al panel
         </Link>
 
@@ -59,17 +74,23 @@ export default async function NewEstablishmentPage({
           <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
             Paso 1 de 2
           </p>
+
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
             ¿Qué querés publicar?
           </h1>
+
           <p className="mt-3 text-base leading-7 text-slate-600">
-            Elegí la categoría que mejor representa tu establecimiento.
+            Elegí la categoría que mejor representa
+            tu establecimiento.
           </p>
         </div>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
           {categories.map((category) => (
-            <CategoryChoiceCard key={category.id} category={category} />
+            <CategoryChoiceCard
+              key={category.id}
+              category={category}
+            />
           ))}
         </div>
       </section>
@@ -77,185 +98,285 @@ export default async function NewEstablishmentPage({
   }
 
   return (
-  <UnsavedChangesGuard formId="new-establishment-form">
-    <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-      <div className="sticky top-0 z-20 -mx-4 border-b border-slate-200/80 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
-          <Link
-            href="/dashboard/establishments/new"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-950"
+    <UnsavedChangesGuard formId="new-establishment-form">
+      <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div className="sticky top-0 z-20 -mx-4 border-b border-slate-200/80 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
+            <Link
+              href="/dashboard/establishments/new"
+              className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-950"
+            >
+              <ArrowLeft
+                className="size-4"
+                aria-hidden="true"
+              />
+
+              <span className="hidden sm:inline">
+                Cambiar categoría
+              </span>
+
+              <span className="sm:hidden">
+                Volver
+              </span>
+            </Link>
+
+            <div className="text-right">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-700">
+                Paso 2 de 2
+              </p>
+
+              <p className="text-sm font-medium text-slate-950">
+                Nuevo establecimiento
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+            Completá los datos básicos
+          </h1>
+
+          <p className="mt-3 text-base leading-7 text-slate-600">
+            Estás creando una publicación en{" "}
+            <strong>
+              {selectedCategory.name}
+            </strong>
+            . Podrás administrar las fotos después
+            de guardar el borrador.
+          </p>
+        </div>
+
+        {error && (
+          <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        <form
+          id="new-establishment-form"
+          action={createEstablishmentDraft}
+          className="mt-8 space-y-6"
+        >
+          <input
+            type="hidden"
+            name="categoryId"
+            value={selectedCategory.id}
+          />
+
+          <FormSection
+            title="Información general"
+            description="Los datos principales con los que se presentará tu establecimiento."
+            icon={Building2}
           >
-            <ArrowLeft className="size-4" />
-            <span className="hidden sm:inline">Cambiar categoría</span>
-            <span className="sm:hidden">Volver</span>
-          </Link>
-
-          <div className="text-right">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-700">
-              Paso 2 de 2
-            </p>
-            <p className="text-sm font-medium text-slate-950">Nuevo establecimiento</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-8 max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-          Completá los datos básicos
-        </h1>
-        <p className="mt-3 text-base leading-7 text-slate-600">
-          Estás creando una publicación en <strong>{selectedCategory.name}</strong>.
-          Podrás administrar las fotos después de guardar el borrador.
-        </p>
-      </div>
-
-      {error && (
-        <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      <form id="new-establishment-form" action={createEstablishmentDraft} className="mt-8 space-y-6">
-        <input type="hidden" name="categoryId" value={selectedCategory.id} />
-        <input type="hidden" name="categorySlug" value={selectedCategory.slug} />
-
-        <FormSection
-          title="Información general"
-          description="Los datos principales con los que se presentará tu establecimiento."
-          icon={Building2}
-        >
-          <div>
-            <label htmlFor="name" className="text-sm font-semibold text-slate-800">
-              Nombre del establecimiento <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              minLength={3}
-              required
-              placeholder="Ejemplo: Casa del Mar"
-              className={inputClassName}
-            />
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between gap-3">
-              <label htmlFor="shortDescription" className="text-sm font-semibold text-slate-800">
-                Descripción corta
-              </label>
-              <span className="text-xs text-slate-500">Opcional · 160 caracteres</span>
-            </div>
-            <input
-              id="shortDescription"
-              name="shortDescription"
-              type="text"
-              maxLength={160}
-              placeholder="Una frase breve para las tarjetas."
-              className={inputClassName}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="description" className="text-sm font-semibold text-slate-800">
-              Descripción completa <span className="font-normal text-slate-500">(opcional)</span>
-            </label>
-            <textarea
-              id="description"
-              name="description"
-              rows={7}
-              placeholder="Contá qué ofrece el establecimiento y por qué deberían elegirlo."
-              className={`${inputClassName} resize-y leading-6`}
-            />
-          </div>
-        </FormSection>
-
-        <FormSection
-          title="Ubicación"
-          description="Indicá dónde se encuentra para que las personas puedan ubicarlo fácilmente."
-          icon={MapPin}
-        >
-          <div className="grid gap-6 sm:grid-cols-2">
             <div>
-              <label htmlFor="cityId" className="text-sm font-semibold text-slate-800">
-                Ciudad <span className="text-red-500">*</span>
-              </label>
-              <select
-                id="cityId"
-                name="cityId"
-                required
-                defaultValue=""
-                className={inputClassName}
+              <label
+                htmlFor="name"
+                className="text-sm font-semibold text-slate-800"
               >
-                <option value="" disabled>Seleccioná una ciudad</option>
-                {cities.map((city) => (
-                  <option key={city.id} value={city.id}>{city.name}</option>
-                ))}
-              </select>
+                Nombre del establecimiento{" "}
+                <span className="text-red-500">
+                  *
+                </span>
+              </label>
+
+              <input
+                id="name"
+                name="name"
+                type="text"
+                minLength={3}
+                maxLength={120}
+                required
+                placeholder="Ejemplo: Casa del Mar"
+                className={inputClassName}
+              />
+
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                Debe tener entre 3 y 120
+                caracteres.
+              </p>
             </div>
 
             <div>
-              <label htmlFor="address" className="text-sm font-semibold text-slate-800">
-                Dirección <span className="font-normal text-slate-500">(opcional)</span>
-              </label>
+              <div className="flex items-center justify-between gap-3">
+                <label
+                  htmlFor="shortDescription"
+                  className="text-sm font-semibold text-slate-800"
+                >
+                  Descripción corta
+                </label>
+
+                <span className="text-xs text-slate-500">
+                  Opcional · 160 caracteres
+                </span>
+              </div>
+
               <input
-                id="address"
-                name="address"
+                id="shortDescription"
+                name="shortDescription"
                 type="text"
-                placeholder="Ejemplo: Calle 29 N.º 450"
+                maxLength={160}
+                placeholder="Una frase breve para las tarjetas."
                 className={inputClassName}
               />
             </div>
-          </div>
-        </FormSection>
 
-        <FormSection
-          title="Contacto"
-          description="Este número se utilizará para que los visitantes puedan hacer consultas."
-          icon={MessageCircle}
-        >
-          <div>
-            <label htmlFor="whatsapp" className="text-sm font-semibold text-slate-800">
-              WhatsApp <span className="font-normal text-slate-500">(opcional)</span>
-            </label>
-            <input
-              id="whatsapp"
-              name="whatsapp"
-              type="tel"
-              inputMode="tel"
-              placeholder="Ejemplo: 5492983123456"
-              className={inputClassName}
+            <div>
+              <label
+                htmlFor="description"
+                className="text-sm font-semibold text-slate-800"
+              >
+                Descripción completa{" "}
+                <span className="font-normal text-slate-500">
+                  (opcional)
+                </span>
+              </label>
+
+              <textarea
+                id="description"
+                name="description"
+                rows={7}
+                maxLength={5000}
+                placeholder="Contá qué ofrece el establecimiento y por qué deberían elegirlo."
+                className={`${inputClassName} resize-y leading-6`}
+              />
+
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                Máximo 5.000 caracteres.
+              </p>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title="Ubicación"
+            description="Indicá dónde se encuentra para que las personas puedan ubicarlo fácilmente."
+            icon={MapPin}
+          >
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="cityId"
+                  className="text-sm font-semibold text-slate-800"
+                >
+                  Ciudad{" "}
+                  <span className="text-red-500">
+                    *
+                  </span>
+                </label>
+
+                <select
+                  id="cityId"
+                  name="cityId"
+                  required
+                  defaultValue=""
+                  className={inputClassName}
+                >
+                  <option value="" disabled>
+                    Seleccioná una ciudad
+                  </option>
+
+                  {cities.map((city) => (
+                    <option
+                      key={city.id}
+                      value={city.id}
+                    >
+                      {city.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="address"
+                  className="text-sm font-semibold text-slate-800"
+                >
+                  Dirección{" "}
+                  <span className="font-normal text-slate-500">
+                    (opcional)
+                  </span>
+                </label>
+
+                <input
+                  id="address"
+                  name="address"
+                  type="text"
+                  maxLength={250}
+                  placeholder="Ejemplo: Calle 29 N.º 450"
+                  className={inputClassName}
+                />
+
+                <p className="mt-2 text-xs leading-5 text-slate-500">
+                  Máximo 250 caracteres.
+                </p>
+              </div>
+            </div>
+          </FormSection>
+
+          <FormSection
+            title="Contacto"
+            description="Este número se utilizará para que los visitantes puedan hacer consultas."
+            icon={MessageCircle}
+          >
+            <div>
+              <label
+                htmlFor="whatsapp"
+                className="text-sm font-semibold text-slate-800"
+              >
+                WhatsApp{" "}
+                <span className="font-normal text-slate-500">
+                  (opcional)
+                </span>
+              </label>
+
+              <input
+                id="whatsapp"
+                name="whatsapp"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                maxLength={25}
+                placeholder="Ejemplo: +54 9 341 123-4567"
+                className={inputClassName}
+              />
+
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                Podés escribirlo con espacios o
+                símbolos. Se guardará únicamente el
+                número con código de país.
+              </p>
+            </div>
+          </FormSection>
+
+          {selectedCategory.slug ===
+            "accommodations" && (
+            <AccommodationFields
+              amenities={amenities}
             />
-            <p className="mt-2 text-xs leading-5 text-slate-500">
-              Ingresalo con código de país, sin espacios ni símbolos.
+          )}
+
+          <div className="flex flex-col-reverse gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <p className="text-sm text-slate-500">
+              Los campos marcados con * son
+              obligatorios.
             </p>
-          </div>
-        </FormSection>
 
-        {selectedCategory.slug === "accommodations" && (
-          <AccommodationFields amenities={amenities} />
-        )}
+            <div className="flex flex-col-reverse gap-3 sm:flex-row">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Cancelar
+              </Link>
 
-        <div className="flex flex-col-reverse gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
-          <p className="text-sm text-slate-500">
-            Los campos marcados con * son obligatorios.
-          </p>
-          <div className="flex flex-col-reverse gap-3 sm:flex-row">
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Cancelar
-            </Link>
-            <FormSubmitButton
-              idleText="Guardar borrador"
-              pendingText="Guardando borrador..."
-            />
+              <FormSubmitButton
+                idleText="Guardar borrador"
+                pendingText="Guardando borrador..."
+              />
+            </div>
           </div>
-        </div>
-      </form>
-    </section>
-  </UnsavedChangesGuard>
-    
+        </form>
+      </section>
+    </UnsavedChangesGuard>
   );
 }

@@ -4,15 +4,38 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 
-export async function register(formData: FormData) {
-  const firstName = String(formData.get("firstName") ?? "").trim();
-  const lastName = String(formData.get("lastName") ?? "").trim();
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  const password = String(formData.get("password") ?? "");
+function getFormValue(
+  formData: FormData,
+  fieldName: string,
+): string {
+  return String(formData.get(fieldName) ?? "").trim();
+}
 
-  if (!firstName || !lastName || !email || !password) {
+export async function register(
+  formData: FormData,
+): Promise<never> {
+  const firstName = getFormValue(
+    formData,
+    "firstName",
+  );
+  const lastName = getFormValue(
+    formData,
+    "lastName",
+  );
+  const email = getFormValue(
+    formData,
+    "email",
+  ).toLowerCase();
+  const password = String(
+    formData.get("password") ?? "",
+  );
+
+  if (
+    !firstName ||
+    !lastName ||
+    !email ||
+    !password
+  ) {
     redirect(
       "/register?error=Todos los campos son obligatorios.",
     );
@@ -23,30 +46,39 @@ export async function register(formData: FormData) {
       "/register?error=La contraseña debe tener al menos 8 caracteres.",
     );
   }
-  
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL;
 
   if (!siteUrl) {
-    throw new Error("NEXT_PUBLIC_SITE_URL is not configured.");
+    throw new Error(
+      "NEXT_PUBLIC_SITE_URL is not configured.",
+    );
   }
 
   const supabase = await createClient();
 
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${origin}/auth/confirm`,
-      data: {
-        first_name: firstName,
-        last_name: lastName,
+  const { error } =
+    await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${siteUrl}/auth/confirm`,
+        data: {
+          first_name: firstName,
+          last_name: lastName,
+        },
       },
-    },
-  });
+    });
 
   if (error) {
+    console.error(
+      "Could not register user:",
+      error,
+    );
+
     redirect(
-      `/register?error=${encodeURIComponent(error.message)}`,
+      "/register?error=No pudimos crear tu cuenta. Verificá los datos e intentá nuevamente.",
     );
   }
 
@@ -55,11 +87,16 @@ export async function register(formData: FormData) {
   );
 }
 
-export async function login(formData: FormData) {
-  const email = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
-  const password = String(formData.get("password") ?? "");
+export async function login(
+  formData: FormData,
+): Promise<never> {
+  const email = getFormValue(
+    formData,
+    "email",
+  ).toLowerCase();
+  const password = String(
+    formData.get("password") ?? "",
+  );
 
   if (!email || !password) {
     redirect(
@@ -76,6 +113,11 @@ export async function login(formData: FormData) {
     });
 
   if (error) {
+    console.error(
+      "Could not sign in user:",
+      error,
+    );
+
     redirect(
       "/login?error=El correo o la contraseña no son correctos.",
     );
@@ -84,10 +126,18 @@ export async function login(formData: FormData) {
   redirect("/dashboard");
 }
 
-export async function logout() {
+export async function logout(): Promise<never> {
   const supabase = await createClient();
 
-  await supabase.auth.signOut();
+  const { error } =
+    await supabase.auth.signOut();
+
+  if (error) {
+    console.error(
+      "Could not sign out user:",
+      error,
+    );
+  }
 
   redirect("/");
 }

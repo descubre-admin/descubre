@@ -5,6 +5,11 @@ import type {
   ManagedEstablishment,
 } from "@/types/managedEstablishment";
 
+import type {
+  CreateEstablishmentDraftData,
+  UpdateEstablishmentDraftData,
+} from "@/types/establishmentDraft";
+
 type MembershipRow = {
   role: "owner" | "manager";
   establishments: {
@@ -159,4 +164,113 @@ export async function findEstablishmentsByUserId(
       };
     },
   );
+}
+
+export async function insertEstablishmentDraft(
+  input: CreateEstablishmentDraftData,
+): Promise<string> {
+  const supabase = await createClient();
+
+  const { data: establishmentId, error } =
+    await supabase.rpc(
+      "create_establishment_draft",
+      {
+        establishment_name: input.name,
+        establishment_slug: input.slug,
+        establishment_city_id: input.cityId,
+        establishment_category_id:
+          input.categoryId,
+        establishment_short_description:
+          input.shortDescription,
+        establishment_description:
+          input.description,
+        establishment_address: input.address,
+        establishment_whatsapp:
+          input.whatsapp,
+        accommodation_price_per_night:
+          input.accommodation.pricePerNight,
+        accommodation_capacity:
+          input.accommodation.capacity,
+        accommodation_bedrooms:
+          input.accommodation.bedrooms,
+        accommodation_bathrooms:
+          input.accommodation.bathrooms,
+        accommodation_minimum_nights:
+          input.accommodation.minimumNights,
+        accommodation_distance_to_beach_meters:
+          input.accommodation
+            .distanceToBeachMeters,
+        accommodation_has_garage:
+          input.accommodation.hasGarage,
+        accommodation_allows_pets:
+          input.accommodation.allowsPets,
+        accommodation_is_available:
+          input.accommodation.isAvailable,
+        accommodation_amenity_ids:
+          input.accommodation.amenityIds,
+      },
+    );
+
+  if (error) {
+    throw new Error(
+      `Could not create establishment draft: ${error.message}`,
+    );
+  }
+
+  if (!establishmentId) {
+    throw new Error(
+      "Could not create establishment draft: no establishment ID was returned.",
+    );
+  }
+
+  return establishmentId;
+}
+
+export async function saveEstablishmentDraft(
+  input: UpdateEstablishmentDraftData,
+): Promise<void> {
+  const supabase = await createClient();
+
+  const { error } = await supabase.rpc(
+    "update_establishment_draft",
+    {
+      target_establishment_id:
+        input.establishmentId,
+      establishment_name: input.name,
+      establishment_short_description:
+        input.shortDescription,
+      establishment_description:
+        input.description,
+      establishment_address: input.address,
+      establishment_whatsapp:
+        input.whatsapp,
+      accommodation_price_per_night:
+        input.accommodation.pricePerNight,
+      accommodation_capacity:
+        input.accommodation.capacity,
+      accommodation_bedrooms:
+        input.accommodation.bedrooms,
+      accommodation_bathrooms:
+        input.accommodation.bathrooms,
+      accommodation_minimum_nights:
+        input.accommodation.minimumNights,
+      accommodation_distance_to_beach_meters:
+        input.accommodation
+          .distanceToBeachMeters,
+      accommodation_has_garage:
+        input.accommodation.hasGarage,
+      accommodation_allows_pets:
+        input.accommodation.allowsPets,
+      accommodation_is_available:
+        input.accommodation.isAvailable,
+      accommodation_amenity_ids:
+        input.accommodation.amenityIds,
+    },
+  );
+
+  if (error) {
+    throw new Error(
+      `Could not update establishment draft: ${error.message}`,
+    );
+  }
 }

@@ -1,76 +1,45 @@
 "use server";
 
 import { redirect } from "next/navigation";
-
-import { createClient } from "@/lib/supabase/server";
-
-function getString(
-  formData: FormData,
-  fieldName: string,
-): string {
-  return String(formData.get(fieldName) ?? "").trim();
-}
-
-function getOptionalNumber(
-  formData: FormData,
-  fieldName: string,
-): number | null {
-  const value = getString(formData, fieldName);
-
-  if (!value) {
-    return null;
-  }
-
-  const parsedValue = Number(value);
-
-  if (!Number.isFinite(parsedValue)) {
-    return null;
-  }
-
-  return parsedValue;
-}
-
-function getStringArray(
-  formData: FormData,
-  fieldName: string,
-): string[] {
-  return formData
-    .getAll(fieldName)
-    .map((value) => String(value).trim())
-    .filter(Boolean);
-}
+import { updateEstablishmentDraft as updateEstablishmentDraftService } from "@/services/establishmentService";
+import {
+  getFormCheckbox,
+  getFormString,
+  getFormStringArray,
+  getOptionalFormNumber,
+} from "@/utils/formData";
 
 export async function updateEstablishmentDraft(
   formData: FormData,
 ) {
-  const establishmentId = getString(
+  const establishmentId = getFormString(
     formData,
     "establishmentId",
   );
 
-  const name = getString(formData, "name");
+  const name = getFormString(formData, "name");
 
-  const shortDescription = getString(
+  const shortDescription = getFormString(
     formData,
     "shortDescription",
   );
 
-  const description = getString(
+  const description = getFormString(
     formData,
     "description",
   );
 
-  const address = getString(
+  const address = getFormString(
     formData,
     "address",
   );
 
-  const whatsapp = getString(
+  const whatsapp = getFormString(
     formData,
     "whatsapp",
   );
 
-  const categorySlug = getString(
+  const categorySlug = getFormString(
     formData,
     "categorySlug",
   );
@@ -94,50 +63,50 @@ export async function updateEstablishmentDraft(
     );
   }
 
-  const pricePerNight = getOptionalNumber(
+  const pricePerNight = getOptionalFormNumber(
     formData,
     "pricePerNight",
   );
 
-  const capacity = getOptionalNumber(
+  const capacity = getOptionalFormNumber(
     formData,
     "capacity",
   );
 
-  const bedrooms = getOptionalNumber(
+  const bedrooms = getOptionalFormNumber(
     formData,
     "bedrooms",
   );
 
-  const bathrooms = getOptionalNumber(
+  const bathrooms = getOptionalFormNumber(
     formData,
     "bathrooms",
   );
 
-  const minimumNights = getOptionalNumber(
+  const minimumNights = getOptionalFormNumber(
     formData,
     "minimumNights",
   );
 
-  const amenityIds = getStringArray(
+  const amenityIds = getFormStringArray(
     formData,
     "amenityIds",
   );
 
   const distanceToBeachMeters =
-    getOptionalNumber(
+    getOptionalFormNumber(
       formData,
       "distanceToBeachMeters",
     );
 
   const hasGarage =
-    formData.get("hasGarage") === "on";
+    getFormCheckbox(formData, "hasGarage");
 
   const allowsPets =
-    formData.get("allowsPets") === "on";
+    getFormCheckbox(formData, "allowsPets");
 
   const isAvailable =
-    formData.get("isAvailable") === "on";
+    getFormCheckbox(formData, "isAvailable");
 
   if (categorySlug === "accommodations") {
     if (capacity === null || capacity <= 0) {
@@ -186,63 +155,28 @@ export async function updateEstablishmentDraft(
       );
     }
   }
-
-  const supabase = await createClient();
-
-  const { error } = await supabase.rpc(
-    "update_establishment_draft",
-    {
-      target_establishment_id:
-        establishmentId,
-
-      establishment_name:
-        name,
-
-      establishment_short_description:
-        shortDescription,
-
-      establishment_description:
-        description,
-
-      establishment_address:
-        address,
-
-      establishment_whatsapp:
-        whatsapp,
-
-      accommodation_price_per_night:
+  try {
+    await updateEstablishmentDraftService({
+      establishmentId,
+      name,
+      shortDescription,
+      description,
+      address,
+      whatsapp,
+      accommodation: {
         pricePerNight,
-
-      accommodation_capacity:
         capacity,
-
-      accommodation_bedrooms:
         bedrooms,
-
-      accommodation_bathrooms:
         bathrooms,
-
-      accommodation_minimum_nights:
         minimumNights,
-
-      accommodation_distance_to_beach_meters:
         distanceToBeachMeters,
-
-      accommodation_has_garage:
         hasGarage,
-
-      accommodation_allows_pets:
         allowsPets,
-
-      accommodation_is_available:
         isAvailable,
-
-      accommodation_amenity_ids:
         amenityIds,
-    },
-  );
-
-  if (error) {
+      },
+    });
+  } catch (error) {
     console.error(
       "Could not update establishment:",
       error,
@@ -252,6 +186,7 @@ export async function updateEstablishmentDraft(
       `${editUrl}?error=No pudimos guardar los cambios.`,
     );
   }
+
 
   redirect(
     `/dashboard/establishments/${establishmentId}?message=Los cambios se guardaron correctamente.`,

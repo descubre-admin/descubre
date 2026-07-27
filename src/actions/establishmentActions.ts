@@ -1,76 +1,45 @@
 "use server";
 
 import { redirect } from "next/navigation";
-
-import { createClient } from "@/lib/supabase/server";
+import { createEstablishmentDraft as createEstablishmentDraftService } from "@/services/establishmentService";
 import { generateSlug } from "@/utils/generateSlug";
-
-function getRequiredString(
-  formData: FormData,
-  fieldName: string,
-): string {
-  return String(formData.get(fieldName) ?? "").trim();
-}
-
-function getOptionalNumber(
-  formData: FormData,
-  fieldName: string,
-): number | null {
-  const value = String(
-    formData.get(fieldName) ?? "",
-  ).trim();
-
-  if (!value) {
-    return null;
-  }
-
-  const parsedValue = Number(value);
-
-  return Number.isFinite(parsedValue)
-    ? parsedValue
-    : null;
-}
-
-function getStringArray(
-  formData: FormData,
-  fieldName: string,
-): string[] {
-  return formData
-    .getAll(fieldName)
-    .map((value) => String(value).trim())
-    .filter(Boolean);
-}
+import {
+  getFormCheckbox,
+  getFormString,
+  getFormStringArray,
+  getOptionalFormNumber,
+} from "@/utils/formData";
 
 export async function createEstablishmentDraft(
   formData: FormData,
 ) {
-  const name = getRequiredString(formData, "name");
-  const cityId = getRequiredString(
+  const name = getFormString(formData, "name");
+  const cityId = getFormString(
     formData,
     "cityId",
   );
-  const categoryId = getRequiredString(
+  const categoryId = getFormString(
     formData,
     "categoryId",
   );
-  const categorySlug = getRequiredString(
+  const categorySlug = getFormString(
     formData,
     "categorySlug",
   );
 
-  const shortDescription = getRequiredString(
+  const shortDescription = getFormString(
     formData,
     "shortDescription",
   );
-  const description = getRequiredString(
+  const description = getFormString(
     formData,
     "description",
   );
-  const address = getRequiredString(
+  const address = getFormString(
     formData,
     "address",
   );
-  const whatsapp = getRequiredString(
+  const whatsapp = getFormString(
     formData,
     "whatsapp",
   );
@@ -102,55 +71,55 @@ export async function createEstablishmentDraft(
   }
 
   const accommodationPricePerNight =
-    getOptionalNumber(
+    getOptionalFormNumber(
       formData,
       "pricePerNight",
     );
 
   const accommodationCapacity =
-    getOptionalNumber(
+    getOptionalFormNumber(
       formData,
       "capacity",
     );
 
   const accommodationBedrooms =
-    getOptionalNumber(
+    getOptionalFormNumber(
       formData,
       "bedrooms",
     );
 
   const accommodationBathrooms =
-    getOptionalNumber(
+    getOptionalFormNumber(
       formData,
       "bathrooms",
     );
 
   const accommodationMinimumNights =
-    getOptionalNumber(
+    getOptionalFormNumber(
       formData,
       "minimumNights",
     );
 
   const accommodationAmenityIds =
-    getStringArray(
+    getFormStringArray(
       formData,
       "amenityIds",
     );
 
   const accommodationDistanceToBeachMeters =
-    getOptionalNumber(
+    getOptionalFormNumber(
       formData,
       "distanceToBeachMeters",
     );
 
   const accommodationHasGarage =
-    formData.get("hasGarage") === "on";
+  getFormCheckbox(formData, "hasGarage");
 
   const accommodationAllowsPets =
-    formData.get("allowsPets") === "on";
+    getFormCheckbox(formData, "allowsPets");
 
   const accommodationIsAvailable =
-    formData.get("isAvailable") === "on";
+    getFormCheckbox(formData, "isAvailable");
 
   if (categorySlug === "accommodations") {
     if (
@@ -205,49 +174,43 @@ export async function createEstablishmentDraft(
   const slug = `${baseSlug}-${crypto
     .randomUUID()
     .slice(0, 8)}`;
+  let establishmentId: string;
 
-  const supabase = await createClient();
-
-  const {
-    data: establishmentId,
-    error,
-  } = await supabase.rpc(
-    "create_establishment_draft",
-    {
-      establishment_name: name,
-      establishment_slug: slug,
-      establishment_city_id: cityId,
-      establishment_category_id: categoryId,
-      establishment_short_description:
+  try {
+    establishmentId =
+      await createEstablishmentDraftService({
+        name,
+        slug,
+        cityId,
+        categoryId,
         shortDescription,
-      establishment_description: description,
-      establishment_address: address,
-      establishment_whatsapp: whatsapp,
-
-      accommodation_price_per_night:
-        accommodationPricePerNight,
-      accommodation_capacity:
-        accommodationCapacity,
-      accommodation_bedrooms:
-        accommodationBedrooms,
-      accommodation_bathrooms:
-        accommodationBathrooms,
-      accommodation_minimum_nights:
-        accommodationMinimumNights,
-      accommodation_distance_to_beach_meters:
-        accommodationDistanceToBeachMeters,
-      accommodation_has_garage:
-        accommodationHasGarage,
-      accommodation_allows_pets:
-        accommodationAllowsPets,
-      accommodation_is_available:
-        accommodationIsAvailable,
-      accommodation_amenity_ids:
-        accommodationAmenityIds,
-    },
-  );
-
-  if (error || !establishmentId) {
+        description,
+        address,
+        whatsapp,
+        accommodation: {
+          pricePerNight:
+            accommodationPricePerNight,
+          capacity:
+            accommodationCapacity,
+          bedrooms:
+            accommodationBedrooms,
+          bathrooms:
+            accommodationBathrooms,
+          minimumNights:
+            accommodationMinimumNights,
+          distanceToBeachMeters:
+            accommodationDistanceToBeachMeters,
+          hasGarage:
+            accommodationHasGarage,
+          allowsPets:
+            accommodationAllowsPets,
+          isAvailable:
+            accommodationIsAvailable,
+          amenityIds:
+            accommodationAmenityIds,
+        },
+      });
+  } catch (error) {
     console.error(
       "Could not create establishment:",
       error,
@@ -257,6 +220,7 @@ export async function createEstablishmentDraft(
       `/dashboard/establishments/new?category=${categoryId}&error=No pudimos crear el establecimiento.`,
     );
   }
+
 
   redirect(
     `/dashboard/establishments/${establishmentId}?message=El establecimiento fue creado como borrador.`,

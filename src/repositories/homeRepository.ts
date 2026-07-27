@@ -15,7 +15,7 @@ type FeaturedAccommodationRow = {
     currency_code: string;
     capacity: number;
     bedrooms: number;
-    distance_to_beach: number | null;
+    distance_to_beach_meters: number | null;
     is_available: boolean;
   };
 };
@@ -52,7 +52,7 @@ export async function findFeaturedAccommodations(
         currency_code,
         capacity,
         bedrooms,
-        distance_to_beach,
+        distance_to_beach_meters,
         is_available
       )
     `)
@@ -135,7 +135,7 @@ export async function findFeaturedAccommodations(
       capacity: accommodation.capacity,
       bedrooms: accommodation.bedrooms,
       distanceToBeach:
-        accommodation.distance_to_beach,
+        accommodation.distance_to_beach_meters,
       coverImageUrl,
     };
   });

@@ -6,7 +6,7 @@ type AccommodationRow = {
   capacity: number;
   bedrooms: number;
   bathrooms: number;
-  distance_to_beach: number | null;
+  distance_to_beach_meters: number | null;
   has_garage: boolean;
   allows_pets: boolean;
   is_available: boolean;
@@ -101,7 +101,7 @@ export async function findPublicEstablishmentBySlug(
         capacity,
         bedrooms,
         bathrooms,
-        distance_to_beach,
+        distance_to_beach_meters,
         has_garage,
         allows_pets,
         is_available
@@ -182,7 +182,7 @@ export async function findPublicEstablishmentBySlug(
           bedrooms: accommodation.bedrooms,
           bathrooms: accommodation.bathrooms,
           distanceToBeach:
-            accommodation.distance_to_beach,
+            accommodation.distance_to_beach_meters,
           hasGarage:
             accommodation.has_garage,
           allowsPets:

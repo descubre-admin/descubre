@@ -109,7 +109,7 @@ export function AccommodationCard({
 
       <CardFooter className="p-5 pt-0">
         <Link
-          href={`/accommodations/${accommodation.slug}`}
+          href={`/establishments/${accommodation.slug}`}
           className={cn(
             buttonVariants(),
             "w-full",

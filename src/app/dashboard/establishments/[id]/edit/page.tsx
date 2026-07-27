@@ -4,7 +4,7 @@ import {
   notFound,
   redirect,
 } from "next/navigation";
-
+import { getEstablishmentForEdit } from "@/services/establishmentService";
 import { updateEstablishmentDraft } from "@/actions/updateEstablishmentActions";
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
 import { FormSection } from "@/components/dashboard/FormSection";
@@ -19,36 +19,6 @@ type EditEstablishmentPageProps = {
   searchParams: Promise<{
     error?: string;
   }>;
-};
-
-type EstablishmentEditRow = {
-  id: string;
-  name: string;
-  short_description: string | null;
-  description: string | null;
-  address: string | null;
-  whatsapp: string | null;
-
-  categories: {
-    name: string;
-    slug: string;
-  };
-
-  accommodations: {
-  establishment_id: string;
-  price_per_night: string | number | null;
-  capacity: number | null;
-  bedrooms: number | null;
-  bathrooms: number | null;
-  minimum_nights: number | null;
-  distance_to_beach_meters: number | null;
-  has_garage: boolean;
-  allows_pets: boolean;
-  is_available: boolean;
-  accommodation_amenities: {
-    amenity_id: string;
-  }[];
-} | null;
 };
 
 export default async function EditEstablishmentPage({
@@ -69,53 +39,18 @@ export default async function EditEstablishmentPage({
     redirect("/login");
   }
 
-  const {
-    data: establishment,
-    error,
-  } = await supabase
-    .from("establishments")
-    .select(`
-      id,
-      name,
-      short_description,
-      description,
-      address,
-      whatsapp,
-      categories!inner (
-        name,
-        slug
-      ),
-      accommodations (
-        establishment_id,
-        price_per_night,
-        capacity,
-        bedrooms,
-        bathrooms,
-        minimum_nights,
-        distance_to_beach_meters,
-        has_garage,
-        allows_pets,
-        is_available,
-        accommodation_amenities (
-          amenity_id
-        )
-      )
-    `)
-    .eq("id", id)
-    .single<EstablishmentEditRow>();
+  const establishment =
+  await getEstablishmentForEdit(id);
 
-  if (error || !establishment) {
+  if (!establishment) {
     notFound();
   }
 
-  const accommodation = establishment.accommodations;
+ const accommodation =
+  establishment.accommodation;
+
   const amenities =
     await getActiveAmenitiesService(supabase);
-
-  const selectedAmenityIds =
-    accommodation?.accommodation_amenities.map(
-      (item) => item.amenity_id,
-    ) ?? [];
 
   const inputClassName =
     "mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100";
@@ -132,7 +67,7 @@ export default async function EditEstablishmentPage({
       </div>
 
       <div className="mt-8 max-w-2xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">{establishment.categories.name}</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">{establishment.category.name}</p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">{establishment.name}</h1>
         <p className="mt-3 text-base leading-7 text-slate-600">Actualizá la información de tu establecimiento y guardá los cambios.</p>
       </div>
@@ -141,7 +76,7 @@ export default async function EditEstablishmentPage({
 
       <form action={updateEstablishmentDraft} className="mt-8 space-y-6">
         <input type="hidden" name="establishmentId" value={establishment.id} />
-        <input type="hidden" name="categorySlug" value={establishment.categories.slug} />
+        <input type="hidden" name="categorySlug" value={establishment.category.slug} />
 
         <FormSection title="Información general" description="Los datos principales que verán las personas en tu publicación." icon={Building2}>
           <div>
@@ -153,7 +88,7 @@ export default async function EditEstablishmentPage({
               <label htmlFor="shortDescription" className="text-sm font-semibold text-slate-800">Descripción corta</label>
               <span className="text-xs text-slate-500">Opcional · 160 caracteres</span>
             </div>
-            <input id="shortDescription" name="shortDescription" type="text" maxLength={160} defaultValue={establishment.short_description ?? ""} className={inputClassName} />
+            <input id="shortDescription" name="shortDescription" type="text" maxLength={160} defaultValue={establishment.shortDescription ?? ""} className={inputClassName} />
           </div>
           <div>
             <label htmlFor="description" className="text-sm font-semibold text-slate-800">Descripción completa <span className="font-normal text-slate-500">(opcional)</span></label>
@@ -176,13 +111,33 @@ export default async function EditEstablishmentPage({
           </div>
         </FormSection>
 
-        {establishment.categories.slug === "accommodations" && (
-          <AccommodationFields amenities={amenities} values={{
-            pricePerNight: accommodation?.price_per_night ?? "",
-            capacity: accommodation?.capacity ?? null, bedrooms: accommodation?.bedrooms ?? null, bathrooms: accommodation?.bathrooms ?? null,
-            minimumNights: accommodation?.minimum_nights ?? 1, distanceToBeachMeters: accommodation?.distance_to_beach_meters ?? null,
-            hasGarage: accommodation?.has_garage ?? false, allowsPets: accommodation?.allows_pets ?? false, isAvailable: accommodation?.is_available ?? true, amenityIds: selectedAmenityIds,
-          }} />
+        {establishment.category.slug === "accommodations" && (
+          <AccommodationFields
+            amenities={amenities}
+            values={{
+              pricePerNight:
+                accommodation?.pricePerNight ?? "",
+              capacity:
+                accommodation?.capacity ?? null,
+              bedrooms:
+                accommodation?.bedrooms ?? null,
+              bathrooms:
+                accommodation?.bathrooms ?? null,
+              minimumNights:
+                accommodation?.minimumNights ?? 1,
+              distanceToBeachMeters:
+                accommodation?.distanceToBeachMeters ??
+                null,
+              hasGarage:
+                accommodation?.hasGarage ?? false,
+              allowsPets:
+                accommodation?.allowsPets ?? false,
+              isAvailable:
+                accommodation?.isAvailable ?? true,
+              amenityIds:
+                accommodation?.amenityIds ?? [],
+            }}
+          />
         )}
 
         <div className="flex flex-col-reverse gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">

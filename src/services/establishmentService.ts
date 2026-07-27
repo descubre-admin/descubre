@@ -2,8 +2,9 @@ import {
   findEstablishmentsByUserId,
   insertEstablishmentDraft,
   saveEstablishmentDraft,
+  findEstablishmentForEdit
 } from "@/repositories/establishmentRepository";
-
+import type { EstablishmentEditData } from "@/types/establishmentEdit";
 import type {
   CreateEstablishmentDraftData,
   UpdateEstablishmentDraftData,
@@ -26,4 +27,12 @@ export async function updateEstablishmentDraft(
   input: UpdateEstablishmentDraftData,
 ): Promise<void> {
   return saveEstablishmentDraft(input);
+}
+
+export async function getEstablishmentForEdit(
+  establishmentId: string,
+): Promise<EstablishmentEditData | null> {
+  return findEstablishmentForEdit(
+    establishmentId,
+  );
 }

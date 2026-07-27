@@ -10,6 +10,8 @@ import type {
   UpdateEstablishmentDraftData,
 } from "@/types/establishmentDraft";
 
+import type { EstablishmentEditData } from "@/types/establishmentEdit";
+
 type MembershipRow = {
   role: "owner" | "manager";
   establishments: {
@@ -31,6 +33,33 @@ type CoverImageRow = {
   establishment_id: string;
   storage_path: string;
   alt_text: string | null;
+};
+
+type EstablishmentEditRow = {
+  id: string;
+  name: string;
+  short_description: string | null;
+  description: string | null;
+  address: string | null;
+  whatsapp: string | null;
+  categories: {
+    name: string;
+    slug: string;
+  };
+  accommodations: {
+    price_per_night: string | number | null;
+    capacity: number | null;
+    bedrooms: number | null;
+    bathrooms: number | null;
+    minimum_nights: number | null;
+    distance_to_beach_meters: number | null;
+    has_garage: boolean;
+    allows_pets: boolean;
+    is_available: boolean;
+    accommodation_amenities: {
+      amenity_id: string;
+    }[];
+  } | null;
 };
 
 export async function findEstablishmentsByUserId(
@@ -273,4 +302,89 @@ export async function saveEstablishmentDraft(
       `Could not update establishment draft: ${error.message}`,
     );
   }
+}
+
+export async function findEstablishmentForEdit(
+  establishmentId: string,
+): Promise<EstablishmentEditData | null> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("establishments")
+    .select(`
+      id,
+      name,
+      short_description,
+      description,
+      address,
+      whatsapp,
+      categories!inner (
+        name,
+        slug
+      ),
+      accommodations (
+        price_per_night,
+        capacity,
+        bedrooms,
+        bathrooms,
+        minimum_nights,
+        distance_to_beach_meters,
+        has_garage,
+        allows_pets,
+        is_available,
+        accommodation_amenities (
+          amenity_id
+        )
+      )
+    `)
+    .eq("id", establishmentId)
+    .maybeSingle<EstablishmentEditRow>();
+
+  if (error) {
+    throw new Error(
+      `Could not load establishment for editing: ${error.message}`,
+    );
+  }
+
+  if (!data) {
+    return null;
+  }
+
+  const accommodation = data.accommodations;
+
+  return {
+    id: data.id,
+    name: data.name,
+    shortDescription: data.short_description,
+    description: data.description,
+    address: data.address,
+    whatsapp: data.whatsapp,
+    category: {
+      name: data.categories.name,
+      slug: data.categories.slug,
+    },
+    accommodation: accommodation
+      ? {
+          pricePerNight:
+            accommodation.price_per_night,
+          capacity: accommodation.capacity,
+          bedrooms: accommodation.bedrooms,
+          bathrooms: accommodation.bathrooms,
+          minimumNights:
+            accommodation.minimum_nights,
+          distanceToBeachMeters:
+            accommodation.distance_to_beach_meters,
+          hasGarage:
+            accommodation.has_garage,
+          allowsPets:
+            accommodation.allows_pets,
+          isAvailable:
+            accommodation.is_available,
+          amenityIds:
+            accommodation.accommodation_amenities.map(
+              (item) => item.amenity_id,
+            ),
+        }
+      : null,
+  };
 }

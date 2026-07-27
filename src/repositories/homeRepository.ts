@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-
+import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
 import type { FeaturedAccommodation } from "@/types/featuredAccommodation";
 
 type FeaturedAccommodationRow = {
@@ -60,6 +60,9 @@ export async function findFeaturedAccommodations(
     .eq("categories.slug", "accommodations")
     .eq("status", "published")
     .eq("accommodations.is_available", true)
+    .order("updated_at", {
+        ascending: false,
+      })
     .limit(limit)
     .overrideTypes<
       FeaturedAccommodationRow[],
@@ -118,7 +121,7 @@ export async function findFeaturedAccommodations(
 
     const coverImageUrl = coverImagePath
       ? supabase.storage
-          .from("establishment-images")
+          .from(ESTABLISHMENT_IMAGE_BUCKET)
           .getPublicUrl(coverImagePath).data.publicUrl
       : null;
 

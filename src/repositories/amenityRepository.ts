@@ -11,37 +11,46 @@ type AmenityRow = {
   display_order: number;
 };
 
+function mapAmenityRow(
+  row: AmenityRow,
+): Amenity {
+  return {
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    iconName: row.icon_name,
+    category: row.category,
+    displayOrder: row.display_order,
+  };
+}
+
 export async function getActiveAmenitiesRepository(
-  supabase: SupabaseClient
+  supabase: SupabaseClient,
 ): Promise<Amenity[]> {
   const { data, error } = await supabase
     .from("amenities")
-    .select(
-      `
-        id,
-        name,
-        slug,
-        icon_name,
-        category,
-        display_order
-      `
-    )
+    .select(`
+      id,
+      name,
+      slug,
+      icon_name,
+      category,
+      display_order
+    `)
     .eq("is_active", true)
-    .order("category", { ascending: true })
-    .order("display_order", { ascending: true });
+    .order("category", {
+      ascending: true,
+    })
+    .order("display_order", {
+      ascending: true,
+    })
+    .returns<AmenityRow[]>();
 
   if (error) {
     throw new Error(
-      `No se pudieron obtener los servicios: ${error.message}`
+      `Could not load active amenities: ${error.message}`,
     );
   }
 
-  return ((data ?? []) as AmenityRow[]).map((amenity) => ({
-    id: amenity.id,
-    name: amenity.name,
-    slug: amenity.slug,
-    iconName: amenity.icon_name,
-    category: amenity.category,
-    displayOrder: amenity.display_order,
-  }));
+  return (data ?? []).map(mapAmenityRow);
 }

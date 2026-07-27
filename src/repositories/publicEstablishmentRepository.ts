@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-
+import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
 type AccommodationRow = {
   price_per_night: number | null;
   currency_code: string;
@@ -195,7 +195,7 @@ export async function findPublicEstablishmentBySlug(
     images: (images ?? []).map((image) => {
       const { data: publicUrlData } =
         supabase.storage
-          .from("establishment-images")
+          .from(ESTABLISHMENT_IMAGE_BUCKET)
           .getPublicUrl(image.storage_path);
 
       return {

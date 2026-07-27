@@ -31,6 +31,16 @@ function getOptionalNumber(
     : null;
 }
 
+function getStringArray(
+  formData: FormData,
+  fieldName: string,
+): string[] {
+  return formData
+    .getAll(fieldName)
+    .map((value) => String(value).trim())
+    .filter(Boolean);
+}
+
 export async function createEstablishmentDraft(
   formData: FormData,
 ) {
@@ -115,6 +125,18 @@ export async function createEstablishmentDraft(
       "bathrooms",
     );
 
+  const accommodationMinimumNights =
+    getOptionalNumber(
+      formData,
+      "minimumNights",
+    );
+
+  const accommodationAmenityIds =
+    getStringArray(
+      formData,
+      "amenityIds",
+    );
+
   const accommodationDistanceToBeachMeters =
     getOptionalNumber(
       formData,
@@ -159,6 +181,18 @@ export async function createEstablishmentDraft(
     }
 
     if (
+      accommodationMinimumNights === null ||
+      !Number.isInteger(
+        accommodationMinimumNights,
+      ) ||
+      accommodationMinimumNights < 1
+    ) {
+      redirect(
+        `/dashboard/establishments/new?category=${categoryId}&error=Ingresá una estadía mínima válida.`,
+      );
+    }
+
+    if (
       accommodationPricePerNight !== null &&
       accommodationPricePerNight < 0
     ) {
@@ -198,6 +232,8 @@ export async function createEstablishmentDraft(
         accommodationBedrooms,
       accommodation_bathrooms:
         accommodationBathrooms,
+      accommodation_minimum_nights:
+        accommodationMinimumNights,
       accommodation_distance_to_beach_meters:
         accommodationDistanceToBeachMeters,
       accommodation_has_garage:
@@ -206,6 +242,8 @@ export async function createEstablishmentDraft(
         accommodationAllowsPets,
       accommodation_is_available:
         accommodationIsAvailable,
+      accommodation_amenity_ids:
+        accommodationAmenityIds,
     },
   );
 

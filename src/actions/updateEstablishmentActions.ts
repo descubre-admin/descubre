@@ -30,6 +30,16 @@ function getOptionalNumber(
   return parsedValue;
 }
 
+function getStringArray(
+  formData: FormData,
+  fieldName: string,
+): string[] {
+  return formData
+    .getAll(fieldName)
+    .map((value) => String(value).trim())
+    .filter(Boolean);
+}
+
 export async function updateEstablishmentDraft(
   formData: FormData,
 ) {
@@ -104,6 +114,16 @@ export async function updateEstablishmentDraft(
     "bathrooms",
   );
 
+  const minimumNights = getOptionalNumber(
+    formData,
+    "minimumNights",
+  );
+
+  const amenityIds = getStringArray(
+    formData,
+    "amenityIds",
+  );
+
   const distanceToBeachMeters =
     getOptionalNumber(
       formData,
@@ -135,6 +155,16 @@ export async function updateEstablishmentDraft(
     if (bathrooms === null || bathrooms < 0) {
       redirect(
         `${editUrl}?error=Ingresá una cantidad válida de baños.`,
+      );
+    }
+
+    if (
+      minimumNights === null ||
+      !Number.isInteger(minimumNights) ||
+      minimumNights < 1
+    ) {
+      redirect(
+        `${editUrl}?error=Ingresá una estadía mínima válida.`,
       );
     }
 
@@ -192,6 +222,9 @@ export async function updateEstablishmentDraft(
       accommodation_bathrooms:
         bathrooms,
 
+      accommodation_minimum_nights:
+        minimumNights,
+
       accommodation_distance_to_beach_meters:
         distanceToBeachMeters,
 
@@ -203,6 +236,9 @@ export async function updateEstablishmentDraft(
 
       accommodation_is_available:
         isAvailable,
+
+      accommodation_amenity_ids:
+        amenityIds,
     },
   );
 

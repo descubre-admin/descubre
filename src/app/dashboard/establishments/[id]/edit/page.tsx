@@ -10,6 +10,7 @@ import { AccommodationFields } from "@/components/dashboard/AccommodationFields"
 import { FormSection } from "@/components/dashboard/FormSection";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveAmenitiesService } from "@/services/amenityService";
+import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
 
 type EditEstablishmentPageProps = {
   params: Promise<{
@@ -144,7 +145,10 @@ export default async function EditEstablishmentPage({
           <p className="text-sm text-slate-500">Revisá la información antes de guardar.</p>
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
             <Link href={`/dashboard/establishments/${establishment.id}`} className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">Cancelar</Link>
-            <button type="submit" className="rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-200">Guardar cambios</button>
+            <FormSubmitButton
+              idleText="Guardar cambios"
+              pendingText="Guardando cambios..."
+            />
           </div>
         </div>
       </form>

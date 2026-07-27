@@ -6,7 +6,7 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { redirect } from "next/navigation";
-
+import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
 import { createEstablishmentDraft } from "@/actions/establishmentActions";
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
 import { CategoryChoiceCard } from "@/components/dashboard/CategoryChoiceCard";
@@ -245,12 +245,10 @@ export default async function NewEstablishmentPage({
             >
               Cancelar
             </Link>
-            <button
-              type="submit"
-              className="rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-200"
-            >
-              Guardar borrador
-            </button>
+            <FormSubmitButton
+              idleText="Guardar borrador"
+              pendingText="Guardando borrador..."
+            />
           </div>
         </div>
       </form>

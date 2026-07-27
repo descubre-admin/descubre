@@ -1,8 +1,10 @@
 import {
   Building2,
-  CirclePause,
+  CircleCheckBig,
   Clock3,
+  Eye,
   FilePenLine,
+  LogOut,
   Plus,
 } from "lucide-react";
 import { redirect } from "next/navigation";
@@ -35,80 +37,117 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const [{ data: profile, error: profileError }, establishments] =
-    await Promise.all([
-      supabase
-        .from("profiles")
-        .select("first_name, last_name, role")
-        .eq("id", user.id)
-        .single<Profile>(),
-      getManagedEstablishments(user.id),
-    ]);
+  const [
+    { data: profile, error: profileError },
+    establishments,
+  ] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("first_name, last_name, role")
+      .eq("id", user.id)
+      .single<Profile>(),
+
+    getManagedEstablishments(user.id),
+  ]);
 
   if (profileError || !profile) {
     throw new Error(
-      `Could not load profile: ${profileError?.message ?? "Profile not found"}`,
+      `Could not load profile: ${
+        profileError?.message ??
+        "Profile not found"
+      }`,
     );
- }
+  }
+
+  const totalCount = establishments.length;
 
   const publishedCount = establishments.filter(
-    (establishment) => establishment.status === "published",
-  ).length;
-  const reviewCount = establishments.filter(
-    (establishment) => establishment.status === "pending_review",
-  ).length;
-  const draftCount = establishments.filter(
-    (establishment) => establishment.status === "draft",
-  ).length;
-  const inactiveCount = establishments.filter((establishment) =>
-    ["paused", "rejected", "suspended"].includes(establishment.status),
+    (establishment) =>
+      establishment.status === "published",
   ).length;
 
-  const attentionCount = draftCount + inactiveCount;
+  const reviewCount = establishments.filter(
+    (establishment) =>
+      establishment.status === "pending_review",
+  ).length;
+
+  const draftCount = establishments.filter(
+    (establishment) =>
+      establishment.status === "draft",
+  ).length;
+
+  const inactiveCount = establishments.filter(
+    (establishment) =>
+      ["paused", "rejected", "suspended"].includes(
+        establishment.status,
+      ),
+  ).length;
+
+  const attentionCount =
+    draftCount + inactiveCount;
+
+  const attentionHelper =
+    getAttentionHelper(
+      draftCount,
+      inactiveCount,
+    );
 
   const summaryItems = [
     {
       label: "Total",
-      value: establishments.length,
-      helper: "establecimientos",
+      value: totalCount,
+      helper: formatEstablishmentCount(totalCount),
       icon: Building2,
     },
     {
       label: "Publicados",
       value: publishedCount,
-      helper: "visibles al público",
-      icon: Building2,
+      helper:
+        publishedCount === 1
+          ? "visible al público"
+          : "visibles al público",
+      icon: Eye,
     },
     {
       label: "En revisión",
       value: reviewCount,
-      helper: "pendientes de aprobación",
+      helper:
+        reviewCount === 1
+          ? "pendiente de aprobación"
+          : "pendientes de aprobación",
       icon: Clock3,
     },
     {
-      label: "Requieren atención",
-      value: attentionCount,
-      helper:
-        draftCount > 0 && inactiveCount > 0
-          ? `${draftCount} borradores · ${inactiveCount} inactivos`
-          : draftCount > 0
-            ? `${draftCount} para completar`
-            : inactiveCount > 0
-              ? `${inactiveCount} inactivos`
-              : "todo al día",
-      icon: attentionCount > 0 ? FilePenLine : CirclePause,
+      label:
+        attentionCount > 0
+          ? "Requieren atención"
+          : "Estado general",
+      value:
+        attentionCount > 0
+          ? attentionCount
+          : "Al día",
+      helper: attentionHelper,
+      icon:
+        attentionCount > 0
+          ? FilePenLine
+          : CircleCheckBig,
     },
   ];
 
   return (
-    <section className="min-h-[calc(100vh-4rem)] bg-slate-50/70">
+    <main className="min-h-[calc(100vh-4rem)] bg-slate-50/70">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <PageHeader
           eyebrow="Panel del propietario"
-          title={<>Hola, {profile.first_name}</>}
+          title={
+            <>
+              Hola, {profile.first_name}
+            </>
+          }
           description={
             <p>
-              Administrá tus establecimientos, revisá su estado y mantené tus
+              Administrá tus establecimientos,
+              revisá su estado y mantené tus
               publicaciones actualizadas.
             </p>
           }
@@ -119,7 +158,11 @@ export default async function DashboardPage() {
                 size="lg"
                 className="bg-slate-950 text-white shadow-sm hover:bg-slate-800"
               >
-                <Plus className="size-4" />
+                <Plus
+                  className="size-4"
+                  aria-hidden="true"
+                />
+
                 Nuevo establecimiento
               </ActionLink>
 
@@ -128,41 +171,53 @@ export default async function DashboardPage() {
                   type="submit"
                   variant="outline"
                   size="lg"
-                  className="w-full text-slate-700 sm:w-auto"
+                  className="w-full border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-950 sm:w-auto"
                 >
+                  <LogOut
+                    className="size-4"
+                    aria-hidden="true"
+                  />
+
                   Cerrar sesión
                 </Button>
               </form>
             </>
           }
         >
-          {establishments.length > 0 && (
-            <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {summaryItems.map((item) => (
-                <StatCard key={item.label} {...item} />
-              ))}
-            </div>
-          )}
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {summaryItems.map((item) => (
+              <StatCard
+                key={item.label}
+                {...item}
+              />
+            ))}
+          </div>
         </PageHeader>
 
-        <div className="mt-8">
+        <section className="mt-8">
           <SectionHeading
             title="Mis establecimientos"
             description={
-              establishments.length === 1
-                ? "Tenés 1 establecimiento para administrar."
-                : `Tenés ${establishments.length} establecimientos para administrar.`
+              totalCount === 0
+                ? "Todavía no tenés establecimientos cargados."
+                : totalCount === 1
+                  ? "Tenés 1 establecimiento para administrar."
+                  : `Tenés ${totalCount} establecimientos para administrar.`
             }
           />
 
-          {establishments.length > 0 ? (
+          {totalCount > 0 ? (
             <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {establishments.map((establishment) => (
-                <EstablishmentCard
-                  key={establishment.id}
-                  establishment={establishment}
-                />
-              ))}
+              {establishments.map(
+                (establishment) => (
+                  <EstablishmentCard
+                    key={establishment.id}
+                    establishment={
+                      establishment
+                    }
+                  />
+                ),
+              )}
             </div>
           ) : (
             <EmptyState
@@ -174,16 +229,66 @@ export default async function DashboardPage() {
                 <ActionLink
                   href="/dashboard/establishments/new"
                   size="lg"
-                  className="bg-slate-950 text-white hover:bg-slate-800"
+                  className="bg-slate-950 text-white shadow-sm hover:bg-slate-800"
                 >
-                  <Plus className="size-4" />
+                  <Plus
+                    className="size-4"
+                    aria-hidden="true"
+                  />
+
                   Crear establecimiento
                 </ActionLink>
               }
             />
           )}
-        </div>
+        </section>
       </div>
-    </section>
+    </main>
   );
+}
+
+function formatEstablishmentCount(
+  count: number,
+): string {
+  return count === 1
+    ? "establecimiento"
+    : "establecimientos";
+}
+
+function getAttentionHelper(
+  draftCount: number,
+  inactiveCount: number,
+): string {
+  if (
+    draftCount > 0 &&
+    inactiveCount > 0
+  ) {
+    return `${draftCount} ${
+      draftCount === 1
+        ? "borrador"
+        : "borradores"
+    } · ${inactiveCount} ${
+      inactiveCount === 1
+        ? "inactivo"
+        : "inactivos"
+    }`;
+  }
+
+  if (draftCount > 0) {
+    return `${draftCount} ${
+      draftCount === 1
+        ? "borrador para completar"
+        : "borradores para completar"
+    }`;
+  }
+
+  if (inactiveCount > 0) {
+    return `${inactiveCount} ${
+      inactiveCount === 1
+        ? "establecimiento inactivo"
+        : "establecimientos inactivos"
+    }`;
+  }
+
+  return "No hay publicaciones pendientes";
 }

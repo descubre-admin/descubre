@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 
 import type { EstablishmentImage } from "@/types/establishmentImage";
+import {
+  ESTABLISHMENT_IMAGE_BUCKET,
+} from "@/constants/establishmentImages";
 
 type EstablishmentImageRow = {
   id: string;
@@ -44,7 +47,7 @@ export async function findEstablishmentImages(
   return (data ?? []).map((image) => {
     const { data: publicUrlData } =
       supabase.storage
-        .from("establishment-images")
+        .from(ESTABLISHMENT_IMAGE_BUCKET)
         .getPublicUrl(image.storage_path);
 
     return {

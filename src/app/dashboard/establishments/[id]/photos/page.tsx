@@ -12,7 +12,9 @@ import {
   notFound,
   redirect,
 } from "next/navigation";
-
+import {
+  EstablishmentImageUpload,
+} from "@/components/establishment/EstablishmentImageUpload";
 import {
   deleteEstablishmentImage,
   setCoverImage,
@@ -127,86 +129,10 @@ export default async function EstablishmentPhotosPage({
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[360px_1fr]">
         <aside>
-          <form
-            action={
-              uploadEstablishmentImage
-            }
-            className="rounded-2xl border bg-white p-6 shadow-sm"
-          >
-            <input
-              type="hidden"
-              name="establishmentId"
-              value={establishment.id}
-            />
-
-            <div className="flex items-center gap-3">
-              <div className="flex size-10 items-center justify-center rounded-full bg-sky-100 text-sky-700">
-                <ImagePlus className="size-5" />
-              </div>
-
-              <div>
-                <h2 className="font-semibold text-slate-950">
-                  Agregar una foto
-                </h2>
-
-                <p className="text-sm text-slate-500">
-                  JPG, PNG o WebP.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <label
-                htmlFor="image"
-                className="text-sm font-medium text-slate-700"
-              >
-                Archivo
-              </label>
-
-              <input
-                id="image"
-                name="image"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                required
-                className="mt-2 block w-full rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-700 file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:text-sm file:font-medium file:text-slate-700 hover:file:bg-slate-200"
-              />
-
-              <p className="mt-2 text-xs text-slate-500">
-                Tamaño máximo: 5 MB.
-              </p>
-            </div>
-
-            <div className="mt-6">
-              <label
-                htmlFor="altText"
-                className="text-sm font-medium text-slate-700"
-              >
-                Descripción de la foto
-              </label>
-
-              <input
-                id="altText"
-                name="altText"
-                type="text"
-                maxLength={160}
-                placeholder="Ej.: Frente de la casa con cochera"
-                className="mt-2 w-full rounded-lg border px-3 py-2.5 outline-none focus:ring-2 focus:ring-sky-600"
-              />
-
-              <p className="mt-2 text-xs text-slate-500">
-                Ayuda a describir la imagen cuando no puede verse.
-              </p>
-            </div>
-
-            <button
-              type="submit"
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
-            >
-              <ImagePlus className="size-4" />
-              Subir imagen
-            </button>
-          </form>
+          <EstablishmentImageUpload
+            action={uploadEstablishmentImage}
+            establishmentId={id}
+          />
         </aside>
 
         <div>

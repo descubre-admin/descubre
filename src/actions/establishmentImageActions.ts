@@ -4,20 +4,14 @@ import {
   revalidatePath,
 } from "next/cache";
 import { redirect } from "next/navigation";
-
+import {
+  createEstablishmentImagePath,
+  validateEstablishmentImage,
+} from "@/utils/establishmentImages";
+import {
+  ESTABLISHMENT_IMAGE_BUCKET,
+} from "@/constants/establishmentImages";
 import { createClient } from "@/lib/supabase/server";
-
-const IMAGE_BUCKET =
-  "establishment-images";
-
-const MAX_FILE_SIZE =
-  5 * 1024 * 1024;
-
-const ALLOWED_IMAGE_TYPES = [
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-];
 
 function getString(
   formData: FormData,
@@ -63,22 +57,6 @@ function getPhotosUrl(
     : baseUrl;
 }
 
-function getFileExtension(
-  file: File,
-): string {
-  const extensionByType: Record<
-    string,
-    string
-  > = {
-    "image/jpeg": "jpg",
-    "image/png": "png",
-    "image/webp": "webp",
-  };
-
-  return extensionByType[file.type] ??
-    "jpg";
-}
-
 export async function uploadEstablishmentImage(
   formData: FormData,
 ) {
@@ -98,10 +76,7 @@ export async function uploadEstablishmentImage(
     redirect("/dashboard");
   }
 
-  if (
-    !(image instanceof File) ||
-    image.size === 0
-  ) {
+  if (!(image instanceof File)) {
     redirect(
       getPhotosUrl(establishmentId, {
         error:
@@ -110,24 +85,13 @@ export async function uploadEstablishmentImage(
     );
   }
 
-  if (
-    !ALLOWED_IMAGE_TYPES.includes(
-      image.type,
-    )
-  ) {
-    redirect(
-      getPhotosUrl(establishmentId, {
-        error:
-          "La imagen debe ser JPG, PNG o WebP.",
-      }),
-    );
-  }
+  const validation =
+    validateEstablishmentImage(image);
 
-  if (image.size > MAX_FILE_SIZE) {
+  if (!validation.valid) {
     redirect(
       getPhotosUrl(establishmentId, {
-        error:
-          "La imagen no puede superar los 5 MB.",
+        error: validation.message,
       }),
     );
   }
@@ -143,21 +107,12 @@ export async function uploadEstablishmentImage(
     redirect("/login");
   }
 
-  /*
-   * La ruta debe coincidir con la estructura
-   * utilizada por las políticas de Storage:
-   *
-   * userId/establishmentId/fileName
-   */
-  const extension =
-    getFileExtension(image);
-
-  const storagePath = [
-    user.id,
-    establishmentId,
-    `${crypto.randomUUID()}.${extension}`,
-  ].join("/");
-
+  const storagePath =
+    createEstablishmentImagePath(
+      user.id,
+      establishmentId,
+      image,
+    );
   const {
     data: currentImages,
     error: imagesError,
@@ -195,7 +150,7 @@ export async function uploadEstablishmentImage(
   const {
     error: uploadError,
   } = await supabase.storage
-    .from(IMAGE_BUCKET)
+    .from(ESTABLISHMENT_IMAGE_BUCKET)
     .upload(storagePath, image, {
       contentType: image.type,
       cacheControl: "3600",
@@ -248,7 +203,7 @@ export async function uploadEstablishmentImage(
      * una imagen huérfana en Storage.
      */
     await supabase.storage
-      .from(IMAGE_BUCKET)
+      .from(ESTABLISHMENT_IMAGE_BUCKET)
       .remove([storagePath]);
 
     console.error(
@@ -441,7 +396,7 @@ export async function deleteEstablishmentImage(
   const {
     error: storageError,
   } = await supabase.storage
-    .from(IMAGE_BUCKET)
+    .from(ESTABLISHMENT_IMAGE_BUCKET)
     .remove([
       image.storage_path,
     ]);

@@ -17,7 +17,6 @@ import {
   MapPinned,
   Pencil,
   PawPrint,
-  Send,
   Users,
   Waves,
   X,
@@ -28,6 +27,7 @@ import {
   setEstablishmentPublicationStatusAction,
 } from "@/actions/establishmentPublicationActions";
 import { createClient } from "@/lib/supabase/server";
+import { PublicationStatusButton } from "@/components/dashboard/PublicationStatusButton";
 import { formatCurrency } from "@/utils/formatCurrency";
 
 type EstablishmentStatus =
@@ -589,14 +589,10 @@ export default async function EstablishmentPage({
                   value="published"
                 />
 
-                <button
-                  type="submit"
+                <PublicationStatusButton
+                  mode="publish"
                   disabled={!isReadyToPublish}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 sm:w-auto"
-                >
-                  <Send className="size-4" />
-                  Publicar establecimiento
-                </button>
+                />
               </form>
             )}
 
@@ -618,13 +614,7 @@ export default async function EstablishmentPage({
                   value="draft"
                 />
 
-                <button
-                  type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-amber-300 bg-white px-4 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100 sm:w-auto"
-                >
-                  <CirclePause className="size-4" />
-                  Despublicar
-                </button>
+                <PublicationStatusButton mode="unpublish" />
               </form>
             )}
           </div>

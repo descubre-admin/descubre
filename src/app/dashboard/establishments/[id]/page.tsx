@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import {
+  notFound,
+  redirect,
+} from "next/navigation";
 import {
   ArrowLeft,
   Bath,
@@ -7,16 +10,30 @@ import {
   Car,
   Check,
   CheckCircle2,
+  CirclePause,
+  Images,
+  Pencil,
   PawPrint,
+  Send,
   Users,
   Waves,
   X,
-  Images,
-  Pencil
+  XCircle,
 } from "lucide-react";
 
+import {
+  setEstablishmentPublicationStatusAction,
+} from "@/actions/establishmentPublicationActions";
 import { createClient } from "@/lib/supabase/server";
 import { formatCurrency } from "@/utils/formatCurrency";
+
+type EstablishmentStatus =
+  | "draft"
+  | "pending_review"
+  | "rejected"
+  | "published"
+  | "paused"
+  | "suspended";
 
 type EstablishmentPageProps = {
   params: Promise<{
@@ -25,13 +42,14 @@ type EstablishmentPageProps = {
 
   searchParams: Promise<{
     message?: string;
+    error?: string;
   }>;
 };
 
 type EstablishmentRow = {
   id: string;
   name: string;
-  status: string;
+  status: EstablishmentStatus;
   short_description: string | null;
 
   categories: {
@@ -40,23 +58,96 @@ type EstablishmentRow = {
   };
 
   accommodations: {
-    price_per_night: string | number | null;
+    price_per_night:
+      | string
+      | number
+      | null;
     capacity: number;
     bedrooms: number;
     bathrooms: number;
-    distance_to_beach_meters: number | null;
+    distance_to_beach_meters:
+      | number
+      | null;
     has_garage: boolean;
     allows_pets: boolean;
     is_available: boolean;
   } | null;
 };
 
+const statusLabels: Record<
+  EstablishmentStatus,
+  string
+> = {
+  draft: "Borrador",
+  pending_review: "Pendiente de revisión",
+  rejected: "Rechazado",
+  published: "Publicado",
+  paused: "Pausado",
+  suspended: "Suspendido",
+};
+
+function getStatusDescription(
+  status: EstablishmentStatus,
+): string {
+  switch (status) {
+    case "draft":
+      return "El establecimiento todavía no está visible públicamente.";
+
+    case "published":
+      return "El establecimiento está visible para los visitantes.";
+
+    case "pending_review":
+      return "El establecimiento está esperando una revisión.";
+
+    case "rejected":
+      return "El establecimiento necesita correcciones antes de publicarse.";
+
+    case "paused":
+      return "La publicación se encuentra pausada temporalmente.";
+
+    case "suspended":
+      return "La publicación fue suspendida.";
+
+    default:
+      return "Administrá el estado de tu publicación.";
+  }
+}
+
+function getStatusClasses(
+  status: EstablishmentStatus,
+): string {
+  switch (status) {
+    case "published":
+      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+
+    case "draft":
+      return "border-amber-200 bg-amber-50 text-amber-800";
+
+    case "rejected":
+    case "suspended":
+      return "border-red-200 bg-red-50 text-red-800";
+
+    case "pending_review":
+      return "border-sky-200 bg-sky-50 text-sky-800";
+
+    case "paused":
+      return "border-slate-200 bg-slate-50 text-slate-700";
+
+    default:
+      return "border-slate-200 bg-slate-50 text-slate-700";
+  }
+}
+
 export default async function EstablishmentPage({
   params,
   searchParams,
 }: EstablishmentPageProps) {
   const { id } = await params;
-  const { message } = await searchParams;
+
+  const {
+    message,
+    error: pageError,
+  } = await searchParams;
 
   const supabase = await createClient();
 
@@ -68,43 +159,52 @@ export default async function EstablishmentPage({
     redirect("/login");
   }
 
-  const { data: establishment, error } =
-    await supabase
-      .from("establishments")
-      .select(`
-        id,
+  const {
+    data: establishment,
+    error,
+  } = await supabase
+    .from("establishments")
+    .select(`
+      id,
+      name,
+      status,
+      short_description,
+      categories!inner (
         name,
-        status,
-        short_description,
-        categories!inner (
-          name,
-          slug
-        ),
-        accommodations (
-          price_per_night,
-          capacity,
-          bedrooms,
-          bathrooms,
-          distance_to_beach_meters,
-          has_garage,
-          allows_pets,
-          is_available
-        )
-      `)
-      .eq("id", id)
-      .single<EstablishmentRow>();
+        slug
+      ),
+      accommodations (
+        price_per_night,
+        capacity,
+        bedrooms,
+        bathrooms,
+        distance_to_beach_meters,
+        has_garage,
+        allows_pets,
+        is_available
+      )
+    `)
+    .eq("id", id)
+    .single<EstablishmentRow>();
 
   if (error || !establishment) {
     notFound();
   }
 
-  const accommodation = establishment.accommodations;
+  const accommodation =
+    establishment.accommodations;
+
+  const canPublish =
+    establishment.status === "draft";
+
+  const canUnpublish =
+    establishment.status === "published";
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-950"
+        className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-950"
       >
         <ArrowLeft className="size-4" />
         Volver al panel
@@ -118,12 +218,43 @@ export default async function EstablishmentPage({
         </div>
       )}
 
+      {pageError && (
+        <div className="mt-8 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <XCircle className="mt-0.5 size-5 shrink-0" />
+
+          <p>{pageError}</p>
+        </div>
+      )}
+
       <div className="mt-8 rounded-2xl border bg-white p-6 shadow-sm sm:p-8">
-        <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
-          Administración
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
+              Administración
+            </p>
+
+            <h1 className="mt-2 text-2xl font-bold text-slate-950 sm:text-3xl">
+              {establishment.name}
+            </h1>
+          </div>
+
+          <span
+            className={`inline-flex w-fit items-center rounded-full border px-3 py-1 text-xs font-semibold ${getStatusClasses(
+              establishment.status,
+            )}`}
+          >
+            {statusLabels[
+              establishment.status
+            ]}
+          </span>
+        </div>
+
+        <p className="mt-4 text-slate-600">
+          {establishment.short_description ??
+            "Todavía no agregaste una descripción corta."}
         </p>
 
-        <div className="flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href={`/dashboard/establishments/${establishment.id}/photos`}
             className="inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
@@ -141,19 +272,102 @@ export default async function EstablishmentPage({
           </Link>
         </div>
 
-        <p className="mt-3 text-slate-600">
-          {establishment.short_description ??
-            "Todavía no agregaste una descripción corta."}
-        </p>
+        <div
+          className={`mt-8 rounded-xl border p-6 ${getStatusClasses(
+            establishment.status,
+          )}`}
+        >
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold">
+                Estado:{" "}
+                {
+                  statusLabels[
+                    establishment.status
+                  ]
+                }
+              </p>
 
-        <div className="mt-8 rounded-xl border border-dashed bg-slate-50 p-6">
-          <p className="font-medium text-slate-950">
-            Estado: {establishment.status}
-          </p>
+              <p className="mt-2 text-sm opacity-80">
+                {getStatusDescription(
+                  establishment.status,
+                )}
+              </p>
+            </div>
 
-          <p className="mt-2 text-sm text-slate-600">
-            Desde aquí podrás administrar la información de tu publicación.
-          </p>
+            {canPublish && (
+              <form
+                action={
+                  setEstablishmentPublicationStatusAction
+                }
+              >
+                <input
+                  type="hidden"
+                  name="establishmentId"
+                  value={establishment.id}
+                />
+
+                <input
+                  type="hidden"
+                  name="targetStatus"
+                  value="published"
+                />
+
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 sm:w-auto"
+                >
+                  <Send className="size-4" />
+                  Publicar establecimiento
+                </button>
+              </form>
+            )}
+
+            {canUnpublish && (
+              <form
+                action={
+                  setEstablishmentPublicationStatusAction
+                }
+              >
+                <input
+                  type="hidden"
+                  name="establishmentId"
+                  value={establishment.id}
+                />
+
+                <input
+                  type="hidden"
+                  name="targetStatus"
+                  value="draft"
+                />
+
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-amber-300 bg-white px-4 py-2.5 text-sm font-semibold text-amber-800 transition hover:bg-amber-100 sm:w-auto"
+                >
+                  <CirclePause className="size-4" />
+                  Despublicar
+                </button>
+              </form>
+            )}
+          </div>
+
+          {canPublish && (
+            <p className="mt-4 border-t border-current/10 pt-4 text-xs opacity-80">
+              Antes de publicar, comprobá que
+              la información y las fotografías
+              estén completas.
+            </p>
+          )}
+
+          {canUnpublish && (
+            <p className="mt-4 border-t border-current/10 pt-4 text-xs opacity-80">
+              Al despublicar, el establecimiento
+              dejará de estar visible para los
+              visitantes, pero conservarás toda
+              su información.
+            </p>
+          )}
         </div>
 
         {establishment.categories.slug ===
@@ -166,7 +380,8 @@ export default async function EstablishmentPage({
                 </h2>
 
                 <p className="mt-1 text-sm text-slate-600">
-                  Estos datos aparecerán en la publicación.
+                  Estos datos aparecerán en la
+                  publicación.
                 </p>
               </div>
 
@@ -177,9 +392,12 @@ export default async function EstablishmentPage({
                   </p>
 
                   <p className="mt-2 font-semibold text-slate-950">
-                    {accommodation.price_per_night !== null
+                    {accommodation.price_per_night !==
+                    null
                       ? formatCurrency(
-                          Number(accommodation.price_per_night),
+                          Number(
+                            accommodation.price_per_night,
+                          ),
                         )
                       : "Consultar"}
                   </p>
@@ -192,7 +410,8 @@ export default async function EstablishmentPage({
                   </p>
 
                   <p className="mt-2 font-semibold text-slate-950">
-                    {accommodation.capacity} personas
+                    {accommodation.capacity}{" "}
+                    personas
                   </p>
                 </div>
 

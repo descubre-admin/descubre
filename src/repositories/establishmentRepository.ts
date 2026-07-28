@@ -355,7 +355,8 @@ export async function findEstablishmentForEdit(
   return {
     id: data.id,
     name: data.name,
-    shortDescription: data.short_description,
+    shortDescription:
+      data.short_description,
     description: data.description,
     address: data.address,
     whatsapp: data.whatsapp,
@@ -367,13 +368,17 @@ export async function findEstablishmentForEdit(
       ? {
           pricePerNight:
             accommodation.price_per_night,
-          capacity: accommodation.capacity,
-          bedrooms: accommodation.bedrooms,
-          bathrooms: accommodation.bathrooms,
+          capacity:
+            accommodation.capacity,
+          bedrooms:
+            accommodation.bedrooms,
+          bathrooms:
+            accommodation.bathrooms,
           minimumNights:
             accommodation.minimum_nights,
           distanceToBeachMeters:
-            accommodation.distance_to_beach_meters,
+            accommodation
+              .distance_to_beach_meters,
           hasGarage:
             accommodation.has_garage,
           allowsPets:
@@ -381,10 +386,53 @@ export async function findEstablishmentForEdit(
           isAvailable:
             accommodation.is_available,
           amenityIds:
-            accommodation.accommodation_amenities.map(
-              (item) => item.amenity_id,
-            ),
+            accommodation
+              .accommodation_amenities
+              .map(
+                (item) =>
+                  item.amenity_id,
+              ),
         }
       : null,
   };
+}
+
+export type EstablishmentPublicationStatus =
+  | "draft"
+  | "published";
+
+export async function setEstablishmentPublicationStatus(
+  establishmentId: string,
+  status: EstablishmentPublicationStatus,
+): Promise<EstablishmentPublicationStatus> {
+  const supabase = await createClient();
+
+  const {
+    data: updatedStatus,
+    error,
+  } = await supabase.rpc(
+    "set_establishment_publication_status",
+    {
+      target_establishment_id:
+        establishmentId,
+      target_status: status,
+    },
+  );
+
+  if (error) {
+    throw new Error(
+      `Could not update establishment publication status: ${error.message}`,
+    );
+  }
+
+  if (
+    updatedStatus !== "draft" &&
+    updatedStatus !== "published"
+  ) {
+    throw new Error(
+      "Could not update establishment publication status: an invalid status was returned.",
+    );
+  }
+
+  return updatedStatus;
 }

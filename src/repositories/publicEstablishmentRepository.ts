@@ -10,6 +10,16 @@ type AccommodationRow = {
   has_garage: boolean;
   allows_pets: boolean;
   is_available: boolean;
+  accommodation_amenities: {
+    amenities: {
+      id: string;
+      name: string;
+      slug: string;
+      icon_name: string | null;
+      category: string | null;
+      display_order: number;
+    };
+  }[];
 };
 
 type PublicEstablishmentRow = {
@@ -45,6 +55,15 @@ export type PublicEstablishmentImage = {
   isCover: boolean;
 };
 
+export type PublicAmenity = {
+  id: string;
+  name: string;
+  slug: string;
+  iconName: string | null;
+  category: string | null;
+  displayOrder: number;
+};
+
 export type PublicAccommodationDetails = {
   pricePerNight: number | null;
   currencyCode: string;
@@ -55,6 +74,7 @@ export type PublicAccommodationDetails = {
   hasGarage: boolean;
   allowsPets: boolean;
   isAvailable: boolean;
+  amenities: PublicAmenity[];
 };
 
 export type PublicEstablishment = {
@@ -104,7 +124,17 @@ export async function findPublicEstablishmentBySlug(
         distance_to_beach_meters,
         has_garage,
         allows_pets,
-        is_available
+        is_available,
+          accommodation_amenities (
+          amenities!inner (
+            id,
+            name,
+            slug,
+            icon_name,
+            category,
+            display_order
+          )
+        )
       )
     `)
     .eq("slug", slug)
@@ -189,6 +219,25 @@ export async function findPublicEstablishmentBySlug(
             accommodation.allows_pets,
           isAvailable:
             accommodation.is_available,
+                      amenities:
+            accommodation
+              .accommodation_amenities
+              .map((item) => ({
+                id: item.amenities.id,
+                name: item.amenities.name,
+                slug: item.amenities.slug,
+                iconName:
+                  item.amenities.icon_name,
+                category:
+                  item.amenities.category,
+                displayOrder:
+                  item.amenities.display_order,
+              }))
+              .sort(
+                (firstAmenity, secondAmenity) =>
+                  firstAmenity.displayOrder -
+                  secondAmenity.displayOrder,
+              ),
         }
       : null,
 

@@ -70,6 +70,7 @@ type EstablishmentRow = {
     capacity: number;
     bedrooms: number;
     bathrooms: number;
+    minimum_nights: number;
     distance_to_beach_meters:
       | number
       | null;
@@ -191,6 +192,7 @@ export default async function EstablishmentPage({
         capacity,
         bedrooms,
         bathrooms,
+        minimum_nights,
         distance_to_beach_meters,
         has_garage,
         allows_pets,
@@ -224,9 +226,12 @@ export default async function EstablishmentPage({
 
   const images = establishmentImages ?? [];
 
-  const hasBasicInformation = Boolean(
-    establishment.name.trim() &&
-      establishment.short_description?.trim() &&
+  const hasRequiredBasicInformation = Boolean(
+    establishment.name.trim(),
+  );
+
+  const hasPresentationInformation = Boolean(
+    establishment.short_description?.trim() &&
       establishment.description?.trim(),
   );
 
@@ -242,7 +247,12 @@ export default async function EstablishmentPage({
       accommodation &&
         accommodation.capacity > 0 &&
         accommodation.bedrooms >= 0 &&
-        accommodation.bathrooms >= 0,
+        accommodation.bathrooms >= 0 &&
+        accommodation.minimum_nights >= 1 &&
+        (accommodation.price_per_night === null ||
+          Number(accommodation.price_per_night) >= 0) &&
+        (accommodation.distance_to_beach_meters === null ||
+          accommodation.distance_to_beach_meters >= 0),
     );
 
   const hasImages = images.length > 0;
@@ -253,27 +263,18 @@ export default async function EstablishmentPage({
 
   const publicationChecklist = [
     {
-      label: "Datos principales",
+      label: "Nombre del establecimiento",
       description:
-        "Nombre y descripciones completas.",
-      completed: hasBasicInformation,
+        "El nombre es obligatorio para publicar.",
+      completed: hasRequiredBasicInformation,
       icon: ClipboardCheck,
       actionHref: `/dashboard/establishments/${establishment.id}/edit`,
-      actionLabel: "Completar datos",
-    },
-    {
-      label: "Ubicación y contacto",
-      description:
-        "Dirección y WhatsApp disponibles.",
-      completed: hasContactInformation,
-      icon: MapPinned,
-      actionHref: `/dashboard/establishments/${establishment.id}/edit`,
-      actionLabel: "Completar contacto",
+      actionLabel: "Agregar nombre",
     },
     {
       label: "Información del alojamiento",
       description:
-        "Capacidad, dormitorios y baños cargados.",
+        "Capacidad, dormitorios, baños y estadía mínima válidos.",
       completed: hasAccommodationInformation,
       icon: BedDouble,
       actionHref: `/dashboard/establishments/${establishment.id}/edit`,
@@ -301,6 +302,19 @@ export default async function EstablishmentPage({
       icon: Image,
       actionHref: `/dashboard/establishments/${establishment.id}/photos`,
       actionLabel: "Elegir portada",
+    },
+  ];
+
+  const recommendedChecklist = [
+    {
+      label: "Descripción completa",
+      completed: hasPresentationInformation,
+      actionHref: `/dashboard/establishments/${establishment.id}/edit`,
+    },
+    {
+      label: "Dirección y WhatsApp",
+      completed: hasContactInformation,
+      actionHref: `/dashboard/establishments/${establishment.id}/edit`,
     },
   ];
 
@@ -546,6 +560,37 @@ export default async function EstablishmentPage({
               </div>
             </div>
           </div>
+
+          <div className="mt-5 border-t border-slate-200 pt-5">
+            <p className="text-sm font-semibold text-slate-950">
+              Recomendaciones para una mejor publicación
+            </p>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {recommendedChecklist.map((item) => (
+                <Link
+                  key={item.label}
+                  href={item.actionHref}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                    item.completed
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                  }`}
+                >
+                  {item.completed ? (
+                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    <CirclePause className="size-3.5" aria-hidden="true" />
+                  )}
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            <p className="mt-3 text-xs leading-5 text-slate-500">
+              Estas recomendaciones no bloquean la publicación, pero ayudan a que los visitantes reciban información más clara.
+            </p>
+          </div>
         </div>
 
         <div
@@ -710,6 +755,16 @@ export default async function EstablishmentPage({
 
                   <p className="mt-2 font-semibold text-slate-950">
                     {accommodation.bathrooms}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border p-4">
+                  <p className="text-sm text-slate-500">
+                    Estadía mínima
+                  </p>
+
+                  <p className="mt-2 font-semibold text-slate-950">
+                    {accommodation.minimum_nights} {accommodation.minimum_nights === 1 ? "noche" : "noches"}
                   </p>
                 </div>
 

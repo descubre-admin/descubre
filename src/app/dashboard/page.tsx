@@ -1,11 +1,15 @@
 import {
+  ArrowRight,
   Building2,
+  Camera,
   CircleCheckBig,
   Clock3,
   Eye,
+  Images,
   FilePenLine,
   LogOut,
   Plus,
+  Sparkles,
 } from "lucide-react";
 import { redirect } from "next/navigation";
 
@@ -91,6 +95,16 @@ export default async function DashboardPage() {
       draftCount,
       inactiveCount,
     );
+
+  const priorityEstablishment =
+    establishments.find((establishment) =>
+      ["rejected", "draft", "paused"].includes(
+        establishment.status,
+      ),
+    ) ?? null;
+
+  const latestEstablishment =
+    establishments[0] ?? null;
 
   const summaryItems = [
     {
@@ -194,6 +208,67 @@ export default async function DashboardPage() {
           </div>
         </PageHeader>
 
+        {totalCount > 0 && (
+          <section className="mt-8 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
+            <NextStepCard
+              priorityEstablishment={
+                priorityEstablishment
+              }
+              publishedCount={publishedCount}
+            />
+
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-slate-950 text-white">
+                  <Sparkles
+                    className="size-5"
+                    aria-hidden="true"
+                  />
+                </span>
+
+                <div>
+                  <h2 className="font-bold text-slate-950">
+                    Acciones rápidas
+                  </h2>
+                  <p className="text-sm text-slate-500">
+                    Atajos para las tareas más frecuentes.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <QuickAction
+                  href="/dashboard/establishments/new"
+                  icon={Plus}
+                  label="Nuevo establecimiento"
+                />
+
+                <QuickAction
+                  href="/accommodations"
+                  icon={Eye}
+                  label="Explorar publicaciones"
+                />
+
+                {latestEstablishment && (
+                  <>
+                    <QuickAction
+                      href={`/dashboard/establishments/${latestEstablishment.id}`}
+                      icon={Building2}
+                      label="Administrar el último"
+                    />
+
+                    <QuickAction
+                      href={`/dashboard/establishments/${latestEstablishment.id}/photos`}
+                      icon={Images}
+                      label="Gestionar sus fotos"
+                    />
+                  </>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
         <section className="mt-8">
           <SectionHeading
             title="Mis establecimientos"
@@ -292,3 +367,160 @@ function getAttentionHelper(
 
   return "No hay publicaciones pendientes";
 }
+
+type NextStepCardProps = {
+  priorityEstablishment:
+    | Awaited<
+        ReturnType<
+          typeof getManagedEstablishments
+        >
+      >[number]
+    | null;
+  publishedCount: number;
+};
+
+function NextStepCard({
+  priorityEstablishment,
+  publishedCount,
+}: NextStepCardProps) {
+  const hasPriority = Boolean(
+    priorityEstablishment,
+  );
+
+  return (
+    <div className="relative overflow-hidden rounded-3xl bg-slate-950 p-6 text-white shadow-sm sm:p-7">
+      <div
+        className="absolute -right-16 -top-20 size-52 rounded-full bg-sky-400/15 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="relative">
+        <div className="flex items-start gap-4">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-sky-200 ring-1 ring-white/10">
+            {hasPriority ? (
+              <FilePenLine
+                className="size-5"
+                aria-hidden="true"
+              />
+            ) : (
+              <CircleCheckBig
+                className="size-5"
+                aria-hidden="true"
+              />
+            )}
+          </span>
+
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-300">
+              Próximo paso recomendado
+            </p>
+
+            <h2 className="mt-2 text-xl font-bold sm:text-2xl">
+              {priorityEstablishment
+                ? `Continuá con ${priorityEstablishment.name}`
+                : "Tus publicaciones están al día"}
+            </h2>
+
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+              {priorityEstablishment
+                ? getPriorityDescription(
+                    priorityEstablishment.status,
+                  )
+                : publishedCount > 0
+                  ? "Revisá cómo se ven públicamente y mantené sus datos y fotografías actualizados."
+                  : "Ya no tenés borradores pendientes. Podés crear otro establecimiento cuando lo necesites."}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-6">
+          {priorityEstablishment ? (
+            <ActionLink
+              href={`/dashboard/establishments/${priorityEstablishment.id}`}
+              className="bg-white text-slate-950 shadow-sm hover:bg-slate-100"
+            >
+              Continuar ahora
+
+              <ArrowRight
+                className="size-4"
+                aria-hidden="true"
+              />
+            </ActionLink>
+          ) : (
+            <ActionLink
+              href={
+                publishedCount > 0
+                  ? "/accommodations"
+                  : "/dashboard/establishments/new"
+              }
+              className="bg-white text-slate-950 shadow-sm hover:bg-slate-100"
+            >
+              {publishedCount > 0
+                ? "Ver publicaciones"
+                : "Crear establecimiento"}
+
+              <ArrowRight
+                className="size-4"
+                aria-hidden="true"
+              />
+            </ActionLink>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+type QuickActionProps = {
+  href: string;
+  icon: typeof Camera;
+  label: string;
+};
+
+function QuickAction({
+  href,
+  icon: Icon,
+  label,
+}: QuickActionProps) {
+  return (
+    <ActionLink
+      href={href}
+      variant="outline"
+      className="h-auto min-h-12 justify-start gap-3 rounded-2xl border-slate-200 px-4 py-3 text-left text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
+    >
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+        <Icon
+          className="size-4"
+          aria-hidden="true"
+        />
+      </span>
+
+      <span className="leading-5">{label}</span>
+    </ActionLink>
+  );
+}
+
+function getPriorityDescription(
+  status:
+    | "draft"
+    | "rejected"
+    | "paused"
+    | "pending_review"
+    | "published"
+    | "suspended",
+): string {
+  switch (status) {
+    case "draft":
+      return "Completá la información y las fotografías para dejar la publicación lista.";
+
+    case "rejected":
+      return "Revisá las observaciones y corregí la publicación antes de volver a enviarla.";
+
+    case "paused":
+      return "Revisá sus datos y volvé a publicarla cuando esté disponible.";
+
+    default:
+      return "Revisá el estado y mantené la información actualizada.";
+  }
+}
+

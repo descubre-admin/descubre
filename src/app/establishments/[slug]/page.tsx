@@ -2,19 +2,29 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
+  AirVent,
   ArrowLeft,
   BedDouble,
   CalendarCheck2,
   Car,
+  Check,
   CheckCircle2,
+  ChefHat,
+  CircleParking,
+  Flame,
   MapPin,
   MessageCircle,
   PawPrint,
+  Refrigerator,
   ShieldCheck,
   ShowerHead,
   Sparkles,
+  Tv,
   Users,
+  UtensilsCrossed,
+  WashingMachine,
   Waves,
+  Wifi,
 } from "lucide-react";
 
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
@@ -282,6 +292,28 @@ export default async function PublicEstablishmentPage({
               </section>
             )}
 
+            {accommodation &&
+  accommodation.amenities.length > 0 && (
+    <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+      <SectionTitle
+        icon={<Sparkles className="size-5" />}
+        title="Comodidades"
+        description="Todo lo que este alojamiento ofrece durante tu estadía."
+      />
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {accommodation.amenities.map((amenity) => (
+              <AmenityItem
+                key={amenity.id}
+                name={amenity.name}
+                slug={amenity.slug}
+                iconName={amenity.iconName}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
             <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
               <SectionTitle
                 icon={
@@ -438,6 +470,174 @@ function Feature({
   );
 }
 
+type AmenityItemProps = {
+  name: string;
+  slug: string;
+  iconName: string | null;
+};
+
+function AmenityItem({
+  name,
+  slug,
+  iconName,
+}: AmenityItemProps) {
+  return (
+    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 transition hover:border-emerald-200 hover:bg-emerald-50/50">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
+        {getAmenityIcon(slug, iconName)}
+      </span>
+
+      <span className="text-sm font-semibold text-slate-800">
+        {name}
+      </span>
+    </div>
+  );
+}
+
+function getAmenityIcon(
+  slug: string,
+  iconName: string | null,
+): React.ReactNode {
+  const normalizedValue =
+    `${slug} ${iconName ?? ""}`.toLowerCase();
+
+  if (
+    normalizedValue.includes("wifi") ||
+    normalizedValue.includes("internet")
+  ) {
+    return <Wifi className="size-5" aria-hidden="true" />;
+  }
+
+  if (
+    normalizedValue.includes("pileta") ||
+    normalizedValue.includes("piscina") ||
+    normalizedValue.includes("pool")
+  ) {
+    return <Waves className="size-5" aria-hidden="true" />;
+  }
+
+  if (
+    normalizedValue.includes("parrilla") ||
+    normalizedValue.includes("grill") ||
+    normalizedValue.includes("barbecue")
+  ) {
+    return <Flame className="size-5" aria-hidden="true" />;
+  }
+
+  if (
+    normalizedValue.includes("aire") ||
+    normalizedValue.includes("air-conditioning") ||
+    normalizedValue.includes("air_conditioning")
+  ) {
+    return <AirVent className="size-5" aria-hidden="true" />;
+  }
+
+  if (
+    normalizedValue.includes("television") ||
+    normalizedValue.includes("smart-tv") ||
+    normalizedValue.includes("smart_tv") ||
+    normalizedValue.includes("tv")
+  ) {
+    return <Tv className="size-5" aria-hidden="true" />;
+  }
+
+  if (
+    normalizedValue.includes("cocina") ||
+    normalizedValue.includes("kitchen")
+  ) {
+    return <ChefHat className="size-5" aria-hidden="true" />;
+  }
+
+  if (
+    normalizedValue.includes("comedor") ||
+    normalizedValue.includes("vajilla") ||
+    normalizedValue.includes("utensil")
+  ) {
+    return (
+      <UtensilsCrossed
+        className="size-5"
+        aria-hidden="true"
+      />
+    );
+  }
+
+  if (
+    normalizedValue.includes("heladera") ||
+    normalizedValue.includes("refrigerador") ||
+    normalizedValue.includes("refrigerator")
+  ) {
+    return (
+      <Refrigerator
+        className="size-5"
+        aria-hidden="true"
+      />
+    );
+  }
+
+  if (
+    normalizedValue.includes("lavarropas") ||
+    normalizedValue.includes("lavadora") ||
+    normalizedValue.includes("washing")
+  ) {
+    return (
+      <WashingMachine
+        className="size-5"
+        aria-hidden="true"
+      />
+    );
+  }
+
+  if (
+    normalizedValue.includes("cochera") ||
+    normalizedValue.includes("garage") ||
+    normalizedValue.includes("parking")
+  ) {
+    return (
+      <CircleParking
+        className="size-5"
+        aria-hidden="true"
+      />
+    );
+  }
+
+  if (
+    normalizedValue.includes("mascota") ||
+    normalizedValue.includes("pet")
+  ) {
+    return (
+      <PawPrint className="size-5" aria-hidden="true" />
+    );
+  }
+
+  if (
+    normalizedValue.includes("cama") ||
+    normalizedValue.includes("bed")
+  ) {
+    return (
+      <BedDouble className="size-5" aria-hidden="true" />
+    );
+  }
+
+  if (
+    normalizedValue.includes("baño") ||
+    normalizedValue.includes("ducha") ||
+    normalizedValue.includes("bathroom") ||
+    normalizedValue.includes("shower")
+  ) {
+    return (
+      <ShowerHead className="size-5" aria-hidden="true" />
+    );
+  }
+
+  if (
+    normalizedValue.includes("auto") ||
+    normalizedValue.includes("car")
+  ) {
+    return <Car className="size-5" aria-hidden="true" />;
+  }
+
+  return <Check className="size-5" aria-hidden="true" />;
+}
 type SectionTitleProps = {
   icon: React.ReactNode;
   title: string;

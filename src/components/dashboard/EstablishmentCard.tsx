@@ -167,12 +167,20 @@ export function EstablishmentCard({
           </div>
         </div>
 
-        <div className="mt-auto grid gap-3 border-t border-slate-100 pt-5 sm:grid-cols-2">
+        <div
+          className={`mt-auto grid gap-3 border-t border-slate-100 pt-5 ${
+            isPublished
+              ? "sm:grid-cols-2"
+              : "grid-cols-1"
+          }`}
+        >
           <ActionLink
             href={`/dashboard/establishments/${establishment.id}`}
             className="w-full justify-center bg-slate-950 text-white shadow-sm hover:bg-slate-800"
           >
-            Administrar
+            {getPrimaryActionLabel(
+              establishment.status,
+            )}
 
             <ArrowRight
               className="size-4"
@@ -180,7 +188,7 @@ export function EstablishmentCard({
             />
           </ActionLink>
 
-          {isPublished ? (
+          {isPublished && (
             <ActionLink
               href={`/establishments/${establishment.slug}`}
               variant="outline"
@@ -193,8 +201,6 @@ export function EstablishmentCard({
                 aria-hidden="true"
               />
             </ActionLink>
-          ) : (
-            <div className="hidden sm:block" aria-hidden="true" />
           )}
         </div>
       </div>
@@ -257,7 +263,7 @@ function getStatusInformation(
     case "pending_review":
       return {
         description:
-          "Tu establecimiento está siendo revisado antes de publicarse.",
+          "La publicación está pendiente de revisión.",
         className:
           "border-amber-200 bg-amber-50 text-amber-800",
         icon: Clock3,
@@ -266,7 +272,7 @@ function getStatusInformation(
     case "draft":
       return {
         description:
-          "Completá la información necesaria para enviarlo a revisión.",
+          "Completá la información y las fotos para poder publicarlo.",
         className:
           "border-slate-200 bg-slate-50 text-slate-700",
         icon: FilePenLine,
@@ -284,7 +290,7 @@ function getStatusInformation(
     case "rejected":
       return {
         description:
-          "La publicación necesita correcciones antes de volver a enviarse.",
+          "La publicación necesita correcciones antes de publicarse.",
         className:
           "border-red-200 bg-red-50 text-red-800",
         icon: CircleAlert,
@@ -298,6 +304,30 @@ function getStatusInformation(
           "border-red-200 bg-red-50 text-red-800",
         icon: ShieldAlert,
       };
+  }
+}
+
+function getPrimaryActionLabel(
+  status: EstablishmentStatus,
+): string {
+  switch (status) {
+    case "draft":
+      return "Completar publicación";
+
+    case "published":
+      return "Administrar";
+
+    case "pending_review":
+      return "Ver detalles";
+
+    case "paused":
+      return "Administrar";
+
+    case "rejected":
+      return "Corregir publicación";
+
+    case "suspended":
+      return "Ver detalles";
   }
 }
 

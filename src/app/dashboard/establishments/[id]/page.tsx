@@ -11,7 +11,10 @@ import {
   Check,
   CheckCircle2,
   CirclePause,
+  ClipboardCheck,
+  Image,
   Images,
+  MapPinned,
   Pencil,
   PawPrint,
   Send,
@@ -51,7 +54,9 @@ type EstablishmentRow = {
   name: string;
   status: EstablishmentStatus;
   short_description: string | null;
-
+  description: string | null;
+  address: string | null;
+  whatsapp: string | null;
   categories: {
     name: string;
     slug: string;
@@ -72,6 +77,11 @@ type EstablishmentRow = {
     allows_pets: boolean;
     is_available: boolean;
   } | null;
+};
+
+type EstablishmentImageRow = {
+  id: string;
+  is_cover: boolean;
 };
 
 const statusLabels: Record<
@@ -169,6 +179,9 @@ export default async function EstablishmentPage({
       name,
       status,
       short_description,
+      description,
+      address,
+      whatsapp,
       categories!inner (
         name,
         slug
@@ -191,8 +204,123 @@ export default async function EstablishmentPage({
     notFound();
   }
 
+    const {
+    data: establishmentImages,
+    error: imagesError,
+  } = await supabase
+    .from("establishment_images")
+    .select("id, is_cover")
+    .eq("establishment_id", establishment.id)
+    .returns<EstablishmentImageRow[]>();
+
+  if (imagesError) {
+    throw new Error(
+      `Could not load establishment images: ${imagesError.message}`,
+    );
+  }
+
   const accommodation =
     establishment.accommodations;
+
+  const images = establishmentImages ?? [];
+
+  const hasBasicInformation = Boolean(
+    establishment.name.trim() &&
+      establishment.short_description?.trim() &&
+      establishment.description?.trim(),
+  );
+
+  const hasContactInformation = Boolean(
+    establishment.address?.trim() &&
+      establishment.whatsapp?.trim(),
+  );
+
+  const hasAccommodationInformation =
+    establishment.categories.slug !==
+      "accommodations" ||
+    Boolean(
+      accommodation &&
+        accommodation.capacity > 0 &&
+        accommodation.bedrooms >= 0 &&
+        accommodation.bathrooms >= 0,
+    );
+
+  const hasImages = images.length > 0;
+
+  const hasCoverImage = images.some(
+    (image) => image.is_cover,
+  );
+
+  const publicationChecklist = [
+    {
+      label: "Datos principales",
+      description:
+        "Nombre y descripciones completas.",
+      completed: hasBasicInformation,
+      icon: ClipboardCheck,
+      actionHref: `/dashboard/establishments/${establishment.id}/edit`,
+      actionLabel: "Completar datos",
+    },
+    {
+      label: "Ubicación y contacto",
+      description:
+        "Dirección y WhatsApp disponibles.",
+      completed: hasContactInformation,
+      icon: MapPinned,
+      actionHref: `/dashboard/establishments/${establishment.id}/edit`,
+      actionLabel: "Completar contacto",
+    },
+    {
+      label: "Información del alojamiento",
+      description:
+        "Capacidad, dormitorios y baños cargados.",
+      completed: hasAccommodationInformation,
+      icon: BedDouble,
+      actionHref: `/dashboard/establishments/${establishment.id}/edit`,
+      actionLabel: "Completar alojamiento",
+    },
+    {
+      label: "Galería de imágenes",
+      description: hasImages
+        ? `${images.length} ${
+            images.length === 1
+              ? "imagen cargada"
+              : "imágenes cargadas"
+          }.`
+        : "Todavía no hay imágenes cargadas.",
+      completed: hasImages,
+      icon: Images,
+      actionHref: `/dashboard/establishments/${establishment.id}/photos`,
+      actionLabel: "Agregar imágenes",
+    },
+    {
+      label: "Foto de portada",
+      description:
+        "Elegí la imagen principal de la publicación.",
+      completed: hasCoverImage,
+      icon: Image,
+      actionHref: `/dashboard/establishments/${establishment.id}/photos`,
+      actionLabel: "Elegir portada",
+    },
+  ];
+
+  const completedRequirementCount =
+    publicationChecklist.filter(
+      (item) => item.completed,
+    ).length;
+
+  const totalRequirementCount =
+    publicationChecklist.length;
+
+  const publicationProgress = Math.round(
+    (completedRequirementCount /
+      totalRequirementCount) *
+      100,
+  );
+
+  const isReadyToPublish =
+    completedRequirementCount ===
+    totalRequirementCount;
 
   const canPublish =
     establishment.status === "draft";
@@ -272,6 +400,154 @@ export default async function EstablishmentPage({
           </Link>
         </div>
 
+        <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-sky-700">
+                Preparación de la publicación
+              </p>
+
+              <h2 className="mt-2 text-xl font-bold text-slate-950">
+                {isReadyToPublish
+                  ? "Todo listo para publicar"
+                  : "Completá tu publicación"}
+              </h2>
+
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                {completedRequirementCount} de{" "}
+                {totalRequirementCount} requisitos
+                completos.
+              </p>
+            </div>
+
+            <div className="text-left sm:text-right">
+              <p className="text-3xl font-bold tracking-tight text-slate-950">
+                {publicationProgress}%
+              </p>
+
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                completado
+              </p>
+            </div>
+          </div>
+
+          <div
+            className="mt-5 h-2.5 overflow-hidden rounded-full bg-slate-200"
+            role="progressbar"
+            aria-label="Preparación de la publicación"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={publicationProgress}
+          >
+            <div
+              className={`h-full rounded-full transition-all ${
+                isReadyToPublish
+                  ? "bg-emerald-600"
+                  : "bg-sky-600"
+              }`}
+              style={{
+                width: `${publicationProgress}%`,
+              }}
+            />
+          </div>
+
+          <div className="mt-6 grid gap-3">
+            {publicationChecklist.map((item) => {
+              const ItemIcon = item.icon;
+
+              return (
+                <div
+                  key={item.label}
+                  className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center"
+                >
+                  <span
+                    className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
+                      item.completed
+                        ? "bg-emerald-100 text-emerald-700"
+                        : "bg-amber-100 text-amber-700"
+                    }`}
+                  >
+                    {item.completed ? (
+                      <Check
+                        className="size-5"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <ItemIcon
+                        className="size-5"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-slate-950">
+                      {item.label}
+                    </p>
+
+                    <p className="mt-1 text-sm leading-5 text-slate-500">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  {item.completed ? (
+                    <span className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-emerald-700">
+                      <CheckCircle2
+                        className="size-4"
+                        aria-hidden="true"
+                      />
+                      Completo
+                    </span>
+                  ) : (
+                    <Link
+                      href={item.actionHref}
+                      className="inline-flex w-full items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 sm:w-auto"
+                    >
+                      {item.actionLabel}
+                    </Link>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div
+            className={`mt-5 rounded-xl border p-4 ${
+              isReadyToPublish
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-amber-200 bg-amber-50 text-amber-800"
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              {isReadyToPublish ? (
+                <CheckCircle2
+                  className="mt-0.5 size-5 shrink-0"
+                  aria-hidden="true"
+                />
+              ) : (
+                <CirclePause
+                  className="mt-0.5 size-5 shrink-0"
+                  aria-hidden="true"
+                />
+              )}
+
+              <div>
+                <p className="font-semibold">
+                  {isReadyToPublish
+                    ? "La publicación está lista"
+                    : "La publicación todavía está incompleta"}
+                </p>
+
+                <p className="mt-1 text-sm leading-6 opacity-80">
+                  {isReadyToPublish
+                    ? "Revisá que todo se vea correctamente y publicá el establecimiento."
+                    : "Completá los requisitos pendientes antes de publicarla."}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div
           className={`mt-8 rounded-xl border p-6 ${getStatusClasses(
             establishment.status,
@@ -315,7 +591,8 @@ export default async function EstablishmentPage({
 
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 sm:w-auto"
+                  disabled={!isReadyToPublish}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 sm:w-auto"
                 >
                   <Send className="size-4" />
                   Publicar establecimiento
@@ -354,9 +631,18 @@ export default async function EstablishmentPage({
 
           {canPublish && (
             <p className="mt-4 border-t border-current/10 pt-4 text-xs opacity-80">
-              Antes de publicar, comprobá que
-              la información y las fotografías
-              estén completas.
+              {isReadyToPublish
+                ? "El establecimiento cumple todos los requisitos y puede publicarse."
+                : `Todavía faltan ${
+                    totalRequirementCount -
+                    completedRequirementCount
+                  } ${
+                    totalRequirementCount -
+                      completedRequirementCount ===
+                    1
+                      ? "requisito"
+                      : "requisitos"
+                  } para poder publicarlo.`}
             </p>
           )}
 

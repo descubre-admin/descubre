@@ -398,3 +398,104 @@ export async function findPublicEstablishmentsByIds(
     },
   );
 }
+
+export async function findPublishedBusinesses(): Promise<
+  PublicEstablishment[]
+> {
+  const supabase = await createClient();
+
+  const {
+    data: establishments,
+    error: establishmentsError,
+  } = await supabase
+    .from("establishments")
+    .select(PUBLIC_ESTABLISHMENT_SELECT)
+    .eq("status", "published")
+    .neq(
+      "categories.slug",
+      "accommodations",
+    )
+    .order("name", {
+      ascending: true,
+    })
+    .overrideTypes<
+      PublicEstablishmentRow[],
+      { merge: false }
+    >();
+
+  if (establishmentsError) {
+    throw new Error(
+      `Could not load published businesses: ${establishmentsError.message}`,
+    );
+  }
+
+  if (!establishments?.length) {
+    return [];
+  }
+
+  const establishmentIds = establishments.map(
+    (establishment) => establishment.id,
+  );
+
+  const { data: images, error: imagesError } =
+    await supabase
+      .from("establishment_images")
+      .select(`
+        id,
+        establishment_id,
+        storage_path,
+        alt_text,
+        display_order,
+        is_cover
+      `)
+      .in(
+        "establishment_id",
+        establishmentIds,
+      )
+      .order("is_cover", {
+        ascending: false,
+      })
+      .order("display_order", {
+        ascending: true,
+      })
+      .overrideTypes<
+        EstablishmentImageRow[],
+        { merge: false }
+      >();
+
+  if (imagesError) {
+    throw new Error(
+      `Could not load published business images: ${imagesError.message}`,
+    );
+  }
+
+  const imagesByEstablishmentId = new Map<
+    string,
+    EstablishmentImageRow[]
+  >();
+
+  for (const image of images ?? []) {
+    const establishmentImages =
+      imagesByEstablishmentId.get(
+        image.establishment_id,
+      ) ?? [];
+
+    establishmentImages.push(image);
+
+    imagesByEstablishmentId.set(
+      image.establishment_id,
+      establishmentImages,
+    );
+  }
+
+  return establishments.map(
+    (establishment) =>
+      mapPublicEstablishment(
+        supabase,
+        establishment,
+        imagesByEstablishmentId.get(
+          establishment.id,
+        ) ?? [],
+      ),
+  );
+}

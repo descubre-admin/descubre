@@ -1,6 +1,7 @@
 import {
   findPublicEstablishmentBySlug,
   findPublicEstablishmentsByIds,
+  findPublishedBusinesses,
   type PublicEstablishment,
 } from "@/repositories/publicEstablishmentRepository";
 
@@ -16,4 +17,10 @@ export async function getPublicEstablishmentsByIds(
   return findPublicEstablishmentsByIds(
     establishmentIds,
   );
+}
+
+export async function getPublishedBusinesses(): Promise<
+  PublicEstablishment[]
+> {
+  return findPublishedBusinesses();
 }

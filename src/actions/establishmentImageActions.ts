@@ -1,9 +1,8 @@
 "use server";
 
-import {
-  revalidatePath,
-} from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+
 import {
   ESTABLISHMENT_IMAGE_BUCKET,
 } from "@/constants/establishmentImages";
@@ -57,6 +56,18 @@ function getPhotosUrl(
     : baseUrl;
 }
 
+function revalidateEstablishmentImagePaths(
+  establishmentId: string,
+): void {
+  revalidatePath(
+    `/dashboard/establishments/${establishmentId}`,
+  );
+
+  revalidatePath(
+    `/dashboard/establishments/${establishmentId}/photos`,
+  );
+}
+
 export async function uploadEstablishmentImage(
   formData: FormData,
 ) {
@@ -77,8 +88,8 @@ export async function uploadEstablishmentImage(
   }
 
   if (
-  !(image instanceof File) ||
-  image.size === 0
+    !(image instanceof File) ||
+    image.size === 0
   ) {
     redirect(
       getPhotosUrl(establishmentId, {
@@ -130,12 +141,8 @@ export async function uploadEstablishmentImage(
     );
   }
 
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}`,
-  );
-
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}/photos`,
+  revalidateEstablishmentImagePaths(
+    establishmentId,
   );
 
   redirect(
@@ -149,14 +156,15 @@ export async function uploadEstablishmentImage(
 export async function setCoverImage(
   formData: FormData,
 ) {
-  const establishmentId =
-    getString(
-      formData,
-      "establishmentId",
-    );
+  const establishmentId = getString(
+    formData,
+    "establishmentId",
+  );
 
-  const imageId =
-    getString(formData, "imageId");
+  const imageId = getString(
+    formData,
+    "imageId",
+  );
 
   if (!establishmentId) {
     redirect("/dashboard");
@@ -171,20 +179,26 @@ export async function setCoverImage(
     );
   }
 
-  const supabase =
-    await createClient();
+  const supabase = await createClient();
 
-  const { error } =
-    await supabase.rpc(
-      "set_establishment_cover_image",
-      {
-        target_establishment_id:
-          establishmentId,
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-        target_image_id:
-          imageId,
-      },
-    );
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { error } = await supabase.rpc(
+    "set_establishment_cover_image",
+    {
+      target_establishment_id:
+        establishmentId,
+
+      target_image_id:
+        imageId,
+    },
+  );
 
   if (error) {
     console.error(
@@ -200,12 +214,8 @@ export async function setCoverImage(
     );
   }
 
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}`,
-  );
-
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}/photos`,
+  revalidateEstablishmentImagePaths(
+    establishmentId,
   );
 
   redirect(
@@ -219,14 +229,15 @@ export async function setCoverImage(
 export async function deleteEstablishmentImage(
   formData: FormData,
 ) {
-  const establishmentId =
-    getString(
-      formData,
-      "establishmentId",
-    );
+  const establishmentId = getString(
+    formData,
+    "establishmentId",
+  );
 
-  const imageId =
-    getString(formData, "imageId");
+  const imageId = getString(
+    formData,
+    "imageId",
+  );
 
   if (!establishmentId) {
     redirect("/dashboard");
@@ -241,8 +252,15 @@ export async function deleteEstablishmentImage(
     );
   }
 
-  const supabase =
-    await createClient();
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
 
   const {
     data: image,
@@ -279,31 +297,13 @@ export async function deleteEstablishmentImage(
     );
   }
 
-  const {
-    error: deleteRowError,
-  } = await supabase
-    .from("establishment_images")
-    .delete()
-    .eq("id", image.id)
-    .eq(
-      "establishment_id",
-      establishmentId,
-    );
-
-  if (deleteRowError) {
-    console.error(
-      "Could not delete image row:",
-      deleteRowError,
-    );
-
-    redirect(
-      getPhotosUrl(establishmentId, {
-        error:
-          "No pudimos eliminar la imagen.",
-      }),
-    );
-  }
-
+  /*
+   * Primero eliminamos el archivo de Storage.
+   *
+   * De esta manera, si Storage falla, conservamos
+   * la fila de la base de datos y evitamos dejar
+   * un archivo huérfano ocupando espacio.
+   */
   const {
     error: storageError,
   } = await supabase.storage
@@ -317,15 +317,52 @@ export async function deleteEstablishmentImage(
       "Could not remove storage file:",
       storageError,
     );
+
+    redirect(
+      getPhotosUrl(establishmentId, {
+        error:
+          "No pudimos eliminar el archivo de la imagen. Intentá nuevamente.",
+      }),
+    );
   }
 
   /*
-   * Si eliminamos la portada,
-   * elegimos otra imagen automáticamente.
+   * Solo después de eliminar correctamente el
+   * archivo eliminamos la fila de la base.
+   */
+  const {
+    error: deleteRowError,
+  } = await supabase
+    .from("establishment_images")
+    .delete()
+    .eq("id", image.id)
+    .eq(
+      "establishment_id",
+      establishmentId,
+    );
+
+  if (deleteRowError) {
+    console.error(
+      "Storage file was removed but image row could not be deleted:",
+      deleteRowError,
+    );
+
+    redirect(
+      getPhotosUrl(establishmentId, {
+        error:
+          "El archivo se eliminó, pero no pudimos actualizar la publicación. Intentá nuevamente.",
+      }),
+    );
+  }
+
+  /*
+   * Si eliminamos la portada, elegimos otra
+   * imagen automáticamente.
    */
   if (image.is_cover) {
     const {
       data: nextImage,
+      error: nextImageError,
     } = await supabase
       .from("establishment_images")
       .select("id")
@@ -340,6 +377,13 @@ export async function deleteEstablishmentImage(
       .maybeSingle<{
         id: string;
       }>();
+
+    if (nextImageError) {
+      console.error(
+        "Could not find replacement cover image:",
+        nextImageError,
+      );
+    }
 
     if (nextImage) {
       const {
@@ -364,12 +408,8 @@ export async function deleteEstablishmentImage(
     }
   }
 
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}`,
-  );
-
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}/photos`,
+  revalidateEstablishmentImagePaths(
+    establishmentId,
   );
 
   redirect(

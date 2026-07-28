@@ -13,4 +13,6 @@ export type AccommodationListing = {
   hasGarage: boolean;
   allowsPets: boolean;
   isAvailable: boolean;
+  coverImageUrl: string | null;
+  coverImageAlt: string;
 };

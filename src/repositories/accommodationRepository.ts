@@ -1,3 +1,4 @@
+import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
 import { createClient } from "@/lib/supabase/server";
 
 import type { AccommodationListing } from "@/types/accommodationListing";
@@ -14,45 +15,24 @@ type AccommodationRow = {
   is_available: boolean;
 };
 
+type EstablishmentImageRow = {
+  storage_path: string;
+  alt_text: string | null;
+  display_order: number;
+  is_cover: boolean;
+};
+
 type EstablishmentRow = {
   id: string;
   slug: string;
   name: string;
   description: string | null;
   whatsapp: string | null;
-  accommodations: AccommodationRow[];
+  accommodations:
+    | AccommodationRow
+    | AccommodationRow[];
+  establishment_images: EstablishmentImageRow[];
 };
-
-function mapAccommodationListing(
-  establishment: EstablishmentRow,
-): AccommodationListing | null {
-  const accommodation = establishment.accommodations[0];
-
-  if (!accommodation) {
-    console.warn(
-      `Skipping establishment ${establishment.id}: accommodation data is missing.`,
-    );
-
-    return null;
-  }
-
-  return {
-    id: establishment.id,
-    slug: establishment.slug,
-    name: establishment.name,
-    description: establishment.description,
-    whatsapp: establishment.whatsapp,
-    pricePerNight: accommodation.price_per_night,
-    currencyCode: accommodation.currency_code,
-    capacity: accommodation.capacity,
-    bedrooms: accommodation.bedrooms,
-    bathrooms: accommodation.bathrooms,
-    distanceToBeach: accommodation.distance_to_beach_meters,
-    hasGarage: accommodation.has_garage,
-    allowsPets: accommodation.allows_pets,
-    isAvailable: accommodation.is_available,
-  };
-}
 
 export async function findPublishedAccommodationsByCity(
   citySlug: string,
@@ -78,18 +58,25 @@ export async function findPublishedAccommodationsByCity(
         allows_pets,
         is_available
       ),
-      cities!inner (
-        slug
+      establishment_images (
+        storage_path,
+        alt_text,
+        display_order,
+        is_cover
       ),
-      categories!inner (
+      cities!inner (
         slug
       )
     `)
     .eq("cities.slug", citySlug)
-    .eq("categories.slug", "accommodations")
     .eq("status", "published")
-    .eq("accommodations.is_available", true)
-    .returns<EstablishmentRow[]>();
+    .order("created_at", {
+      ascending: false,
+    })
+    .overrideTypes<
+      EstablishmentRow[],
+      { merge: false }
+    >();
 
   if (error) {
     throw new Error(
@@ -98,9 +85,74 @@ export async function findPublishedAccommodationsByCity(
   }
 
   return (data ?? [])
-    .map(mapAccommodationListing)
+    .map((establishment) => {
+      const accommodation = Array.isArray(
+        establishment.accommodations,
+      )
+        ? establishment.accommodations[0]
+        : establishment.accommodations;
+
+      if (!accommodation) {
+        return null;
+      }
+
+      const orderedImages = [
+        ...(establishment.establishment_images ?? []),
+      ].sort((firstImage, secondImage) => {
+        const coverDifference =
+          Number(secondImage.is_cover) -
+          Number(firstImage.is_cover);
+
+        if (coverDifference !== 0) {
+          return coverDifference;
+        }
+
+        return (
+          firstImage.display_order -
+          secondImage.display_order
+        );
+      });
+
+      const coverImage = orderedImages[0] ?? null;
+
+      const coverImageUrl = coverImage
+        ? supabase.storage
+            .from(ESTABLISHMENT_IMAGE_BUCKET)
+            .getPublicUrl(coverImage.storage_path)
+            .data.publicUrl
+        : null;
+
+      return {
+        id: establishment.id,
+        slug: establishment.slug,
+        name: establishment.name,
+        description: establishment.description,
+        whatsapp: establishment.whatsapp,
+        pricePerNight:
+          accommodation.price_per_night,
+        currencyCode:
+          accommodation.currency_code,
+        capacity: accommodation.capacity,
+        bedrooms: accommodation.bedrooms,
+        bathrooms: accommodation.bathrooms,
+        distanceToBeach:
+          accommodation.distance_to_beach_meters,
+        hasGarage:
+          accommodation.has_garage,
+        allowsPets:
+          accommodation.allows_pets,
+        isAvailable:
+          accommodation.is_available,
+        coverImageUrl,
+        coverImageAlt:
+          coverImage?.alt_text ??
+          establishment.name,
+      };
+    })
     .filter(
-      (accommodation): accommodation is AccommodationListing =>
+      (
+        accommodation,
+      ): accommodation is AccommodationListing =>
         accommodation !== null,
     );
 }

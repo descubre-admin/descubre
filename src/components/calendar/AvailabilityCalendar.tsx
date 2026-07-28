@@ -1,0 +1,408 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+
+import { cn } from "@/lib/utils";
+import type { AccommodationBlockedPeriod } from "@/types/accommodationBlockedPeriod";
+
+type CalendarBlockedPeriod = Pick<
+  AccommodationBlockedPeriod,
+  "startDate" | "endDate"
+>;
+
+type AvailabilityCalendarProps = {
+  blockedPeriods?: CalendarBlockedPeriod[];
+  selectedStartDate?: string;
+  selectedEndDate?: string;
+  onDateSelect?: (date: string) => void;
+};
+const weekDays = [
+  "Lu",
+  "Ma",
+  "Mi",
+  "Ju",
+  "Vi",
+  "Sá",
+  "Do",
+];
+
+const monthFormatter =
+  new Intl.DateTimeFormat("es-AR", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+const fullDateFormatter =
+  new Intl.DateTimeFormat("es-AR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+
+function padNumber(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+function formatDateKey(
+  year: number,
+  monthIndex: number,
+  day: number,
+): string {
+  return [
+    year,
+    padNumber(monthIndex + 1),
+    padNumber(day),
+  ].join("-");
+}
+
+function parseDateKey(date: string): Date {
+  return new Date(`${date}T00:00:00.000Z`);
+}
+
+function getTodayDateKey(): string {
+  const today = new Date();
+
+  return formatDateKey(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate(),
+  );
+}
+
+function isDateInsidePeriod(
+  date: string,
+  period: CalendarBlockedPeriod,
+): boolean {
+  return (
+    date >= period.startDate &&
+    date <= period.endDate
+  );
+}
+
+function isDateBlocked(
+  date: string,
+  blockedPeriods: CalendarBlockedPeriod[],
+): boolean {
+  return blockedPeriods.some((period) =>
+    isDateInsidePeriod(date, period),
+  );
+}
+
+function isDateInsideSelection(
+  date: string,
+  startDate?: string,
+  endDate?: string,
+): boolean {
+  if (!startDate || !endDate) {
+    return false;
+  }
+
+  return (
+    date > startDate &&
+    date < endDate
+  );
+}
+
+function getCalendarDays(
+  year: number,
+  monthIndex: number,
+): Array<number | null> {
+  const firstDay = new Date(
+    Date.UTC(year, monthIndex, 1),
+  );
+
+  const daysInMonth = new Date(
+    Date.UTC(year, monthIndex + 1, 0),
+  ).getUTCDate();
+
+  /*
+   * JavaScript:
+   * domingo = 0
+   * lunes = 1
+   *
+   * Calendario:
+   * lunes = 0
+   * domingo = 6
+   */
+  const leadingEmptyDays =
+    (firstDay.getUTCDay() + 6) % 7;
+
+  return [
+    ...Array.from<null>({
+      length: leadingEmptyDays,
+    }).fill(null),
+
+    ...Array.from(
+      {
+        length: daysInMonth,
+      },
+      (_, index) => index + 1,
+    ),
+  ];
+}
+
+function getAccessibleDateLabel(
+  date: string,
+  blocked: boolean,
+  selected: boolean,
+): string {
+  const formattedDate =
+    fullDateFormatter.format(
+      parseDateKey(date),
+    );
+
+  if (blocked) {
+    return `${formattedDate}, fecha bloqueada`;
+  }
+
+  if (selected) {
+    return `${formattedDate}, fecha seleccionada`;
+  }
+
+  return `${formattedDate}, disponible`;
+}
+
+export function AvailabilityCalendar({
+  blockedPeriods = [],
+  selectedStartDate,
+  selectedEndDate,
+  onDateSelect,
+}: AvailabilityCalendarProps) {
+  const todayDateKey =
+    getTodayDateKey();
+
+  const initialVisibleDate =
+    selectedStartDate
+      ? parseDateKey(selectedStartDate)
+      : new Date();
+
+  const [visibleMonth, setVisibleMonth] =
+    useState(
+      new Date(
+        Date.UTC(
+          initialVisibleDate.getUTCFullYear(),
+          initialVisibleDate.getUTCMonth(),
+          1,
+        ),
+      ),
+    );
+
+  const year =
+    visibleMonth.getUTCFullYear();
+
+  const monthIndex =
+    visibleMonth.getUTCMonth();
+
+  const calendarDays = useMemo(
+    () =>
+      getCalendarDays(
+        year,
+        monthIndex,
+      ),
+    [year, monthIndex],
+  );
+
+  const visibleMonthLabel =
+    monthFormatter.format(
+      visibleMonth,
+    );
+
+  function showPreviousMonth(): void {
+    setVisibleMonth(
+      new Date(
+        Date.UTC(
+          year,
+          monthIndex - 1,
+          1,
+        ),
+      ),
+    );
+  }
+
+  function showNextMonth(): void {
+    setVisibleMonth(
+      new Date(
+        Date.UTC(
+          year,
+          monthIndex + 1,
+          1,
+        ),
+      ),
+    );
+  }
+
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <div className="flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={showPreviousMonth}
+          aria-label="Mostrar mes anterior"
+          className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-4 focus:ring-sky-100"
+        >
+          <ChevronLeft
+            aria-hidden="true"
+            className="size-5"
+          />
+        </button>
+
+        <h3 className="text-center text-base font-bold capitalize text-slate-950 sm:text-lg">
+          {visibleMonthLabel}
+        </h3>
+
+        <button
+          type="button"
+          onClick={showNextMonth}
+          aria-label="Mostrar mes siguiente"
+          className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-4 focus:ring-sky-100"
+        >
+          <ChevronRight
+            aria-hidden="true"
+            className="size-5"
+          />
+        </button>
+      </div>
+
+      <div className="mt-5 grid grid-cols-7 gap-1">
+        {weekDays.map((weekDay) => (
+          <div
+            key={weekDay}
+            className="flex h-8 items-center justify-center text-xs font-semibold uppercase tracking-wide text-slate-500"
+          >
+            {weekDay}
+          </div>
+        ))}
+
+        {calendarDays.map(
+          (day, index) => {
+            if (day === null) {
+              return (
+                <div
+                  key={`empty-${index}`}
+                  aria-hidden="true"
+                  className="aspect-square"
+                />
+              );
+            }
+
+            const date =
+              formatDateKey(
+                year,
+                monthIndex,
+                day,
+              );
+
+            const blocked =
+              isDateBlocked(
+                date,
+                blockedPeriods,
+              );
+
+            const isStartDate =
+              date ===
+              selectedStartDate;
+
+            const isEndDate =
+              date ===
+              selectedEndDate;
+
+            const selected =
+              isStartDate ||
+              isEndDate;
+
+            const insideSelection =
+              isDateInsideSelection(
+                date,
+                selectedStartDate,
+                selectedEndDate,
+              );
+
+            const isToday =
+              date === todayDateKey;
+
+            return (
+              <button
+                key={date}
+                type="button"
+                onClick={() =>
+                  onDateSelect?.(date)
+                }
+                disabled={
+                  blocked ||
+                  !onDateSelect
+                }
+                aria-label={getAccessibleDateLabel(
+                  date,
+                  blocked,
+                  selected ||
+                    insideSelection,
+                )}
+                aria-pressed={
+                  selected ||
+                  insideSelection
+                }
+                className={cn(
+                  "relative flex aspect-square min-h-10 items-center justify-center rounded-xl text-sm font-semibold transition focus:z-10 focus:outline-none focus:ring-4 focus:ring-sky-100",
+
+                  !blocked &&
+                    !selected &&
+                    !insideSelection &&
+                    "text-slate-700 hover:bg-sky-50 hover:text-sky-800",
+
+                  blocked &&
+                    "cursor-not-allowed bg-red-50 text-red-400 line-through ring-1 ring-inset ring-red-100",
+
+                  insideSelection &&
+                    !blocked &&
+                    "bg-sky-50 text-sky-800",
+
+                  selected &&
+                    !blocked &&
+                    "bg-sky-700 text-white shadow-sm hover:bg-sky-800",
+
+                  !selected &&
+                    isToday &&
+                    !blocked &&
+                    "ring-2 ring-inset ring-sky-500",
+                )}
+              >
+                {day}
+
+                {blocked ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 size-1 rounded-full bg-red-400"
+                  />
+                ) : null}
+              </button>
+            );
+          },
+        )}
+      </div>
+
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 border-t border-slate-200 pt-4 text-xs font-medium text-slate-600">
+        <div className="flex items-center gap-2">
+          <span className="size-3 rounded-full border border-slate-300 bg-white" />
+          Disponible
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="size-3 rounded-full bg-sky-700" />
+          Seleccionado
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="size-3 rounded-full border border-red-200 bg-red-50" />
+          Bloqueado
+        </div>
+      </div>
+    </div>
+  );
+}

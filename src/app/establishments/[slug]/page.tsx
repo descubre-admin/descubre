@@ -29,6 +29,8 @@ import {
 
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
 import { getPublicEstablishmentBySlug } from "@/services/publicEstablishmentService";
+import { AvailabilityCalendar } from "@/components/calendar/AvailabilityCalendar";
+import { getPublicAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
 
 type PublicEstablishmentPageProps = {
   params: Promise<{
@@ -93,6 +95,13 @@ export default async function PublicEstablishmentPage({
 
   const accommodation =
     establishment.accommodation;
+
+  const blockedPeriods =
+    accommodation
+      ? await getPublicAccommodationBlockedPeriods(
+          establishment.id,
+        )
+      : [];
 
   const whatsappHref = buildWhatsappHref(
     establishment.whatsapp,
@@ -313,6 +322,37 @@ export default async function PublicEstablishmentPage({
           </div>
         </section>
       )}
+            {accommodation && (
+              <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+                <SectionTitle
+                  icon={
+                    <CalendarCheck2 className="size-5" />
+                  }
+                  title="Disponibilidad"
+                  description="Consultá las fechas disponibles antes de comunicarte con el alojamiento."
+                />
+
+                <div className="mt-6">
+                  <AvailabilityCalendar
+                    blockedPeriods={blockedPeriods}
+                  />
+                </div>
+
+                <div className="mt-5 rounded-xl bg-slate-50 p-4">
+                  <p className="text-sm text-slate-600">
+                    🟢 <strong>Disponible</strong>
+                  </p>
+
+                  <p className="mt-2 text-sm text-slate-600">
+                    🔴 <strong>No disponible</strong>
+                  </p>
+
+                  <p className="mt-4 text-xs text-slate-500">
+                    Las fechas marcadas en rojo ya se encuentran ocupadas o bloqueadas por el propietario.
+                  </p>
+                </div>
+              </section>
+            )}
 
             <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
               <SectionTitle

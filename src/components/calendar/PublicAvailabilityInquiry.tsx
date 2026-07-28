@@ -11,19 +11,30 @@ import {
 } from "lucide-react";
 
 import { AvailabilityCalendar } from "@/components/calendar/AvailabilityCalendar";
+import type { AccommodationBlockedPeriod } from "@/types/accommodationBlockedPeriod";
 
-type CalendarBlockedPeriod = {
-  startDate: string;
-  endDate: string;
-};
+type CalendarBlockedPeriod = Pick<
+  AccommodationBlockedPeriod,
+  "startDate" | "endDate"
+>;
 
 type PublicAvailabilityInquiryProps = {
   establishmentName: string;
   whatsapp: string | null;
   maximumGuests: number;
-  minimumNights?: number;
   blockedPeriods?: CalendarBlockedPeriod[];
 };
+
+const dateFormatter = new Intl.DateTimeFormat(
+  "es-AR",
+  {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  },
+);
 
 const shortDateFormatter =
   new Intl.DateTimeFormat("es-AR", {
@@ -33,17 +44,12 @@ const shortDateFormatter =
     timeZone: "UTC",
   });
 
-const longDateFormatter =
-  new Intl.DateTimeFormat("es-AR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-
 function parseDateKey(date: string): Date {
   return new Date(`${date}T00:00:00.000Z`);
+}
+
+function formatDate(date: string): string {
+  return dateFormatter.format(parseDateKey(date));
 }
 
 function formatShortDate(date: string): string {
@@ -52,13 +58,7 @@ function formatShortDate(date: string): string {
   );
 }
 
-function formatLongDate(date: string): string {
-  return longDateFormatter.format(
-    parseDateKey(date),
-  );
-}
-
-function getDifferenceInDays(
+function getNumberOfNights(
   startDate: string,
   endDate: string,
 ): number {
@@ -84,33 +84,26 @@ function isDateInsidePeriod(
   );
 }
 
-function rangeContainsBlockedDate(
+function selectionContainsBlockedDate(
   startDate: string,
   endDate: string,
   blockedPeriods: CalendarBlockedPeriod[],
 ): boolean {
-  const currentDate =
-    parseDateKey(startDate);
-
-  const lastDate =
-    parseDateKey(endDate);
+  const currentDate = parseDateKey(startDate);
+  const finalDate = parseDateKey(endDate);
 
   while (
     currentDate.getTime() <=
-    lastDate.getTime()
+    finalDate.getTime()
   ) {
-    const dateKey =
-      currentDate
-        .toISOString()
-        .slice(0, 10);
+    const dateKey = currentDate
+      .toISOString()
+      .slice(0, 10);
 
-    const blocked =
-      blockedPeriods.some((period) =>
-        isDateInsidePeriod(
-          dateKey,
-          period,
-        ),
-      );
+    const blocked = blockedPeriods.some(
+      (period) =>
+        isDateInsidePeriod(dateKey, period),
+    );
 
     if (blocked) {
       return true;
@@ -134,38 +127,44 @@ export function PublicAvailabilityInquiry({
   establishmentName,
   whatsapp,
   maximumGuests,
-  minimumNights = 1,
   blockedPeriods = [],
 }: PublicAvailabilityInquiryProps) {
-  const [startDate, setStartDate] =
-    useState<string>();
+  const [
+    selectedStartDate,
+    setSelectedStartDate,
+  ] = useState<string>();
 
-  const [endDate, setEndDate] =
-    useState<string>();
+  const [
+    selectedEndDate,
+    setSelectedEndDate,
+  ] = useState<string>();
 
-  const [guests, setGuests] =
-    useState(1);
+  const [guests, setGuests] = useState(1);
 
-  const [selectionError, setSelectionError] =
-    useState<string>();
+  const [
+    selectionError,
+    setSelectionError,
+  ] = useState<string>();
 
   const numberOfNights = useMemo(() => {
-    if (!startDate || !endDate) {
+    if (
+      !selectedStartDate ||
+      !selectedEndDate
+    ) {
       return 0;
     }
 
-    return getDifferenceInDays(
-      startDate,
-      endDate,
+    return getNumberOfNights(
+      selectedStartDate,
+      selectedEndDate,
     );
-  }, [startDate, endDate]);
+  }, [selectedStartDate, selectedEndDate]);
 
   const whatsappHref = useMemo(() => {
     if (
       !whatsapp ||
-      !startDate ||
-      !endDate ||
-      numberOfNights < minimumNights
+      !selectedStartDate ||
+      !selectedEndDate
     ) {
       return null;
     }
@@ -191,10 +190,10 @@ export function PublicAvailabilityInquiry({
       [
         `Hola, vi ${establishmentName} en Descubre.`,
         "",
-        `Me gustaría consultar disponibilidad desde el ${formatShortDate(
-          startDate,
+        `Quisiera consultar disponibilidad desde el ${formatShortDate(
+          selectedStartDate,
         )} hasta el ${formatShortDate(
-          endDate,
+          selectedEndDate,
         )}.`,
         "",
         `Seríamos ${guestLabel} y la estadía sería de ${nightLabel}.`,
@@ -205,12 +204,11 @@ export function PublicAvailabilityInquiry({
 
     return `https://wa.me/${phoneNumber}?text=${message}`;
   }, [
-    endDate,
     establishmentName,
     guests,
-    minimumNights,
     numberOfNights,
-    startDate,
+    selectedEndDate,
+    selectedStartDate,
     whatsapp,
   ]);
 
@@ -220,56 +218,39 @@ export function PublicAvailabilityInquiry({
     setSelectionError(undefined);
 
     if (
-      !startDate ||
-      (startDate && endDate)
+      !selectedStartDate ||
+      selectedEndDate
     ) {
-      setStartDate(date);
-      setEndDate(undefined);
+      setSelectedStartDate(date);
+      setSelectedEndDate(undefined);
       return;
     }
 
-    if (date <= startDate) {
-      setStartDate(date);
-      setEndDate(undefined);
+    if (date <= selectedStartDate) {
+      setSelectedStartDate(date);
+      setSelectedEndDate(undefined);
       return;
     }
 
     if (
-      rangeContainsBlockedDate(
-        startDate,
+      selectionContainsBlockedDate(
+        selectedStartDate,
         date,
         blockedPeriods,
       )
     ) {
       setSelectionError(
-        "El rango seleccionado incluye una fecha no disponible. Elegí otra fecha de salida.",
+        "El período seleccionado incluye una fecha bloqueada. Elegí otra fecha de salida.",
       );
       return;
     }
 
-    const nights =
-      getDifferenceInDays(
-        startDate,
-        date,
-      );
-
-    if (nights < minimumNights) {
-      setSelectionError(
-        `La estadía mínima es de ${minimumNights} ${
-          minimumNights === 1
-            ? "noche"
-            : "noches"
-        }.`,
-      );
-      return;
-    }
-
-    setEndDate(date);
+    setSelectedEndDate(date);
   }
 
   function clearSelection(): void {
-    setStartDate(undefined);
-    setEndDate(undefined);
+    setSelectedStartDate(undefined);
+    setSelectedEndDate(undefined);
     setSelectionError(undefined);
   }
 
@@ -282,18 +263,20 @@ export function PublicAvailabilityInquiry({
   function increaseGuests(): void {
     setGuests((currentGuests) =>
       Math.min(
-        Math.max(1, maximumGuests),
+        maximumGuests,
         currentGuests + 1,
       ),
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <AvailabilityCalendar
         blockedPeriods={blockedPeriods}
-        selectedStartDate={startDate}
-        selectedEndDate={endDate}
+        selectedStartDate={
+          selectedStartDate
+        }
+        selectedEndDate={selectedEndDate}
         onDateSelect={handleDateSelect}
       />
 
@@ -304,8 +287,8 @@ export function PublicAvailabilityInquiry({
           </p>
 
           <p className="mt-2 text-sm font-semibold capitalize text-slate-900">
-            {startDate
-              ? formatLongDate(startDate)
+            {selectedStartDate
+              ? formatDate(selectedStartDate)
               : "Seleccioná una fecha"}
           </p>
         </div>
@@ -316,39 +299,46 @@ export function PublicAvailabilityInquiry({
           </p>
 
           <p className="mt-2 text-sm font-semibold capitalize text-slate-900">
-            {endDate
-              ? formatLongDate(endDate)
-              : startDate
+            {selectedEndDate
+              ? formatDate(selectedEndDate)
+              : selectedStartDate
                 ? "Seleccioná la salida"
                 : "Primero elegí la llegada"}
           </p>
         </div>
       </div>
 
-      {startDate && endDate && (
-        <div className="flex items-center gap-3 rounded-2xl bg-sky-50 p-4 text-sky-900">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white">
-            <CalendarCheck2
-              className="size-5"
-              aria-hidden="true"
-            />
-          </span>
+      {selectedStartDate &&
+        selectedEndDate && (
+          <div className="flex items-center gap-3 rounded-2xl bg-sky-50 p-4 text-sky-900">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white">
+              <CalendarCheck2
+                className="size-5"
+                aria-hidden="true"
+              />
+            </span>
 
-          <div>
-            <p className="font-bold">
-              {numberOfNights}{" "}
-              {numberOfNights === 1
-                ? "noche"
-                : "noches"}
-            </p>
+            <div>
+              <p className="font-bold">
+                {numberOfNights}{" "}
+                {numberOfNights === 1
+                  ? "noche"
+                  : "noches"}
+              </p>
 
-            <p className="text-sm text-sky-700">
-              Del {formatShortDate(startDate)} al{" "}
-              {formatShortDate(endDate)}
-            </p>
+              <p className="text-sm text-sky-700">
+                Del{" "}
+                {formatShortDate(
+                  selectedStartDate,
+                )}{" "}
+                al{" "}
+                {formatShortDate(
+                  selectedEndDate,
+                )}
+              </p>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
       {selectionError && (
         <div
@@ -419,10 +409,10 @@ export function PublicAvailabilityInquiry({
           type="button"
           onClick={clearSelection}
           disabled={
-            !startDate &&
-            !endDate
+            !selectedStartDate &&
+            !selectedEndDate
           }
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-200 px-5 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-200 px-5 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RotateCcw
             className="size-4"
@@ -437,7 +427,7 @@ export function PublicAvailabilityInquiry({
             href={whatsappHref}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-center font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-center font-bold text-white shadow-sm transition hover:bg-emerald-700"
           >
             <MessageCircle
               className="size-5"

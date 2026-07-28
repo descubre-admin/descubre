@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 
+import { FavoritesNavLink } from "@/components/favorites/FavoritesNavLink";
 import {
   Button,
   buttonVariants,
@@ -27,7 +28,7 @@ export function HeaderClient({
   const [isMenuOpen, setIsMenuOpen] =
     useState(false);
 
-  function closeMenu() {
+  function closeMenu(): void {
     setIsMenuOpen(false);
   }
 
@@ -64,6 +65,8 @@ export function HeaderClient({
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
+          <FavoritesNavLink />
+
           {isAuthenticated ? (
             <Link
               href="/dashboard"
@@ -162,6 +165,13 @@ export function HeaderClient({
             >
               Alojamientos
             </Link>
+
+            <div onClick={closeMenu}>
+              <FavoritesNavLink
+                className="w-full justify-start px-3 py-3"
+                showLabel
+              />
+            </div>
 
             {isAuthenticated ? (
               <Link

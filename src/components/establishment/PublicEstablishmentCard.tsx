@@ -1,0 +1,308 @@
+/* eslint-disable @next/next/no-img-element */
+
+import Link from "next/link";
+import {
+  ArrowRight,
+  BedDouble,
+  Car,
+  CheckCircle2,
+  ImageIcon,
+  MapPin,
+  PawPrint,
+  ShowerHead,
+  Users,
+  Waves,
+} from "lucide-react";
+
+import type { PublicEstablishment } from "@/repositories/publicEstablishmentRepository";
+
+type PublicEstablishmentCardProps = {
+  establishment: PublicEstablishment;
+};
+
+export function PublicEstablishmentCard({
+  establishment,
+}: PublicEstablishmentCardProps) {
+  const accommodation = establishment.accommodation;
+
+  const coverImage =
+    establishment.images.find((image) => image.isCover) ??
+    establishment.images[0] ??
+    null;
+
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-slate-200/70">
+      <Link
+        href={`/establishments/${establishment.slug}`}
+        className="relative block aspect-[4/3] overflow-hidden bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600"
+        aria-label={`Ver ${establishment.name}`}
+      >
+        {coverImage ? (
+          <img
+            src={coverImage.publicUrl}
+            alt={
+              coverImage.altText ??
+              establishment.name
+            }
+            className="size-full object-cover transition duration-500 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center bg-gradient-to-br from-emerald-100 via-sky-50 to-slate-100">
+            <div className="flex flex-col items-center text-center text-slate-500">
+              <div className="flex size-16 items-center justify-center rounded-full bg-white/80 text-emerald-700 shadow-sm backdrop-blur">
+                <ImageIcon
+                  className="size-8"
+                  aria-hidden="true"
+                />
+              </div>
+
+              <p className="mt-3 text-sm font-semibold">
+                Sin imagen de portada
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/35 to-transparent" />
+
+        {accommodation && (
+          <div className="absolute left-4 top-4">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold shadow-sm backdrop-blur ${
+                accommodation.isAvailable
+                  ? "text-emerald-700"
+                  : "text-amber-700"
+              }`}
+            >
+              <CheckCircle2
+                className="size-3.5"
+                aria-hidden="true"
+              />
+
+              {accommodation.isAvailable
+                ? "Disponible"
+                : "Consultar disponibilidad"}
+            </span>
+          </div>
+        )}
+      </Link>
+
+      <div className="flex flex-1 flex-col p-6">
+        <div>
+          <Link
+            href={`/establishments/${establishment.slug}`}
+            className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+          >
+            <h2 className="text-xl font-bold tracking-tight text-slate-950 transition group-hover:text-emerald-700">
+              {establishment.name}
+            </h2>
+          </Link>
+
+          <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
+            <MapPin
+              className="size-4 shrink-0 text-emerald-700"
+              aria-hidden="true"
+            />
+
+            <span>{establishment.cityName}</span>
+          </div>
+        </div>
+
+        {establishment.description && (
+          <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-600">
+            {establishment.description}
+          </p>
+        )}
+
+        {accommodation && (
+          <>
+            <div className="mt-5 grid grid-cols-3 gap-2">
+              <CardFeature
+                icon={<Users className="size-4" />}
+                value={`${accommodation.capacity}`}
+                label={
+                  accommodation.capacity === 1
+                    ? "huésped"
+                    : "huéspedes"
+                }
+              />
+
+              <CardFeature
+                icon={
+                  <BedDouble className="size-4" />
+                }
+                value={`${accommodation.bedrooms}`}
+                label={
+                  accommodation.bedrooms === 1
+                    ? "dormitorio"
+                    : "dormitorios"
+                }
+              />
+
+              <CardFeature
+                icon={
+                  <ShowerHead className="size-4" />
+                }
+                value={`${accommodation.bathrooms}`}
+                label={
+                  accommodation.bathrooms === 1
+                    ? "baño"
+                    : "baños"
+                }
+              />
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {accommodation.hasGarage && (
+                <FeatureBadge
+                  icon={<Car className="size-3.5" />}
+                  text="Cochera"
+                />
+              )}
+
+              {accommodation.allowsPets && (
+                <FeatureBadge
+                  icon={
+                    <PawPrint className="size-3.5" />
+                  }
+                  text="Mascotas"
+                />
+              )}
+
+              {accommodation.distanceToBeach !==
+                null && (
+                <FeatureBadge
+                  icon={
+                    <Waves className="size-3.5" />
+                  }
+                  text={formatDistance(
+                    accommodation.distanceToBeach,
+                  )}
+                />
+              )}
+            </div>
+          </>
+        )}
+
+        <div className="mt-auto border-t border-slate-100 pt-5">
+          <div className="flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                Desde
+              </p>
+
+              {accommodation?.pricePerNight !==
+              null &&
+              accommodation?.pricePerNight !==
+                undefined ? (
+                <>
+                  <p className="mt-1 truncate text-2xl font-bold text-slate-950">
+                    {formatPrice(
+                      accommodation.pricePerNight,
+                      accommodation.currencyCode,
+                    )}
+                  </p>
+
+                  <p className="text-xs text-slate-500">
+                    por noche
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-lg font-bold text-slate-950">
+                  Precio a consultar
+                </p>
+              )}
+            </div>
+
+            <Link
+              href={`/establishments/${establishment.slug}`}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+              aria-label={`Ver detalles de ${establishment.name}`}
+            >
+              Ver alojamiento
+
+              <ArrowRight
+                className="size-4"
+                aria-hidden="true"
+              />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+type CardFeatureProps = {
+  icon: React.ReactNode;
+  value: string;
+  label: string;
+};
+
+function CardFeature({
+  icon,
+  value,
+  label,
+}: CardFeatureProps) {
+  return (
+    <div className="rounded-2xl bg-slate-50 px-3 py-3 text-center">
+      <span className="mx-auto flex size-8 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm">
+        {icon}
+      </span>
+
+      <p className="mt-2 text-sm font-bold text-slate-900">
+        {value}
+      </p>
+
+      <p className="mt-0.5 truncate text-[11px] text-slate-500">
+        {label}
+      </p>
+    </div>
+  );
+}
+
+type FeatureBadgeProps = {
+  icon: React.ReactNode;
+  text: string;
+};
+
+function FeatureBadge({
+  icon,
+  text,
+}: FeatureBadgeProps) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+      {icon}
+      {text}
+    </span>
+  );
+}
+
+function formatPrice(
+  value: number,
+  currencyCode: string,
+): string {
+  try {
+    return new Intl.NumberFormat("es-AR", {
+      style: "currency",
+      currency: currencyCode,
+      maximumFractionDigits: 0,
+    }).format(value);
+  } catch {
+    return `${currencyCode} ${new Intl.NumberFormat(
+      "es-AR",
+    ).format(value)}`;
+  }
+}
+
+function formatDistance(
+  distanceInMeters: number,
+): string {
+  if (distanceInMeters < 1000) {
+    return `${distanceInMeters} m de la playa`;
+  }
+
+  return `${new Intl.NumberFormat("es-AR", {
+    maximumFractionDigits: 1,
+  }).format(distanceInMeters / 1000)} km de la playa`;
+}

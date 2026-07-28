@@ -1,5 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
 import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
+import { createClient } from "@/lib/supabase/server";
+
 type AccommodationRow = {
   price_per_night: number | null;
   currency_code: string;
@@ -41,6 +42,7 @@ type PublicEstablishmentRow = {
 
 type EstablishmentImageRow = {
   id: string;
+  establishment_id: string;
   storage_path: string;
   alt_text: string | null;
   display_order: number;
@@ -91,6 +93,127 @@ export type PublicEstablishment = {
   images: PublicEstablishmentImage[];
 };
 
+const PUBLIC_ESTABLISHMENT_SELECT = `
+  id,
+  slug,
+  name,
+  description,
+  whatsapp,
+  cities!inner (
+    name,
+    slug
+  ),
+  categories!inner (
+    name,
+    slug
+  ),
+  accommodations (
+    price_per_night,
+    currency_code,
+    capacity,
+    bedrooms,
+    bathrooms,
+    distance_to_beach_meters,
+    has_garage,
+    allows_pets,
+    is_available,
+    accommodation_amenities (
+      amenities!inner (
+        id,
+        name,
+        slug,
+        icon_name,
+        category,
+        display_order
+      )
+    )
+  )
+`;
+
+function mapAccommodation(
+  accommodation: AccommodationRow | null,
+): PublicAccommodationDetails | null {
+  if (!accommodation) {
+    return null;
+  }
+
+  return {
+    pricePerNight: accommodation.price_per_night,
+    currencyCode: accommodation.currency_code,
+    capacity: accommodation.capacity,
+    bedrooms: accommodation.bedrooms,
+    bathrooms: accommodation.bathrooms,
+    distanceToBeach:
+      accommodation.distance_to_beach_meters,
+    hasGarage: accommodation.has_garage,
+    allowsPets: accommodation.allows_pets,
+    isAvailable: accommodation.is_available,
+    amenities: accommodation.accommodation_amenities
+      .map((item) => ({
+        id: item.amenities.id,
+        name: item.amenities.name,
+        slug: item.amenities.slug,
+        iconName: item.amenities.icon_name,
+        category: item.amenities.category,
+        displayOrder:
+          item.amenities.display_order,
+      }))
+      .sort(
+        (firstAmenity, secondAmenity) =>
+          firstAmenity.displayOrder -
+          secondAmenity.displayOrder,
+      ),
+  };
+}
+
+function mapImages(
+  supabase: Awaited<
+    ReturnType<typeof createClient>
+  >,
+  images: EstablishmentImageRow[],
+): PublicEstablishmentImage[] {
+  return images.map((image) => {
+    const { data: publicUrlData } =
+      supabase.storage
+        .from(ESTABLISHMENT_IMAGE_BUCKET)
+        .getPublicUrl(image.storage_path);
+
+    return {
+      id: image.id,
+      publicUrl: publicUrlData.publicUrl,
+      altText: image.alt_text,
+      displayOrder: image.display_order,
+      isCover: image.is_cover,
+    };
+  });
+}
+
+function mapPublicEstablishment(
+  supabase: Awaited<
+    ReturnType<typeof createClient>
+  >,
+  establishment: PublicEstablishmentRow,
+  images: EstablishmentImageRow[],
+): PublicEstablishment {
+  return {
+    id: establishment.id,
+    slug: establishment.slug,
+    name: establishment.name,
+    description: establishment.description,
+    whatsapp: establishment.whatsapp,
+    cityName: establishment.cities.name,
+    citySlug: establishment.cities.slug,
+    categoryName:
+      establishment.categories.name,
+    categorySlug:
+      establishment.categories.slug,
+    accommodation: mapAccommodation(
+      establishment.accommodations,
+    ),
+    images: mapImages(supabase, images),
+  };
+}
+
 export async function findPublicEstablishmentBySlug(
   slug: string,
 ): Promise<PublicEstablishment | null> {
@@ -101,42 +224,7 @@ export async function findPublicEstablishmentBySlug(
     error: establishmentError,
   } = await supabase
     .from("establishments")
-    .select(`
-      id,
-      slug,
-      name,
-      description,
-      whatsapp,
-      cities!inner (
-        name,
-        slug
-      ),
-      categories!inner (
-        name,
-        slug
-      ),
-      accommodations (
-        price_per_night,
-        currency_code,
-        capacity,
-        bedrooms,
-        bathrooms,
-        distance_to_beach_meters,
-        has_garage,
-        allows_pets,
-        is_available,
-          accommodation_amenities (
-          amenities!inner (
-            id,
-            name,
-            slug,
-            icon_name,
-            category,
-            display_order
-          )
-        )
-      )
-    `)
+    .select(PUBLIC_ESTABLISHMENT_SELECT)
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle()
@@ -160,6 +248,7 @@ export async function findPublicEstablishmentBySlug(
       .from("establishment_images")
       .select(`
         id,
+        establishment_id,
         storage_path,
         alt_text,
         display_order,
@@ -186,74 +275,126 @@ export async function findPublicEstablishmentBySlug(
     );
   }
 
-  const accommodation =
-    establishment.accommodations;
+  return mapPublicEstablishment(
+    supabase,
+    establishment,
+    images ?? [],
+  );
+}
 
-  return {
-    id: establishment.id,
-    slug: establishment.slug,
-    name: establishment.name,
-    description: establishment.description,
-    whatsapp: establishment.whatsapp,
-    cityName: establishment.cities.name,
-    citySlug: establishment.cities.slug,
-    categoryName:
-      establishment.categories.name,
-    categorySlug:
-      establishment.categories.slug,
+export async function findPublicEstablishmentsByIds(
+  establishmentIds: string[],
+): Promise<PublicEstablishment[]> {
+  const uniqueEstablishmentIds = [
+    ...new Set(establishmentIds),
+  ];
 
-    accommodation: accommodation
-      ? {
-          pricePerNight:
-            accommodation.price_per_night,
-          currencyCode:
-            accommodation.currency_code,
-          capacity: accommodation.capacity,
-          bedrooms: accommodation.bedrooms,
-          bathrooms: accommodation.bathrooms,
-          distanceToBeach:
-            accommodation.distance_to_beach_meters,
-          hasGarage:
-            accommodation.has_garage,
-          allowsPets:
-            accommodation.allows_pets,
-          isAvailable:
-            accommodation.is_available,
-                      amenities:
-            accommodation
-              .accommodation_amenities
-              .map((item) => ({
-                id: item.amenities.id,
-                name: item.amenities.name,
-                slug: item.amenities.slug,
-                iconName:
-                  item.amenities.icon_name,
-                category:
-                  item.amenities.category,
-                displayOrder:
-                  item.amenities.display_order,
-              }))
-              .sort(
-                (firstAmenity, secondAmenity) =>
-                  firstAmenity.displayOrder -
-                  secondAmenity.displayOrder,
-              ),
-        }
-      : null,
+  if (uniqueEstablishmentIds.length === 0) {
+    return [];
+  }
 
-    images: (images ?? []).map((image) => {
-      const { data: publicUrlData } =
-        supabase.storage
-          .from(ESTABLISHMENT_IMAGE_BUCKET)
-          .getPublicUrl(image.storage_path);
+  const supabase = await createClient();
 
-      return {
-        id: image.id,
-        publicUrl: publicUrlData.publicUrl,
-        altText: image.alt_text,
-        displayOrder: image.display_order,
-        isCover: image.is_cover,
-      };
-    }),
-  };
+  const {
+    data: establishments,
+    error: establishmentsError,
+  } = await supabase
+    .from("establishments")
+    .select(PUBLIC_ESTABLISHMENT_SELECT)
+    .in("id", uniqueEstablishmentIds)
+    .eq("status", "published")
+    .overrideTypes<
+      PublicEstablishmentRow[],
+      { merge: false }
+    >();
+
+  if (establishmentsError) {
+    throw new Error(
+      `Could not load public establishments: ${establishmentsError.message}`,
+    );
+  }
+
+  if (!establishments?.length) {
+    return [];
+  }
+
+  const availableEstablishmentIds =
+    establishments.map(
+      (establishment) => establishment.id,
+    );
+
+  const { data: images, error: imagesError } =
+    await supabase
+      .from("establishment_images")
+      .select(`
+        id,
+        establishment_id,
+        storage_path,
+        alt_text,
+        display_order,
+        is_cover
+      `)
+      .in(
+        "establishment_id",
+        availableEstablishmentIds,
+      )
+      .order("is_cover", {
+        ascending: false,
+      })
+      .order("display_order", {
+        ascending: true,
+      })
+      .overrideTypes<
+        EstablishmentImageRow[],
+        { merge: false }
+      >();
+
+  if (imagesError) {
+    throw new Error(
+      `Could not load public establishment images: ${imagesError.message}`,
+    );
+  }
+
+  const imagesByEstablishmentId = new Map<
+    string,
+    EstablishmentImageRow[]
+  >();
+
+  for (const image of images ?? []) {
+    const establishmentImages =
+      imagesByEstablishmentId.get(
+        image.establishment_id,
+      ) ?? [];
+
+    establishmentImages.push(image);
+
+    imagesByEstablishmentId.set(
+      image.establishment_id,
+      establishmentImages,
+    );
+  }
+
+  const establishmentsById = new Map(
+    establishments.map((establishment) => [
+      establishment.id,
+      mapPublicEstablishment(
+        supabase,
+        establishment,
+        imagesByEstablishmentId.get(
+          establishment.id,
+        ) ?? [],
+      ),
+    ]),
+  );
+
+  return uniqueEstablishmentIds.flatMap(
+    (establishmentId) => {
+      const establishment =
+        establishmentsById.get(establishmentId);
+
+      return establishment
+        ? [establishment]
+        : [];
+    },
+  );
 }

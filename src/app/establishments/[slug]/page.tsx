@@ -29,8 +29,9 @@ import {
 
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
 import { getPublicEstablishmentBySlug } from "@/services/publicEstablishmentService";
-import { AvailabilityCalendar } from "@/components/calendar/AvailabilityCalendar";
+import { PublicAvailabilityInquiry } from "@/components/calendar/PublicAvailabilityInquiry";
 import { getPublicAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
+import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 
 type PublicEstablishmentPageProps = {
   params: Promise<{
@@ -103,11 +104,6 @@ export default async function PublicEstablishmentPage({
         )
       : [];
 
-  const whatsappHref = buildWhatsappHref(
-    establishment.whatsapp,
-    establishment.name,
-  );
-
   const formattedPrice =
     accommodation?.pricePerNight !== null &&
     accommodation?.pricePerNight !== undefined
@@ -172,9 +168,17 @@ export default async function PublicEstablishmentPage({
                     )}
                   </div>
 
-                  <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl lg:text-5xl">
-                    {establishment.name}
-                  </h1>
+                  <div className="flex items-start justify-between gap-4">
+                    <h1 className="min-w-0 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                      {establishment.name}
+                    </h1>
+
+                    <FavoriteButton
+                      establishmentId={establishment.id}
+                      establishmentName={establishment.name}
+                      className="shrink-0"
+                    />
+                  </div>
 
                   <div className="mt-4 flex items-center gap-2 text-base text-slate-600">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-emerald-700">
@@ -333,23 +337,12 @@ export default async function PublicEstablishmentPage({
                 />
 
                 <div className="mt-6">
-                  <AvailabilityCalendar
+                  <PublicAvailabilityInquiry
+                    establishmentName={establishment.name}
+                    whatsapp={establishment.whatsapp}
+                    maximumGuests={accommodation.capacity}
                     blockedPeriods={blockedPeriods}
                   />
-                </div>
-
-                <div className="mt-5 rounded-xl bg-slate-50 p-4">
-                  <p className="text-sm text-slate-600">
-                    🟢 <strong>Disponible</strong>
-                  </p>
-
-                  <p className="mt-2 text-sm text-slate-600">
-                    🔴 <strong>No disponible</strong>
-                  </p>
-
-                  <p className="mt-4 text-xs text-slate-500">
-                    Las fechas marcadas en rojo ya se encuentran ocupadas o bloqueadas por el propietario.
-                  </p>
                 </div>
               </section>
             )}
@@ -414,26 +407,9 @@ export default async function PublicEstablishmentPage({
               </div>
 
               <div className="space-y-3 p-6">
-                {whatsappHref ? (
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-center font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-emerald-700 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-                  >
-                    <MessageCircle
-                      className="size-5"
-                      aria-hidden="true"
-                    />
-
-                    Consultar por WhatsApp
-                  </a>
-                ) : (
-                  <div className="rounded-2xl bg-slate-100 px-4 py-3 text-center text-sm font-medium leading-6 text-slate-500">
-                    Este alojamiento todavía no
-                    publicó un medio de contacto.
-                  </div>
-                )}
+                <div className="rounded-2xl bg-slate-50 px-4 py-4 text-sm leading-6 text-slate-600">
+                Seleccioná las fechas y la cantidad de huéspedes en la sección de disponibilidad para enviar una consulta completa.
+              </div>
 
                 <Link
                   href="/accommodations"
@@ -460,24 +436,6 @@ export default async function PublicEstablishmentPage({
           </aside>
         </div>
       </div>
-
-      {whatsappHref && (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 p-3 shadow-[0_-8px_30px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-center font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-          >
-            <MessageCircle
-              className="size-5"
-              aria-hidden="true"
-            />
-
-            Consultar por WhatsApp
-          </a>
-        </div>
-      )}
     </main>
   );
 }
@@ -773,25 +731,4 @@ function formatDistance(
   return `${new Intl.NumberFormat("es-AR", {
     maximumFractionDigits: 1,
   }).format(distanceInMeters / 1000)} km`;
-}
-
-function buildWhatsappHref(
-  whatsapp: string | null,
-  establishmentName: string,
-): string | null {
-  if (!whatsapp) {
-    return null;
-  }
-
-  const phoneNumber = whatsapp.replace(/\D/g, "");
-
-  if (!phoneNumber) {
-    return null;
-  }
-
-  const message = encodeURIComponent(
-    `Hola, vi ${establishmentName} en Descubre y quisiera consultar disponibilidad y tarifas.`,
-  );
-
-  return `https://wa.me/${phoneNumber}?text=${message}`;
 }

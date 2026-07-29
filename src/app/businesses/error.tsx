@@ -32,7 +32,7 @@ export default function BusinessesError({
         <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
           <AlertTriangle
             className="size-8"
-            aria-hidden="true"
+            aria-hidden
           />
         </div>
 
@@ -57,7 +57,7 @@ export default function BusinessesError({
           >
             <RefreshCw
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Volver a intentar
@@ -69,7 +69,7 @@ export default function BusinessesError({
           >
             <Home
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Ir al inicio

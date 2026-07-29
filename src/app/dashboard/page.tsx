@@ -174,7 +174,7 @@ export default async function DashboardPage() {
               >
                 <Plus
                   className="size-4"
-                  aria-hidden="true"
+                  aria-hidden
                 />
 
                 Nuevo establecimiento
@@ -189,7 +189,7 @@ export default async function DashboardPage() {
                 >
                   <LogOut
                     className="size-4"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   Cerrar sesión
@@ -222,7 +222,7 @@ export default async function DashboardPage() {
                 <span className="flex size-11 items-center justify-center rounded-2xl bg-slate-950 text-white">
                   <Sparkles
                     className="size-5"
-                    aria-hidden="true"
+                    aria-hidden
                   />
                 </span>
 
@@ -308,7 +308,7 @@ export default async function DashboardPage() {
                 >
                   <Plus
                     className="size-4"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   Crear establecimiento
@@ -391,7 +391,7 @@ function NextStepCard({
     <div className="relative overflow-hidden rounded-3xl bg-slate-950 p-6 text-white shadow-sm sm:p-7">
       <div
         className="absolute -right-16 -top-20 size-52 rounded-full bg-sky-400/15 blur-3xl"
-        aria-hidden="true"
+        aria-hidden
       />
 
       <div className="relative">
@@ -400,12 +400,12 @@ function NextStepCard({
             {hasPriority ? (
               <FilePenLine
                 className="size-5"
-                aria-hidden="true"
+                aria-hidden
               />
             ) : (
               <CircleCheckBig
                 className="size-5"
-                aria-hidden="true"
+                aria-hidden
               />
             )}
           </span>
@@ -443,7 +443,7 @@ function NextStepCard({
 
               <ArrowRight
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
             </ActionLink>
           ) : (
@@ -461,7 +461,7 @@ function NextStepCard({
 
               <ArrowRight
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
             </ActionLink>
           )}
@@ -491,7 +491,7 @@ function QuickAction({
       <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
         <Icon
           className="size-4"
-          aria-hidden="true"
+          aria-hidden
         />
       </span>
 

@@ -67,7 +67,7 @@ export default async function AccommodationCalendarPage({
             className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-950"
           >
             <ArrowLeft
-              aria-hidden="true"
+              aria-hidden
               className="size-4"
             />
 
@@ -83,7 +83,7 @@ export default async function AccommodationCalendarPage({
       <header className="mt-8 max-w-3xl">
         <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
           <CalendarDays
-            aria-hidden="true"
+            aria-hidden
             className="size-4"
           />
 
@@ -104,7 +104,7 @@ export default async function AccommodationCalendarPage({
 
       <div className="mt-8 flex items-start gap-3 rounded-2xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">
         <Info
-          aria-hidden="true"
+          aria-hidden
           className="mt-0.5 size-5 shrink-0"
         />
 

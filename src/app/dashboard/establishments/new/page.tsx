@@ -65,7 +65,7 @@ export default async function NewEstablishmentPage({
         >
           <ArrowLeft
             className="size-4"
-            aria-hidden="true"
+            aria-hidden
           />
           Volver al panel
         </Link>
@@ -108,7 +108,7 @@ export default async function NewEstablishmentPage({
             >
               <ArrowLeft
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
 
               <span className="hidden sm:inline">

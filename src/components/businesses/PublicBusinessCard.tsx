@@ -67,7 +67,7 @@ export function PublicBusinessCard({
               <span className="flex size-16 items-center justify-center rounded-2xl bg-white shadow-sm">
                 <ImageIcon
                   className="size-7"
-                  aria-hidden="true"
+                  aria-hidden
                 />
               </span>
 
@@ -82,7 +82,7 @@ export function PublicBusinessCard({
           <span className="absolute left-4 top-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-white/50 bg-white/90 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm backdrop-blur-md">
             <Store
               className="size-3.5 shrink-0 text-sky-700"
-              aria-hidden="true"
+              aria-hidden
             />
 
             <span className="truncate">
@@ -93,7 +93,7 @@ export function PublicBusinessCard({
           <span className="absolute bottom-4 right-4 flex size-10 items-center justify-center rounded-full bg-white text-sky-700 shadow-md transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:bg-sky-600 group-hover:text-white">
             <ArrowUpRight
               className="size-5"
-              aria-hidden="true"
+              aria-hidden
             />
           </span>
         </div>
@@ -107,7 +107,7 @@ export function PublicBusinessCard({
             <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-500">
               <MapPin
                 className="size-4 shrink-0 text-sky-600"
-                aria-hidden="true"
+                aria-hidden
               />
 
               <span className="truncate">

@@ -484,12 +484,12 @@ export default async function EstablishmentPage({
                     {item.completed ? (
                       <Check
                         className="size-5"
-                        aria-hidden="true"
+                        aria-hidden
                       />
                     ) : (
                       <ItemIcon
                         className="size-5"
-                        aria-hidden="true"
+                        aria-hidden
                       />
                     )}
                   </span>
@@ -508,7 +508,7 @@ export default async function EstablishmentPage({
                     <span className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-emerald-700">
                       <CheckCircle2
                         className="size-4"
-                        aria-hidden="true"
+                        aria-hidden
                       />
                       Completo
                     </span>
@@ -536,12 +536,12 @@ export default async function EstablishmentPage({
               {isReadyToPublish ? (
                 <CheckCircle2
                   className="mt-0.5 size-5 shrink-0"
-                  aria-hidden="true"
+                  aria-hidden
                 />
               ) : (
                 <CirclePause
                   className="mt-0.5 size-5 shrink-0"
-                  aria-hidden="true"
+                  aria-hidden
                 />
               )}
 
@@ -578,9 +578,9 @@ export default async function EstablishmentPage({
                   }`}
                 >
                   {item.completed ? (
-                    <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                    <CheckCircle2 className="size-3.5" aria-hidden />
                   ) : (
-                    <CirclePause className="size-3.5" aria-hidden="true" />
+                    <CirclePause className="size-3.5" aria-hidden />
                   )}
                   {item.label}
                 </Link>

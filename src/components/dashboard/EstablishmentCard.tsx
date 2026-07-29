@@ -72,7 +72,7 @@ export function EstablishmentCard({
             <div className="flex size-16 items-center justify-center rounded-2xl border border-white/80 bg-white/90 shadow-sm">
               <ImageIcon
                 className="size-7"
-                aria-hidden="true"
+                aria-hidden
               />
             </div>
 
@@ -89,7 +89,7 @@ export function EstablishmentCard({
 
         <div
           className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/5 to-slate-950/10"
-          aria-hidden="true"
+          aria-hidden
         />
 
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
@@ -101,7 +101,7 @@ export function EstablishmentCard({
           <div className="inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur">
             <ShieldCheck
               className="size-3.5"
-              aria-hidden="true"
+              aria-hidden
             />
 
             {roleLabel}
@@ -125,7 +125,7 @@ export function EstablishmentCard({
             icon={
               <MapPin
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
             }
             label="Ubicación"
@@ -136,7 +136,7 @@ export function EstablishmentCard({
             icon={
               <CalendarClock
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
             }
             label="Actualizado"
@@ -152,7 +152,7 @@ export function EstablishmentCard({
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm">
             <StatusIcon
               className="size-5"
-              aria-hidden="true"
+              aria-hidden
             />
           </span>
 
@@ -184,7 +184,7 @@ export function EstablishmentCard({
 
             <ArrowRight
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
           </ActionLink>
 
@@ -198,7 +198,7 @@ export function EstablishmentCard({
 
               <ExternalLink
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
             </ActionLink>
           )}

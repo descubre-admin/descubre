@@ -31,12 +31,12 @@ export function PublicationStatusButton({
       {pending ? (
         <LoaderCircle
           className="size-4 animate-spin"
-          aria-hidden="true"
+          aria-hidden
         />
       ) : isPublish ? (
-        <Send className="size-4" aria-hidden="true" />
+        <Send className="size-4" aria-hidden />
       ) : (
-        <CirclePause className="size-4" aria-hidden="true" />
+        <CirclePause className="size-4" aria-hidden />
       )}
 
       {pending

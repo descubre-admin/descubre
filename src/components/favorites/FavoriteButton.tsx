@@ -53,7 +53,7 @@ export function FavoriteButton({
       )}
     >
       <Heart
-        aria-hidden="true"
+        aria-hidden
         className={cn(
           "size-5",
           isFavorite && "fill-current",

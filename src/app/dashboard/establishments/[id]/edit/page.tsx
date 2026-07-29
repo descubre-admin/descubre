@@ -74,7 +74,7 @@ export default async function EditEstablishmentPage({
             >
               <ArrowLeft
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
               Volver
             </Link>

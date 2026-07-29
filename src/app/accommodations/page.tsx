@@ -23,6 +23,8 @@ export const metadata: Metadata = {
     "Encontrá casas, departamentos y cabañas para hospedarte en Reta.",
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function AccommodationsPage() {
   const accommodations =
     await getPublishedAccommodations("reta");
@@ -84,7 +86,7 @@ export default async function AccommodationsPage() {
                           <div className="flex size-16 items-center justify-center rounded-full bg-white/80 text-emerald-700 shadow-sm backdrop-blur">
                             <ImageIcon
                               className="size-8"
-                              aria-hidden="true"
+                              aria-hidden
                             />
                           </div>
 
@@ -107,7 +109,7 @@ export default async function AccommodationsPage() {
                       >
                         <CheckCircle2
                           className="size-3.5"
-                          aria-hidden="true"
+                          aria-hidden
                         />
 
                         {accommodation.isAvailable
@@ -131,7 +133,7 @@ export default async function AccommodationsPage() {
                       <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
                         <MapPin
                           className="size-4 shrink-0 text-emerald-700"
-                          aria-hidden="true"
+                          aria-hidden
                         />
 
                         <span>Reta</span>
@@ -251,7 +253,7 @@ export default async function AccommodationsPage() {
 
                           <ArrowRight
                             className="size-4"
-                            aria-hidden="true"
+                            aria-hidden
                           />
                         </Link>
                       </div>
@@ -266,7 +268,7 @@ export default async function AccommodationsPage() {
             <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-slate-100 text-slate-500">
               <BedDouble
                 className="size-7"
-                aria-hidden="true"
+                aria-hidden
               />
             </div>
 

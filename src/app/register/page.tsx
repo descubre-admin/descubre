@@ -130,7 +130,7 @@ export default async function RegisterPage({
                 <div className="relative mt-2">
                   <UserRound
                     className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   <input
@@ -157,7 +157,7 @@ export default async function RegisterPage({
                 <div className="relative mt-2">
                   <UserRound
                     className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   <input
@@ -185,7 +185,7 @@ export default async function RegisterPage({
               <div className="relative mt-2">
                 <Mail
                   className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-                  aria-hidden="true"
+                  aria-hidden
                 />
 
                 <input
@@ -212,7 +212,7 @@ export default async function RegisterPage({
               <div className="relative mt-2">
                 <LockKeyhole
                   className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-                  aria-hidden="true"
+                  aria-hidden
                 />
 
                 <input

@@ -94,12 +94,12 @@ function DeleteButton() {
     >
       {pending ? (
         <LoaderCircle
-          aria-hidden="true"
+          aria-hidden
           className="size-4 animate-spin"
         />
       ) : (
         <Trash2
-          aria-hidden="true"
+          aria-hidden
           className="size-4"
         />
       )}
@@ -144,7 +144,7 @@ function DeleteBlockedPeriodForm({
           className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-800"
         >
           <TriangleAlert
-            aria-hidden="true"
+            aria-hidden
             className="mt-0.5 size-4 shrink-0"
           />
 
@@ -160,7 +160,7 @@ function DeleteBlockedPeriodForm({
           className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800"
         >
           <CheckCircle2
-            aria-hidden="true"
+            aria-hidden
             className="mt-0.5 size-4 shrink-0"
           />
 
@@ -182,7 +182,7 @@ export function BlockedPeriodList({
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
         <div className="flex size-12 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm ring-1 ring-slate-200">
           <CalendarX2
-            aria-hidden="true"
+            aria-hidden
             className="size-6"
           />
         </div>
@@ -224,7 +224,7 @@ export function BlockedPeriodList({
 
               <div className="mt-4 flex items-start gap-3">
                 <CalendarX2
-                  aria-hidden="true"
+                  aria-hidden
                   className="mt-0.5 size-5 shrink-0 text-slate-500"
                 />
 

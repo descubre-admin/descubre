@@ -41,7 +41,7 @@ export function HeroSearch() {
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
           <Search
             className="size-5"
-            aria-hidden="true"
+            aria-hidden
           />
         </span>
 
@@ -69,7 +69,7 @@ export function HeroSearch() {
 
         <ArrowRight
           className="size-4 transition-transform duration-200 group-hover:translate-x-1"
-          aria-hidden="true"
+          aria-hidden
         />
       </button>
     </form>

@@ -39,7 +39,7 @@ export function FavoritesNavLink({
     >
       <span className="relative">
         <Heart
-          aria-hidden="true"
+          aria-hidden
           className={cn(
             "size-5",
             favoritesCount > 0 &&
@@ -49,7 +49,7 @@ export function FavoritesNavLink({
 
         {favoritesCount > 0 && (
           <span
-            aria-hidden="true"
+            aria-hidden
             className="absolute -right-2.5 -top-2.5 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-black leading-none text-white ring-2 ring-white"
           >
             {favoritesCount > 99

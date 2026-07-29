@@ -23,7 +23,7 @@ export function FormSubmitButton({
     >
       {pending && (
         <LoaderCircle
-          aria-hidden="true"
+          aria-hidden
           className="size-4 animate-spin"
         />
       )}

@@ -32,12 +32,12 @@ export default async function BusinessesPage() {
     <main className="min-h-screen bg-slate-50">
       <section className="relative overflow-hidden border-b border-slate-200 bg-white">
         <div
-          aria-hidden="true"
+          aria-hidden
           className="absolute -right-32 -top-32 size-80 rounded-full bg-sky-100/70 blur-3xl"
         />
 
         <div
-          aria-hidden="true"
+          aria-hidden
           className="absolute -bottom-40 -left-24 size-80 rounded-full bg-indigo-100/50 blur-3xl"
         />
 
@@ -48,7 +48,7 @@ export default async function BusinessesPage() {
           >
             <ArrowLeft
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Volver al inicio
@@ -59,7 +59,7 @@ export default async function BusinessesPage() {
               <div className="flex size-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 shadow-sm">
                 <Store
                   className="size-7"
-                  aria-hidden="true"
+                  aria-hidden
                 />
               </div>
 
@@ -83,7 +83,7 @@ export default async function BusinessesPage() {
                 <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 text-center shadow-sm backdrop-blur">
                   <Store
                     className="mx-auto size-5 text-sky-700"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   <p className="mt-3 text-2xl font-black text-slate-950">
@@ -100,7 +100,7 @@ export default async function BusinessesPage() {
                 <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 text-center shadow-sm backdrop-blur">
                   <MapPin
                     className="mx-auto size-5 text-sky-700"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   <p className="mt-3 text-2xl font-black text-slate-950">
@@ -117,7 +117,7 @@ export default async function BusinessesPage() {
                 <div className="rounded-2xl border border-slate-200 bg-white/80 p-4 text-center shadow-sm backdrop-blur">
                   <Compass
                     className="mx-auto size-5 text-sky-700"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   <p className="mt-3 text-2xl font-black text-slate-950">
@@ -143,7 +143,7 @@ export default async function BusinessesPage() {
               <div className="mx-auto flex size-20 items-center justify-center rounded-3xl bg-sky-50 text-sky-700">
                 <Building2
                   className="size-9"
-                  aria-hidden="true"
+                  aria-hidden
                 />
               </div>
 
@@ -176,7 +176,7 @@ export default async function BusinessesPage() {
                 <div className="flex items-center gap-2 text-sky-700">
                   <Sparkles
                     className="size-5"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   <p className="text-sm font-bold uppercase tracking-[0.14em]">

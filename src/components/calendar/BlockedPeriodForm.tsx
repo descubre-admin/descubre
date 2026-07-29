@@ -102,12 +102,12 @@ function SubmitButton({
     >
       {pending ? (
         <LoaderCircle
-          aria-hidden="true"
+          aria-hidden
           className="size-4 animate-spin"
         />
       ) : (
         <CalendarDays
-          aria-hidden="true"
+          aria-hidden
           className="size-4"
         />
       )}
@@ -321,7 +321,7 @@ export function BlockedPeriodForm({
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-sky-800 transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100"
             >
               <RotateCcw
-                aria-hidden="true"
+                aria-hidden
                 className="size-3.5"
               />
 
@@ -332,7 +332,7 @@ export function BlockedPeriodForm({
       ) : (
         <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center">
           <CalendarDays
-            aria-hidden="true"
+            aria-hidden
             className="mx-auto size-6 text-slate-400"
           />
 
@@ -353,7 +353,7 @@ export function BlockedPeriodForm({
           className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
         >
           <TriangleAlert
-            aria-hidden="true"
+            aria-hidden
             className="mt-0.5 size-5 shrink-0"
           />
 
@@ -395,7 +395,7 @@ export function BlockedPeriodForm({
           className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
         >
           <TriangleAlert
-            aria-hidden="true"
+            aria-hidden
             className="mt-0.5 size-5 shrink-0"
           />
 
@@ -411,7 +411,7 @@ export function BlockedPeriodForm({
           className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
         >
           <CheckCircle2
-            aria-hidden="true"
+            aria-hidden
             className="mt-0.5 size-5 shrink-0"
           />
 

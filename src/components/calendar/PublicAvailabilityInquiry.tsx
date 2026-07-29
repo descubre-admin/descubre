@@ -314,7 +314,7 @@ export function PublicAvailabilityInquiry({
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white">
               <CalendarCheck2
                 className="size-5"
-                aria-hidden="true"
+                aria-hidden
               />
             </span>
 
@@ -354,7 +354,7 @@ export function PublicAvailabilityInquiry({
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
             <Users
               className="size-5"
-              aria-hidden="true"
+              aria-hidden
             />
           </span>
 
@@ -378,7 +378,7 @@ export function PublicAvailabilityInquiry({
             >
               <Minus
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
             </button>
 
@@ -397,7 +397,7 @@ export function PublicAvailabilityInquiry({
             >
               <Plus
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
             </button>
           </div>
@@ -416,7 +416,7 @@ export function PublicAvailabilityInquiry({
         >
           <RotateCcw
             className="size-4"
-            aria-hidden="true"
+            aria-hidden
           />
 
           Limpiar fechas
@@ -431,7 +431,7 @@ export function PublicAvailabilityInquiry({
           >
             <MessageCircle
               className="size-5"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Consultar fechas por WhatsApp
@@ -444,7 +444,7 @@ export function PublicAvailabilityInquiry({
           >
             <MessageCircle
               className="size-5"
-              aria-hidden="true"
+              aria-hidden
             />
 
             {!whatsapp

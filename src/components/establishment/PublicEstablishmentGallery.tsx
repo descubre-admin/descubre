@@ -221,7 +221,7 @@ export function PublicEstablishmentGallery({
           <div className="flex size-16 items-center justify-center rounded-full bg-white shadow-sm">
             <ImageIcon
               className="size-7"
-              aria-hidden="true"
+              aria-hidden
             />
           </div>
 
@@ -319,7 +319,7 @@ export function PublicEstablishmentGallery({
               >
                 <ImageIcon
                   className="size-6"
-                  aria-hidden="true"
+                  aria-hidden
                 />
               </div>
             ))}
@@ -335,7 +335,7 @@ export function PublicEstablishmentGallery({
           >
             <Images
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Ver {orderedImages.length}{" "}
@@ -365,7 +365,7 @@ export function PublicEstablishmentGallery({
           >
             <X
               className="size-6"
-              aria-hidden="true"
+              aria-hidden
             />
           </button>
 
@@ -382,7 +382,7 @@ export function PublicEstablishmentGallery({
               >
                 <ChevronLeft
                   className="size-7"
-                  aria-hidden="true"
+                  aria-hidden
                 />
               </button>
 
@@ -397,7 +397,7 @@ export function PublicEstablishmentGallery({
               >
                 <ChevronRight
                   className="size-7"
-                  aria-hidden="true"
+                  aria-hidden
                 />
               </button>
             </>

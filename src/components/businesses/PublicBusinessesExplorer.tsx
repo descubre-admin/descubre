@@ -138,7 +138,7 @@ export function PublicBusinessesExplorer({
           <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
             <SlidersHorizontal
               className="size-5"
-              aria-hidden="true"
+              aria-hidden
             />
           </span>
 
@@ -166,7 +166,7 @@ export function PublicBusinessesExplorer({
             <div className="relative">
               <Search
                 className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400"
-                aria-hidden="true"
+                aria-hidden
               />
 
               <input
@@ -259,7 +259,7 @@ export function PublicBusinessesExplorer({
             >
               <X
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
 
               Limpiar filtros
@@ -302,7 +302,7 @@ export function PublicBusinessesExplorer({
           <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-sky-50 text-sky-700">
             <Store
               className="size-7"
-              aria-hidden="true"
+              aria-hidden
             />
           </div>
 
@@ -323,7 +323,7 @@ export function PublicBusinessesExplorer({
           >
             <X
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Limpiar búsqueda

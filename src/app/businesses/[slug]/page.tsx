@@ -125,7 +125,7 @@ export default async function BusinessPage({
           >
             <ArrowLeft
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Volver a negocios
@@ -146,7 +146,7 @@ export default async function BusinessPage({
                     <span className="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-sky-700">
                       <Building2
                         className="size-3.5"
-                        aria-hidden="true"
+                        aria-hidden
                       />
 
                       {business.categoryName}
@@ -161,7 +161,7 @@ export default async function BusinessPage({
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sky-700">
                       <MapPin
                         className="size-5"
-                        aria-hidden="true"
+                        aria-hidden
                       />
                     </span>
 
@@ -184,7 +184,7 @@ export default async function BusinessPage({
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
                   <Store
                     className="size-5"
-                    aria-hidden="true"
+                    aria-hidden
                   />
                 </span>
 
@@ -217,7 +217,7 @@ export default async function BusinessPage({
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
                   <ShieldCheck
                     className="size-5"
-                    aria-hidden="true"
+                    aria-hidden
                   />
                 </span>
 
@@ -237,7 +237,7 @@ export default async function BusinessPage({
                 <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
                   <MessageCircle
                     className="size-5 text-sky-700"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   <h3 className="mt-4 font-bold text-slate-950">
@@ -253,7 +253,7 @@ export default async function BusinessPage({
                 <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
                   <ShieldCheck
                     className="size-5 text-sky-700"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   <h3 className="mt-4 font-bold text-slate-950">
@@ -298,7 +298,7 @@ export default async function BusinessPage({
                   >
                     <MessageCircle
                       className="size-5"
-                      aria-hidden="true"
+                      aria-hidden
                     />
 
                     Consultar por WhatsApp
@@ -320,7 +320,7 @@ export default async function BusinessPage({
               <div className="flex items-start gap-3 bg-slate-50 px-6 py-5 text-sm leading-6 text-slate-500">
                 <ShieldCheck
                   className="mt-0.5 size-5 shrink-0 text-sky-700"
-                  aria-hidden="true"
+                  aria-hidden
                 />
 
                 <p>

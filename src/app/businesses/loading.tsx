@@ -1,7 +1,7 @@
 function BusinessCardSkeleton() {
   return (
     <div
-      aria-hidden="true"
+      aria-hidden
       className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm"
     >
       <div className="aspect-[4/3] animate-pulse bg-slate-200" />

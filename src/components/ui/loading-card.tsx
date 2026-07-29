@@ -11,7 +11,7 @@ export function LoadingCard({ className }: LoadingCardProps) {
         "overflow-hidden rounded-3xl border bg-white shadow-sm",
         className,
       )}
-      aria-hidden="true"
+      aria-hidden
     >
       <div className="aspect-[16/9] animate-pulse bg-slate-200" />
       <div className="space-y-4 p-5 sm:p-6">

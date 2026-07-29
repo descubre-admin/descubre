@@ -126,7 +126,7 @@ export default async function PublicEstablishmentPage({
           >
             <ArrowLeft
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Volver a alojamientos
@@ -158,7 +158,7 @@ export default async function PublicEstablishmentPage({
                       >
                         <CheckCircle2
                           className="size-3.5"
-                          aria-hidden="true"
+                          aria-hidden
                         />
 
                         {accommodation.isAvailable
@@ -184,7 +184,7 @@ export default async function PublicEstablishmentPage({
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-emerald-700">
                       <MapPin
                         className="size-5"
-                        aria-hidden="true"
+                        aria-hidden
                       />
                     </span>
 
@@ -422,7 +422,7 @@ export default async function PublicEstablishmentPage({
               <div className="flex items-start gap-3 bg-slate-50 px-6 py-5 text-sm leading-6 text-slate-500">
                 <ShieldCheck
                   className="mt-0.5 size-5 shrink-0 text-sky-700"
-                  aria-hidden="true"
+                  aria-hidden
                 />
 
                 <p>
@@ -503,7 +503,7 @@ function getAmenityIcon(
     normalizedValue.includes("wifi") ||
     normalizedValue.includes("internet")
   ) {
-    return <Wifi className="size-5" aria-hidden="true" />;
+    return <Wifi className="size-5" aria-hidden />;
   }
 
   if (
@@ -511,7 +511,7 @@ function getAmenityIcon(
     normalizedValue.includes("piscina") ||
     normalizedValue.includes("pool")
   ) {
-    return <Waves className="size-5" aria-hidden="true" />;
+    return <Waves className="size-5" aria-hidden />;
   }
 
   if (
@@ -519,7 +519,7 @@ function getAmenityIcon(
     normalizedValue.includes("grill") ||
     normalizedValue.includes("barbecue")
   ) {
-    return <Flame className="size-5" aria-hidden="true" />;
+    return <Flame className="size-5" aria-hidden />;
   }
 
   if (
@@ -527,7 +527,7 @@ function getAmenityIcon(
     normalizedValue.includes("air-conditioning") ||
     normalizedValue.includes("air_conditioning")
   ) {
-    return <AirVent className="size-5" aria-hidden="true" />;
+    return <AirVent className="size-5" aria-hidden />;
   }
 
   if (
@@ -536,14 +536,14 @@ function getAmenityIcon(
     normalizedValue.includes("smart_tv") ||
     normalizedValue.includes("tv")
   ) {
-    return <Tv className="size-5" aria-hidden="true" />;
+    return <Tv className="size-5" aria-hidden />;
   }
 
   if (
     normalizedValue.includes("cocina") ||
     normalizedValue.includes("kitchen")
   ) {
-    return <ChefHat className="size-5" aria-hidden="true" />;
+    return <ChefHat className="size-5" aria-hidden />;
   }
 
   if (
@@ -554,7 +554,7 @@ function getAmenityIcon(
     return (
       <UtensilsCrossed
         className="size-5"
-        aria-hidden="true"
+        aria-hidden
       />
     );
   }
@@ -567,7 +567,7 @@ function getAmenityIcon(
     return (
       <Refrigerator
         className="size-5"
-        aria-hidden="true"
+        aria-hidden
       />
     );
   }
@@ -580,7 +580,7 @@ function getAmenityIcon(
     return (
       <WashingMachine
         className="size-5"
-        aria-hidden="true"
+        aria-hidden
       />
     );
   }
@@ -593,7 +593,7 @@ function getAmenityIcon(
     return (
       <CircleParking
         className="size-5"
-        aria-hidden="true"
+        aria-hidden
       />
     );
   }
@@ -603,7 +603,7 @@ function getAmenityIcon(
     normalizedValue.includes("pet")
   ) {
     return (
-      <PawPrint className="size-5" aria-hidden="true" />
+      <PawPrint className="size-5" aria-hidden />
     );
   }
 
@@ -612,7 +612,7 @@ function getAmenityIcon(
     normalizedValue.includes("bed")
   ) {
     return (
-      <BedDouble className="size-5" aria-hidden="true" />
+      <BedDouble className="size-5" aria-hidden />
     );
   }
 
@@ -623,7 +623,7 @@ function getAmenityIcon(
     normalizedValue.includes("shower")
   ) {
     return (
-      <ShowerHead className="size-5" aria-hidden="true" />
+      <ShowerHead className="size-5" aria-hidden />
     );
   }
 
@@ -631,10 +631,10 @@ function getAmenityIcon(
     normalizedValue.includes("auto") ||
     normalizedValue.includes("car")
   ) {
-    return <Car className="size-5" aria-hidden="true" />;
+    return <Car className="size-5" aria-hidden />;
   }
 
-  return <Check className="size-5" aria-hidden="true" />;
+  return <Check className="size-5" aria-hidden />;
 }
 type SectionTitleProps = {
   icon: React.ReactNode;

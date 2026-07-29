@@ -52,7 +52,7 @@ export function PublicEstablishmentCard({
               <div className="flex size-16 items-center justify-center rounded-full bg-white/80 text-emerald-700 shadow-sm backdrop-blur">
                 <ImageIcon
                   className="size-8"
-                  aria-hidden="true"
+                  aria-hidden
                 />
               </div>
 
@@ -76,7 +76,7 @@ export function PublicEstablishmentCard({
             >
               <CheckCircle2
                 className="size-3.5"
-                aria-hidden="true"
+                aria-hidden
               />
 
               {accommodation.isAvailable
@@ -101,7 +101,7 @@ export function PublicEstablishmentCard({
           <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
             <MapPin
               className="size-4 shrink-0 text-emerald-700"
-              aria-hidden="true"
+              aria-hidden
             />
 
             <span>{establishment.cityName}</span>
@@ -223,7 +223,7 @@ export function PublicEstablishmentCard({
 
               <ArrowRight
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
             </Link>
           </div>

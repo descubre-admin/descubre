@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   BedDouble,
   Building2,
-  Compass,
   LayoutDashboard,
   LogIn,
   Menu,
@@ -13,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import { FavoritesNavLink } from "@/components/favorites/FavoritesNavLink";
 import {
   Button,
@@ -43,28 +43,10 @@ export function HeaderClient({
           onClick={closeMenu}
           aria-label="Ir al inicio de Descubre"
         >
-          <span className="relative flex size-10 items-center justify-center overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-sm shadow-primary/20 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md group-hover:shadow-primary/25">
-            <Compass
-              className="size-5"
-              strokeWidth={2.2}
-              aria-hidden="true"
-            />
-
-            <span
-              className="absolute inset-x-1 bottom-1 h-1 rounded-full bg-accent/70"
-              aria-hidden="true"
-            />
-          </span>
-
-          <span className="flex flex-col leading-none">
-            <span className="font-heading text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              Descubre
-            </span>
-
-            <span className="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-primary">
-              Reta
-            </span>
-          </span>
+          <BrandLogo
+            markClassName="size-11 transition-transform duration-200 group-hover:-translate-y-0.5"
+            textClassName="hidden sm:flex"
+          />
         </Link>
 
         <nav
@@ -77,7 +59,7 @@ export function HeaderClient({
           >
             <BedDouble
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Alojamientos
@@ -89,7 +71,7 @@ export function HeaderClient({
           >
             <Building2
               className="size-4"
-              aria-hidden="true"
+              aria-hidden
             />
 
             Negocios
@@ -109,7 +91,7 @@ export function HeaderClient({
             >
               <LayoutDashboard
                 className="size-4"
-                aria-hidden="true"
+                aria-hidden
               />
 
               Mi panel
@@ -127,7 +109,7 @@ export function HeaderClient({
               >
                 <LogIn
                   className="size-4"
-                  aria-hidden="true"
+                  aria-hidden
                 />
 
                 Ingresar
@@ -142,7 +124,7 @@ export function HeaderClient({
               >
                 <PlusCircle
                   className="size-4"
-                  aria-hidden="true"
+                  aria-hidden
                 />
 
                 Publicar
@@ -172,12 +154,12 @@ export function HeaderClient({
           {isMenuOpen ? (
             <X
               className="size-5"
-              aria-hidden="true"
+              aria-hidden
             />
           ) : (
             <Menu
               className="size-5"
-              aria-hidden="true"
+              aria-hidden
             />
           )}
         </Button>
@@ -197,7 +179,7 @@ export function HeaderClient({
             >
               <BedDouble
                 className="size-4 text-primary"
-                aria-hidden="true"
+                aria-hidden
               />
 
               Alojamientos
@@ -210,7 +192,7 @@ export function HeaderClient({
             >
               <Building2
                 className="size-4 text-primary"
-                aria-hidden="true"
+                aria-hidden
               />
 
               Negocios
@@ -236,7 +218,7 @@ export function HeaderClient({
               >
                 <LayoutDashboard
                   className="size-4"
-                  aria-hidden="true"
+                  aria-hidden
                 />
 
                 Mi panel
@@ -255,7 +237,7 @@ export function HeaderClient({
                 >
                   <LogIn
                     className="size-4"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   Ingresar
@@ -271,7 +253,7 @@ export function HeaderClient({
                 >
                   <PlusCircle
                     className="size-4"
-                    aria-hidden="true"
+                    aria-hidden
                   />
 
                   Publicar establecimiento

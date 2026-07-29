@@ -134,7 +134,7 @@ export function FavoritesPageClient() {
       <div className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
         <LoaderCircle
           className="mx-auto size-8 animate-spin text-emerald-600"
-          aria-hidden="true"
+          aria-hidden
         />
 
         <p className="mt-4 text-sm font-semibold text-slate-600">
@@ -150,7 +150,7 @@ export function FavoritesPageClient() {
         <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-red-50 text-red-600">
           <AlertCircle
             className="size-7"
-            aria-hidden="true"
+            aria-hidden
           />
         </div>
 
@@ -179,7 +179,7 @@ export function FavoritesPageClient() {
         <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-rose-50 text-rose-600">
           <Heart
             className="size-7"
-            aria-hidden="true"
+            aria-hidden
           />
         </div>
 

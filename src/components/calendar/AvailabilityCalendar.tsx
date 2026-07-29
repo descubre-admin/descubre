@@ -248,7 +248,7 @@ export function AvailabilityCalendar({
           className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-4 focus:ring-sky-100"
         >
           <ChevronLeft
-            aria-hidden="true"
+            aria-hidden
             className="size-5"
           />
         </button>
@@ -264,7 +264,7 @@ export function AvailabilityCalendar({
           className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-4 focus:ring-sky-100"
         >
           <ChevronRight
-            aria-hidden="true"
+            aria-hidden
             className="size-5"
           />
         </button>
@@ -286,7 +286,7 @@ export function AvailabilityCalendar({
               return (
                 <div
                   key={`empty-${index}`}
-                  aria-hidden="true"
+                  aria-hidden
                   className="aspect-square"
                 />
               );
@@ -377,7 +377,7 @@ export function AvailabilityCalendar({
 
                 {blocked ? (
                   <span
-                    aria-hidden="true"
+                    aria-hidden
                     className="absolute bottom-1 size-1 rounded-full bg-red-400"
                   />
                 ) : null}

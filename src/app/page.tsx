@@ -18,7 +18,7 @@ export default async function HomePage() {
     await getFeaturedAccommodations("reta", 6);
 
   return (
-    <main className="min-h-screen bg-[#F7F3EA]">
+    <main className="min-h-screen bg-background">
       <Hero />
 
       <DiscoveryCategories />

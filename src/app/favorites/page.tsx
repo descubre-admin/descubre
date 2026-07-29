@@ -17,7 +17,7 @@ export default function FavoritesPage() {
           <div className="flex size-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
             <Heart
               className="size-6"
-              aria-hidden="true"
+              aria-hidden
             />
           </div>
 

@@ -1,5 +1,17 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  Building2,
+  MapPin,
+  MessageCircle,
+  ShieldCheck,
+  Store,
+} from "lucide-react";
 
+import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
+import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { getPublicEstablishmentBySlug } from "@/services/publicEstablishmentService";
 
 type BusinessPageProps = {
@@ -7,6 +19,78 @@ type BusinessPageProps = {
     slug: string;
   }>;
 };
+
+function normalizeWhatsapp(whatsapp: string): string {
+  return whatsapp.replace(/\D/g, "");
+}
+
+function createWhatsappUrl(
+  whatsapp: string | null,
+  businessName: string,
+): string | null {
+  if (!whatsapp?.trim()) {
+    return null;
+  }
+
+  const phoneNumber = normalizeWhatsapp(whatsapp);
+
+  if (!phoneNumber) {
+    return null;
+  }
+
+  const message = encodeURIComponent(
+    `Hola, vi ${businessName} en Descubre y quisiera realizar una consulta.`,
+  );
+
+  return `https://wa.me/${phoneNumber}?text=${message}`;
+}
+
+export async function generateMetadata({
+  params,
+}: BusinessPageProps): Promise<Metadata> {
+  const { slug } = await params;
+
+  const business =
+    await getPublicEstablishmentBySlug(slug);
+
+  if (
+    !business ||
+    business.categorySlug === "accommodations"
+  ) {
+    return {
+      title: "Negocio no encontrado",
+    };
+  }
+
+  const description =
+    business.description?.trim() ||
+    `Conocé ${business.name}, un negocio ubicado en ${business.cityName}.`;
+
+  const coverImage =
+    business.images.find(
+      (image) => image.isCover,
+    ) ?? business.images[0];
+
+  return {
+    title: `${business.name} | ${business.cityName}`,
+    description,
+    openGraph: {
+      title: business.name,
+      description,
+      type: "website",
+      images: coverImage
+        ? [
+            {
+              url: coverImage.publicUrl,
+              alt:
+                coverImage.altText ??
+                business.name,
+            },
+          ]
+        : undefined,
+    },
+  };
+}
 
 export default async function BusinessPage({
   params,
@@ -17,22 +101,238 @@ export default async function BusinessPage({
     await getPublicEstablishmentBySlug(slug);
 
   if (
-  !business ||
+    !business ||
     business.categorySlug === "accommodations"
-    ) {
+  ) {
     notFound();
-    }
+  }
+
+  const whatsappUrl = createWhatsappUrl(
+    business.whatsapp,
+    business.name,
+  );
 
   return (
     <main className="min-h-screen bg-slate-50">
-      <div className="mx-auto max-w-7xl px-4 py-12">
-        <h1 className="text-4xl font-bold">
-          {business.name}
-        </h1>
+      <div className="mx-auto max-w-7xl px-4 pb-28 pt-5 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
+        <nav
+          aria-label="Navegación"
+          className="mb-5"
+        >
+          <Link
+            href="/businesses"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-sky-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+          >
+            <ArrowLeft
+              className="size-4"
+              aria-hidden="true"
+            />
 
-        <p className="mt-4 text-slate-600">
-          Página pública del negocio.
-        </p>
+            Volver a negocios
+          </Link>
+        </nav>
+
+        <PublicEstablishmentGallery
+          establishmentName={business.name}
+          images={business.images}
+        />
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <div className="min-w-0 space-y-8">
+            <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-sky-700">
+                      <Building2
+                        className="size-3.5"
+                        aria-hidden="true"
+                      />
+
+                      {business.categoryName}
+                    </span>
+                  </div>
+
+                  <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                    {business.name}
+                  </h1>
+
+                  <div className="mt-4 flex items-center gap-2 text-base text-slate-600">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sky-700">
+                      <MapPin
+                        className="size-5"
+                        aria-hidden="true"
+                      />
+                    </span>
+
+                    <span className="font-medium">
+                      {business.cityName}
+                    </span>
+                  </div>
+                </div>
+
+                <FavoriteButton
+                  establishmentId={business.id}
+                  establishmentName={business.name}
+                  className="shrink-0"
+                />
+              </div>
+            </section>
+
+            <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+              <div className="flex items-start gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+                  <Store
+                    className="size-5"
+                    aria-hidden="true"
+                  />
+                </span>
+
+                <div>
+                  <h2 className="text-xl font-bold text-slate-950">
+                    Sobre este negocio
+                  </h2>
+
+                  <p className="mt-1 text-sm leading-6 text-slate-500">
+                    Conocé su propuesta y todo lo que
+                    tiene para ofrecer.
+                  </p>
+                </div>
+              </div>
+
+              {business.description?.trim() ? (
+                <p className="mt-6 whitespace-pre-line text-base leading-8 text-slate-600">
+                  {business.description}
+                </p>
+              ) : (
+                <p className="mt-6 text-base leading-8 text-slate-500">
+                  Este negocio todavía no agregó una
+                  descripción detallada.
+                </p>
+              )}
+            </section>
+
+            <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+              <div className="flex items-start gap-4">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+                  <ShieldCheck
+                    className="size-5"
+                    aria-hidden="true"
+                  />
+                </span>
+
+                <div>
+                  <h2 className="text-xl font-bold text-slate-950">
+                    Información importante
+                  </h2>
+
+                  <p className="mt-1 text-sm leading-6 text-slate-500">
+                    Confirmá directamente con el negocio
+                    los detalles de tu consulta.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                  <MessageCircle
+                    className="size-5 text-sky-700"
+                    aria-hidden="true"
+                  />
+
+                  <h3 className="mt-4 font-bold text-slate-950">
+                    Contacto directo
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    La consulta se realiza directamente
+                    con el responsable del negocio.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                  <ShieldCheck
+                    className="size-5 text-sky-700"
+                    aria-hidden="true"
+                  />
+
+                  <h3 className="mt-4 font-bold text-slate-950">
+                    Verificá la información
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                    Consultá precios, horarios,
+                    disponibilidad y condiciones antes
+                    de concretar una compra o servicio.
+                  </p>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <aside className="lg:sticky lg:top-6">
+            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
+              <div className="border-b border-slate-100 p-6">
+                <p className="text-sm font-semibold text-slate-500">
+                  Contactá al negocio
+                </p>
+
+                <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
+                  ¿Querés hacer una consulta?
+                </h2>
+
+                <p className="mt-3 text-sm leading-6 text-slate-500">
+                  Comunicate directamente para consultar
+                  horarios, productos, servicios o
+                  disponibilidad.
+                </p>
+              </div>
+
+              <div className="space-y-3 p-6">
+                {whatsappUrl ? (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-center font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                  >
+                    <MessageCircle
+                      className="size-5"
+                      aria-hidden="true"
+                    />
+
+                    Consultar por WhatsApp
+                  </a>
+                ) : (
+                  <div className="rounded-2xl bg-slate-100 px-4 py-4 text-center text-sm font-semibold text-slate-500">
+                    WhatsApp no disponible
+                  </div>
+                )}
+
+                <Link
+                  href="/businesses"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl border border-slate-200 px-5 text-center font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+                >
+                  Ver otros negocios
+                </Link>
+              </div>
+
+              <div className="flex items-start gap-3 bg-slate-50 px-6 py-5 text-sm leading-6 text-slate-500">
+                <ShieldCheck
+                  className="mt-0.5 size-5 shrink-0 text-sky-700"
+                  aria-hidden="true"
+                />
+
+                <p>
+                  Descubre muestra la información
+                  publicada por cada negocio. Confirmá
+                  los detalles directamente antes de
+                  realizar una compra o contratación.
+                </p>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </main>
   );

@@ -34,7 +34,7 @@ const categories = [
       "Todo lo que necesitás durante tus vacaciones.",
     href: "/businesses",
     icon: ShoppingBag,
-    available: false,
+    available: true,
   },
   {
     title: "Promociones",

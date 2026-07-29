@@ -7,85 +7,88 @@ import {
   Utensils,
 } from "lucide-react";
 
-const categories = [
+const activeCategories = [
   {
     label: "Alojamientos",
+    description: "Casas, departamentos y cabañas",
     href: "/accommodations",
     icon: BedDouble,
-    available: true,
   },
   {
-    label: "Gastronomía",
-    href: "/gastronomy",
-    icon: Utensils,
-    available: false,
-  },
-  {
-    label: "Comercios",
+    label: "Negocios",
+    description: "Comercios, servicios y ofertas",
     href: "/businesses",
     icon: ShoppingBag,
-    available: false,
+  },
+];
+
+const upcomingCategories = [
+  {
+    label: "Gastronomía",
+    icon: Utensils,
   },
   {
     label: "Promociones",
-    href: "/promotions",
     icon: Sparkles,
-    available: false,
   },
   {
     label: "Experiencias",
-    href: "/experiences",
     icon: Compass,
-    available: false,
   },
-] as const;
+];
 
 export function HeroCategories() {
   return (
-    <nav
-      aria-label="Categorías principales"
-      className="mt-6"
-    >
-      <ul className="flex max-w-4xl flex-wrap gap-2.5">
-        {categories.map((category) => {
+    <div className="mt-8">
+      <div className="grid gap-4 md:grid-cols-2">
+        {activeCategories.map((category) => {
           const Icon = category.icon;
 
           return (
-            <li key={category.href}>
-              {category.available ? (
-                <Link
-                  href={category.href}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 text-sm font-semibold text-white backdrop-blur-md transition hover:border-white hover:bg-white hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  <Icon
-                    className="size-4"
-                    aria-hidden="true"
-                  />
+            <Link
+              key={category.href}
+              href={category.href}
+              className="group rounded-3xl border border-white/20 bg-white/10 p-5 text-white backdrop-blur-md transition-all duration-200 hover:-translate-y-1 hover:border-white/40 hover:bg-white/15"
+            >
+              <div className="flex items-center gap-4">
+                <div className="flex size-14 items-center justify-center rounded-2xl bg-primary text-white shadow-lg shadow-black/20">
+                  <Icon className="size-7" />
+                </div>
 
-                  {category.label}
-                </Link>
-              ) : (
-                <span
-                  title="Próximamente"
-                  aria-label={`${category.label}, próximamente`}
-                  className="inline-flex min-h-11 cursor-default items-center gap-2 rounded-full border border-white/15 bg-slate-950/20 px-4 text-sm font-semibold text-white/65 backdrop-blur-md"
-                >
-                  <Icon
-                    className="size-4"
-                    aria-hidden="true"
-                  />
+                <div>
+                  <h3 className="text-lg font-bold">
+                    {category.label}
+                  </h3>
 
-                  {category.label}
-
-                  <span className="hidden rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide sm:inline">
-                    Próximamente
-                  </span>
-                </span>
-              )}
-            </li>
+                  <p className="mt-1 text-sm text-white/75">
+                    {category.description}
+                  </p>
+                </div>
+              </div>
+            </Link>
           );
         })}
-      </ul>
-    </nav>
+      </div>
+
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <span className="text-sm font-medium text-white/70">
+          Próximamente:
+        </span>
+
+        {upcomingCategories.map((category) => {
+          const Icon = category.icon;
+
+          return (
+            <span
+              key={category.label}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm text-white/75"
+            >
+              <Icon className="size-4" />
+              {category.label}
+            </span>
+          );
+        })}
+      </div>
+    </div>
   );
 }

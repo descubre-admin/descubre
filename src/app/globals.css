@@ -49,38 +49,61 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /*
+   * Identidad visual oficial de Descubre Reta
+   *
+   * Azul marino: confianza y orientación.
+   * Azul petróleo: marca principal.
+   * Turquesa: interacción y descubrimiento.
+   * Amarillo: promociones y destacados.
+   */
+
+  --background: #f6f8fa;
+  --foreground: #0d2b45;
+
+  --card: #ffffff;
+  --card-foreground: #0d2b45;
+
+  --popover: #ffffff;
+  --popover-foreground: #0d2b45;
+
+  --primary: #127d8b;
+  --primary-foreground: #ffffff;
+
+  --secondary: #eaf4f6;
+  --secondary-foreground: #0d2b45;
+
+  --muted: #eef3f5;
+  --muted-foreground: #5c6e7f;
+
+  --accent: #2cb7b2;
+  --accent-foreground: #ffffff;
+
+  --destructive: #dc2626;
+
+  --border: #dce6ea;
+  --input: #dce6ea;
+  --ring: #2cb7b2;
+
+  --chart-1: #127d8b;
+  --chart-2: #2cb7b2;
+  --chart-3: #f2c14e;
+  --chart-4: #0d2b45;
+  --chart-5: #5c8fa3;
+
+  --radius: 0.75rem;
+
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0d2b45;
+
+  --sidebar-primary: #127d8b;
+  --sidebar-primary-foreground: #ffffff;
+
+  --sidebar-accent: #eaf4f6;
+  --sidebar-accent-foreground: #0d2b45;
+
+  --sidebar-border: #dce6ea;
+  --sidebar-ring: #2cb7b2;
 }
 
 .dark {
@@ -121,10 +144,29 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  html {
+    @apply scroll-smooth font-sans;
+  }
+
   body {
     @apply bg-background text-foreground;
+    min-width: 320px;
   }
-  html {
-    @apply font-sans;
+
+  ::selection {
+    background-color: color-mix(
+      in oklch,
+      var(--primary) 22%,
+      transparent
+    );
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
   }
 }

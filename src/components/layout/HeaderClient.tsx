@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import {
+  BedDouble,
+  Building2,
   Compass,
   LayoutDashboard,
   LogIn,
@@ -33,38 +35,68 @@ export function HeaderClient({
   }
 
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-white/90 shadow-sm shadow-slate-950/5 backdrop-blur-xl supports-[backdrop-filter]:bg-white/80">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[4.5rem] sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+          className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           onClick={closeMenu}
+          aria-label="Ir al inicio de Descubre"
         >
-          <span className="flex size-9 items-center justify-center rounded-full bg-sky-600 text-white">
+          <span className="relative flex size-10 items-center justify-center overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-sm shadow-primary/20 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md group-hover:shadow-primary/25">
             <Compass
               className="size-5"
+              strokeWidth={2.2}
+              aria-hidden="true"
+            />
+
+            <span
+              className="absolute inset-x-1 bottom-1 h-1 rounded-full bg-accent/70"
               aria-hidden="true"
             />
           </span>
 
-          <span className="text-xl font-bold tracking-tight text-slate-950">
-            Descubre
+          <span className="flex flex-col leading-none">
+            <span className="font-heading text-lg font-bold tracking-tight text-foreground sm:text-xl">
+              Descubre
+            </span>
+
+            <span className="mt-1 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-primary">
+              Reta
+            </span>
           </span>
         </Link>
 
         <nav
-          className="hidden items-center gap-6 md:flex"
+          className="hidden items-center gap-1 md:flex"
           aria-label="Navegación principal"
         >
           <Link
             href="/accommodations"
-            className="rounded-md text-sm font-medium text-slate-600 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-4"
+            className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
+            <BedDouble
+              className="size-4"
+              aria-hidden="true"
+            />
+
             Alojamientos
+          </Link>
+
+          <Link
+            href="/businesses"
+            className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <Building2
+              className="size-4"
+              aria-hidden="true"
+            />
+
+            Negocios
           </Link>
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           <FavoritesNavLink />
 
           {isAuthenticated ? (
@@ -72,7 +104,7 @@ export function HeaderClient({
               href="/dashboard"
               className={cn(
                 buttonVariants(),
-                "gap-2 bg-slate-950 text-white shadow-sm hover:bg-slate-800",
+                "gap-2 shadow-sm shadow-primary/20",
               )}
             >
               <LayoutDashboard
@@ -105,7 +137,7 @@ export function HeaderClient({
                 href="/register"
                 className={cn(
                   buttonVariants(),
-                  "gap-2",
+                  "gap-2 shadow-sm shadow-primary/20",
                 )}
               >
                 <PlusCircle
@@ -113,7 +145,7 @@ export function HeaderClient({
                   aria-hidden="true"
                 />
 
-                Publicar mi alojamiento
+                Publicar
               </Link>
             </>
           )}
@@ -123,7 +155,7 @@ export function HeaderClient({
           type="button"
           variant="ghost"
           size="icon"
-          className="md:hidden"
+          className="text-foreground md:hidden"
           aria-label={
             isMenuOpen
               ? "Cerrar menú"
@@ -154,16 +186,34 @@ export function HeaderClient({
       {isMenuOpen && (
         <nav
           id="mobile-navigation"
-          className="border-t border-slate-200 px-4 py-4 md:hidden"
+          className="border-t border-border/80 bg-white/95 px-4 py-4 shadow-lg shadow-slate-950/5 backdrop-blur-xl md:hidden"
           aria-label="Navegación móvil"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-2">
             <Link
               href="/accommodations"
               onClick={closeMenu}
-              className="rounded-xl px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-100"
+              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
             >
+              <BedDouble
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
+
               Alojamientos
+            </Link>
+
+            <Link
+              href="/businesses"
+              onClick={closeMenu}
+              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            >
+              <Building2
+                className="size-4 text-primary"
+                aria-hidden="true"
+              />
+
+              Negocios
             </Link>
 
             <div onClick={closeMenu}>
@@ -173,13 +223,15 @@ export function HeaderClient({
               />
             </div>
 
+            <div className="my-2 h-px bg-border" />
+
             {isAuthenticated ? (
               <Link
                 href="/dashboard"
                 onClick={closeMenu}
                 className={cn(
                   buttonVariants(),
-                  "mt-2 w-full gap-2 bg-slate-950 text-white hover:bg-slate-800",
+                  "w-full gap-2 shadow-sm shadow-primary/20",
                 )}
               >
                 <LayoutDashboard
@@ -198,7 +250,7 @@ export function HeaderClient({
                     buttonVariants({
                       variant: "outline",
                     }),
-                    "mt-2 w-full gap-2",
+                    "w-full gap-2",
                   )}
                 >
                   <LogIn
@@ -214,7 +266,7 @@ export function HeaderClient({
                   onClick={closeMenu}
                   className={cn(
                     buttonVariants(),
-                    "w-full gap-2",
+                    "w-full gap-2 shadow-sm shadow-primary/20",
                   )}
                 >
                   <PlusCircle
@@ -222,7 +274,7 @@ export function HeaderClient({
                     aria-hidden="true"
                   />
 
-                  Publicar mi alojamiento
+                  Publicar establecimiento
                 </Link>
               </>
             )}

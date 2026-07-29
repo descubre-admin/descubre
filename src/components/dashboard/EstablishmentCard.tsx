@@ -54,8 +54,8 @@ export function EstablishmentCard({
   const StatusIcon = statusInformation.icon;
 
   return (
-    <Card className="group h-full gap-0 overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white py-0 shadow-sm ring-0 transition duration-300 hover:-translate-y-1 hover:border-slate-300 hover:shadow-xl hover:shadow-slate-200/70">
-      <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 sm:aspect-[16/10]">
+    <Card className="group h-full gap-0 overflow-hidden rounded-[1.75rem] border border-border/80 bg-white py-0 shadow-sm ring-0 transition duration-300 hover:-translate-y-1 hover:border-border hover:shadow-xl hover:shadow-primary/10">
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted sm:aspect-[16/10]">
         {establishment.coverImageUrl ? (
           <img
             src={establishment.coverImageUrl}
@@ -68,7 +68,7 @@ export function EstablishmentCard({
             className="size-full object-cover transition duration-700 ease-out group-hover:scale-[1.045]"
           />
         ) : (
-          <div className="flex size-full flex-col items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200/70 px-6 text-center text-slate-400">
+          <div className="flex size-full flex-col items-center justify-center bg-gradient-to-br from-muted to-border/70 px-6 text-center text-muted-foreground/70">
             <div className="flex size-16 items-center justify-center rounded-2xl border border-white/80 bg-white/90 shadow-sm">
               <ImageIcon
                 className="size-7"
@@ -76,11 +76,11 @@ export function EstablishmentCard({
               />
             </div>
 
-            <p className="mt-3 text-sm font-semibold text-slate-500">
+            <p className="mt-3 text-sm font-semibold text-muted-foreground">
               Sin foto de portada
             </p>
 
-            <p className="mt-1 max-w-52 text-xs leading-5 text-slate-400">
+            <p className="mt-1 max-w-52 text-xs leading-5 text-muted-foreground/70">
               Agregá una imagen para destacar la
               publicación.
             </p>
@@ -88,7 +88,7 @@ export function EstablishmentCard({
         )}
 
         <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/5 to-slate-950/10"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D2B45]/75 via-[#0D2B45]/5 to-[#0D2B45]/10"
           aria-hidden
         />
 
@@ -98,7 +98,7 @@ export function EstablishmentCard({
             className="bg-white/95 shadow-sm backdrop-blur"
           />
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm backdrop-blur">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-white/60 bg-white/95 px-3 py-1.5 text-xs font-semibold text-foreground/80 shadow-sm backdrop-blur">
             <ShieldCheck
               className="size-3.5"
               aria-hidden
@@ -120,7 +120,7 @@ export function EstablishmentCard({
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
-        <div className="grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
+        <div className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
           <InformationItem
             icon={
               <MapPin
@@ -168,7 +168,7 @@ export function EstablishmentCard({
         </div>
 
         <div
-          className={`mt-auto grid gap-3 border-t border-slate-100 pt-5 ${
+          className={`mt-auto grid gap-3 border-t border-border/60 pt-5 ${
             isPublished
               ? "sm:grid-cols-2"
               : "grid-cols-1"
@@ -176,7 +176,7 @@ export function EstablishmentCard({
         >
           <ActionLink
             href={`/dashboard/establishments/${establishment.id}`}
-            className="w-full justify-center bg-slate-950 text-white shadow-sm hover:bg-slate-800"
+            className="w-full justify-center bg-[#0D2B45] text-white shadow-sm hover:bg-[#173C59]"
           >
             {getPrimaryActionLabel(
               establishment.status,
@@ -192,7 +192,7 @@ export function EstablishmentCard({
             <ActionLink
               href={`/establishments/${establishment.slug}`}
               variant="outline"
-              className="w-full justify-center border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50"
+              className="w-full justify-center border-border text-foreground/80 hover:border-border hover:bg-background"
             >
               Ver publicación
 
@@ -220,18 +220,18 @@ function InformationItem({
   value,
 }: InformationItemProps) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-slate-50 px-3.5 py-3">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm">
+    <div className="flex min-w-0 items-center gap-2.5 rounded-2xl bg-background px-3.5 py-3">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-white text-muted-foreground shadow-sm">
         {icon}
       </span>
 
       <div className="min-w-0">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">
           {label}
         </p>
 
         <p
-          className="truncate font-medium text-slate-700"
+          className="truncate font-medium text-foreground/80"
           title={value}
         >
           {value}
@@ -256,7 +256,7 @@ function getStatusInformation(
         description:
           "Tu establecimiento está visible para los visitantes.",
         className:
-          "border-emerald-200 bg-emerald-50 text-emerald-800",
+          "border-primary/25 bg-secondary text-primary",
         icon: CircleCheckBig,
       };
 
@@ -274,7 +274,7 @@ function getStatusInformation(
         description:
           "Completá la información y las fotos para poder publicarlo.",
         className:
-          "border-slate-200 bg-slate-50 text-slate-700",
+          "border-border bg-background text-foreground/80",
         icon: FilePenLine,
       };
 

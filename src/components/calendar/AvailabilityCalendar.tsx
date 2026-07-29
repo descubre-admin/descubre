@@ -239,13 +239,13 @@ export function AvailabilityCalendar({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+    <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
       <div className="flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={showPreviousMonth}
           aria-label="Mostrar mes anterior"
-          className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-4 focus:ring-sky-100"
+          className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-white text-foreground/80 transition hover:bg-background hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15"
         >
           <ChevronLeft
             aria-hidden
@@ -253,7 +253,7 @@ export function AvailabilityCalendar({
           />
         </button>
 
-        <h3 className="text-center text-base font-bold capitalize text-slate-950 sm:text-lg">
+        <h3 className="text-center text-base font-bold capitalize text-foreground sm:text-lg">
           {visibleMonthLabel}
         </h3>
 
@@ -261,7 +261,7 @@ export function AvailabilityCalendar({
           type="button"
           onClick={showNextMonth}
           aria-label="Mostrar mes siguiente"
-          className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus:ring-4 focus:ring-sky-100"
+          className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-white text-foreground/80 transition hover:bg-background hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15"
         >
           <ChevronRight
             aria-hidden
@@ -274,7 +274,7 @@ export function AvailabilityCalendar({
         {weekDays.map((weekDay) => (
           <div
             key={weekDay}
-            className="flex h-8 items-center justify-center text-xs font-semibold uppercase tracking-wide text-slate-500"
+            className="flex h-8 items-center justify-center text-xs font-semibold uppercase tracking-wide text-muted-foreground"
           >
             {weekDay}
           </div>
@@ -349,28 +349,28 @@ export function AvailabilityCalendar({
                   insideSelection
                 }
                 className={cn(
-                  "relative flex aspect-square min-h-10 items-center justify-center rounded-xl text-sm font-semibold transition focus:z-10 focus:outline-none focus:ring-4 focus:ring-sky-100",
+                  "relative flex aspect-square min-h-10 items-center justify-center rounded-xl text-sm font-semibold transition focus:z-10 focus:outline-none focus:ring-4 focus:ring-primary/15",
 
                   !blocked &&
                     !selected &&
                     !insideSelection &&
-                    "text-slate-700 hover:bg-sky-50 hover:text-sky-800",
+                    "text-foreground/80 hover:bg-secondary hover:text-primary",
 
                   blocked &&
                     "cursor-not-allowed bg-red-50 text-red-400 line-through ring-1 ring-inset ring-red-100",
 
                   insideSelection &&
                     !blocked &&
-                    "bg-sky-50 text-sky-800",
+                    "bg-secondary text-primary",
 
                   selected &&
                     !blocked &&
-                    "bg-sky-700 text-white shadow-sm hover:bg-sky-800",
+                    "bg-primary text-white shadow-sm hover:bg-primary/90",
 
                   !selected &&
                     isToday &&
                     !blocked &&
-                    "ring-2 ring-inset ring-sky-500",
+                    "ring-2 ring-inset ring-primary",
                 )}
               >
                 {day}
@@ -387,14 +387,14 @@ export function AvailabilityCalendar({
         )}
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 border-t border-slate-200 pt-4 text-xs font-medium text-slate-600">
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 border-t border-border pt-4 text-xs font-medium text-muted-foreground">
         <div className="flex items-center gap-2">
-          <span className="size-3 rounded-full border border-slate-300 bg-white" />
+          <span className="size-3 rounded-full border border-border bg-white" />
           Disponible
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="size-3 rounded-full bg-sky-700" />
+          <span className="size-3 rounded-full bg-primary" />
           Seleccionado
         </div>
 

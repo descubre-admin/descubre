@@ -35,7 +35,7 @@ export function HeaderClient({
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-white/90 shadow-sm shadow-slate-950/5 backdrop-blur-xl supports-[backdrop-filter]:bg-white/80">
+    <header className="sticky top-0 z-50 border-b border-border/80 bg-white/90 shadow-sm shadow-[#0D2B45]/5 backdrop-blur-xl supports-[backdrop-filter]:bg-white/80">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[4.5rem] sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -168,7 +168,7 @@ export function HeaderClient({
       {isMenuOpen && (
         <nav
           id="mobile-navigation"
-          className="border-t border-border/80 bg-white/95 px-4 py-4 shadow-lg shadow-slate-950/5 backdrop-blur-xl md:hidden"
+          className="border-t border-border/80 bg-white/95 px-4 py-4 shadow-lg shadow-[#0D2B45]/5 backdrop-blur-xl md:hidden"
           aria-label="Navegación móvil"
         >
           <div className="mx-auto flex max-w-7xl flex-col gap-2">

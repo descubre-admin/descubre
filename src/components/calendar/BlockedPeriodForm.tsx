@@ -98,7 +98,7 @@ function SubmitButton({
       type="submit"
       disabled={disabled || pending}
       aria-disabled={disabled || pending}
-      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-400 sm:w-auto"
+      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0D2B45] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#173C59] focus:outline-none focus:ring-4 focus:ring-border disabled:cursor-not-allowed disabled:bg-muted-foreground/50 sm:w-auto"
     >
       {pending ? (
         <LoaderCircle
@@ -264,27 +264,27 @@ export function BlockedPeriodForm({
           onDateSelect={handleDateSelect}
         />
 
-        <p className="mt-3 text-xs leading-5 text-slate-500">
+        <p className="mt-3 text-xs leading-5 text-muted-foreground">
           Seleccioná primero la fecha de inicio y
           después la fecha de finalización.
         </p>
       </div>
 
       {startDate ? (
-        <div className="rounded-xl border border-sky-200 bg-sky-50 p-4">
+        <div className="rounded-xl border border-primary/25 bg-secondary p-4">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
                 Período seleccionado
               </p>
 
               <div className="mt-3 space-y-3">
                 <div>
-                  <p className="text-xs font-medium text-sky-700">
+                  <p className="text-xs font-medium text-primary">
                     Inicio
                   </p>
 
-                  <p className="mt-1 text-sm font-semibold capitalize text-sky-950">
+                  <p className="mt-1 text-sm font-semibold capitalize text-foreground">
                     {formatSelectedDate(
                       startDate,
                     )}
@@ -292,11 +292,11 @@ export function BlockedPeriodForm({
                 </div>
 
                 <div>
-                  <p className="text-xs font-medium text-sky-700">
+                  <p className="text-xs font-medium text-primary">
                     Finalización
                   </p>
 
-                  <p className="mt-1 text-sm font-semibold capitalize text-sky-950">
+                  <p className="mt-1 text-sm font-semibold capitalize text-foreground">
                     {endDate
                       ? formatSelectedDate(
                           endDate,
@@ -306,7 +306,7 @@ export function BlockedPeriodForm({
                 </div>
 
                 {hasCompleteSelection ? (
-                  <p className="text-sm font-medium text-sky-800">
+                  <p className="text-sm font-medium text-primary">
                     {selectedDayCount === 1
                       ? "1 día incluido"
                       : `${selectedDayCount} días incluidos`}
@@ -318,7 +318,7 @@ export function BlockedPeriodForm({
             <button
               type="button"
               onClick={clearSelection}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-sky-800 transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-100"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-primary transition hover:bg-secondary focus:outline-none focus:ring-4 focus:ring-primary/15"
             >
               <RotateCcw
                 aria-hidden
@@ -330,17 +330,17 @@ export function BlockedPeriodForm({
           </div>
         </div>
       ) : (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center">
+        <div className="rounded-xl border border-dashed border-border bg-background px-4 py-5 text-center">
           <CalendarDays
             aria-hidden
-            className="mx-auto size-6 text-slate-400"
+            className="mx-auto size-6 text-muted-foreground/70"
           />
 
-          <p className="mt-2 text-sm font-medium text-slate-700">
+          <p className="mt-2 text-sm font-medium text-foreground/80">
             Todavía no seleccionaste fechas
           </p>
 
-          <p className="mt-1 text-xs leading-5 text-slate-500">
+          <p className="mt-1 text-xs leading-5 text-muted-foreground">
             Hacé clic sobre un día disponible para
             comenzar.
           </p>
@@ -366,10 +366,10 @@ export function BlockedPeriodForm({
       <div className="space-y-2">
         <label
           htmlFor="blocked-period-note"
-          className="text-sm font-semibold text-slate-800"
+          className="text-sm font-semibold text-foreground"
         >
           Motivo o nota
-          <span className="ml-1 font-normal text-slate-500">
+          <span className="ml-1 font-normal text-muted-foreground">
             (opcional)
           </span>
         </label>
@@ -380,10 +380,10 @@ export function BlockedPeriodForm({
           rows={3}
           maxLength={300}
           placeholder="Ejemplo: reserva telefónica, mantenimiento o uso personal"
-          className="w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
+          className="w-full resize-y rounded-xl border border-border bg-white px-3 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
         />
 
-        <p className="text-xs leading-5 text-slate-500">
+        <p className="text-xs leading-5 text-muted-foreground">
           Esta información solo será visible dentro
           del panel de administración.
         </p>
@@ -408,7 +408,7 @@ export function BlockedPeriodForm({
       {state.success && state.message ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          className="flex items-start gap-3 rounded-xl border border-primary/25 bg-secondary px-4 py-3 text-sm text-primary"
         >
           <CheckCircle2
             aria-hidden

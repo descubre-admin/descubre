@@ -132,10 +132,10 @@ export function PublicBusinessesExplorer({
     <div>
       <section
         aria-label="Buscar y filtrar negocios"
-        className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+        className="rounded-3xl border border-border bg-white p-4 shadow-sm sm:p-6"
       >
         <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
             <SlidersHorizontal
               className="size-5"
               aria-hidden
@@ -143,11 +143,11 @@ export function PublicBusinessesExplorer({
           </span>
 
           <div>
-            <h2 className="font-bold text-slate-950">
+            <h2 className="font-bold text-foreground">
               Encontrá lo que buscás
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-muted-foreground">
               Buscá por nombre o filtrá por
               ciudad y categoría.
             </p>
@@ -158,14 +158,14 @@ export function PublicBusinessesExplorer({
           <div>
             <label
               htmlFor="business-search"
-              className="mb-2 block text-sm font-bold text-slate-700"
+              className="mb-2 block text-sm font-bold text-foreground/80"
             >
               Buscar
             </label>
 
             <div className="relative">
               <Search
-                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-slate-400"
+                className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground/70"
                 aria-hidden
               />
 
@@ -178,7 +178,7 @@ export function PublicBusinessesExplorer({
                 }
                 placeholder="Nombre, servicio o categoría..."
                 autoComplete="off"
-                className="min-h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-12 pr-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-100"
+                className="min-h-12 w-full rounded-2xl border border-border bg-background py-3 pl-12 pr-4 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 hover:border-border focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/15"
               />
             </div>
           </div>
@@ -186,7 +186,7 @@ export function PublicBusinessesExplorer({
           <div>
             <label
               htmlFor="business-city"
-              className="mb-2 block text-sm font-bold text-slate-700"
+              className="mb-2 block text-sm font-bold text-foreground/80"
             >
               Ciudad
             </label>
@@ -199,7 +199,7 @@ export function PublicBusinessesExplorer({
                   event.target.value,
                 )
               }
-              className="min-h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-100"
+              className="min-h-12 w-full rounded-2xl border border-border bg-background px-4 text-sm font-medium text-foreground/80 outline-none transition hover:border-border focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/15"
             >
               <option value="">
                 Todas las ciudades
@@ -219,7 +219,7 @@ export function PublicBusinessesExplorer({
           <div>
             <label
               htmlFor="business-category"
-              className="mb-2 block text-sm font-bold text-slate-700"
+              className="mb-2 block text-sm font-bold text-foreground/80"
             >
               Categoría
             </label>
@@ -232,7 +232,7 @@ export function PublicBusinessesExplorer({
                   event.target.value,
                 )
               }
-              className="min-h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-700 outline-none transition hover:border-slate-300 focus:border-sky-500 focus:bg-white focus:ring-4 focus:ring-sky-100"
+              className="min-h-12 w-full rounded-2xl border border-border bg-background px-4 text-sm font-medium text-foreground/80 outline-none transition hover:border-border focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/15"
             >
               <option value="">
                 Todas las categorías
@@ -255,7 +255,7 @@ export function PublicBusinessesExplorer({
             <button
               type="button"
               onClick={clearFilters}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 text-sm font-bold text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <X
                 className="size-4"
@@ -268,9 +268,9 @@ export function PublicBusinessesExplorer({
         ) : null}
       </section>
 
-      <div className="mt-8 flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-8 flex flex-col gap-3 border-b border-border pb-5 sm:flex-row sm:items-center sm:justify-between">
         <p
-          className="text-sm font-semibold text-slate-600"
+          className="text-sm font-semibold text-muted-foreground"
           aria-live="polite"
         >
           {filteredBusinesses.length}{" "}
@@ -280,7 +280,7 @@ export function PublicBusinessesExplorer({
         </p>
 
         {hasActiveFilters ? (
-          <p className="text-xs font-semibold text-sky-700">
+          <p className="text-xs font-semibold text-primary">
             Resultados filtrados
           </p>
         ) : null}
@@ -298,19 +298,19 @@ export function PublicBusinessesExplorer({
           )}
         </div>
       ) : (
-        <div className="mt-6 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-sky-50 text-sky-700">
+        <div className="mt-6 rounded-3xl border border-dashed border-border bg-white px-6 py-14 text-center">
+          <div className="mx-auto flex size-16 items-center justify-center rounded-3xl bg-secondary text-primary">
             <Store
               className="size-7"
               aria-hidden
             />
           </div>
 
-          <h3 className="mt-5 text-xl font-black tracking-tight text-slate-950">
+          <h3 className="mt-5 text-xl font-black tracking-tight text-foreground">
             No encontramos resultados
           </h3>
 
-          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-500">
+          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
             Probá con otro nombre, ciudad o
             categoría, o eliminá los filtros
             seleccionados.
@@ -319,7 +319,7 @@ export function PublicBusinessesExplorer({
           <button
             type="button"
             onClick={clearFilters}
-            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-600 px-5 text-sm font-bold text-white transition hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+            className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <X
               className="size-4"

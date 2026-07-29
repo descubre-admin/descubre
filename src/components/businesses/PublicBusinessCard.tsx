@@ -44,13 +44,13 @@ export function PublicBusinessCard({
   );
 
   return (
-    <article className="group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-sky-200 hover:shadow-xl hover:shadow-slate-200/70">
+    <article className="group relative overflow-hidden rounded-3xl border border-border/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/10">
       <Link
         href={`/businesses/${business.slug}`}
         aria-label={`Ver ${business.name}`}
-        className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-600"
+        className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       >
-        <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
           {coverImage ? (
             <img
               src={coverImage.publicUrl}
@@ -63,7 +63,7 @@ export function PublicBusinessCard({
               className="size-full object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="flex size-full flex-col items-center justify-center bg-gradient-to-br from-sky-50 via-white to-slate-100 text-slate-400">
+            <div className="flex size-full flex-col items-center justify-center bg-gradient-to-br from-secondary via-white to-muted text-muted-foreground/70">
               <span className="flex size-16 items-center justify-center rounded-2xl bg-white shadow-sm">
                 <ImageIcon
                   className="size-7"
@@ -77,11 +77,11 @@ export function PublicBusinessCard({
             </div>
           )}
 
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-slate-950/45 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0D2B45]/45 to-transparent" />
 
-          <span className="absolute left-4 top-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-white/50 bg-white/90 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-sm backdrop-blur-md">
+          <span className="absolute left-4 top-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-white/50 bg-white/90 px-3 py-1.5 text-xs font-bold text-foreground/80 shadow-sm backdrop-blur-md">
             <Store
-              className="size-3.5 shrink-0 text-sky-700"
+              className="size-3.5 shrink-0 text-primary"
               aria-hidden
             />
 
@@ -90,7 +90,7 @@ export function PublicBusinessCard({
             </span>
           </span>
 
-          <span className="absolute bottom-4 right-4 flex size-10 items-center justify-center rounded-full bg-white text-sky-700 shadow-md transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:bg-sky-600 group-hover:text-white">
+          <span className="absolute bottom-4 right-4 flex size-10 items-center justify-center rounded-full bg-white text-primary shadow-md transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-white">
             <ArrowUpRight
               className="size-5"
               aria-hidden
@@ -100,13 +100,13 @@ export function PublicBusinessCard({
 
         <div className="flex h-[230px] flex-col p-5 sm:p-6">
           <div>
-            <h2 className="line-clamp-2 text-xl font-black tracking-tight text-slate-950 transition group-hover:text-sky-700">
+            <h2 className="line-clamp-2 text-xl font-black tracking-tight text-foreground transition group-hover:text-primary">
               {business.name}
             </h2>
 
-            <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-slate-500">
+            <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
               <MapPin
-                className="size-4 shrink-0 text-sky-600"
+                className="size-4 shrink-0 text-primary"
                 aria-hidden
               />
 
@@ -116,16 +116,16 @@ export function PublicBusinessCard({
             </div>
           </div>
 
-          <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-600">
+          <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">
             {description}
           </p>
 
-          <div className="mt-auto flex items-center justify-between border-t border-slate-100 pt-4">
-            <span className="text-sm font-bold text-sky-700">
+          <div className="mt-auto flex items-center justify-between border-t border-border/60 pt-4">
+            <span className="text-sm font-bold text-primary">
               Ver negocio
             </span>
 
-            <span className="text-xs font-semibold text-slate-400 transition group-hover:text-slate-600">
+            <span className="text-xs font-semibold text-muted-foreground/70 transition group-hover:text-muted-foreground">
               Más información
             </span>
           </div>

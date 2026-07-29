@@ -25,12 +25,12 @@ export function EmptyState({
         className,
       )}
     >
-      <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+      <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-secondary text-primary">
         <Icon className="size-8" />
       </div>
 
-      <h2 className="mt-6 text-2xl font-semibold text-slate-950">{title}</h2>
-      <div className="mx-auto mt-3 max-w-md text-sm leading-6 text-slate-600">
+      <h2 className="mt-6 text-2xl font-semibold text-foreground">{title}</h2>
+      <div className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
         {description}
       </div>
 

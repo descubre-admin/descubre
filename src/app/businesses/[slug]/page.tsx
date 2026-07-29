@@ -113,7 +113,7 @@ export default async function BusinessPage({
   );
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-4 pb-28 pt-5 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
         <nav
           aria-label="Navegación"
@@ -121,7 +121,7 @@ export default async function BusinessPage({
         >
           <Link
             href="/businesses"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-sky-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-white hover:text-primary hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <ArrowLeft
               className="size-4"
@@ -139,11 +139,11 @@ export default async function BusinessPage({
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="min-w-0 space-y-8">
-            <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-sky-700">
+                    <span className="inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                       <Building2
                         className="size-3.5"
                         aria-hidden
@@ -153,12 +153,12 @@ export default async function BusinessPage({
                     </span>
                   </div>
 
-                  <h1 className="mt-4 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  <h1 className="mt-4 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
                     {business.name}
                   </h1>
 
-                  <div className="mt-4 flex items-center gap-2 text-base text-slate-600">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sky-700">
+                  <div className="mt-4 flex items-center gap-2 text-base text-muted-foreground">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-primary">
                       <MapPin
                         className="size-5"
                         aria-hidden
@@ -179,9 +179,9 @@ export default async function BusinessPage({
               </div>
             </section>
 
-            <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
                   <Store
                     className="size-5"
                     aria-hidden
@@ -189,11 +189,11 @@ export default async function BusinessPage({
                 </span>
 
                 <div>
-                  <h2 className="text-xl font-bold text-slate-950">
+                  <h2 className="text-xl font-bold text-foreground">
                     Sobre este negocio
                   </h2>
 
-                  <p className="mt-1 text-sm leading-6 text-slate-500">
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
                     Conocé su propuesta y todo lo que
                     tiene para ofrecer.
                   </p>
@@ -201,20 +201,20 @@ export default async function BusinessPage({
               </div>
 
               {business.description?.trim() ? (
-                <p className="mt-6 whitespace-pre-line text-base leading-8 text-slate-600">
+                <p className="mt-6 whitespace-pre-line text-base leading-8 text-muted-foreground">
                   {business.description}
                 </p>
               ) : (
-                <p className="mt-6 text-base leading-8 text-slate-500">
+                <p className="mt-6 text-base leading-8 text-muted-foreground">
                   Este negocio todavía no agregó una
                   descripción detallada.
                 </p>
               )}
             </section>
 
-            <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
                   <ShieldCheck
                     className="size-5"
                     aria-hidden
@@ -222,11 +222,11 @@ export default async function BusinessPage({
                 </span>
 
                 <div>
-                  <h2 className="text-xl font-bold text-slate-950">
+                  <h2 className="text-xl font-bold text-foreground">
                     Información importante
                   </h2>
 
-                  <p className="mt-1 text-sm leading-6 text-slate-500">
+                  <p className="mt-1 text-sm leading-6 text-muted-foreground">
                     Confirmá directamente con el negocio
                     los detalles de tu consulta.
                   </p>
@@ -234,33 +234,33 @@ export default async function BusinessPage({
               </div>
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                <div className="rounded-2xl border border-border bg-background/70 p-5">
                   <MessageCircle
-                    className="size-5 text-sky-700"
+                    className="size-5 text-primary"
                     aria-hidden
                   />
 
-                  <h3 className="mt-4 font-bold text-slate-950">
+                  <h3 className="mt-4 font-bold text-foreground">
                     Contacto directo
                   </h3>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     La consulta se realiza directamente
                     con el responsable del negocio.
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                <div className="rounded-2xl border border-border bg-background/70 p-5">
                   <ShieldCheck
-                    className="size-5 text-sky-700"
+                    className="size-5 text-primary"
                     aria-hidden
                   />
 
-                  <h3 className="mt-4 font-bold text-slate-950">
+                  <h3 className="mt-4 font-bold text-foreground">
                     Verificá la información
                   </h3>
 
-                  <p className="mt-2 text-sm leading-6 text-slate-600">
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
                     Consultá precios, horarios,
                     disponibilidad y condiciones antes
                     de concretar una compra o servicio.
@@ -271,17 +271,17 @@ export default async function BusinessPage({
           </div>
 
           <aside className="lg:sticky lg:top-6">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
-              <div className="border-b border-slate-100 p-6">
-                <p className="text-sm font-semibold text-slate-500">
+            <div className="overflow-hidden rounded-3xl border border-border/80 bg-white shadow-lg shadow-primary/10/50">
+              <div className="border-b border-border/60 p-6">
+                <p className="text-sm font-semibold text-muted-foreground">
                   Contactá al negocio
                 </p>
 
-                <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-950">
+                <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
                   ¿Querés hacer una consulta?
                 </h2>
 
-                <p className="mt-3 text-sm leading-6 text-slate-500">
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">
                   Comunicate directamente para consultar
                   horarios, productos, servicios o
                   disponibilidad.
@@ -294,7 +294,7 @@ export default async function BusinessPage({
                     href={whatsappUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-center font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-center font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     <MessageCircle
                       className="size-5"
@@ -304,22 +304,22 @@ export default async function BusinessPage({
                     Consultar por WhatsApp
                   </a>
                 ) : (
-                  <div className="rounded-2xl bg-slate-100 px-4 py-4 text-center text-sm font-semibold text-slate-500">
+                  <div className="rounded-2xl bg-muted px-4 py-4 text-center text-sm font-semibold text-muted-foreground">
                     WhatsApp no disponible
                   </div>
                 )}
 
                 <Link
                   href="/businesses"
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl border border-slate-200 px-5 text-center font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl border border-border px-5 text-center font-semibold text-foreground/80 transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Ver otros negocios
                 </Link>
               </div>
 
-              <div className="flex items-start gap-3 bg-slate-50 px-6 py-5 text-sm leading-6 text-slate-500">
+              <div className="flex items-start gap-3 bg-background px-6 py-5 text-sm leading-6 text-muted-foreground">
                 <ShieldCheck
-                  className="mt-0.5 size-5 shrink-0 text-sky-700"
+                  className="mt-0.5 size-5 shrink-0 text-primary"
                   aria-hidden
                 />
 

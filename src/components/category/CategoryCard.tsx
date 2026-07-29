@@ -23,11 +23,11 @@ export function CategoryCard({
   return (
     <Link
       href={category.href}
-      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+      className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       <Card className="h-full transition duration-200 group-hover:-translate-y-1 group-hover:shadow-md">
         <CardHeader>
-          <div className="mb-3 flex size-12 items-center justify-center rounded-xl bg-sky-100 text-sky-700">
+          <div className="mb-3 flex size-12 items-center justify-center rounded-xl bg-secondary text-primary">
             <Icon className="size-6" />
           </div>
 
@@ -41,7 +41,7 @@ export function CategoryCard({
         </CardHeader>
 
         <CardContent>
-          <span className="inline-flex items-center gap-2 text-sm font-semibold text-sky-700">
+          <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
             Explorar
 
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />

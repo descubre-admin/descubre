@@ -33,7 +33,7 @@ export function FavoritesNavLink({
       aria-label={accessibleLabel}
       title="Favoritos"
       className={cn(
-        "relative inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
+        "relative inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-foreground/80 transition hover:bg-muted hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
         className,
       )}
     >

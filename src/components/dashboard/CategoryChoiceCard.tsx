@@ -31,23 +31,23 @@ export function CategoryChoiceCard({
   return (
     <Link
       href={`/dashboard/establishments/new?category=${category.id}`}
-      className="group flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md"
+      className="group flex items-center gap-4 rounded-2xl border bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md"
     >
-      <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700">
+      <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
         <Icon className="size-6" />
       </div>
 
       <div className="min-w-0 flex-1">
-        <h2 className="font-semibold text-slate-950">
+        <h2 className="font-semibold text-foreground">
           {category.name}
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-muted-foreground">
           Crear una publicación de esta categoría.
         </p>
       </div>
 
-      <ChevronRight className="size-5 text-slate-400 transition group-hover:translate-x-1" />
+      <ChevronRight className="size-5 text-muted-foreground/70 transition group-hover:translate-x-1" />
     </Link>
   );
 }

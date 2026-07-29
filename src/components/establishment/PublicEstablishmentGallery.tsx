@@ -216,7 +216,7 @@ export function PublicEstablishmentGallery({
 
   if (orderedImages.length === 0) {
     return (
-      <div className="flex aspect-[16/9] items-center justify-center rounded-3xl bg-slate-100 text-slate-400">
+      <div className="flex aspect-[16/9] items-center justify-center rounded-3xl bg-muted text-muted-foreground/70">
         <div className="flex flex-col items-center">
           <div className="flex size-16 items-center justify-center rounded-full bg-white shadow-sm">
             <ImageIcon
@@ -241,7 +241,7 @@ export function PublicEstablishmentGallery({
           onClick={() =>
             openGallery(coverImage.id)
           }
-          className="block aspect-[16/9] w-full overflow-hidden rounded-3xl bg-slate-100"
+          className="block aspect-[16/9] w-full overflow-hidden rounded-3xl bg-muted"
           aria-label={`Abrir galería de ${establishmentName}`}
         >
           <img
@@ -253,7 +253,7 @@ export function PublicEstablishmentGallery({
       ) : (
         <section
           aria-label={`Galería de imágenes de ${establishmentName}`}
-          className="relative grid h-[300px] gap-2 overflow-hidden rounded-3xl bg-slate-100 shadow-sm sm:h-[430px] lg:h-[520px] lg:grid-cols-2"
+          className="relative grid h-[300px] gap-2 overflow-hidden rounded-3xl bg-muted shadow-sm sm:h-[430px] lg:h-[520px] lg:grid-cols-2"
         >
           <button
             type="button"
@@ -284,7 +284,7 @@ export function PublicEstablishmentGallery({
                     onClick={() =>
                       openGallery(image.id)
                     }
-                    className="relative min-h-0 overflow-hidden bg-slate-100"
+                    className="relative min-h-0 overflow-hidden bg-muted"
                     aria-label={`Abrir imagen ${index + 2}`}
                   >
                     <img
@@ -298,7 +298,7 @@ export function PublicEstablishmentGallery({
 
                     {isLastVisibleImage &&
                       remainingImages > 0 && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-slate-950/55 text-white">
+                        <div className="absolute inset-0 flex items-center justify-center bg-[#0D2B45]/55 text-white">
                           <span className="text-lg font-semibold">
                             +{remainingImages} fotos
                           </span>
@@ -315,7 +315,7 @@ export function PublicEstablishmentGallery({
             }).map((_, index) => (
               <div
                 key={`empty-gallery-space-${index}`}
-                className="flex min-h-0 items-center justify-center bg-slate-100 text-slate-300"
+                className="flex min-h-0 items-center justify-center bg-muted text-white/70"
               >
                 <ImageIcon
                   className="size-6"
@@ -330,7 +330,7 @@ export function PublicEstablishmentGallery({
             onClick={() =>
               openGallery(coverImage.id)
             }
-            className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-sm font-bold text-slate-800 shadow-lg backdrop-blur transition hover:bg-white hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-sm font-bold text-foreground shadow-lg backdrop-blur transition hover:bg-white hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             aria-label={`Ver todas las fotos de ${establishmentName}`}
           >
             <Images
@@ -351,7 +351,7 @@ export function PublicEstablishmentGallery({
           role="dialog"
           aria-modal="true"
           aria-label={`Galería de ${establishmentName}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/95 px-4 py-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D2B45]/95 px-4 py-6"
           onClick={closeGallery}
         >
           <button

@@ -157,7 +157,7 @@ function DeleteBlockedPeriodForm({
       {state.success && state.message ? (
         <div
           role="status"
-          className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm text-emerald-800"
+          className="flex items-start gap-2 rounded-xl border border-primary/25 bg-secondary px-3 py-2.5 text-sm text-primary"
         >
           <CheckCircle2
             aria-hidden
@@ -179,19 +179,19 @@ export function BlockedPeriodList({
 }: BlockedPeriodListProps) {
   if (periods.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-12 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-white text-slate-500 shadow-sm ring-1 ring-slate-200">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-background px-6 py-12 text-center">
+        <div className="flex size-12 items-center justify-center rounded-full bg-white text-muted-foreground shadow-sm ring-1 ring-border">
           <CalendarX2
             aria-hidden
             className="size-6"
           />
         </div>
 
-        <h3 className="mt-4 text-base font-semibold text-slate-950">
+        <h3 className="mt-4 text-base font-semibold text-foreground">
           No hay fechas bloqueadas
         </h3>
 
-        <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
+        <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
           El alojamiento se encuentra disponible en
           todas las fechas. Podés agregar un bloqueo
           desde el formulario.
@@ -205,7 +205,7 @@ export function BlockedPeriodList({
       {periods.map((period) => (
         <article
           key={period.id}
-          className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+          className="rounded-xl border border-border bg-white p-5 shadow-sm"
         >
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
@@ -214,7 +214,7 @@ export function BlockedPeriodList({
                   Bloqueado
                 </span>
 
-                <span className="text-xs font-medium text-slate-500">
+                <span className="text-xs font-medium text-muted-foreground">
                   {getBlockedDaysLabel(
                     period.startDate,
                     period.endDate,
@@ -225,17 +225,17 @@ export function BlockedPeriodList({
               <div className="mt-4 flex items-start gap-3">
                 <CalendarX2
                   aria-hidden
-                  className="mt-0.5 size-5 shrink-0 text-slate-500"
+                  className="mt-0.5 size-5 shrink-0 text-muted-foreground"
                 />
 
                 <div>
-                  <p className="font-semibold capitalize text-slate-950">
+                  <p className="font-semibold capitalize text-foreground">
                     {formatDate(period.startDate)}
                   </p>
 
                   {period.startDate !==
                   period.endDate ? (
-                    <p className="mt-1 text-sm capitalize text-slate-600">
+                    <p className="mt-1 text-sm capitalize text-muted-foreground">
                       hasta el{" "}
                       {formatDate(period.endDate)}
                     </p>
@@ -244,12 +244,12 @@ export function BlockedPeriodList({
               </div>
 
               {period.note ? (
-                <div className="mt-4 rounded-xl bg-slate-50 px-4 py-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <div className="mt-4 rounded-xl bg-background px-4 py-3">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                     Motivo
                   </p>
 
-                  <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+                  <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-foreground/80">
                     {period.note}
                   </p>
                 </div>

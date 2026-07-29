@@ -30,7 +30,7 @@ type EditEstablishmentPageProps = {
 };
 
 const inputClassName =
-  "mt-2 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-100";
+  "mt-2 w-full rounded-xl border border-border bg-white px-3.5 py-3 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15";
 
 export default async function EditEstablishmentPage({
   params,
@@ -66,11 +66,11 @@ export default async function EditEstablishmentPage({
   return (
     <UnsavedChangesGuard formId="edit-establishment-form">
       <section className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <div className="sticky top-0 z-20 -mx-4 border-b border-slate-200/80 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="sticky top-0 z-20 -mx-4 border-b border-border/80 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
             <Link
               href={`/dashboard/establishments/${establishment.id}`}
-              className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-950"
+              className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
               <ArrowLeft
                 className="size-4"
@@ -79,22 +79,22 @@ export default async function EditEstablishmentPage({
               Volver
             </Link>
 
-            <p className="text-sm font-semibold text-slate-950">
+            <p className="text-sm font-semibold text-foreground">
               Editar publicación
             </p>
           </div>
         </div>
 
         <div className="mt-8 max-w-2xl">
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
             {establishment.category.name}
           </p>
 
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
             {establishment.name}
           </h1>
 
-          <p className="mt-3 text-base leading-7 text-slate-600">
+          <p className="mt-3 text-base leading-7 text-muted-foreground">
             Actualizá la información de tu
             establecimiento y guardá los cambios.
           </p>
@@ -125,7 +125,7 @@ export default async function EditEstablishmentPage({
             <div>
               <label
                 htmlFor="name"
-                className="text-sm font-semibold text-slate-800"
+                className="text-sm font-semibold text-foreground"
               >
                 Nombre del establecimiento{" "}
                 <span className="text-red-500">
@@ -144,7 +144,7 @@ export default async function EditEstablishmentPage({
                 className={inputClassName}
               />
 
-              <p className="mt-2 text-xs leading-5 text-slate-500">
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 Debe tener entre 3 y 120
                 caracteres.
               </p>
@@ -154,12 +154,12 @@ export default async function EditEstablishmentPage({
               <div className="flex items-center justify-between gap-3">
                 <label
                   htmlFor="shortDescription"
-                  className="text-sm font-semibold text-slate-800"
+                  className="text-sm font-semibold text-foreground"
                 >
                   Descripción corta
                 </label>
 
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-muted-foreground">
                   Opcional · 160 caracteres
                 </span>
               </div>
@@ -180,10 +180,10 @@ export default async function EditEstablishmentPage({
             <div>
               <label
                 htmlFor="description"
-                className="text-sm font-semibold text-slate-800"
+                className="text-sm font-semibold text-foreground"
               >
                 Descripción completa{" "}
-                <span className="font-normal text-slate-500">
+                <span className="font-normal text-muted-foreground">
                   (opcional)
                 </span>
               </label>
@@ -199,7 +199,7 @@ export default async function EditEstablishmentPage({
                 className={`${inputClassName} resize-y leading-6`}
               />
 
-              <p className="mt-2 text-xs leading-5 text-slate-500">
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 Máximo 5.000 caracteres.
               </p>
             </div>
@@ -213,10 +213,10 @@ export default async function EditEstablishmentPage({
             <div>
               <label
                 htmlFor="address"
-                className="text-sm font-semibold text-slate-800"
+                className="text-sm font-semibold text-foreground"
               >
                 Dirección{" "}
-                <span className="font-normal text-slate-500">
+                <span className="font-normal text-muted-foreground">
                   (opcional)
                 </span>
               </label>
@@ -232,7 +232,7 @@ export default async function EditEstablishmentPage({
                 className={inputClassName}
               />
 
-              <p className="mt-2 text-xs leading-5 text-slate-500">
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 Máximo 250 caracteres.
               </p>
             </div>
@@ -246,10 +246,10 @@ export default async function EditEstablishmentPage({
             <div>
               <label
                 htmlFor="whatsapp"
-                className="text-sm font-semibold text-slate-800"
+                className="text-sm font-semibold text-foreground"
               >
                 WhatsApp{" "}
-                <span className="font-normal text-slate-500">
+                <span className="font-normal text-muted-foreground">
                   (opcional)
                 </span>
               </label>
@@ -268,7 +268,7 @@ export default async function EditEstablishmentPage({
                 className={inputClassName}
               />
 
-              <p className="mt-2 text-xs leading-5 text-slate-500">
+              <p className="mt-2 text-xs leading-5 text-muted-foreground">
                 Podés escribirlo con espacios o
                 símbolos. Se guardará únicamente el
                 número con código de país.
@@ -307,8 +307,8 @@ export default async function EditEstablishmentPage({
             />
           )}
 
-          <div className="flex flex-col-reverse gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
-            <p className="text-sm text-slate-500">
+          <div className="flex flex-col-reverse gap-3 rounded-2xl border border-border bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <p className="text-sm text-muted-foreground">
               Revisá la información antes de
               guardar.
             </p>
@@ -316,7 +316,7 @@ export default async function EditEstablishmentPage({
             <div className="flex flex-col-reverse gap-3 sm:flex-row">
               <Link
                 href={`/dashboard/establishments/${establishment.id}`}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex items-center justify-center rounded-xl border border-border px-5 py-3 text-sm font-semibold text-foreground/80 transition hover:bg-background"
               >
                 Cancelar
               </Link>

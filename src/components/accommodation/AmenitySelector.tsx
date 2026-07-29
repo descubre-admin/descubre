@@ -28,7 +28,7 @@ export function AmenitySelector({
 
   if (amenities.length === 0) {
     return (
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-muted-foreground">
         No hay servicios disponibles.
       </p>
     );
@@ -42,7 +42,7 @@ export function AmenitySelector({
             key={category}
             className="space-y-3"
           >
-            <h3 className="text-sm font-semibold text-slate-950">
+            <h3 className="text-sm font-semibold text-foreground">
               {category}
             </h3>
 
@@ -57,7 +57,7 @@ export function AmenitySelector({
                     htmlFor={checkboxId}
                     className={[
                       "flex cursor-pointer items-center gap-3 rounded-xl border p-4",
-                      "transition hover:bg-slate-50",
+                      "transition hover:bg-background",
                       disabled
                         ? "cursor-not-allowed opacity-60"
                         : "",
@@ -72,10 +72,10 @@ export function AmenitySelector({
                         amenity.id,
                       )}
                       disabled={disabled}
-                      className="size-4 rounded border-slate-300"
+                      className="size-4 rounded border-border"
                     />
 
-                    <span className="text-sm text-slate-700">
+                    <span className="text-sm text-foreground/80">
                       {amenity.name}
                     </span>
                   </label>

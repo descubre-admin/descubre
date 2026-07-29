@@ -56,21 +56,21 @@ export function AccommodationCard({
 
       <CardContent className="space-y-4 p-5">
         <div>
-          <h2 className="text-xl font-semibold text-slate-950">
+          <h2 className="text-xl font-semibold text-foreground">
             {accommodation.name}
           </h2>
 
-          <div className="mt-2 flex items-center gap-1 text-sm text-slate-500">
+          <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
             <MapPin className="size-4" />
             A {accommodation.distanceToBeach} metros de la playa
           </div>
         </div>
 
-        <p className="line-clamp-2 text-sm leading-6 text-slate-600">
+        <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
           {accommodation.description}
         </p>
 
-        <div className="flex flex-wrap gap-3 text-sm text-slate-600">
+        <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
           <span className="flex items-center gap-1">
             <Users className="size-4" />
             {accommodation.capacity} personas
@@ -97,11 +97,11 @@ export function AccommodationCard({
         </div>
 
         <div>
-          <p className="text-2xl font-bold text-slate-950">
+          <p className="text-2xl font-bold text-foreground">
             {formatCurrency(accommodation.pricePerNight)}
           </p>
 
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             por noche
           </p>
         </div>

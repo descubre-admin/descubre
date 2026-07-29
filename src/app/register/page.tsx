@@ -30,14 +30,14 @@ export default async function RegisterPage({
   const { error } = await searchParams;
 
   return (
-    <section className="bg-slate-50 px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl shadow-slate-200/60 lg:grid-cols-[1fr_1.1fr]">
-        <div className="hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
+    <section className="bg-background px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
+      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-border bg-white shadow-xl shadow-primary/10 lg:grid-cols-[1fr_1.1fr]">
+        <div className="hidden bg-[#0D2B45] p-10 text-white lg:flex lg:flex-col lg:justify-between">
           <Link
             href="/"
             className="inline-flex w-fit items-center gap-2"
           >
-            <span className="flex size-10 items-center justify-center rounded-full bg-sky-600">
+            <span className="flex size-10 items-center justify-center rounded-full bg-primary">
               <Compass className="size-5" />
             </span>
 
@@ -47,7 +47,7 @@ export default async function RegisterPage({
           </Link>
 
           <div className="py-16">
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-300">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-accent">
               Sumate a Descubre
             </p>
 
@@ -55,15 +55,15 @@ export default async function RegisterPage({
               Mostrá tu establecimiento a quienes visitan el destino.
             </h2>
 
-            <p className="mt-5 max-w-md leading-7 text-slate-300">
+            <p className="mt-5 max-w-md leading-7 text-white/70">
               Creá una cuenta para cargar y
               administrar la información de tus
               alojamientos, comercios o servicios.
             </p>
           </div>
 
-          <div className="flex items-center gap-3 text-sm text-slate-300">
-            <ShieldCheck className="size-5 text-sky-400" />
+          <div className="flex items-center gap-3 text-sm text-white/70">
+            <ShieldCheck className="size-5 text-accent" />
             La publicación siempre queda bajo tu
             administración.
           </div>
@@ -72,7 +72,7 @@ export default async function RegisterPage({
         <div className="p-6 sm:p-10 lg:p-12">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-950"
+            className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
           >
             <ArrowLeft className="size-4" />
             Volver al inicio
@@ -80,26 +80,26 @@ export default async function RegisterPage({
 
           <div className="mt-10 lg:hidden">
             <div className="flex items-center gap-2">
-              <span className="flex size-9 items-center justify-center rounded-full bg-sky-600 text-white">
+              <span className="flex size-9 items-center justify-center rounded-full bg-primary text-white">
                 <Compass className="size-5" />
               </span>
 
-              <span className="text-xl font-bold text-slate-950">
+              <span className="text-xl font-bold text-foreground">
                 Descubre
               </span>
             </div>
           </div>
 
           <div className="mt-8 lg:mt-12">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-sky-700">
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
               Empezá a publicar
             </p>
 
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Crear cuenta
             </h1>
 
-            <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
+            <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
               Registrate para administrar tus
               establecimientos en Descubre.
             </p>
@@ -122,14 +122,14 @@ export default async function RegisterPage({
               <div>
                 <label
                   htmlFor="firstName"
-                  className="text-sm font-medium text-slate-700"
+                  className="text-sm font-medium text-foreground/80"
                 >
                   Nombre
                 </label>
 
                 <div className="relative mt-2">
                   <UserRound
-                    className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70"
                     aria-hidden
                   />
 
@@ -141,7 +141,7 @@ export default async function RegisterPage({
                     placeholder="Tu nombre"
                     minLength={2}
                     required
-                    className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
+                    className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                   />
                 </div>
               </div>
@@ -149,14 +149,14 @@ export default async function RegisterPage({
               <div>
                 <label
                   htmlFor="lastName"
-                  className="text-sm font-medium text-slate-700"
+                  className="text-sm font-medium text-foreground/80"
                 >
                   Apellido
                 </label>
 
                 <div className="relative mt-2">
                   <UserRound
-                    className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70"
                     aria-hidden
                   />
 
@@ -168,7 +168,7 @@ export default async function RegisterPage({
                     placeholder="Tu apellido"
                     minLength={2}
                     required
-                    className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
+                    className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                   />
                 </div>
               </div>
@@ -177,14 +177,14 @@ export default async function RegisterPage({
             <div>
               <label
                 htmlFor="email"
-                className="text-sm font-medium text-slate-700"
+                className="text-sm font-medium text-foreground/80"
               >
                 Correo electrónico
               </label>
 
               <div className="relative mt-2">
                 <Mail
-                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70"
                   aria-hidden
                 />
 
@@ -196,7 +196,7 @@ export default async function RegisterPage({
                   inputMode="email"
                   placeholder="nombre@correo.com"
                   required
-                  className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
+                  className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                 />
               </div>
             </div>
@@ -204,14 +204,14 @@ export default async function RegisterPage({
             <div>
               <label
                 htmlFor="password"
-                className="text-sm font-medium text-slate-700"
+                className="text-sm font-medium text-foreground/80"
               >
                 Contraseña
               </label>
 
               <div className="relative mt-2">
                 <LockKeyhole
-                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70"
                   aria-hidden
                 />
 
@@ -224,13 +224,13 @@ export default async function RegisterPage({
                   placeholder="Mínimo 8 caracteres"
                   required
                   aria-describedby="password-help"
-                  className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-sky-600 focus:ring-4 focus:ring-sky-100"
+                  className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                 />
               </div>
 
               <p
                 id="password-help"
-                className="mt-2 text-xs leading-5 text-slate-500"
+                className="mt-2 text-xs leading-5 text-muted-foreground"
               >
                 La contraseña debe tener al menos
                 8 caracteres.
@@ -243,11 +243,11 @@ export default async function RegisterPage({
             />
           </form>
 
-          <p className="mt-7 text-center text-sm text-slate-600">
+          <p className="mt-7 text-center text-sm text-muted-foreground">
             ¿Ya tenés una cuenta?{" "}
             <Link
               href="/login"
-              className="font-semibold text-sky-700 transition hover:text-sky-800 hover:underline"
+              className="font-semibold text-primary transition hover:text-primary hover:underline"
             >
               Iniciar sesión
             </Link>

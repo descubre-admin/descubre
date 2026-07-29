@@ -281,24 +281,24 @@ export function PublicAvailabilityInquiry({
       />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+        <div className="rounded-2xl border border-border bg-background p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
             Llegada
           </p>
 
-          <p className="mt-2 text-sm font-semibold capitalize text-slate-900">
+          <p className="mt-2 text-sm font-semibold capitalize text-foreground">
             {selectedStartDate
               ? formatDate(selectedStartDate)
               : "Seleccioná una fecha"}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-          <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+        <div className="rounded-2xl border border-border bg-background p-4">
+          <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
             Salida
           </p>
 
-          <p className="mt-2 text-sm font-semibold capitalize text-slate-900">
+          <p className="mt-2 text-sm font-semibold capitalize text-foreground">
             {selectedEndDate
               ? formatDate(selectedEndDate)
               : selectedStartDate
@@ -310,7 +310,7 @@ export function PublicAvailabilityInquiry({
 
       {selectedStartDate &&
         selectedEndDate && (
-          <div className="flex items-center gap-3 rounded-2xl bg-sky-50 p-4 text-sky-900">
+          <div className="flex items-center gap-3 rounded-2xl bg-secondary p-4 text-foreground">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white">
               <CalendarCheck2
                 className="size-5"
@@ -326,7 +326,7 @@ export function PublicAvailabilityInquiry({
                   : "noches"}
               </p>
 
-              <p className="text-sm text-sky-700">
+              <p className="text-sm text-primary">
                 Del{" "}
                 {formatShortDate(
                   selectedStartDate,
@@ -349,9 +349,9 @@ export function PublicAvailabilityInquiry({
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-200 p-4">
+      <div className="rounded-2xl border border-border p-4">
         <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground/80">
             <Users
               className="size-5"
               aria-hidden
@@ -359,11 +359,11 @@ export function PublicAvailabilityInquiry({
           </span>
 
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-slate-900">
+            <p className="font-bold text-foreground">
               Huéspedes
             </p>
 
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted-foreground">
               Máximo {maximumGuests}
             </p>
           </div>
@@ -374,7 +374,7 @@ export function PublicAvailabilityInquiry({
               onClick={decreaseGuests}
               disabled={guests <= 1}
               aria-label="Quitar un huésped"
-              className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex size-10 items-center justify-center rounded-xl border border-border text-foreground/80 transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Minus
                 className="size-4"
@@ -382,7 +382,7 @@ export function PublicAvailabilityInquiry({
               />
             </button>
 
-            <span className="min-w-6 text-center text-lg font-bold text-slate-950">
+            <span className="min-w-6 text-center text-lg font-bold text-foreground">
               {guests}
             </span>
 
@@ -393,7 +393,7 @@ export function PublicAvailabilityInquiry({
                 guests >= maximumGuests
               }
               aria-label="Agregar un huésped"
-              className="inline-flex size-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex size-10 items-center justify-center rounded-xl border border-border text-foreground/80 transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Plus
                 className="size-4"
@@ -412,7 +412,7 @@ export function PublicAvailabilityInquiry({
             !selectedStartDate &&
             !selectedEndDate
           }
-          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-slate-200 px-5 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-border px-5 font-semibold text-foreground/80 transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-40"
         >
           <RotateCcw
             className="size-4"
@@ -427,7 +427,7 @@ export function PublicAvailabilityInquiry({
             href={whatsappHref}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-5 text-center font-bold text-white shadow-sm transition hover:bg-emerald-700"
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-center font-bold text-white shadow-sm transition hover:bg-primary"
           >
             <MessageCircle
               className="size-5"
@@ -440,7 +440,7 @@ export function PublicAvailabilityInquiry({
           <button
             type="button"
             disabled
-            className="inline-flex min-h-12 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-slate-200 px-5 text-center font-bold text-slate-500"
+            className="inline-flex min-h-12 flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-muted px-5 text-center font-bold text-muted-foreground"
           >
             <MessageCircle
               className="size-5"

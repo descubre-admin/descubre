@@ -18,13 +18,13 @@ export default function GlobalError({
 
   return (
     <section className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 py-16 text-center">
-      <p className="text-sm font-semibold uppercase tracking-wide text-sky-700">
+      <p className="text-sm font-semibold uppercase tracking-wide text-primary">
         Ocurrió un problema
       </p>
-      <h1 className="mt-3 text-3xl font-bold text-slate-950">
+      <h1 className="mt-3 text-3xl font-bold text-foreground">
         No pudimos cargar esta página
       </h1>
-      <p className="mt-4 text-slate-600">
+      <p className="mt-4 text-muted-foreground">
         Podés intentar nuevamente o volver al inicio.
       </p>
       <div className="mt-8 flex flex-wrap justify-center gap-3">

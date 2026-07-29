@@ -129,7 +129,7 @@ function getStatusClasses(
 ): string {
   switch (status) {
     case "published":
-      return "border-emerald-200 bg-emerald-50 text-emerald-800";
+      return "border-primary/25 bg-secondary text-primary";
 
     case "draft":
       return "border-amber-200 bg-amber-50 text-amber-800";
@@ -139,13 +139,13 @@ function getStatusClasses(
       return "border-red-200 bg-red-50 text-red-800";
 
     case "pending_review":
-      return "border-sky-200 bg-sky-50 text-sky-800";
+      return "border-primary/25 bg-secondary text-primary";
 
     case "paused":
-      return "border-slate-200 bg-slate-50 text-slate-700";
+      return "border-border bg-background text-foreground/80";
 
     default:
-      return "border-slate-200 bg-slate-50 text-slate-700";
+      return "border-border bg-background text-foreground/80";
   }
 }
 
@@ -346,14 +346,14 @@ export default async function EstablishmentPage({
     <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
       <Link
         href="/dashboard"
-        className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition hover:text-slate-950"
+        className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
       >
         <ArrowLeft className="size-4" />
         Volver al panel
       </Link>
 
       {message && (
-        <div className="mt-8 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+        <div className="mt-8 flex items-start gap-3 rounded-xl border border-primary/25 bg-secondary p-4 text-sm text-primary">
           <CheckCircle2 className="mt-0.5 size-5 shrink-0" />
 
           <p>{message}</p>
@@ -371,11 +371,11 @@ export default async function EstablishmentPage({
       <div className="mt-8 rounded-2xl border bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">
               Administración
             </p>
 
-            <h1 className="mt-2 text-2xl font-bold text-slate-950 sm:text-3xl">
+            <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">
               {establishment.name}
             </h1>
           </div>
@@ -391,7 +391,7 @@ export default async function EstablishmentPage({
           </span>
         </div>
 
-        <p className="mt-4 text-slate-600">
+        <p className="mt-4 text-muted-foreground">
           {establishment.short_description ??
             "Todavía no agregaste una descripción corta."}
         </p>
@@ -399,7 +399,7 @@ export default async function EstablishmentPage({
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href={`/dashboard/establishments/${establishment.id}/photos`}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium text-foreground/80 transition hover:bg-background"
           >
             <Images className="size-4" />
             Administrar fotos
@@ -407,27 +407,27 @@ export default async function EstablishmentPage({
 
           <Link
             href={`/dashboard/establishments/${establishment.id}/edit`}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0D2B45] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#173C59]"
           >
             <Pencil className="size-4" />
             Editar información
           </Link>
         </div>
 
-        <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6">
+        <div className="mt-8 rounded-2xl border border-border bg-background/70 p-5 sm:p-6">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-sky-700">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">
                 Preparación de la publicación
               </p>
 
-              <h2 className="mt-2 text-xl font-bold text-slate-950">
+              <h2 className="mt-2 text-xl font-bold text-foreground">
                 {isReadyToPublish
                   ? "Todo listo para publicar"
                   : "Completá tu publicación"}
               </h2>
 
-              <p className="mt-2 text-sm leading-6 text-slate-600">
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
                 {completedRequirementCount} de{" "}
                 {totalRequirementCount} requisitos
                 completos.
@@ -435,18 +435,18 @@ export default async function EstablishmentPage({
             </div>
 
             <div className="text-left sm:text-right">
-              <p className="text-3xl font-bold tracking-tight text-slate-950">
+              <p className="text-3xl font-bold tracking-tight text-foreground">
                 {publicationProgress}%
               </p>
 
-              <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 completado
               </p>
             </div>
           </div>
 
           <div
-            className="mt-5 h-2.5 overflow-hidden rounded-full bg-slate-200"
+            className="mt-5 h-2.5 overflow-hidden rounded-full bg-muted"
             role="progressbar"
             aria-label="Preparación de la publicación"
             aria-valuemin={0}
@@ -456,8 +456,8 @@ export default async function EstablishmentPage({
             <div
               className={`h-full rounded-full transition-all ${
                 isReadyToPublish
-                  ? "bg-emerald-600"
-                  : "bg-sky-600"
+                  ? "bg-primary"
+                  : "bg-primary"
               }`}
               style={{
                 width: `${publicationProgress}%`,
@@ -472,12 +472,12 @@ export default async function EstablishmentPage({
               return (
                 <div
                   key={item.label}
-                  className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-4 rounded-xl border border-border bg-white p-4 sm:flex-row sm:items-center"
                 >
                   <span
                     className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${
                       item.completed
-                        ? "bg-emerald-100 text-emerald-700"
+                        ? "bg-secondary text-primary"
                         : "bg-amber-100 text-amber-700"
                     }`}
                   >
@@ -495,17 +495,17 @@ export default async function EstablishmentPage({
                   </span>
 
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-slate-950">
+                    <p className="font-semibold text-foreground">
                       {item.label}
                     </p>
 
-                    <p className="mt-1 text-sm leading-5 text-slate-500">
+                    <p className="mt-1 text-sm leading-5 text-muted-foreground">
                       {item.description}
                     </p>
                   </div>
 
                   {item.completed ? (
-                    <span className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-emerald-700">
+                    <span className="inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-primary">
                       <CheckCircle2
                         className="size-4"
                         aria-hidden
@@ -515,7 +515,7 @@ export default async function EstablishmentPage({
                   ) : (
                     <Link
                       href={item.actionHref}
-                      className="inline-flex w-full items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 sm:w-auto"
+                      className="inline-flex w-full items-center justify-center rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground/80 transition hover:border-border hover:bg-background sm:w-auto"
                     >
                       {item.actionLabel}
                     </Link>
@@ -528,7 +528,7 @@ export default async function EstablishmentPage({
           <div
             className={`mt-5 rounded-xl border p-4 ${
               isReadyToPublish
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                ? "border-primary/25 bg-secondary text-primary"
                 : "border-amber-200 bg-amber-50 text-amber-800"
             }`}
           >
@@ -561,8 +561,8 @@ export default async function EstablishmentPage({
             </div>
           </div>
 
-          <div className="mt-5 border-t border-slate-200 pt-5">
-            <p className="text-sm font-semibold text-slate-950">
+          <div className="mt-5 border-t border-border pt-5">
+            <p className="text-sm font-semibold text-foreground">
               Recomendaciones para una mejor publicación
             </p>
 
@@ -573,8 +573,8 @@ export default async function EstablishmentPage({
                   href={item.actionHref}
                   className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                     item.completed
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                      ? "border-primary/25 bg-secondary text-primary"
+                      : "border-border bg-white text-muted-foreground hover:border-border"
                   }`}
                 >
                   {item.completed ? (
@@ -587,7 +587,7 @@ export default async function EstablishmentPage({
               ))}
             </div>
 
-            <p className="mt-3 text-xs leading-5 text-slate-500">
+            <p className="mt-3 text-xs leading-5 text-muted-foreground">
               Estas recomendaciones no bloquean la publicación, pero ayudan a que los visitantes reciban información más clara.
             </p>
           </div>
@@ -696,11 +696,11 @@ export default async function EstablishmentPage({
           accommodation && (
             <div className="mt-8 border-t pt-8">
               <div>
-                <h2 className="text-xl font-semibold text-slate-950">
+                <h2 className="text-xl font-semibold text-foreground">
                   Información del alojamiento
                 </h2>
 
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-muted-foreground">
                   Estos datos aparecerán en la
                   publicación.
                 </p>
@@ -708,11 +708,11 @@ export default async function EstablishmentPage({
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div className="rounded-xl border p-4">
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-muted-foreground">
                     Precio por noche
                   </p>
 
-                  <p className="mt-2 font-semibold text-slate-950">
+                  <p className="mt-2 font-semibold text-foreground">
                     {accommodation.price_per_night !==
                     null
                       ? formatCurrency(
@@ -725,56 +725,56 @@ export default async function EstablishmentPage({
                 </div>
 
                 <div className="rounded-xl border p-4">
-                  <p className="flex items-center gap-2 text-sm text-slate-500">
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Users className="size-4" />
                     Capacidad
                   </p>
 
-                  <p className="mt-2 font-semibold text-slate-950">
+                  <p className="mt-2 font-semibold text-foreground">
                     {accommodation.capacity}{" "}
                     personas
                   </p>
                 </div>
 
                 <div className="rounded-xl border p-4">
-                  <p className="flex items-center gap-2 text-sm text-slate-500">
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
                     <BedDouble className="size-4" />
                     Dormitorios
                   </p>
 
-                  <p className="mt-2 font-semibold text-slate-950">
+                  <p className="mt-2 font-semibold text-foreground">
                     {accommodation.bedrooms}
                   </p>
                 </div>
 
                 <div className="rounded-xl border p-4">
-                  <p className="flex items-center gap-2 text-sm text-slate-500">
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Bath className="size-4" />
                     Baños
                   </p>
 
-                  <p className="mt-2 font-semibold text-slate-950">
+                  <p className="mt-2 font-semibold text-foreground">
                     {accommodation.bathrooms}
                   </p>
                 </div>
 
                 <div className="rounded-xl border p-4">
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-muted-foreground">
                     Estadía mínima
                   </p>
 
-                  <p className="mt-2 font-semibold text-slate-950">
+                  <p className="mt-2 font-semibold text-foreground">
                     {accommodation.minimum_nights} {accommodation.minimum_nights === 1 ? "noche" : "noches"}
                   </p>
                 </div>
 
                 <div className="rounded-xl border p-4">
-                  <p className="flex items-center gap-2 text-sm text-slate-500">
+                  <p className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Waves className="size-4" />
                     Distancia a la playa
                   </p>
 
-                  <p className="mt-2 font-semibold text-slate-950">
+                  <p className="mt-2 font-semibold text-foreground">
                     {accommodation.distance_to_beach_meters !==
                     null
                       ? `${accommodation.distance_to_beach_meters} metros`
@@ -783,11 +783,11 @@ export default async function EstablishmentPage({
                 </div>
 
                 <div className="rounded-xl border p-4">
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-muted-foreground">
                     Disponibilidad
                   </p>
 
-                  <p className="mt-2 flex items-center gap-2 font-semibold text-slate-950">
+                  <p className="mt-2 flex items-center gap-2 font-semibold text-foreground">
                     {accommodation.is_available ? (
                       <>
                         <Check className="size-4" />
@@ -805,12 +805,12 @@ export default async function EstablishmentPage({
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="flex items-center justify-between rounded-xl border p-4">
-                  <span className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                  <span className="flex items-center gap-2 text-sm font-medium text-foreground/80">
                     <Car className="size-4" />
                     Cochera
                   </span>
 
-                  <span className="text-sm font-semibold text-slate-950">
+                  <span className="text-sm font-semibold text-foreground">
                     {accommodation.has_garage
                       ? "Sí"
                       : "No"}
@@ -818,12 +818,12 @@ export default async function EstablishmentPage({
                 </div>
 
                 <div className="flex items-center justify-between rounded-xl border p-4">
-                  <span className="flex items-center gap-2 text-sm font-medium text-slate-700">
+                  <span className="flex items-center gap-2 text-sm font-medium text-foreground/80">
                     <PawPrint className="size-4" />
                     Mascotas
                   </span>
 
-                  <span className="text-sm font-semibold text-slate-950">
+                  <span className="text-sm font-semibold text-foreground">
                     {accommodation.allows_pets
                       ? "Permitidas"
                       : "No permitidas"}

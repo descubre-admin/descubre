@@ -149,7 +149,7 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-slate-50/70">
+    <main className="min-h-[calc(100vh-4rem)] bg-background/70">
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <PageHeader
           eyebrow="Panel del propietario"
@@ -170,7 +170,7 @@ export default async function DashboardPage() {
               <ActionLink
                 href="/dashboard/establishments/new"
                 size="lg"
-                className="bg-slate-950 text-white shadow-sm hover:bg-slate-800"
+                className="bg-[#0D2B45] text-white shadow-sm hover:bg-[#173C59]"
               >
                 <Plus
                   className="size-4"
@@ -185,7 +185,7 @@ export default async function DashboardPage() {
                   type="submit"
                   variant="outline"
                   size="lg"
-                  className="w-full border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-950 sm:w-auto"
+                  className="w-full border-border text-muted-foreground hover:bg-background hover:text-foreground sm:w-auto"
                 >
                   <LogOut
                     className="size-4"
@@ -217,9 +217,9 @@ export default async function DashboardPage() {
               publishedCount={publishedCount}
             />
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="rounded-3xl border border-border bg-white p-6 shadow-sm">
               <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-slate-950 text-white">
+                <span className="flex size-11 items-center justify-center rounded-2xl bg-[#0D2B45] text-white">
                   <Sparkles
                     className="size-5"
                     aria-hidden
@@ -227,10 +227,10 @@ export default async function DashboardPage() {
                 </span>
 
                 <div>
-                  <h2 className="font-bold text-slate-950">
+                  <h2 className="font-bold text-foreground">
                     Acciones rápidas
                   </h2>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-muted-foreground">
                     Atajos para las tareas más frecuentes.
                   </p>
                 </div>
@@ -304,7 +304,7 @@ export default async function DashboardPage() {
                 <ActionLink
                   href="/dashboard/establishments/new"
                   size="lg"
-                  className="bg-slate-950 text-white shadow-sm hover:bg-slate-800"
+                  className="bg-[#0D2B45] text-white shadow-sm hover:bg-[#173C59]"
                 >
                   <Plus
                     className="size-4"
@@ -388,15 +388,15 @@ function NextStepCard({
   );
 
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-slate-950 p-6 text-white shadow-sm sm:p-7">
+    <div className="relative overflow-hidden rounded-3xl bg-[#0D2B45] p-6 text-white shadow-sm sm:p-7">
       <div
-        className="absolute -right-16 -top-20 size-52 rounded-full bg-sky-400/15 blur-3xl"
+        className="absolute -right-16 -top-20 size-52 rounded-full bg-accent/15 blur-3xl"
         aria-hidden
       />
 
       <div className="relative">
         <div className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-sky-200 ring-1 ring-white/10">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-accent ring-1 ring-white/10">
             {hasPriority ? (
               <FilePenLine
                 className="size-5"
@@ -411,7 +411,7 @@ function NextStepCard({
           </span>
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-sky-300">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
               Próximo paso recomendado
             </p>
 
@@ -421,7 +421,7 @@ function NextStepCard({
                 : "Tus publicaciones están al día"}
             </h2>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
               {priorityEstablishment
                 ? getPriorityDescription(
                     priorityEstablishment.status,
@@ -437,7 +437,7 @@ function NextStepCard({
           {priorityEstablishment ? (
             <ActionLink
               href={`/dashboard/establishments/${priorityEstablishment.id}`}
-              className="bg-white text-slate-950 shadow-sm hover:bg-slate-100"
+              className="bg-white text-foreground shadow-sm hover:bg-muted"
             >
               Continuar ahora
 
@@ -453,7 +453,7 @@ function NextStepCard({
                   ? "/accommodations"
                   : "/dashboard/establishments/new"
               }
-              className="bg-white text-slate-950 shadow-sm hover:bg-slate-100"
+              className="bg-white text-foreground shadow-sm hover:bg-muted"
             >
               {publishedCount > 0
                 ? "Ver publicaciones"
@@ -486,9 +486,9 @@ function QuickAction({
     <ActionLink
       href={href}
       variant="outline"
-      className="h-auto min-h-12 justify-start gap-3 rounded-2xl border-slate-200 px-4 py-3 text-left text-slate-700 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-950"
+      className="h-auto min-h-12 justify-start gap-3 rounded-2xl border-border px-4 py-3 text-left text-foreground/80 hover:border-border hover:bg-background hover:text-foreground"
     >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
         <Icon
           className="size-4"
           aria-hidden

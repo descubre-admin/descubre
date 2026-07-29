@@ -46,7 +46,7 @@ export function FavoriteButton({
           : "Guardar en favoritos"
       }
       className={cn(
-        "inline-flex size-12 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:scale-105 hover:border-rose-200 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
+        "inline-flex size-12 items-center justify-center rounded-full border border-border bg-white text-foreground/80 shadow-sm transition hover:scale-105 hover:border-rose-200 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2",
         isFavorite &&
           "border-rose-200 bg-rose-50 text-rose-600",
         className,

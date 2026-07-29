@@ -30,23 +30,23 @@ export default async function AccommodationsPage() {
     await getPublishedAccommodations("reta");
 
   return (
-    <main className="min-h-screen bg-slate-50">
-      <section className="border-b border-slate-200 bg-white">
+    <main className="min-h-screen bg-background">
+      <section className="border-b border-border bg-white">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <p className="text-sm font-bold uppercase tracking-[0.2em] text-sky-700">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-primary">
             Descubre Reta
           </p>
 
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
             Alojamientos
           </h1>
 
-          <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
+          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
             Encontrá casas, departamentos y cabañas
             para disfrutar tu estadía en Reta.
           </p>
 
-          <p className="mt-4 text-sm font-semibold text-slate-500">
+          <p className="mt-4 text-sm font-semibold text-muted-foreground">
             {accommodations.length}{" "}
             {accommodations.length === 1
               ? "alojamiento encontrado"
@@ -62,11 +62,11 @@ export default async function AccommodationsPage() {
               (accommodation) => (
                 <article
                   key={accommodation.id}
-                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-emerald-200 hover:shadow-xl hover:shadow-slate-200/70"
+                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/10"
                 >
                   <Link
                     href={`/establishments/${accommodation.slug}`}
-                    className="relative block aspect-[4/3] overflow-hidden bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600"
+                    className="relative block aspect-[4/3] overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                     aria-label={`Ver ${accommodation.name}`}
                   >
                     {accommodation.coverImageUrl ? (
@@ -81,9 +81,9 @@ export default async function AccommodationsPage() {
                         className="size-full object-cover transition duration-500 group-hover:scale-[1.04]"
                       />
                     ) : (
-                      <div className="flex size-full items-center justify-center bg-gradient-to-br from-emerald-100 via-sky-50 to-slate-100">
-                        <div className="flex flex-col items-center text-center text-slate-500">
-                          <div className="flex size-16 items-center justify-center rounded-full bg-white/80 text-emerald-700 shadow-sm backdrop-blur">
+                      <div className="flex size-full items-center justify-center bg-gradient-to-br from-secondary via-background to-muted">
+                        <div className="flex flex-col items-center text-center text-muted-foreground">
+                          <div className="flex size-16 items-center justify-center rounded-full bg-white/80 text-primary shadow-sm backdrop-blur">
                             <ImageIcon
                               className="size-8"
                               aria-hidden
@@ -97,13 +97,13 @@ export default async function AccommodationsPage() {
                       </div>
                     )}
 
-                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-slate-950/35 to-transparent" />
+                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0D2B45]/45 to-transparent" />
 
                     <div className="absolute left-4 top-4">
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold shadow-sm backdrop-blur ${
                           accommodation.isAvailable
-                            ? "bg-white/95 text-emerald-700"
+                            ? "bg-white/95 text-primary"
                             : "bg-white/95 text-amber-700"
                         }`}
                       >
@@ -123,16 +123,16 @@ export default async function AccommodationsPage() {
                     <div>
                       <Link
                         href={`/establishments/${accommodation.slug}`}
-                        className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                        className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                       >
-                        <h2 className="text-xl font-bold tracking-tight text-slate-950 transition group-hover:text-emerald-700">
+                        <h2 className="text-xl font-bold tracking-tight text-foreground transition group-hover:text-primary">
                           {accommodation.name}
                         </h2>
                       </Link>
 
-                      <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
+                      <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
                         <MapPin
-                          className="size-4 shrink-0 text-emerald-700"
+                          className="size-4 shrink-0 text-primary"
                           aria-hidden
                         />
 
@@ -141,7 +141,7 @@ export default async function AccommodationsPage() {
                     </div>
 
                     {accommodation.description && (
-                      <p className="mt-4 line-clamp-3 text-sm leading-6 text-slate-600">
+                      <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">
                         {accommodation.description}
                       </p>
                     )}
@@ -216,29 +216,29 @@ export default async function AccommodationsPage() {
                       )}
                     </div>
 
-                    <div className="mt-auto border-t border-slate-100 pt-5">
+                    <div className="mt-auto border-t border-border/60 pt-5">
                       <div className="flex items-end justify-between gap-4">
                         <div className="min-w-0">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
                             Desde
                           </p>
 
                           {accommodation.pricePerNight !==
                           null ? (
                             <>
-                              <p className="mt-1 truncate text-2xl font-bold text-slate-950">
+                              <p className="mt-1 truncate text-2xl font-bold text-foreground">
                                 {formatPrice(
                                   accommodation.pricePerNight,
                                   accommodation.currencyCode,
                                 )}
                               </p>
 
-                              <p className="text-xs text-slate-500">
+                              <p className="text-xs text-muted-foreground">
                                 por noche
                               </p>
                             </>
                           ) : (
-                            <p className="mt-1 text-lg font-bold text-slate-950">
+                            <p className="mt-1 text-lg font-bold text-foreground">
                               Precio a consultar
                             </p>
                           )}
@@ -246,7 +246,7 @@ export default async function AccommodationsPage() {
 
                         <Link
                           href={`/establishments/${accommodation.slug}`}
-                          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                          className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                           aria-label={`Ver detalles de ${accommodation.name}`}
                         >
                           Ver alojamiento
@@ -264,19 +264,19 @@ export default async function AccommodationsPage() {
             )}
           </div>
         ) : (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
-            <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+          <div className="rounded-3xl border border-dashed border-border bg-white px-6 py-16 text-center">
+            <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <BedDouble
                 className="size-7"
                 aria-hidden
               />
             </div>
 
-            <h2 className="mt-5 text-xl font-bold text-slate-950">
+            <h2 className="mt-5 text-xl font-bold text-foreground">
               Todavía no hay alojamientos publicados
             </h2>
 
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
               Volvé a consultar próximamente para conocer
               nuevas opciones de alojamiento en Reta.
             </p>
@@ -299,16 +299,16 @@ function CardFeature({
   label,
 }: CardFeatureProps) {
   return (
-    <div className="rounded-2xl bg-slate-50 px-3 py-3 text-center">
-      <span className="mx-auto flex size-8 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm">
+    <div className="rounded-2xl bg-background px-3 py-3 text-center">
+      <span className="mx-auto flex size-8 items-center justify-center rounded-lg bg-white text-primary shadow-sm">
         {icon}
       </span>
 
-      <p className="mt-2 text-sm font-bold text-slate-900">
+      <p className="mt-2 text-sm font-bold text-foreground">
         {value}
       </p>
 
-      <p className="mt-0.5 truncate text-[11px] text-slate-500">
+      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
         {label}
       </p>
     </div>
@@ -325,7 +325,7 @@ function Badge({
   text,
 }: BadgeProps) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-primary">
       {icon}
 
       {text}

@@ -19,7 +19,7 @@ export function FormSubmitButton({
       type="submit"
       disabled={pending}
       aria-disabled={pending}
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-400"
+      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0D2B45] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#173C59] focus:outline-none focus:ring-4 focus:ring-border disabled:cursor-not-allowed disabled:bg-muted-foreground/50"
     >
       {pending && (
         <LoaderCircle

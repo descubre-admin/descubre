@@ -131,13 +131,13 @@ export function FavoritesPageClient() {
 
   if (isLoading) {
     return (
-      <div className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
+      <div className="rounded-3xl border border-border bg-white px-6 py-16 text-center shadow-sm">
         <LoaderCircle
-          className="mx-auto size-8 animate-spin text-emerald-600"
+          className="mx-auto size-8 animate-spin text-primary"
           aria-hidden
         />
 
-        <p className="mt-4 text-sm font-semibold text-slate-600">
+        <p className="mt-4 text-sm font-semibold text-muted-foreground">
           Cargando tus favoritos...
         </p>
       </div>
@@ -154,18 +154,18 @@ export function FavoritesPageClient() {
           />
         </div>
 
-        <h2 className="mt-5 text-xl font-bold text-slate-950">
+        <h2 className="mt-5 text-xl font-bold text-foreground">
           No pudimos cargar tus favoritos
         </h2>
 
-        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
           {errorMessage}
         </p>
 
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Intentar nuevamente
         </button>
@@ -175,7 +175,7 @@ export function FavoritesPageClient() {
 
   if (establishments.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+      <div className="rounded-3xl border border-dashed border-border bg-white px-6 py-16 text-center">
         <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-rose-50 text-rose-600">
           <Heart
             className="size-7"
@@ -183,11 +183,11 @@ export function FavoritesPageClient() {
           />
         </div>
 
-        <h2 className="mt-5 text-xl font-bold text-slate-950">
+        <h2 className="mt-5 text-xl font-bold text-foreground">
           Todavía no guardaste favoritos
         </h2>
 
-        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+        <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
           Guardá los alojamientos que más te gusten
           para encontrarlos rápidamente desde esta
           sección.
@@ -195,7 +195,7 @@ export function FavoritesPageClient() {
 
         <Link
           href="/accommodations"
-          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 text-sm font-bold text-white transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+          className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           Explorar alojamientos
         </Link>
@@ -205,7 +205,7 @@ export function FavoritesPageClient() {
 
   return (
     <>
-      <p className="mb-6 text-sm font-semibold text-slate-500">
+      <p className="mb-6 text-sm font-semibold text-muted-foreground">
         {establishments.length}{" "}
         {establishments.length === 1
           ? "favorito guardado"

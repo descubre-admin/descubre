@@ -114,7 +114,7 @@ export default async function PublicEstablishmentPage({
       : null;
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-7xl px-4 pb-28 pt-5 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
         <nav
           aria-label="Navegación"
@@ -122,7 +122,7 @@ export default async function PublicEstablishmentPage({
         >
           <Link
             href="/accommodations"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-emerald-700 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-white hover:text-primary hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <ArrowLeft
               className="size-4"
@@ -140,11 +140,11 @@ export default async function PublicEstablishmentPage({
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="min-w-0 space-y-8">
-            <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
               <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-sky-50 px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-sky-700">
+                    <span className="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
                       {establishment.categoryName}
                     </span>
 
@@ -152,7 +152,7 @@ export default async function PublicEstablishmentPage({
                       <span
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                           accommodation.isAvailable
-                            ? "bg-emerald-50 text-emerald-700"
+                            ? "bg-secondary text-primary"
                             : "bg-amber-50 text-amber-700"
                         }`}
                       >
@@ -169,7 +169,7 @@ export default async function PublicEstablishmentPage({
                   </div>
 
                   <div className="flex items-start justify-between gap-4">
-                    <h1 className="min-w-0 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                    <h1 className="min-w-0 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
                       {establishment.name}
                     </h1>
 
@@ -180,8 +180,8 @@ export default async function PublicEstablishmentPage({
                     />
                   </div>
 
-                  <div className="mt-4 flex items-center gap-2 text-base text-slate-600">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-emerald-700">
+                  <div className="mt-4 flex items-center gap-2 text-base text-muted-foreground">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-primary">
                       <MapPin
                         className="size-5"
                         aria-hidden
@@ -195,8 +195,8 @@ export default async function PublicEstablishmentPage({
                 </div>
 
                 {formattedPrice && (
-                  <div className="w-fit shrink-0 rounded-2xl bg-slate-950 px-5 py-4 text-white shadow-sm">
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-300">
+                  <div className="w-fit shrink-0 rounded-2xl bg-[#0D2B45] px-5 py-4 text-white shadow-sm">
+                    <p className="text-xs font-medium uppercase tracking-wide text-white/70">
                       Desde
                     </p>
 
@@ -204,7 +204,7 @@ export default async function PublicEstablishmentPage({
                       {formattedPrice}
                     </p>
 
-                    <p className="mt-0.5 text-sm text-slate-300">
+                    <p className="mt-0.5 text-sm text-white/70">
                       por noche
                     </p>
                   </div>
@@ -212,7 +212,7 @@ export default async function PublicEstablishmentPage({
               </div>
 
               {accommodation && (
-                <div className="mt-8 grid grid-cols-2 gap-3 border-t border-slate-100 pt-8 sm:grid-cols-3">
+                <div className="mt-8 grid grid-cols-2 gap-3 border-t border-border/60 pt-8 sm:grid-cols-3">
                   <Feature
                     icon={
                       <Users className="size-5" />
@@ -290,7 +290,7 @@ export default async function PublicEstablishmentPage({
             </section>
 
             {establishment.description && (
-              <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+              <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
                 <SectionTitle
                   icon={
                     <Sparkles className="size-5" />
@@ -299,7 +299,7 @@ export default async function PublicEstablishmentPage({
                   description="Conocé sus principales características antes de realizar tu consulta."
                 />
 
-                <p className="mt-6 whitespace-pre-line text-base leading-8 text-slate-600">
+                <p className="mt-6 whitespace-pre-line text-base leading-8 text-muted-foreground">
                   {establishment.description}
                 </p>
               </section>
@@ -307,7 +307,7 @@ export default async function PublicEstablishmentPage({
 
             {accommodation &&
   accommodation.amenities.length > 0 && (
-    <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+    <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
       <SectionTitle
         icon={<Sparkles className="size-5" />}
         title="Comodidades"
@@ -327,7 +327,7 @@ export default async function PublicEstablishmentPage({
         </section>
       )}
             {accommodation && (
-              <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+              <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
                 <SectionTitle
                   icon={
                     <CalendarCheck2 className="size-5" />
@@ -347,7 +347,7 @@ export default async function PublicEstablishmentPage({
               </section>
             )}
 
-            <section className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
               <SectionTitle
                 icon={
                   <ShieldCheck className="size-5" />
@@ -377,29 +377,29 @@ export default async function PublicEstablishmentPage({
           </div>
 
           <aside className="lg:sticky lg:top-6">
-            <div className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
-              <div className="border-b border-slate-100 p-6">
-                <p className="text-sm font-semibold text-slate-500">
+            <div className="overflow-hidden rounded-3xl border border-border/80 bg-white shadow-lg shadow-primary/10/50">
+              <div className="border-b border-border/60 p-6">
+                <p className="text-sm font-semibold text-muted-foreground">
                   Consultá tu estadía
                 </p>
 
                 {formattedPrice ? (
                   <div className="mt-3 flex flex-wrap items-end gap-2">
-                    <span className="text-3xl font-bold tracking-tight text-slate-950">
+                    <span className="text-3xl font-bold tracking-tight text-foreground">
                       {formattedPrice}
                     </span>
 
-                    <span className="pb-1 text-sm text-slate-500">
+                    <span className="pb-1 text-sm text-muted-foreground">
                       / noche
                     </span>
                   </div>
                 ) : (
-                  <p className="mt-3 text-2xl font-bold text-slate-950">
+                  <p className="mt-3 text-2xl font-bold text-foreground">
                     Precio a consultar
                   </p>
                 )}
 
-                <p className="mt-3 text-sm leading-6 text-slate-500">
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">
                   Escribí para confirmar fechas,
                   cantidad de huéspedes, precio final
                   y condiciones.
@@ -407,21 +407,21 @@ export default async function PublicEstablishmentPage({
               </div>
 
               <div className="space-y-3 p-6">
-                <div className="rounded-2xl bg-slate-50 px-4 py-4 text-sm leading-6 text-slate-600">
+                <div className="rounded-2xl bg-background px-4 py-4 text-sm leading-6 text-muted-foreground">
                 Seleccioná las fechas y la cantidad de huéspedes en la sección de disponibilidad para enviar una consulta completa.
               </div>
 
                 <Link
                   href="/accommodations"
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl border border-slate-200 px-5 text-center font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl border border-border px-5 text-center font-semibold text-foreground/80 transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   Ver otros alojamientos
                 </Link>
               </div>
 
-              <div className="flex items-start gap-3 bg-slate-50 px-6 py-5 text-sm leading-6 text-slate-500">
+              <div className="flex items-start gap-3 bg-background px-6 py-5 text-sm leading-6 text-muted-foreground">
                 <ShieldCheck
-                  className="mt-0.5 size-5 shrink-0 text-sky-700"
+                  className="mt-0.5 size-5 shrink-0 text-primary"
                   aria-hidden
                 />
 
@@ -452,16 +452,16 @@ function Feature({
   label,
 }: FeatureProps) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-emerald-200 hover:bg-emerald-50/40">
-      <span className="flex size-10 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
+    <div className="rounded-2xl border border-border bg-background/70 p-4 transition hover:border-primary/25 hover:bg-secondary/40">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-white text-primary shadow-sm">
         {icon}
       </span>
 
-      <p className="mt-3 text-lg font-bold text-slate-950">
+      <p className="mt-3 text-lg font-bold text-foreground">
         {value}
       </p>
 
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-muted-foreground">
         {label}
       </p>
     </div>
@@ -480,12 +480,12 @@ function AmenityItem({
   iconName,
 }: AmenityItemProps) {
   return (
-    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 transition hover:border-emerald-200 hover:bg-emerald-50/50">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
+    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-background/70 px-4 py-3 transition hover:border-primary/25 hover:bg-secondary/50">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm">
         {getAmenityIcon(slug, iconName)}
       </span>
 
-      <span className="text-sm font-semibold text-slate-800">
+      <span className="text-sm font-semibold text-foreground">
         {name}
       </span>
     </div>
@@ -649,16 +649,16 @@ function SectionTitle({
 }: SectionTitleProps) {
   return (
     <div className="flex items-start gap-4">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
         {icon}
       </span>
 
       <div>
-        <h2 className="text-xl font-bold text-slate-950 sm:text-2xl">
+        <h2 className="text-xl font-bold text-foreground sm:text-2xl">
           {title}
         </h2>
 
-        <p className="mt-1 text-sm leading-6 text-slate-500">
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
           {description}
         </p>
       </div>
@@ -678,17 +678,17 @@ function InfoItem({
   text,
 }: InfoItemProps) {
   return (
-    <div className="flex gap-4 rounded-2xl bg-slate-50 p-5">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-700 shadow-sm">
+    <div className="flex gap-4 rounded-2xl bg-background p-5">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm">
         {icon}
       </span>
 
       <div>
-        <h3 className="font-bold text-slate-900">
+        <h3 className="font-bold text-foreground">
           {title}
         </h3>
 
-        <p className="mt-1 text-sm leading-6 text-slate-500">
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">
           {text}
         </p>
       </div>

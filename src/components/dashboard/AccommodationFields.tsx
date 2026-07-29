@@ -39,13 +39,13 @@ export function AccommodationFields({
         <div>
           <label
             htmlFor="pricePerNight"
-            className="text-sm font-medium text-slate-700"
+            className="text-sm font-medium text-foreground/80"
           >
             Precio por noche
           </label>
 
           <div className="relative mt-2">
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-slate-500">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground">
               $
             </span>
 
@@ -58,11 +58,11 @@ export function AccommodationFields({
               inputMode="decimal"
               placeholder="85000"
               defaultValue={values?.pricePerNight ?? ""}
-              className="w-full rounded-xl border border-slate-200 py-2.5 pl-8 pr-3 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-border py-2.5 pl-8 pr-3 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
             />
           </div>
 
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-muted-foreground">
             Podés dejarlo vacío si el precio se consulta por WhatsApp.
           </p>
         </div>
@@ -70,7 +70,7 @@ export function AccommodationFields({
         <div>
           <label
             htmlFor="minimumNights"
-            className="text-sm font-medium text-slate-700"
+            className="text-sm font-medium text-foreground/80"
           >
             Estadía mínima
           </label>
@@ -84,10 +84,10 @@ export function AccommodationFields({
               step="1"
               required
               defaultValue={values?.minimumNights ?? 1}
-              className="w-full rounded-xl border border-slate-200 py-2.5 pl-3 pr-20 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-border py-2.5 pl-3 pr-20 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
             />
 
-            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">
               noches
             </span>
           </div>
@@ -98,7 +98,7 @@ export function AccommodationFields({
         <div>
           <label
             htmlFor="capacity"
-            className="flex items-center gap-2 text-sm font-medium text-slate-700"
+            className="flex items-center gap-2 text-sm font-medium text-foreground/80"
           >
             <Users className="size-4" />
             Capacidad
@@ -113,14 +113,14 @@ export function AccommodationFields({
             required
             placeholder="6"
             defaultValue={values?.capacity ?? ""}
-            className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
+            className="mt-2 w-full rounded-xl border border-border px-3 py-2.5 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
           />
         </div>
 
         <div>
           <label
             htmlFor="bedrooms"
-            className="flex items-center gap-2 text-sm font-medium text-slate-700"
+            className="flex items-center gap-2 text-sm font-medium text-foreground/80"
           >
             <BedDouble className="size-4" />
             Dormitorios
@@ -135,14 +135,14 @@ export function AccommodationFields({
             required
             placeholder="2"
             defaultValue={values?.bedrooms ?? ""}
-            className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
+            className="mt-2 w-full rounded-xl border border-border px-3 py-2.5 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
           />
         </div>
 
         <div>
           <label
             htmlFor="bathrooms"
-            className="flex items-center gap-2 text-sm font-medium text-slate-700"
+            className="flex items-center gap-2 text-sm font-medium text-foreground/80"
           >
             <Bath className="size-4" />
             Baños
@@ -157,7 +157,7 @@ export function AccommodationFields({
             required
             placeholder="1"
             defaultValue={values?.bathrooms ?? ""}
-            className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
+            className="mt-2 w-full rounded-xl border border-border px-3 py-2.5 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
           />
         </div>
       </div>
@@ -165,7 +165,7 @@ export function AccommodationFields({
       <div>
         <label
           htmlFor="distanceToBeachMeters"
-          className="flex items-center gap-2 text-sm font-medium text-slate-700"
+          className="flex items-center gap-2 text-sm font-medium text-foreground/80"
         >
           <Waves className="size-4" />
           Distancia a la playa
@@ -180,10 +180,10 @@ export function AccommodationFields({
             step="1"
             placeholder="300"
             defaultValue={values?.distanceToBeachMeters ?? ""}
-            className="w-full rounded-xl border border-slate-200 py-2.5 pl-3 pr-20 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
+            className="w-full rounded-xl border border-border py-2.5 pl-3 pr-20 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
           />
 
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-slate-500">
+          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">
             metros
           </span>
         </div>
@@ -191,11 +191,11 @@ export function AccommodationFields({
 
       <div className="space-y-4 border-t pt-6">
         <div>
-          <h2 className="text-base font-semibold text-slate-950">
+          <h2 className="text-base font-semibold text-foreground">
             Servicios y comodidades
           </h2>
 
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-muted-foreground">
             Seleccioná todo lo que ofrece el alojamiento.
           </p>
         </div>
@@ -207,7 +207,7 @@ export function AccommodationFields({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition hover:bg-slate-50">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition hover:bg-background">
           <input
             name="hasGarage"
             type="checkbox"
@@ -216,18 +216,18 @@ export function AccommodationFields({
           />
 
           <span>
-            <span className="flex items-center gap-2 text-sm font-medium text-slate-950">
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
               <Car className="size-4" />
               Cochera
             </span>
 
-            <span className="mt-1 block text-xs leading-5 text-slate-500">
+            <span className="mt-1 block text-xs leading-5 text-muted-foreground">
               El alojamiento posee cochera.
             </span>
           </span>
         </label>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition hover:bg-slate-50">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition hover:bg-background">
           <input
             name="allowsPets"
             type="checkbox"
@@ -236,18 +236,18 @@ export function AccommodationFields({
           />
 
           <span>
-            <span className="flex items-center gap-2 text-sm font-medium text-slate-950">
+            <span className="flex items-center gap-2 text-sm font-medium text-foreground">
               <PawPrint className="size-4" />
               Acepta mascotas
             </span>
 
-            <span className="mt-1 block text-xs leading-5 text-slate-500">
+            <span className="mt-1 block text-xs leading-5 text-muted-foreground">
               Los huéspedes pueden llevar mascotas.
             </span>
           </span>
         </label>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition hover:bg-slate-50">
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition hover:bg-background">
           <input
             name="isAvailable"
             type="checkbox"
@@ -256,11 +256,11 @@ export function AccommodationFields({
           />
 
           <span>
-            <span className="text-sm font-medium text-slate-950">
+            <span className="text-sm font-medium text-foreground">
               Disponible
             </span>
 
-            <span className="mt-1 block text-xs leading-5 text-slate-500">
+            <span className="mt-1 block text-xs leading-5 text-muted-foreground">
               Actualmente recibe consultas.
             </span>
           </span>

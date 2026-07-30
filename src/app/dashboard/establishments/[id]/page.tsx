@@ -29,7 +29,8 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { PublicationStatusButton } from "@/components/dashboard/PublicationStatusButton";
 import { formatCurrency } from "@/utils/formatCurrency";
-
+import { PromotionList } from "@/components/promotions/PromotionList";
+import { getEstablishmentPromotions } from "@/services/promotionService";
 type EstablishmentStatus =
   | "draft"
   | "pending_review"
@@ -225,6 +226,10 @@ export default async function EstablishmentPage({
     establishment.accommodations;
 
   const images = establishmentImages ?? [];
+
+  const promotions = await getEstablishmentPromotions(
+  establishment.id,
+);
 
   const hasRequiredBasicInformation = Boolean(
     establishment.name.trim(),
@@ -592,6 +597,11 @@ export default async function EstablishmentPage({
             </p>
           </div>
         </div>
+
+        <PromotionList
+          establishmentId={establishment.id}
+          promotions={promotions}
+        />
 
         <div
           className={`mt-8 rounded-xl border p-6 ${getStatusClasses(

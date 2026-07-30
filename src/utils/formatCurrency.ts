@@ -1,7 +1,10 @@
-export function formatCurrency(value: number): string {
+export function formatCurrency(
+  value: number,
+  currency = "ARS",
+): string {
   return new Intl.NumberFormat("es-AR", {
     style: "currency",
-    currency: "ARS",
+    currency,
     maximumFractionDigits: 0,
   }).format(value);
 }

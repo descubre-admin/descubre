@@ -21,13 +21,14 @@ type LoginPageProps = {
   searchParams: Promise<{
     error?: string;
     message?: string;
+    next?: string;
   }>;
 };
 
 export default async function LoginPage({
   searchParams,
 }: LoginPageProps) {
-  const { error, message } =
+  const { error, message, next } =
     await searchParams;
 
   return (
@@ -129,6 +130,11 @@ export default async function LoginPage({
             action={login}
             className="mt-8 space-y-5"
           >
+            <input
+              type="hidden"
+              name="next"
+              value={next ?? "/dashboard"}
+            />
             <div>
               <label
                 htmlFor="email"

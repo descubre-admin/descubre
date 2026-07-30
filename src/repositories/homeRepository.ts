@@ -9,6 +9,7 @@ type FeaturedAccommodationRow = {
   description: string | null;
   cities: {
     name: string;
+    slug: string;
   };
   accommodations: {
     price_per_night: number | null;
@@ -42,7 +43,8 @@ export async function findFeaturedAccommodations(
       name,
       description,
       cities!inner (
-        name
+        name,
+        slug
       ),
       categories!inner (
         slug
@@ -131,6 +133,7 @@ export async function findFeaturedAccommodations(
       name: establishment.name,
       description: establishment.description,
       cityName: establishment.cities.name,
+      citySlug: establishment.cities.slug,
       pricePerNight:
         accommodation.price_per_night,
       currencyCode:

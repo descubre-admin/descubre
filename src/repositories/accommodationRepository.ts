@@ -32,6 +32,7 @@ type EstablishmentRow = {
     | AccommodationRow
     | AccommodationRow[];
   establishment_images: EstablishmentImageRow[];
+  cities: { slug: string };
 };
 
 export async function findPublishedAccommodationsByCity(
@@ -125,6 +126,7 @@ export async function findPublishedAccommodationsByCity(
       return {
         id: establishment.id,
         slug: establishment.slug,
+        citySlug: establishment.cities.slug,
         name: establishment.name,
         description: establishment.description,
         whatsapp: establishment.whatsapp,

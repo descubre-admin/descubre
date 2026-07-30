@@ -4,6 +4,7 @@ export type FeaturedAccommodation = {
   name: string;
   description: string | null;
   cityName: string;
+  citySlug: string;
   pricePerNight: number | null;
   currencyCode: string;
   capacity: number;

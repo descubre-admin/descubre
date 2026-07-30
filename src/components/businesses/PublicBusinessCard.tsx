@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+import { getPublicBusinessPath } from "@/utils/publicEstablishmentPath";
 import {
   ArrowUpRight,
   ImageIcon,
@@ -46,7 +48,7 @@ export function PublicBusinessCard({
   return (
     <article className="group relative overflow-hidden rounded-3xl border border-border/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/10">
       <Link
-        href={`/businesses/${business.slug}`}
+        href={getPublicBusinessPath(business.citySlug, business.slug)}
         aria-label={`Ver ${business.name}`}
         className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
       >

@@ -1,6 +1,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
+
+import { getPublicEstablishmentPath } from "@/utils/publicEstablishmentPath";
 import {
   ArrowUpRight,
   BedDouble,
@@ -29,7 +31,7 @@ export function FeaturedAccommodationCard({
   return (
     <article className="group min-w-0">
       <Link
-        href={`/establishments/${accommodation.slug}`}
+        href={getPublicEstablishmentPath(accommodation.citySlug, accommodation.slug)}
         aria-label={`Ver alojamiento ${accommodation.name}`}
         className="block overflow-hidden rounded-3xl border border-border bg-card p-3 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl hover:shadow-[#0D2B45]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
       >

@@ -13,6 +13,7 @@ export type ManagedEstablishment = {
   status: EstablishmentStatus;
   categoryName: string;
   cityName: string;
+  citySlug: string;
   memberRole: "owner" | "manager";
   updatedAt: string;
   coverImageUrl: string | null;

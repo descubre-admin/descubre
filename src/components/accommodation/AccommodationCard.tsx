@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+
+import { getPublicEstablishmentPath } from "@/utils/publicEstablishmentPath";
 import {
   BedDouble,
   Car,
@@ -109,7 +111,7 @@ export function AccommodationCard({
 
       <CardFooter className="p-5 pt-0">
         <Link
-          href={`/establishments/${accommodation.slug}`}
+          href={getPublicEstablishmentPath("reta", accommodation.slug)}
           className={cn(
             buttonVariants(),
             "w-full",

@@ -22,6 +22,7 @@ type MembershipRow = {
     updated_at: string;
     cities: {
       name: string;
+      slug: string;
     };
     categories: {
       name: string;
@@ -79,7 +80,8 @@ export async function findEstablishmentsByUserId(
           status,
           updated_at,
           cities!inner (
-            name
+            name,
+            slug
           ),
           categories!inner (
             name
@@ -184,6 +186,8 @@ export async function findEstablishmentsByUserId(
           establishment.categories.name,
         cityName:
           establishment.cities.name,
+        citySlug:
+          establishment.cities.slug,
         memberRole: membership.role,
         updatedAt:
           establishment.updated_at,

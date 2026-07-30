@@ -1,5 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 
+import { getPublicEstablishmentPath } from "@/utils/publicEstablishmentPath";
+
 import {
   ArrowRight,
   Building2,
@@ -190,7 +192,7 @@ export function EstablishmentCard({
 
           {isPublished && (
             <ActionLink
-              href={`/establishments/${establishment.slug}`}
+              href={getPublicEstablishmentPath(establishment.citySlug, establishment.slug)}
               variant="outline"
               className="w-full justify-center border-border text-foreground/80 hover:border-border hover:bg-background"
             >

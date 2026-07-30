@@ -199,7 +199,7 @@ export async function findPublicAccommodationBlockedPeriods(
   const supabase = await createClient();
 
   const { data, error } = await supabase
-    .from("accommodation_blocked_periods")
+    .from("public_accommodation_blocked_periods")
     .select("start_date, end_date")
     .eq("accommodation_id", accommodationId)
     .order("start_date", {

@@ -214,7 +214,8 @@ function mapPublicEstablishment(
   };
 }
 
-export async function findPublicEstablishmentBySlug(
+export async function findPublicEstablishmentByCityAndSlug(
+  citySlug: string,
   slug: string,
 ): Promise<PublicEstablishment | null> {
   const supabase = await createClient();
@@ -225,6 +226,7 @@ export async function findPublicEstablishmentBySlug(
   } = await supabase
     .from("establishments")
     .select(PUBLIC_ESTABLISHMENT_SELECT)
+    .eq("cities.slug", citySlug)
     .eq("slug", slug)
     .eq("status", "published")
     .maybeSingle()

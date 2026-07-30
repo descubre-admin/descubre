@@ -1,6 +1,7 @@
 export type AccommodationListing = {
   id: string;
   slug: string;
+  citySlug: string;
   name: string;
   description: string | null;
   whatsapp: string | null;

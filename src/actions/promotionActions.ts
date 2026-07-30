@@ -91,15 +91,17 @@ function getOptionalIsoDate(
     return undefined;
   }
 
-  const date = new Date(value);
+  const argentinaDate = new Date(
+    `${value}:00-03:00`,
+  );
 
-  if (Number.isNaN(date.getTime())) {
+  if (Number.isNaN(argentinaDate.getTime())) {
     throw new Error(
       `La fecha "${fieldName}" no es válida.`,
     );
   }
 
-  return date.toISOString();
+  return argentinaDate.toISOString();
 }
 
 export async function createPromotionAction(

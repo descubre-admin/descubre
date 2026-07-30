@@ -53,7 +53,7 @@ export async function deletePromotionService(
 
 export async function getPublicEstablishmentPromotions(
   establishmentId: string,
-) {
+): Promise<Promotion[]> {
   const promotions =
     await findPromotionsByEstablishmentId(
       establishmentId,
@@ -63,10 +63,6 @@ export async function getPublicEstablishmentPromotions(
 
   return promotions
     .filter((promotion) => {
-      if (promotion.status !== "active") {
-        return false;
-      }
-
       const startsAt = promotion.startsAt
         ? new Date(promotion.startsAt).getTime()
         : null;
@@ -74,6 +70,18 @@ export async function getPublicEstablishmentPromotions(
       const endsAt = promotion.endsAt
         ? new Date(promotion.endsAt).getTime()
         : null;
+
+      const isActive =
+        promotion.status === "active";
+
+      const isScheduledAndStarted =
+        promotion.status === "scheduled" &&
+        startsAt !== null &&
+        startsAt <= now;
+
+      if (!isActive && !isScheduledAndStarted) {
+        return false;
+      }
 
       if (
         startsAt !== null &&
@@ -84,7 +92,7 @@ export async function getPublicEstablishmentPromotions(
 
       if (
         endsAt !== null &&
-        endsAt < now
+        endsAt <= now
       ) {
         return false;
       }

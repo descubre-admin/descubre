@@ -31,7 +31,9 @@ import { PublicEstablishmentGallery } from "@/components/establishment/PublicEst
 import { getPublicEstablishmentByCityAndSlug } from "@/services/publicEstablishmentService";
 import { PublicAvailabilityInquiry } from "@/components/calendar/PublicAvailabilityInquiry";
 import { getPublicAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
+import { getPublicEstablishmentPromotions } from "@/services/promotionService";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
+import { PublicPromotionList } from "@/components/promotions/PublicPromotionList";
 
 type PublicEstablishmentPageProps = {
   params: Promise<{
@@ -95,6 +97,11 @@ export default async function PublicEstablishmentPage({
     notFound();
   }
 
+  const promotions =
+    await getPublicEstablishmentPromotions(
+      establishment.id,
+    );
+
   const accommodation =
     establishment.accommodation;
 
@@ -137,6 +144,10 @@ export default async function PublicEstablishmentPage({
         <PublicEstablishmentGallery
           establishmentName={establishment.name}
           images={establishment.images}
+        />
+
+        <PublicPromotionList
+          promotions={promotions}
         />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">

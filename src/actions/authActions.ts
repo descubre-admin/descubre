@@ -87,6 +87,14 @@ export async function register(
   );
 }
 
+function getSafeRedirectPath(value: string): string {
+  if (!value.startsWith("/") || value.startsWith("//")) {
+    return "/dashboard";
+  }
+
+  return value;
+}
+
 export async function login(
   formData: FormData,
 ): Promise<never> {
@@ -97,11 +105,17 @@ export async function login(
   const password = String(
     formData.get("password") ?? "",
   );
+  const redirectPath = getSafeRedirectPath(
+    getFormValue(formData, "next"),
+  );
 
   if (!email || !password) {
-    redirect(
-      "/login?error=Ingresá tu correo y contraseña.",
-    );
+    const params = new URLSearchParams({
+      error: "Ingresá tu correo y contraseña.",
+      next: redirectPath,
+    });
+
+    redirect(`/login?${params.toString()}`);
   }
 
   const supabase = await createClient();
@@ -118,12 +132,15 @@ export async function login(
       error,
     );
 
-    redirect(
-      "/login?error=El correo o la contraseña no son correctos.",
-    );
+    const params = new URLSearchParams({
+      error: "El correo o la contraseña no son correctos.",
+      next: redirectPath,
+    });
+
+    redirect(`/login?${params.toString()}`);
   }
 
-  redirect("/dashboard");
+  redirect(redirectPath);
 }
 
 export async function logout(): Promise<never> {

@@ -46,6 +46,10 @@ export async function updateSession(request: NextRequest) {
   if (!isAuthenticated && isDashboardRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    url.searchParams.set(
+      "next",
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+    );
 
     return NextResponse.redirect(url);
   }

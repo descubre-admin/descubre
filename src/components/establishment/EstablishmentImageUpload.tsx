@@ -22,9 +22,12 @@ type EstablishmentImageUploadProps = {
 };
 
 type SelectedImage = {
+  id: string;
   file: File;
   previewUrl: string;
 };
+
+const MAX_IMAGES_PER_UPLOAD = 10;
 
 function formatFileSize(size: number): string {
   const megabytes = size / (1024 * 1024);
@@ -32,10 +35,16 @@ function formatFileSize(size: number): string {
   return `${megabytes.toFixed(2)} MB`;
 }
 
+function createFileId(file: File): string {
+  return `${file.name}-${file.size}-${file.lastModified}`;
+}
+
 function UploadButton({
   disabled,
+  imageCount,
 }: {
   disabled: boolean;
+  imageCount: number;
 }) {
   const { pending } = useFormStatus();
 
@@ -52,8 +61,12 @@ function UploadButton({
       />
 
       {pending
-        ? "Subiendo imagen..."
-        : "Subir imagen"}
+        ? `Subiendo ${imageCount} ${
+            imageCount === 1 ? "imagen" : "imágenes"
+          }...`
+        : `Subir ${imageCount} ${
+            imageCount === 1 ? "imagen" : "imágenes"
+          }`}
     </button>
   );
 }
@@ -63,38 +76,27 @@ export function EstablishmentImageUpload({
   establishmentId,
 }: EstablishmentImageUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const selectedImagesRef = useRef<SelectedImage[]>([]);
 
-  const [selectedImage, setSelectedImage] =
-    useState<SelectedImage | null>(null);
+  const [selectedImages, setSelectedImages] = useState<
+    SelectedImage[]
+  >([]);
 
   const [error, setError] = useState<string | null>(
     null,
   );
 
   useEffect(() => {
+    selectedImagesRef.current = selectedImages;
+  }, [selectedImages]);
+
+  useEffect(() => {
     return () => {
-      if (selectedImage?.previewUrl) {
-        URL.revokeObjectURL(
-          selectedImage.previewUrl,
-        );
-      }
+      selectedImagesRef.current.forEach((image) => {
+        URL.revokeObjectURL(image.previewUrl);
+      });
     };
-  }, [selectedImage]);
-
-  function clearSelection() {
-    if (selectedImage?.previewUrl) {
-      URL.revokeObjectURL(
-        selectedImage.previewUrl,
-      );
-    }
-
-    setSelectedImage(null);
-    setError(null);
-
-    if (inputRef.current) {
-      inputRef.current.value = "";
-    }
-  }
+  }, []);
 
   function validateFile(file: File): string | null {
     const isAllowedType =
@@ -104,76 +106,128 @@ export function EstablishmentImageUpload({
       );
 
     if (!isAllowedType) {
-      return "La imagen debe ser JPG, PNG o WebP.";
+      return `${file.name}: debe ser JPG, PNG o WebP.`;
     }
 
-    if (
-      file.size >
-      MAX_ESTABLISHMENT_IMAGE_SIZE
-    ) {
-      return "La imagen no puede superar los 5 MB.";
+    if (file.size > MAX_ESTABLISHMENT_IMAGE_SIZE) {
+      return `${file.name}: no puede superar los 5 MB.`;
     }
 
     if (file.size === 0) {
-      return "El archivo seleccionado está vacío.";
+      return `${file.name}: el archivo está vacío.`;
     }
 
     return null;
   }
 
+  function updateInputFiles(images: SelectedImage[]) {
+    if (!inputRef.current) {
+      return;
+    }
+
+    const dataTransfer = new DataTransfer();
+
+    images.forEach((image) => {
+      dataTransfer.items.add(image.file);
+    });
+
+    inputRef.current.files = dataTransfer.files;
+  }
+
+  function clearSelection() {
+    selectedImages.forEach((image) => {
+      URL.revokeObjectURL(image.previewUrl);
+    });
+
+    setSelectedImages([]);
+    setError(null);
+
+    if (inputRef.current) {
+      inputRef.current.value = "";
+    }
+  }
+
+  function removeImage(imageId: string) {
+    const imageToRemove = selectedImages.find(
+      (image) => image.id === imageId,
+    );
+
+    if (imageToRemove) {
+      URL.revokeObjectURL(imageToRemove.previewUrl);
+    }
+
+    const remainingImages = selectedImages.filter(
+      (image) => image.id !== imageId,
+    );
+
+    setSelectedImages(remainingImages);
+    updateInputFiles(remainingImages);
+    setError(null);
+  }
+
   function handleFileChange(
     event: ChangeEvent<HTMLInputElement>,
   ) {
-    const file = event.target.files?.[0];
+    const files = Array.from(
+      event.target.files ?? [],
+    );
 
-    if (!file) {
+    if (files.length === 0) {
       clearSelection();
       return;
     }
 
-    const validationError = validateFile(file);
+    if (files.length > MAX_IMAGES_PER_UPLOAD) {
+      setError(
+        `Podés seleccionar hasta ${MAX_IMAGES_PER_UPLOAD} imágenes por carga.`,
+      );
 
-    if (validationError) {
-      if (selectedImage?.previewUrl) {
-        URL.revokeObjectURL(
-          selectedImage.previewUrl,
-        );
-      }
-
-      setError(validationError);
-      setSelectedImage(null);
       event.target.value = "";
-
       return;
     }
 
-    if (selectedImage?.previewUrl) {
-      URL.revokeObjectURL(
-        selectedImage.previewUrl,
+    const validationErrors = files
+      .map(validateFile)
+      .filter(
+        (validationError): validationError is string =>
+          validationError !== null,
       );
+
+    if (validationErrors.length > 0) {
+      setError(validationErrors.join(" "));
+      event.target.value = "";
+      return;
     }
 
-    const previewUrl =
-      URL.createObjectURL(file);
-
-    setError(null);
-    setSelectedImage({
-      file,
-      previewUrl,
+    selectedImages.forEach((image) => {
+      URL.revokeObjectURL(image.previewUrl);
     });
+
+    const nextImages = files.map((file) => ({
+      id: createFileId(file),
+      file,
+      previewUrl: URL.createObjectURL(file),
+    }));
+
+    setSelectedImages(nextImages);
+    setError(null);
   }
 
   function handleSubmit(
     event: FormEvent<HTMLFormElement>,
   ) {
-    const selectedFile =
-      inputRef.current?.files?.[0];
+    const selectedFiles = Array.from(
+      inputRef.current?.files ?? [],
+    );
 
-    if (!selectedImage || !selectedFile) {
+    if (
+      selectedImages.length === 0 ||
+      selectedFiles.length === 0
+    ) {
       event.preventDefault();
 
       setError(
-        "Seleccioná una imagen antes de continuar.",
+        "Seleccioná al menos una imagen antes de continuar.",
       );
     }
   }
@@ -192,73 +246,106 @@ export function EstablishmentImageUpload({
 
       <div>
         <h2 className="text-lg font-semibold">
-          Agregar imagen
+          Agregar imágenes
         </h2>
 
         <p className="mt-1 text-sm text-muted-foreground">
-          Formatos admitidos: JPG, PNG y WebP.
-          Tamaño máximo: 5 MB.
+          Seleccioná hasta {MAX_IMAGES_PER_UPLOAD} imágenes.
+          Formatos admitidos: JPG, PNG y WebP. Tamaño
+          máximo por archivo: 5 MB.
         </p>
       </div>
 
       <input
         ref={inputRef}
-        id="establishment-image"
+        id="establishment-images"
         type="file"
-        name="image"
+        name="images"
         accept="image/jpeg,image/png,image/webp"
+        multiple
         onChange={handleFileChange}
         className="sr-only"
       />
 
-      {!selectedImage ? (
+      {selectedImages.length === 0 ? (
         <label
-          htmlFor="establishment-image"
+          htmlFor="establishment-images"
           className="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-8 text-center transition hover:border-primary hover:bg-muted/40"
         >
           <ImagePlus className="mb-3 h-9 w-9 text-muted-foreground" />
 
           <span className="text-sm font-medium">
-            Seleccionar una imagen
+            Seleccionar imágenes
           </span>
 
           <span className="mt-1 text-xs text-muted-foreground">
-            Hacé clic para buscarla en tu
-            computadora
+            Podés elegir varias imágenes al mismo tiempo
           </span>
         </label>
       ) : (
-        <div className="overflow-hidden rounded-xl border">
-          <div className="relative aspect-[4/3] bg-muted">
-            <Image
-              src={selectedImage.previewUrl}
-              alt="Vista previa de la imagen seleccionada"
-              fill
-              unoptimized
-              className="object-cover"
-            />
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm font-medium">
+              {selectedImages.length}{" "}
+              {selectedImages.length === 1
+                ? "imagen seleccionada"
+                : "imágenes seleccionadas"}
+            </p>
 
             <button
               type="button"
               onClick={clearSelection}
-              aria-label="Quitar imagen seleccionada"
-              className="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full bg-background/90 shadow-sm transition hover:bg-background"
+              className="text-sm font-medium text-destructive transition hover:opacity-80"
             >
-              <X className="h-4 w-4" />
+              Quitar todas
             </button>
           </div>
 
-          <div className="space-y-1 p-3">
-            <p className="truncate text-sm font-medium">
-              {selectedImage.file.name}
-            </p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {selectedImages.map((image) => (
+              <div
+                key={image.id}
+                className="overflow-hidden rounded-xl border"
+              >
+                <div className="relative aspect-[4/3] bg-muted">
+                  <Image
+                    src={image.previewUrl}
+                    alt={`Vista previa de ${image.file.name}`}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                  />
 
-            <p className="text-xs text-muted-foreground">
-              {formatFileSize(
-                selectedImage.file.size,
-              )}
-            </p>
+                  <button
+                    type="button"
+                    onClick={() => removeImage(image.id)}
+                    aria-label={`Quitar ${image.file.name}`}
+                    className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/90 shadow-sm transition hover:bg-background"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="space-y-1 p-3">
+                  <p className="truncate text-sm font-medium">
+                    {image.file.name}
+                  </p>
+
+                  <p className="text-xs text-muted-foreground">
+                    {formatFileSize(image.file.size)}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
+
+          <label
+            htmlFor="establishment-images"
+            className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-3 text-sm font-medium transition hover:border-primary hover:bg-muted/40"
+          >
+            <ImagePlus className="h-4 w-4" />
+            Cambiar selección
+          </label>
         </div>
       )}
 
@@ -272,9 +359,9 @@ export function EstablishmentImageUpload({
       ) : null}
 
       <UploadButton
-        disabled={!selectedImage}
+        disabled={selectedImages.length === 0}
+        imageCount={selectedImages.length}
       />
     </form>
   );
 }
-

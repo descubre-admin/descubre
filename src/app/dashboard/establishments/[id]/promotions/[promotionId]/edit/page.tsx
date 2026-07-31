@@ -37,7 +37,7 @@ export default async function EditPromotionPage({
 
   return (
     <main className="min-h-screen bg-background">
-      <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
         <Link
           href={`/dashboard/establishments/${establishmentId}`}
           className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition hover:text-foreground"

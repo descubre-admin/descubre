@@ -107,9 +107,7 @@ export async function register(
     );
   }
 
-  redirect(
-    "/login?message=Tu cuenta fue creada correctamente. Ya podés iniciar sesión.",
-  );
+  redirect("/dashboard");
 }
 
 function getSafeRedirectPath(

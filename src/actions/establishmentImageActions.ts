@@ -81,20 +81,51 @@ export async function uploadEstablishmentImage(
     "altText",
   );
 
-  const image = formData.get("image");
-
   if (!establishmentId) {
     redirect("/dashboard");
   }
 
-  if (
-    !(image instanceof File) ||
-    image.size === 0
-  ) {
+  /*
+   * El nuevo formulario envía varias imágenes
+   * utilizando el campo "images".
+   *
+   * Dejamos también compatibilidad temporal con
+   * el campo anterior "image".
+   */
+  const multipleImages = formData
+    .getAll("images")
+    .filter(
+      (value): value is File =>
+        value instanceof File &&
+        value.size > 0,
+    );
+
+  const legacyImage = formData.get("image");
+
+  const images =
+    multipleImages.length > 0
+      ? multipleImages
+      : legacyImage instanceof File &&
+          legacyImage.size > 0
+        ? [legacyImage]
+        : [];
+
+  if (images.length === 0) {
     redirect(
       getPhotosUrl(establishmentId, {
         error:
-          "Seleccioná una imagen para subir.",
+          "Seleccioná al menos una imagen para subir.",
+      }),
+    );
+  }
+
+  const maximumImagesPerUpload = 10;
+
+  if (images.length > maximumImagesPerUpload) {
+    redirect(
+      getPhotosUrl(establishmentId, {
+        error:
+          `Podés subir hasta ${maximumImagesPerUpload} imágenes por vez.`,
       }),
     );
   }
@@ -109,21 +140,40 @@ export async function uploadEstablishmentImage(
     redirect("/login");
   }
 
+  let uploadedImageCount = 0;
+
   try {
-    await uploadEstablishmentImageService({
-      establishmentId,
-      userId: user.id,
-      image,
-      altText,
-    });
+    /*
+     * Las subimos secuencialmente.
+     *
+     * Esto evita posibles conflictos al calcular
+     * el display_order o asignar automáticamente
+     * la primera imagen como portada.
+     */
+    for (const image of images) {
+      await uploadEstablishmentImageService({
+        establishmentId,
+        userId: user.id,
+        image,
+        altText,
+      });
+
+      uploadedImageCount += 1;
+    }
   } catch (error) {
     if (
       error instanceof
       EstablishmentImageServiceError
     ) {
+      const partialUploadMessage =
+        uploadedImageCount > 0
+          ? ` Se subieron ${uploadedImageCount} de ${images.length} imágenes antes del error.`
+          : "";
+
       redirect(
         getPhotosUrl(establishmentId, {
-          error: error.message,
+          error:
+            `${error.message}${partialUploadMessage}`,
         }),
       );
     }
@@ -133,10 +183,15 @@ export async function uploadEstablishmentImage(
       error,
     );
 
+    const partialUploadMessage =
+      uploadedImageCount > 0
+        ? ` Se subieron ${uploadedImageCount} de ${images.length} imágenes antes del error.`
+        : "";
+
     redirect(
       getPhotosUrl(establishmentId, {
         error:
-          "Ocurrió un error inesperado al subir la imagen.",
+          `Ocurrió un error inesperado al subir las imágenes.${partialUploadMessage}`,
       }),
     );
   }
@@ -145,10 +200,14 @@ export async function uploadEstablishmentImage(
     establishmentId,
   );
 
+  const successMessage =
+    uploadedImageCount === 1
+      ? "La imagen se agregó correctamente."
+      : `Las ${uploadedImageCount} imágenes se agregaron correctamente.`;
+
   redirect(
     getPhotosUrl(establishmentId, {
-      message:
-        "La imagen se agregó correctamente.",
+      message: successMessage,
     }),
   );
 }

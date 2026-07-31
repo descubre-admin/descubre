@@ -13,6 +13,7 @@ import { CategoryChoiceCard } from "@/components/dashboard/CategoryChoiceCard";
 import { FormSection } from "@/components/dashboard/FormSection";
 import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
 import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard";
+import { isEstablishmentCategoryEnabledInBeta } from "@/constants/betaFeatures";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveAmenitiesService } from "@/services/amenityService";
 import { getEstablishmentFormOptions } from "@/services/catalogService";
@@ -56,6 +57,19 @@ export default async function NewEstablishmentPage({
       category.id === selectedCategoryId,
   );
 
+  const isSelectedCategoryEnabled =
+    selectedCategory
+      ? isEstablishmentCategoryEnabledInBeta(
+          selectedCategory.slug,
+        )
+      : false;
+
+  if (selectedCategory && !isSelectedCategoryEnabled) {
+    redirect(
+      "/dashboard/establishments/new?error=Esta categoría todavía no está disponible en la versión beta.",
+    );
+  }
+
   if (!selectedCategory) {
     return (
       <section className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
@@ -76,20 +90,28 @@ export default async function NewEstablishmentPage({
           </p>
 
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            ¿Qué querés publicar?
+            Publicá tu alojamiento en Descubre
           </h1>
 
           <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Elegí la categoría que mejor representa
-            tu establecimiento.
+            Durante esta beta estamos probando el módulo de alojamientos. Las demás categorías estarán disponibles próximamente.
           </p>
         </div>
+
+        {error && (
+          <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+            {error}
+          </div>
+        )}
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
           {categories.map((category) => (
             <CategoryChoiceCard
               key={category.id}
               category={category}
+              isEnabled={isEstablishmentCategoryEnabledInBeta(
+                category.slug,
+              )}
             />
           ))}
         </div>
@@ -126,7 +148,7 @@ export default async function NewEstablishmentPage({
               </p>
 
               <p className="text-sm font-medium text-foreground">
-                Nuevo establecimiento
+                Nuevo alojamiento
               </p>
             </div>
           </div>
@@ -134,16 +156,11 @@ export default async function NewEstablishmentPage({
 
         <div className="mt-8 max-w-2xl">
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Completá los datos básicos
+            Completá los datos de tu alojamiento
           </h1>
 
           <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Estás creando una publicación en{" "}
-            <strong>
-              {selectedCategory.name}
-            </strong>
-            . Podrás administrar las fotos después
-            de guardar el borrador.
+            Estás creando una publicación de alojamiento. Podrás administrar las fotos después de guardar el borrador.
           </p>
         </div>
 
@@ -166,7 +183,7 @@ export default async function NewEstablishmentPage({
 
           <FormSection
             title="Información general"
-            description="Los datos principales con los que se presentará tu establecimiento."
+            description="Los datos principales con los que se presentará tu alojamiento."
             icon={Building2}
           >
             <div>
@@ -174,7 +191,7 @@ export default async function NewEstablishmentPage({
                 htmlFor="name"
                 className="text-sm font-semibold text-foreground"
               >
-                Nombre del establecimiento{" "}
+                Nombre del alojamiento{" "}
                 <span className="text-red-500">
                   *
                 </span>
@@ -237,7 +254,7 @@ export default async function NewEstablishmentPage({
                 name="description"
                 rows={7}
                 maxLength={5000}
-                placeholder="Contá qué ofrece el establecimiento y por qué deberían elegirlo."
+                placeholder="Contá qué ofrece el alojamiento y por qué deberían elegirlo."
                 className={`${inputClassName} resize-y leading-6`}
               />
 

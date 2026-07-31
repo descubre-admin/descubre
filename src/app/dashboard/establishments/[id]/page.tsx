@@ -21,6 +21,7 @@ import {
   Waves,
   X,
   XCircle,
+  CalendarDays,
 } from "lucide-react";
 
 import {
@@ -31,6 +32,7 @@ import { PublicationStatusButton } from "@/components/dashboard/PublicationStatu
 import { formatCurrency } from "@/utils/formatCurrency";
 import { PromotionList } from "@/components/promotions/PromotionList";
 import { getEstablishmentPromotions } from "@/services/promotionService";
+import { SharePublicationActions } from "@/components/dashboard/SharePublicationActions";
 type EstablishmentStatus =
   | "draft"
   | "pending_review"
@@ -53,11 +55,17 @@ type EstablishmentPageProps = {
 type EstablishmentRow = {
   id: string;
   name: string;
+  slug: string;
   status: EstablishmentStatus;
   short_description: string | null;
   description: string | null;
   address: string | null;
   whatsapp: string | null;
+
+  cities: {
+    slug: string;
+  };
+
   categories: {
     name: string;
     slug: string;
@@ -179,11 +187,15 @@ export default async function EstablishmentPage({
     .select(`
       id,
       name,
+      slug,
       status,
       short_description,
       description,
       address,
       whatsapp,
+      cities!inner (
+        slug
+      ),
       categories!inner (
         name,
         slug
@@ -207,7 +219,7 @@ export default async function EstablishmentPage({
     notFound();
   }
 
-    const {
+  const {
     data: establishmentImages,
     error: imagesError,
   } = await supabase
@@ -228,8 +240,8 @@ export default async function EstablishmentPage({
   const images = establishmentImages ?? [];
 
   const promotions = await getEstablishmentPromotions(
-  establishment.id,
-);
+    establishment.id,
+  );
 
   const hasRequiredBasicInformation = Boolean(
     establishment.name.trim(),
@@ -409,6 +421,18 @@ export default async function EstablishmentPage({
             <Images className="size-4" />
             Administrar fotos
           </Link>
+
+          {establishment.categories.slug ===
+            "accommodations" &&
+            accommodation && (
+              <Link
+                href={`/dashboard/establishments/${establishment.id}/calendar`}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium text-foreground/80 transition hover:bg-background"
+              >
+                <CalendarDays className="size-4" />
+                Administrar disponibilidad
+              </Link>
+            )}
 
           <Link
             href={`/dashboard/establishments/${establishment.id}/edit`}
@@ -602,6 +626,13 @@ export default async function EstablishmentPage({
           establishmentId={establishment.id}
           promotions={promotions}
         />
+
+        {establishment.status === "published" && (
+          <SharePublicationActions
+            publicPath={`/${establishment.cities.slug}/establishments/${establishment.slug}`}
+            establishmentName={establishment.name}
+          />
+        )}
 
         <div
           className={`mt-8 rounded-xl border p-6 ${getStatusClasses(

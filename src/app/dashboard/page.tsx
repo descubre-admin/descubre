@@ -49,19 +49,22 @@ export default async function DashboardPage() {
       .from("profiles")
       .select("first_name, last_name, role")
       .eq("id", user.id)
-      .single<Profile>(),
+      .maybeSingle<Profile>(),
 
     getManagedEstablishments(user.id),
   ]);
 
-  if (profileError || !profile) {
-    throw new Error(
-      `Could not load profile: ${
-        profileError?.message ??
-        "Profile not found"
-      }`,
+  if (profileError) {
+    console.error(
+      "Could not load profile:",
+      profileError,
     );
   }
+
+  const firstName =
+    profile?.first_name?.trim() ||
+    String(user.user_metadata?.first_name ?? "").trim() ||
+    "Usuario";
 
   const totalCount = establishments.length;
 
@@ -155,14 +158,12 @@ export default async function DashboardPage() {
           eyebrow="Panel del propietario"
           title={
             <>
-              Hola, {profile.first_name}
+              Hola, {firstName}
             </>
           }
           description={
             <p>
-              Administrá tus establecimientos,
-              revisá su estado y mantené tus
-              publicaciones actualizadas.
+              Administrá tus alojamientos, revisá su estado y mantené tus publicaciones actualizadas.
             </p>
           }
           actions={
@@ -177,7 +178,7 @@ export default async function DashboardPage() {
                   aria-hidden
                 />
 
-                Nuevo establecimiento
+                Nuevo alojamiento
               </ActionLink>
 
               <form action={logout}>
@@ -240,7 +241,7 @@ export default async function DashboardPage() {
                 <QuickAction
                   href="/dashboard/establishments/new"
                   icon={Plus}
-                  label="Nuevo establecimiento"
+                  label="Nuevo alojamiento"
                 />
 
                 <QuickAction
@@ -271,13 +272,13 @@ export default async function DashboardPage() {
 
         <section className="mt-8">
           <SectionHeading
-            title="Mis establecimientos"
+            title="Mis alojamientos"
             description={
               totalCount === 0
-                ? "Todavía no tenés establecimientos cargados."
+                ? "Todavía no tenés alojamientos cargados."
                 : totalCount === 1
-                  ? "Tenés 1 establecimiento para administrar."
-                  : `Tenés ${totalCount} establecimientos para administrar.`
+                  ? "Tenés 1 alojamiento para administrar."
+                  : `Tenés ${totalCount} alojamientos para administrar.`
             }
           />
 
@@ -298,8 +299,8 @@ export default async function DashboardPage() {
             <EmptyState
               className="mt-6"
               icon={Building2}
-              title="Creá tu primer establecimiento"
-              description="Completá los datos básicos, agregá fotos y prepará tu primera publicación para aparecer en Descubre."
+              title="Creá tu primer alojamiento"
+              description="Completá los datos básicos, agregá fotos y prepará tu alojamiento para aparecer en Descubre."
               action={
                 <ActionLink
                   href="/dashboard/establishments/new"
@@ -311,7 +312,7 @@ export default async function DashboardPage() {
                     aria-hidden
                   />
 
-                  Crear establecimiento
+                  Crear alojamiento
                 </ActionLink>
               }
             />
@@ -457,7 +458,7 @@ function NextStepCard({
             >
               {publishedCount > 0
                 ? "Ver publicaciones"
-                : "Crear establecimiento"}
+                : "Crear alojamiento"}
 
               <ArrowRight
                 className="size-4"

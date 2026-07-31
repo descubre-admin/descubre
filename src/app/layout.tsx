@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | Descubre",
   },
   description:
-    "Encontrá alojamientos, gastronomía, comercios y promociones en Reta.",
+    "Encontrá alojamientos en Balneario Reta y descubrí nuevas opciones para tu próxima estadía.",
 };
 
 export default function RootLayout({
@@ -31,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    <html lang="es" data-scroll-behavior="smooth">
       <body
         className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}
       >

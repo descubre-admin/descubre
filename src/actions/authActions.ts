@@ -26,7 +26,8 @@ function getRegisterErrorMessage(
       return "La contraseña no cumple con los requisitos de seguridad.";
 
     case "signup_disabled":
-      return "El registro de nuevas cuentas no está disponible temporalmente.";
+    case "email_provider_disabled":
+      return "El registro por correo no está disponible temporalmente.";
 
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":

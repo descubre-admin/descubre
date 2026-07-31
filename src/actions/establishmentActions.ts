@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { createEstablishmentDraft as createEstablishmentDraftService } from "@/services/establishmentService";
+import { isEstablishmentCategoryEnabledInBeta } from "@/constants/betaFeatures";
 import { createClient } from "@/lib/supabase/server";
 import { generateSlug } from "@/utils/generateSlug";
 import {
@@ -179,6 +180,16 @@ export async function createEstablishmentDraft(
 
   const categorySlug =
     categoryResult.data.slug;
+
+  if (
+    !isEstablishmentCategoryEnabledInBeta(
+      categorySlug,
+    )
+  ) {
+    redirect(
+      "/dashboard/establishments/new?error=Esta categoría todavía no está disponible en la versión beta.",
+    );
+  }
 
   const baseSlug = generateSlug(name);
 
@@ -359,12 +370,12 @@ export async function createEstablishmentDraft(
     );
 
     redirect(
-      `${formUrl}&error=No pudimos crear el establecimiento.`,
+      `${formUrl}&error=No pudimos crear el alojamiento.`,
     );
   }
 
   redirect(
-    `/dashboard/establishments/${establishmentId}?message=El establecimiento fue creado como borrador.`,
+    `/dashboard/establishments/${establishmentId}?message=El alojamiento fue creado como borrador.`,
   );
 }
 

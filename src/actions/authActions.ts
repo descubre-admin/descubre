@@ -16,7 +16,7 @@ function getRegisterErrorMessage(
 ): string {
   switch (errorCode) {
     case "email_address_invalid":
-      return "Ingresá una dirección de correo electrónico válida y real.";
+      return "Ingresá una dirección de correo electrónico válida.";
 
     case "user_already_exists":
     case "email_exists":
@@ -76,15 +76,6 @@ export async function register(
     );
   }
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL;
-
-  if (!siteUrl) {
-    throw new Error(
-      "NEXT_PUBLIC_SITE_URL is not configured.",
-    );
-  }
-
   const supabase = await createClient();
 
   const { error } =
@@ -92,7 +83,6 @@ export async function register(
       email,
       password,
       options: {
-        emailRedirectTo: `${siteUrl}/auth/confirm`,
         data: {
           first_name: firstName,
           last_name: lastName,
@@ -118,7 +108,7 @@ export async function register(
   }
 
   redirect(
-    "/login?message=Revisá tu correo para confirmar la cuenta.",
+    "/login?message=Tu cuenta fue creada correctamente. Ya podés iniciar sesión.",
   );
 }
 

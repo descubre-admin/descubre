@@ -1,5 +1,6 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -9,165 +10,280 @@ import {
   updatePromotionService,
   updatePromotionStatusService,
 } from "@/services/promotionService";
-
 import type {
   CreatePromotionInput,
   PromotionStatus,
   UpdatePromotionInput,
 } from "@/types/promotion";
 
+export type PromotionActionState = {
+  success: boolean;
+  message: string | null;
+  error: string | null;
+};
+
+const editablePromotionStatuses: PromotionStatus[] = [
+  "draft",
+  "scheduled",
+  "active",
+  "paused",
+];
+
+const quickActionStatuses: PromotionStatus[] = ["active", "paused"];
+const allowedCurrencies = ["ARS", "USD"];
+
+function getString(formData: FormData, fieldName: string): string {
+  return String(formData.get(fieldName) ?? "").trim();
+}
+
 function getRequiredString(
   formData: FormData,
   fieldName: string,
+  label: string,
+  maxLength?: number,
 ): string {
-  const value = formData.get(fieldName);
+  const value = getString(formData, fieldName);
 
-  if (
-    typeof value !== "string" ||
-    value.trim().length === 0
-  ) {
-    throw new Error(
-      `El campo "${fieldName}" es obligatorio.`,
-    );
+  if (!value) {
+    throw new Error(`${label} es obligatorio.`);
   }
 
-  return value.trim();
+  if (maxLength && value.length > maxLength) {
+    throw new Error(`${label} no puede superar los ${maxLength} caracteres.`);
+  }
+
+  return value;
 }
 
 function getOptionalString(
   formData: FormData,
   fieldName: string,
+  label: string,
+  maxLength?: number,
 ): string | undefined {
-  const value = formData.get(fieldName);
+  const value = getString(formData, fieldName);
 
-  if (typeof value !== "string") {
-    return undefined;
+  if (!value) return undefined;
+
+  if (maxLength && value.length > maxLength) {
+    throw new Error(`${label} no puede superar los ${maxLength} caracteres.`);
   }
 
-  const trimmedValue = value.trim();
-
-  return trimmedValue.length > 0
-    ? trimmedValue
-    : undefined;
+  return value;
 }
 
 function getOptionalNumber(
   formData: FormData,
   fieldName: string,
+  label: string,
 ): number | undefined {
-  const value = getOptionalString(
-    formData,
-    fieldName,
-  );
+  const value = getString(formData, fieldName);
 
-  if (value === undefined) {
-    return undefined;
-  }
+  if (!value) return undefined;
 
   const parsedValue = Number(value);
 
-  if (
-    !Number.isFinite(parsedValue) ||
-    parsedValue < 0
-  ) {
-    throw new Error(
-      "El precio promocional no es válido.",
-    );
+  if (!Number.isFinite(parsedValue) || parsedValue < 0) {
+    throw new Error(`${label} no es válido.`);
   }
 
   return parsedValue;
 }
 
+function getPromotionStatus(formData: FormData): PromotionStatus {
+  const status = getString(formData, "status") as PromotionStatus;
+
+  if (!editablePromotionStatuses.includes(status)) {
+    throw new Error("La modalidad de publicación no es válida.");
+  }
+
+  return status;
+}
+
+function getCurrencyCode(formData: FormData): string {
+  const currencyCode = getString(formData, "currencyCode").toUpperCase();
+
+  if (!allowedCurrencies.includes(currencyCode)) {
+    throw new Error("Seleccioná una moneda válida.");
+  }
+
+  return currencyCode;
+}
+
 function getOptionalIsoDate(
   formData: FormData,
   fieldName: string,
+  label: string,
 ): string | undefined {
-  const value = getOptionalString(
-    formData,
-    fieldName,
-  );
+  const value = getString(formData, fieldName);
 
-  if (value === undefined) {
-    return undefined;
-  }
+  if (!value) return undefined;
 
-  const argentinaDate = new Date(
-    `${value}:00-03:00`,
-  );
+  // datetime-local does not include a timezone. Descubre currently operates
+  // in Argentina, so the entered wall-clock time is interpreted as UTC-03:00.
+  const argentinaDate = new Date(`${value}:00-03:00`);
 
   if (Number.isNaN(argentinaDate.getTime())) {
-    throw new Error(
-      `La fecha "${fieldName}" no es válida.`,
-    );
+    throw new Error(`${label} no es válida.`);
   }
 
   return argentinaDate.toISOString();
 }
 
-export async function createPromotionAction(
-  formData: FormData,
-) {
-  const establishmentId = getRequiredString(
-    formData,
-    "establishmentId",
-  );
+function validatePromotionDates(
+  status: PromotionStatus,
+  startsAt: string | undefined,
+  endsAt: string | undefined,
+): void {
+  const now = Date.now();
+  const startsAtTime = startsAt ? new Date(startsAt).getTime() : null;
+  const endsAtTime = endsAt ? new Date(endsAt).getTime() : null;
 
-  const startsAt = getOptionalIsoDate(
-    formData,
-    "startsAt",
-  );
-
-  const endsAt = getOptionalIsoDate(
-    formData,
-    "endsAt",
-  );
-
-  if (
-    startsAt &&
-    endsAt &&
-    new Date(endsAt).getTime() <=
-      new Date(startsAt).getTime()
-  ) {
-    throw new Error(
-      "La fecha de finalización debe ser posterior a la fecha de inicio.",
-    );
+  if (status === "scheduled" && startsAtTime === null) {
+    throw new Error("Elegí cuándo querés publicar la promoción.");
   }
 
-  const input: CreatePromotionInput = {
-    establishmentId,
-    title: getRequiredString(formData, "title"),
-    slug: getRequiredString(formData, "slug"),
+  if (status === "scheduled" && startsAtTime !== null && startsAtTime <= now) {
+    throw new Error("La fecha programada debe ser posterior al momento actual.");
+  }
+
+  if (status === "active" && endsAtTime !== null && endsAtTime <= now) {
+    throw new Error("Para publicar, la fecha de finalización debe ser futura.");
+  }
+
+  if (
+    startsAtTime !== null &&
+    endsAtTime !== null &&
+    endsAtTime <= startsAtTime
+  ) {
+    throw new Error("La finalización debe ser posterior al inicio.");
+  }
+}
+
+function validatePrices(
+  originalPrice: number | undefined,
+  promotionalPrice: number | undefined,
+): number | undefined {
+  if (
+    originalPrice !== undefined &&
+    promotionalPrice !== undefined &&
+    promotionalPrice > originalPrice
+  ) {
+    throw new Error("El precio promocional debe ser menor o igual al precio habitual.");
+  }
+
+  if (
+    originalPrice === undefined ||
+    promotionalPrice === undefined ||
+    originalPrice === 0
+  ) {
+    return undefined;
+  }
+
+  return Math.round(((originalPrice - promotionalPrice) / originalPrice) * 10000) / 100;
+}
+
+function slugify(value: string): string {
+  const base = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  return base || "promocion";
+}
+
+function getErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof Error) {
+    if (error.message.includes("promotions_establishment_slug_unique")) {
+      return "Ya existe una promoción con ese identificador. Volvé a intentarlo.";
+    }
+
+    if (!error.message.startsWith("Could not")) {
+      return error.message;
+    }
+  }
+
+  console.error(fallback, error);
+  return fallback;
+}
+
+function revalidatePromotionPaths(establishmentId: string): void {
+  revalidatePath(`/dashboard/establishments/${establishmentId}`);
+  // Public establishment pages are nested under a dynamic city slug.
+  revalidatePath("/", "layout");
+}
+
+function buildPromotionPayload(formData: FormData) {
+  const status = getPromotionStatus(formData);
+  const startsAt = getOptionalIsoDate(formData, "startsAt", "La fecha de inicio");
+  const endsAt = getOptionalIsoDate(formData, "endsAt", "La fecha de finalización");
+  const originalPrice = getOptionalNumber(formData, "originalPrice", "El precio habitual");
+  const promotionalPrice = getOptionalNumber(
+    formData,
+    "promotionalPrice",
+    "El precio promocional",
+  );
+
+  validatePromotionDates(status, startsAt, endsAt);
+  const discountPercentage = validatePrices(originalPrice, promotionalPrice);
+
+  return {
+    title: getRequiredString(formData, "title", "El título", 120),
     shortDescription: getOptionalString(
       formData,
       "shortDescription",
+      "El resumen",
+      240,
     ),
-    description: getOptionalString(
+    description: getOptionalString(formData, "description", "Los detalles", 3000),
+    termsAndConditions: getOptionalString(
       formData,
-      "description",
+      "termsAndConditions",
+      "Las condiciones",
+      2000,
     ),
-    promotionalPrice: getOptionalNumber(
-      formData,
-      "promotionalPrice",
-    ),
-    currencyCode: getRequiredString(
-      formData,
-      "currencyCode",
-    ),
+    originalPrice,
+    promotionalPrice,
+    currencyCode: getCurrencyCode(formData),
+    discountPercentage,
     startsAt,
     endsAt,
-    status: getRequiredString(
-      formData,
-      "status",
-    ) as PromotionStatus,
-    isFeatured:
-      formData.get("isFeatured") === "true",
+    status,
+    isFeatured: formData.get("isFeatured") === "true",
   };
+}
 
-  await createPromotionService(input);
+export async function createPromotionAction(
+  previousState: PromotionActionState,
+  formData: FormData,
+): Promise<PromotionActionState> {
+  void previousState;
+  const establishmentId = getString(formData, "establishmentId");
 
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}`,
-  );
+  try {
+    if (!establishmentId) throw new Error("No se pudo identificar el establecimiento.");
+
+    const payload = buildPromotionPayload(formData);
+    const input: CreatePromotionInput = {
+      establishmentId,
+      ...payload,
+      slug: `${slugify(payload.title)}-${randomUUID().slice(0, 8)}`,
+    };
+
+    await createPromotionService(input);
+    revalidatePromotionPaths(establishmentId);
+  } catch (error) {
+    return {
+      success: false,
+      message: null,
+      error: getErrorMessage(error, "No pudimos crear la promoción."),
+    };
+  }
 
   redirect(
     `/dashboard/establishments/${establishmentId}?message=${encodeURIComponent(
@@ -177,74 +293,41 @@ export async function createPromotionAction(
 }
 
 export async function updatePromotionAction(
+  previousState: PromotionActionState,
   formData: FormData,
-) {
-  const promotionId = getRequiredString(
-    formData,
-    "promotionId",
-  );
+): Promise<PromotionActionState> {
+  void previousState;
+  const promotionId = getString(formData, "promotionId");
+  const establishmentId = getString(formData, "establishmentId");
 
-  const establishmentId = getRequiredString(
-    formData,
-    "establishmentId",
-  );
+  try {
+    if (!promotionId || !establishmentId) {
+      throw new Error("No se pudo identificar la promoción.");
+    }
 
-  const startsAt = getOptionalIsoDate(
-    formData,
-    "startsAt",
-  );
-
-  const endsAt = getOptionalIsoDate(
-    formData,
-    "endsAt",
-  );
-
-  if (
-    startsAt &&
-    endsAt &&
-    new Date(endsAt).getTime() <=
-      new Date(startsAt).getTime()
-  ) {
-    throw new Error(
-      "La fecha de finalización debe ser posterior a la fecha de inicio.",
+    const payload = buildPromotionPayload(formData);
+    const existingSlug = getRequiredString(
+      formData,
+      "existingSlug",
+      "El identificador interno",
+      180,
     );
+
+    const input: UpdatePromotionInput = {
+      id: promotionId,
+      ...payload,
+      slug: existingSlug,
+    };
+
+    await updatePromotionService(input);
+    revalidatePromotionPaths(establishmentId);
+  } catch (error) {
+    return {
+      success: false,
+      message: null,
+      error: getErrorMessage(error, "No pudimos guardar los cambios."),
+    };
   }
-
-  const input: UpdatePromotionInput = {
-    id: promotionId,
-    title: getRequiredString(formData, "title"),
-    slug: getRequiredString(formData, "slug"),
-    shortDescription: getOptionalString(
-      formData,
-      "shortDescription",
-    ),
-    description: getOptionalString(
-      formData,
-      "description",
-    ),
-    promotionalPrice: getOptionalNumber(
-      formData,
-      "promotionalPrice",
-    ),
-    currencyCode: getRequiredString(
-      formData,
-      "currencyCode",
-    ),
-    startsAt,
-    endsAt,
-    status: getRequiredString(
-      formData,
-      "status",
-    ) as PromotionStatus,
-    isFeatured:
-      formData.get("isFeatured") === "true",
-  };
-
-  await updatePromotionService(input);
-
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}`,
-  );
 
   redirect(
     `/dashboard/establishments/${establishmentId}?message=${encodeURIComponent(
@@ -256,12 +339,9 @@ export async function updatePromotionAction(
 export async function deletePromotionAction(
   promotionId: string,
   establishmentId: string,
-) {
+): Promise<void> {
   await deletePromotionService(promotionId);
-
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}`,
-  );
+  revalidatePromotionPaths(establishmentId);
 }
 
 export async function setPromotionStatusAction(
@@ -269,15 +349,11 @@ export async function setPromotionStatusAction(
   establishmentId: string,
   status: PromotionStatus,
 ) {
-  const promotion =
-    await updatePromotionStatusService(
-      promotionId,
-      status,
-    );
+  if (!quickActionStatuses.includes(status)) {
+    throw new Error("Ese cambio de estado no está permitido desde esta acción.");
+  }
 
-  revalidatePath(
-    `/dashboard/establishments/${establishmentId}`,
-  );
-
+  const promotion = await updatePromotionStatusService(promotionId, status);
+  revalidatePromotionPaths(establishmentId);
   return promotion;
 }

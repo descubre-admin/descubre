@@ -11,6 +11,32 @@ function getFormValue(
   return String(formData.get(fieldName) ?? "").trim();
 }
 
+function getRegisterErrorMessage(
+  errorCode: string | undefined,
+): string {
+  switch (errorCode) {
+    case "email_address_invalid":
+      return "Ingresá una dirección de correo electrónico válida y real.";
+
+    case "user_already_exists":
+    case "email_exists":
+      return "Ya existe una cuenta registrada con ese correo electrónico.";
+
+    case "weak_password":
+      return "La contraseña no cumple con los requisitos de seguridad.";
+
+    case "signup_disabled":
+      return "El registro de nuevas cuentas no está disponible temporalmente.";
+
+    case "over_email_send_rate_limit":
+    case "over_request_rate_limit":
+      return "Se realizaron demasiados intentos. Esperá unos minutos y volvé a probar.";
+
+    default:
+      return "No pudimos crear tu cuenta. Verificá los datos e intentá nuevamente.";
+  }
+}
+
 export async function register(
   formData: FormData,
 ): Promise<never> {
@@ -18,14 +44,17 @@ export async function register(
     formData,
     "firstName",
   );
+
   const lastName = getFormValue(
     formData,
     "lastName",
   );
+
   const email = getFormValue(
     formData,
     "email",
   ).toLowerCase();
+
   const password = String(
     formData.get("password") ?? "",
   );
@@ -77,8 +106,14 @@ export async function register(
       error,
     );
 
+    const params = new URLSearchParams({
+      error: getRegisterErrorMessage(
+        error.code,
+      ),
+    });
+
     redirect(
-      "/register?error=No pudimos crear tu cuenta. Verificá los datos e intentá nuevamente.",
+      `/register?${params.toString()}`,
     );
   }
 
@@ -87,8 +122,13 @@ export async function register(
   );
 }
 
-function getSafeRedirectPath(value: string): string {
-  if (!value.startsWith("/") || value.startsWith("//")) {
+function getSafeRedirectPath(
+  value: string,
+): string {
+  if (
+    !value.startsWith("/") ||
+    value.startsWith("//")
+  ) {
     return "/dashboard";
   }
 
@@ -102,9 +142,11 @@ export async function login(
     formData,
     "email",
   ).toLowerCase();
+
   const password = String(
     formData.get("password") ?? "",
   );
+
   const redirectPath = getSafeRedirectPath(
     getFormValue(formData, "next"),
   );
@@ -115,7 +157,9 @@ export async function login(
       next: redirectPath,
     });
 
-    redirect(`/login?${params.toString()}`);
+    redirect(
+      `/login?${params.toString()}`,
+    );
   }
 
   const supabase = await createClient();
@@ -133,11 +177,14 @@ export async function login(
     );
 
     const params = new URLSearchParams({
-      error: "El correo o la contraseña no son correctos.",
+      error:
+        "El correo o la contraseña no son correctos.",
       next: redirectPath,
     });
 
-    redirect(`/login?${params.toString()}`);
+    redirect(
+      `/login?${params.toString()}`,
+    );
   }
 
   redirect(redirectPath);

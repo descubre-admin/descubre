@@ -7,9 +7,9 @@ import {
 } from "lucide-react";
 import { redirect } from "next/navigation";
 
-import { createEstablishmentDraft } from "@/actions/establishmentActions";
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
 import { CategoryChoiceCard } from "@/components/dashboard/CategoryChoiceCard";
+import { CreateEstablishmentForm } from "@/components/dashboard/CreateEstablishmentForm";
 import { FormSection } from "@/components/dashboard/FormSection";
 import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
 import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard";
@@ -64,7 +64,10 @@ export default async function NewEstablishmentPage({
         )
       : false;
 
-  if (selectedCategory && !isSelectedCategoryEnabled) {
+  if (
+    selectedCategory &&
+    !isSelectedCategoryEnabled
+  ) {
     redirect(
       "/dashboard/establishments/new?error=Esta categoría todavía no está disponible en la versión beta.",
     );
@@ -81,6 +84,7 @@ export default async function NewEstablishmentPage({
             className="size-4"
             aria-hidden
           />
+
           Volver al panel
         </Link>
 
@@ -94,12 +98,18 @@ export default async function NewEstablishmentPage({
           </h1>
 
           <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Durante esta beta estamos probando el módulo de alojamientos. Las demás categorías estarán disponibles próximamente.
+            Durante esta beta estamos probando el
+            módulo de alojamientos. Las demás
+            categorías estarán disponibles
+            próximamente.
           </p>
         </div>
 
         {error && (
-          <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+          <div
+            role="alert"
+            className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700"
+          >
             {error}
           </div>
         )}
@@ -160,20 +170,14 @@ export default async function NewEstablishmentPage({
           </h1>
 
           <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Estás creando una publicación de alojamiento. Podrás administrar las fotos después de guardar el borrador.
+            Estás creando una publicación de
+            alojamiento. Podrás administrar las fotos
+            después de guardar el borrador.
           </p>
         </div>
 
-        {error && (
-          <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        <form
-          id="new-establishment-form"
-          action={createEstablishmentDraft}
-          className="mt-8 space-y-6"
+        <CreateEstablishmentForm
+          initialError={error}
         >
           <input
             type="hidden"
@@ -209,8 +213,7 @@ export default async function NewEstablishmentPage({
               />
 
               <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                Debe tener entre 3 y 120
-                caracteres.
+                Debe tener entre 3 y 120 caracteres.
               </p>
             </div>
 
@@ -392,7 +395,7 @@ export default async function NewEstablishmentPage({
               />
             </div>
           </div>
-        </form>
+        </CreateEstablishmentForm>
       </section>
     </UnsavedChangesGuard>
   );

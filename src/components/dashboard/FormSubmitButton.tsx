@@ -3,6 +3,8 @@
 import { LoaderCircle } from "lucide-react";
 import { useFormStatus } from "react-dom";
 
+import { useCreateEstablishmentPending } from "@/components/dashboard/CreateEstablishmentForm";
+
 type FormSubmitButtonProps = {
   idleText: string;
   pendingText: string;
@@ -12,7 +14,14 @@ export function FormSubmitButton({
   idleText,
   pendingText,
 }: FormSubmitButtonProps) {
-  const { pending } = useFormStatus();
+  const { pending: nativePending } =
+    useFormStatus();
+
+  const establishmentPending =
+    useCreateEstablishmentPending();
+
+  const pending =
+    nativePending || establishmentPending;
 
   return (
     <button

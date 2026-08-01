@@ -19,7 +19,9 @@ type AvailabilityCalendarProps = {
   selectedStartDate?: string;
   selectedEndDate?: string;
   onDateSelect?: (date: string) => void;
+  disablePastDates?: boolean;
 };
+
 const weekDays = [
   "Lu",
   "Ma",
@@ -122,15 +124,6 @@ function getCalendarDays(
     Date.UTC(year, monthIndex + 1, 0),
   ).getUTCDate();
 
-  /*
-   * JavaScript:
-   * domingo = 0
-   * lunes = 1
-   *
-   * Calendario:
-   * lunes = 0
-   * domingo = 6
-   */
   const leadingEmptyDays =
     (firstDay.getUTCDay() + 6) % 7;
 
@@ -151,12 +144,17 @@ function getCalendarDays(
 function getAccessibleDateLabel(
   date: string,
   blocked: boolean,
+  past: boolean,
   selected: boolean,
 ): string {
   const formattedDate =
     fullDateFormatter.format(
       parseDateKey(date),
     );
+
+  if (past) {
+    return `${formattedDate}, fecha pasada no disponible`;
+  }
 
   if (blocked) {
     return `${formattedDate}, fecha bloqueada`;
@@ -174,6 +172,7 @@ export function AvailabilityCalendar({
   selectedStartDate,
   selectedEndDate,
   onDateSelect,
+  disablePastDates = false,
 }: AvailabilityCalendarProps) {
   const todayDateKey =
     getTodayDateKey();
@@ -200,6 +199,19 @@ export function AvailabilityCalendar({
   const monthIndex =
     visibleMonth.getUTCMonth();
 
+  const currentMonth = new Date(
+    Date.UTC(
+      Number(todayDateKey.slice(0, 4)),
+      Number(todayDateKey.slice(5, 7)) - 1,
+      1,
+    ),
+  );
+
+  const previousMonthDisabled =
+    disablePastDates &&
+    visibleMonth.getTime() <=
+      currentMonth.getTime();
+
   const calendarDays = useMemo(
     () =>
       getCalendarDays(
@@ -215,6 +227,10 @@ export function AvailabilityCalendar({
     );
 
   function showPreviousMonth(): void {
+    if (previousMonthDisabled) {
+      return;
+    }
+
     setVisibleMonth(
       new Date(
         Date.UTC(
@@ -244,8 +260,14 @@ export function AvailabilityCalendar({
         <button
           type="button"
           onClick={showPreviousMonth}
-          aria-label="Mostrar mes anterior"
-          className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-white text-foreground/80 transition hover:bg-background hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15"
+          disabled={previousMonthDisabled}
+          aria-disabled={previousMonthDisabled}
+          aria-label={
+            previousMonthDisabled
+              ? "No hay meses anteriores disponibles"
+              : "Mostrar mes anterior"
+          }
+          className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-white text-foreground/80 transition hover:bg-background hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-foreground/80"
         >
           <ChevronLeft
             aria-hidden
@@ -305,6 +327,13 @@ export function AvailabilityCalendar({
                 blockedPeriods,
               );
 
+            const isPastDate =
+              disablePastDates &&
+              date < todayDateKey;
+
+            const unavailable =
+              blocked || isPastDate;
+
             const isStartDate =
               date ===
               selectedStartDate;
@@ -335,12 +364,13 @@ export function AvailabilityCalendar({
                   onDateSelect?.(date)
                 }
                 disabled={
-                  blocked ||
+                  unavailable ||
                   !onDateSelect
                 }
                 aria-label={getAccessibleDateLabel(
                   date,
                   blocked,
+                  isPastDate,
                   selected ||
                     insideSelection,
                 )}
@@ -351,36 +381,39 @@ export function AvailabilityCalendar({
                 className={cn(
                   "relative flex aspect-square min-h-10 items-center justify-center rounded-xl text-sm font-semibold transition focus:z-10 focus:outline-none focus:ring-4 focus:ring-primary/15",
 
-                  !blocked &&
+                  !unavailable &&
                     !selected &&
                     !insideSelection &&
                     "text-foreground/80 hover:bg-secondary hover:text-primary",
+
+                  isPastDate &&
+                    "cursor-not-allowed bg-muted/40 text-muted-foreground/50",
 
                   blocked &&
                     "cursor-not-allowed bg-red-50 text-red-400 line-through ring-1 ring-inset ring-red-100",
 
                   insideSelection &&
-                    !blocked &&
+                    !unavailable &&
                     "bg-secondary text-primary",
 
                   selected &&
-                    !blocked &&
+                    !unavailable &&
                     "bg-primary text-white shadow-sm hover:bg-primary/90",
 
                   !selected &&
                     isToday &&
-                    !blocked &&
+                    !unavailable &&
                     "ring-2 ring-inset ring-primary",
                 )}
               >
                 {day}
 
-                {blocked ? (
+                {blocked && (
                   <span
                     aria-hidden
                     className="absolute bottom-1 size-1 rounded-full bg-red-400"
                   />
-                ) : null}
+                )}
               </button>
             );
           },
@@ -402,6 +435,13 @@ export function AvailabilityCalendar({
           <span className="size-3 rounded-full border border-red-200 bg-red-50" />
           Bloqueado
         </div>
+
+        {disablePastDates && (
+          <div className="flex items-center gap-2">
+            <span className="size-3 rounded-full bg-muted/60" />
+            Fecha pasada
+          </div>
+        )}
       </div>
     </div>
   );

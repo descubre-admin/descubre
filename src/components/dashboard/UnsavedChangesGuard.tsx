@@ -14,6 +14,12 @@ type UnsavedChangesGuardProps = {
 const warningMessage =
   "Tenés cambios sin guardar. ¿Seguro que querés salir de esta página?";
 
+export const FORM_SUBMIT_FAILED_EVENT =
+  "descubre:form-submit-failed";
+
+export const FORM_SUBMIT_SUCCEEDED_EVENT =
+  "descubre:form-submit-succeeded";
+
 export function UnsavedChangesGuard({
   formId,
   children,
@@ -37,6 +43,43 @@ export function UnsavedChangesGuard({
     };
 
     const handleSubmit = () => {
+      isSubmittingRef.current = true;
+    };
+
+    const handleSubmitFailed = (
+      event: Event,
+    ) => {
+      const customEvent =
+        event as CustomEvent<{
+          formId?: string;
+        }>;
+
+      if (
+        customEvent.detail?.formId &&
+        customEvent.detail.formId !== formId
+      ) {
+        return;
+      }
+
+      isSubmittingRef.current = false;
+      isDirtyRef.current = true;
+    };
+
+    const handleSubmitSucceeded = (
+      event: Event,
+    ) => {
+      const customEvent =
+        event as CustomEvent<{
+          formId?: string;
+        }>;
+
+      if (
+        customEvent.detail?.formId &&
+        customEvent.detail.formId !== formId
+      ) {
+        return;
+      }
+
       isSubmittingRef.current = true;
       isDirtyRef.current = false;
     };
@@ -96,6 +139,7 @@ export function UnsavedChangesGuard({
 
       if (shouldLeave) {
         isDirtyRef.current = false;
+        isSubmittingRef.current = true;
         return;
       }
 
@@ -107,10 +151,12 @@ export function UnsavedChangesGuard({
       "input",
       markAsDirty,
     );
+
     form.addEventListener(
       "change",
       markAsDirty,
     );
+
     form.addEventListener(
       "submit",
       handleSubmit,
@@ -119,6 +165,16 @@ export function UnsavedChangesGuard({
     window.addEventListener(
       "beforeunload",
       handleBeforeUnload,
+    );
+
+    window.addEventListener(
+      FORM_SUBMIT_FAILED_EVENT,
+      handleSubmitFailed,
+    );
+
+    window.addEventListener(
+      FORM_SUBMIT_SUCCEEDED_EVENT,
+      handleSubmitSucceeded,
     );
 
     document.addEventListener(
@@ -132,10 +188,12 @@ export function UnsavedChangesGuard({
         "input",
         markAsDirty,
       );
+
       form.removeEventListener(
         "change",
         markAsDirty,
       );
+
       form.removeEventListener(
         "submit",
         handleSubmit,
@@ -144,6 +202,16 @@ export function UnsavedChangesGuard({
       window.removeEventListener(
         "beforeunload",
         handleBeforeUnload,
+      );
+
+      window.removeEventListener(
+        FORM_SUBMIT_FAILED_EVENT,
+        handleSubmitFailed,
+      );
+
+      window.removeEventListener(
+        FORM_SUBMIT_SUCCEEDED_EVENT,
+        handleSubmitSucceeded,
       );
 
       document.removeEventListener(

@@ -1,14 +1,38 @@
 "use client";
 
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+} from "react";
 import { LoaderCircle } from "lucide-react";
 import { useFormStatus } from "react-dom";
-
-import { useCreateEstablishmentPending } from "@/components/dashboard/CreateEstablishmentForm";
 
 type FormSubmitButtonProps = {
   idleText: string;
   pendingText: string;
 };
+
+type FormPendingProviderProps = {
+  pending: boolean;
+  children: ReactNode;
+};
+
+const FormPendingContext =
+  createContext(false);
+
+export function FormPendingProvider({
+  pending,
+  children,
+}: FormPendingProviderProps) {
+  return (
+    <FormPendingContext.Provider
+      value={pending}
+    >
+      {children}
+    </FormPendingContext.Provider>
+  );
+}
 
 export function FormSubmitButton({
   idleText,
@@ -17,11 +41,11 @@ export function FormSubmitButton({
   const { pending: nativePending } =
     useFormStatus();
 
-  const establishmentPending =
-    useCreateEstablishmentPending();
+  const manualPending =
+    useContext(FormPendingContext);
 
   const pending =
-    nativePending || establishmentPending;
+    nativePending || manualPending;
 
   return (
     <button
@@ -32,12 +56,14 @@ export function FormSubmitButton({
     >
       {pending && (
         <LoaderCircle
-          aria-hidden
+          aria-hidden="true"
           className="size-4 animate-spin"
         />
       )}
 
-      {pending ? pendingText : idleText}
+      {pending
+        ? pendingText
+        : idleText}
     </button>
   );
 }

@@ -20,6 +20,7 @@ export type CreateEstablishmentDraftData = {
   description: string;
   address: string;
   whatsapp: string;
+  instagramUrl: string;
   accommodation: AccommodationDraftData;
 };
 
@@ -30,5 +31,6 @@ export type UpdateEstablishmentDraftData = {
   description: string;
   address: string;
   whatsapp: string;
+  instagramUrl: string;
   accommodation: AccommodationDraftData;
 };

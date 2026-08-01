@@ -21,6 +21,7 @@ const MAX_DESCRIPTION_LENGTH = 5_000;
 const MAX_ADDRESS_LENGTH = 250;
 const MIN_WHATSAPP_DIGITS = 8;
 const MAX_WHATSAPP_DIGITS = 15;
+const MAX_INSTAGRAM_URL_LENGTH = 500;
 
 type EstablishmentAccessRow = {
   id: string;
@@ -41,16 +42,18 @@ export async function updateEstablishmentDraft(
   _previousState: UpdateEstablishmentState,
   formData: FormData,
 ): Promise<UpdateEstablishmentState> {
-  const establishmentId = getFormString(
-    formData,
-    "establishmentId",
-  );
+  const establishmentId =
+    getFormString(
+      formData,
+      "establishmentId",
+    );
 
   if (!establishmentId) {
     redirect("/dashboard");
   }
 
-  const supabase = await createClient();
+  const supabase =
+    await createClient();
 
   const {
     data: { user },
@@ -75,7 +78,10 @@ export async function updateEstablishmentDraft(
       establishment_id: string;
     }>();
 
-  if (membershipError || !membership) {
+  if (
+    membershipError ||
+    !membership
+  ) {
     console.error(
       "Could not validate establishment access:",
       membershipError,
@@ -117,34 +123,47 @@ export async function updateEstablishmentDraft(
   const categorySlug =
     establishment.categories.slug;
 
-  const name = getFormString(
-    formData,
-    "name",
-  );
+  const name =
+    getFormString(
+      formData,
+      "name",
+    );
 
-  const shortDescription = getFormString(
-    formData,
-    "shortDescription",
-  );
+  const shortDescription =
+    getFormString(
+      formData,
+      "shortDescription",
+    );
 
-  const description = getFormString(
-    formData,
-    "description",
-  );
+  const description =
+    getFormString(
+      formData,
+      "description",
+    );
 
-  const address = getFormString(
-    formData,
-    "address",
-  );
+  const address =
+    getFormString(
+      formData,
+      "address",
+    );
 
-  const rawWhatsapp = getFormString(
-    formData,
-    "whatsapp",
-  );
+  const rawWhatsapp =
+    getFormString(
+      formData,
+      "whatsapp",
+    );
+
+  const rawInstagramUrl =
+    getFormString(
+      formData,
+      "instagramUrl",
+    );
 
   if (
-    name.length < MIN_NAME_LENGTH ||
-    name.length > MAX_NAME_LENGTH
+    name.length <
+      MIN_NAME_LENGTH ||
+    name.length >
+      MAX_NAME_LENGTH
   ) {
     return {
       error: `El nombre debe tener entre ${MIN_NAME_LENGTH} y ${MAX_NAME_LENGTH} caracteres.`,
@@ -179,15 +198,44 @@ export async function updateEstablishmentDraft(
   }
 
   const whatsapp =
-    normalizeWhatsapp(rawWhatsapp);
+    normalizeWhatsapp(
+      rawWhatsapp,
+    );
 
   if (
     rawWhatsapp &&
-    !isValidWhatsapp(whatsapp)
+    !isValidWhatsapp(
+      whatsapp,
+    )
   ) {
     return {
       error:
         "Ingresá un número de WhatsApp válido con código de país.",
+    };
+  }
+
+  if (
+    rawInstagramUrl.length >
+    MAX_INSTAGRAM_URL_LENGTH
+  ) {
+    return {
+      error:
+        "El enlace de Instagram es demasiado largo.",
+    };
+  }
+
+  const instagramUrl =
+    normalizeInstagramUrl(
+      rawInstagramUrl,
+    );
+
+  if (
+    rawInstagramUrl &&
+    !instagramUrl
+  ) {
+    return {
+      error:
+        "Ingresá un usuario o enlace de Instagram válido.",
     };
   }
 
@@ -259,7 +307,9 @@ export async function updateEstablishmentDraft(
   ) {
     if (
       capacity === null ||
-      !Number.isInteger(capacity) ||
+      !Number.isInteger(
+        capacity,
+      ) ||
       capacity < 1
     ) {
       return {
@@ -270,7 +320,9 @@ export async function updateEstablishmentDraft(
 
     if (
       bedrooms === null ||
-      !Number.isInteger(bedrooms) ||
+      !Number.isInteger(
+        bedrooms,
+      ) ||
       bedrooms < 0
     ) {
       return {
@@ -281,7 +333,9 @@ export async function updateEstablishmentDraft(
 
     if (
       bathrooms === null ||
-      !Number.isInteger(bathrooms) ||
+      !Number.isInteger(
+        bathrooms,
+      ) ||
       bathrooms < 0
     ) {
       return {
@@ -291,8 +345,11 @@ export async function updateEstablishmentDraft(
     }
 
     if (
-      minimumNights === null ||
-      !Number.isInteger(minimumNights) ||
+      minimumNights ===
+        null ||
+      !Number.isInteger(
+        minimumNights,
+      ) ||
       minimumNights < 1
     ) {
       return {
@@ -302,7 +359,8 @@ export async function updateEstablishmentDraft(
     }
 
     if (
-      pricePerNight !== null &&
+      pricePerNight !==
+        null &&
       pricePerNight < 0
     ) {
       return {
@@ -312,13 +370,13 @@ export async function updateEstablishmentDraft(
     }
 
     if (
-      distanceToBeachMeters !== null &&
-      (
-        !Number.isInteger(
-          distanceToBeachMeters,
-        ) ||
-        distanceToBeachMeters < 0
-      )
+      distanceToBeachMeters !==
+        null &&
+      (!Number.isInteger(
+        distanceToBeachMeters,
+      ) ||
+        distanceToBeachMeters <
+          0)
     ) {
       return {
         error:
@@ -353,6 +411,7 @@ export async function updateEstablishmentDraft(
       description,
       address,
       whatsapp,
+      instagramUrl,
       accommodation: {
         pricePerNight,
         capacity,
@@ -386,32 +445,130 @@ export async function updateEstablishmentDraft(
 function normalizeWhatsapp(
   value: string,
 ): string {
-  return value.replace(/\D/g, "");
+  return value.replace(
+    /\D/g,
+    "",
+  );
 }
 
 function isValidWhatsapp(
   value: string,
 ): boolean {
   return (
-    value.length >= MIN_WHATSAPP_DIGITS &&
-    value.length <= MAX_WHATSAPP_DIGITS
+    value.length >=
+      MIN_WHATSAPP_DIGITS &&
+    value.length <=
+      MAX_WHATSAPP_DIGITS
   );
+}
+
+function normalizeInstagramUrl(
+  value: string,
+): string {
+  const normalizedValue =
+    value.trim();
+
+  if (!normalizedValue) {
+    return "";
+  }
+
+  const username =
+    extractInstagramUsername(
+      normalizedValue,
+    );
+
+  if (!username) {
+    return "";
+  }
+
+  return `https://www.instagram.com/${username}/`;
+}
+
+function extractInstagramUsername(
+  value: string,
+): string | null {
+  const withoutAt =
+    value.startsWith("@")
+      ? value.slice(1)
+      : value;
+
+  if (
+    /^[a-zA-Z0-9._]{1,30}$/.test(
+      withoutAt,
+    )
+  ) {
+    return withoutAt;
+  }
+
+  const valueWithProtocol =
+    /^https?:\/\//i.test(
+      value,
+    )
+      ? value
+      : `https://${value}`;
+
+  try {
+    const url =
+      new URL(
+        valueWithProtocol,
+      );
+
+    const hostname =
+      url.hostname
+        .toLowerCase()
+        .replace(
+          /^www\./,
+          "",
+        );
+
+    if (
+      hostname !==
+        "instagram.com" &&
+      hostname !==
+        "m.instagram.com"
+    ) {
+      return null;
+    }
+
+    const [username] =
+      url.pathname
+        .split("/")
+        .filter(Boolean);
+
+    if (
+      !username ||
+      !/^[a-zA-Z0-9._]{1,30}$/.test(
+        username,
+      )
+    ) {
+      return null;
+    }
+
+    return username;
+  } catch {
+    return null;
+  }
 }
 
 async function getValidAmenityIds(
   supabase: Awaited<
-    ReturnType<typeof createClient>
+    ReturnType<
+      typeof createClient
+    >
   >,
   amenityIds: string[],
 ): Promise<string[]> {
   const uniqueAmenityIds = [
     ...new Set(
-      amenityIds.filter(Boolean),
+      amenityIds.filter(
+        Boolean,
+      ),
     ),
   ];
 
   if (
-    uniqueAmenityIds.length === 0
+    uniqueAmenityIds.length ===
+    0
   ) {
     return [];
   }
@@ -424,7 +581,10 @@ async function getValidAmenityIds(
         "id",
         uniqueAmenityIds,
       )
-      .eq("is_active", true)
+      .eq(
+        "is_active",
+        true,
+      )
       .returns<IdRow[]>();
 
   if (error) {
@@ -433,7 +593,10 @@ async function getValidAmenityIds(
     );
   }
 
-  return (data ?? []).map(
-    (amenity) => amenity.id,
+  return (
+    data ?? []
+  ).map(
+    (amenity) =>
+      amenity.id,
   );
 }

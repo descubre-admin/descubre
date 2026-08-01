@@ -43,6 +43,7 @@ type EstablishmentEditRow = {
   description: string | null;
   address: string | null;
   whatsapp: string | null;
+  instagram_url: string | null;
   categories: {
     name: string;
     slug: string;
@@ -204,45 +205,73 @@ export async function insertEstablishmentDraft(
 ): Promise<string> {
   const supabase = await createClient();
 
-  const { data: establishmentId, error } =
-    await supabase.rpc(
-      "create_establishment_draft",
-      {
-        establishment_name: input.name,
-        establishment_slug: input.slug,
-        establishment_city_id: input.cityId,
-        establishment_category_id:
-          input.categoryId,
-        establishment_short_description:
-          input.shortDescription,
-        establishment_description:
-          input.description,
-        establishment_address: input.address,
-        establishment_whatsapp:
-          input.whatsapp,
-        accommodation_price_per_night:
-          input.accommodation.pricePerNight,
-        accommodation_capacity:
-          input.accommodation.capacity,
-        accommodation_bedrooms:
-          input.accommodation.bedrooms,
-        accommodation_bathrooms:
-          input.accommodation.bathrooms,
-        accommodation_minimum_nights:
-          input.accommodation.minimumNights,
-        accommodation_distance_to_beach_meters:
-          input.accommodation
-            .distanceToBeachMeters,
-        accommodation_has_garage:
-          input.accommodation.hasGarage,
-        accommodation_allows_pets:
-          input.accommodation.allowsPets,
-        accommodation_is_available:
-          input.accommodation.isAvailable,
-        accommodation_amenity_ids:
-          input.accommodation.amenityIds,
-      },
-    );
+  const {
+    data: establishmentId,
+    error,
+  } = await supabase.rpc(
+    "create_establishment_draft",
+    {
+      establishment_name:
+        input.name,
+
+      establishment_slug:
+        input.slug,
+
+      establishment_city_id:
+        input.cityId,
+
+      establishment_category_id:
+        input.categoryId,
+
+      establishment_short_description:
+        input.shortDescription,
+
+      establishment_description:
+        input.description,
+
+      establishment_address:
+        input.address,
+
+      establishment_whatsapp:
+        input.whatsapp,
+
+      establishment_instagram_url:
+        input.instagramUrl,
+
+      accommodation_price_per_night:
+        input.accommodation
+          .pricePerNight,
+
+      accommodation_capacity:
+        input.accommodation.capacity,
+
+      accommodation_bedrooms:
+        input.accommodation.bedrooms,
+
+      accommodation_bathrooms:
+        input.accommodation.bathrooms,
+
+      accommodation_minimum_nights:
+        input.accommodation
+          .minimumNights,
+
+      accommodation_distance_to_beach_meters:
+        input.accommodation
+          .distanceToBeachMeters,
+
+      accommodation_has_garage:
+        input.accommodation.hasGarage,
+
+      accommodation_allows_pets:
+        input.accommodation.allowsPets,
+
+      accommodation_is_available:
+        input.accommodation.isAvailable,
+
+      accommodation_amenity_ids:
+        input.accommodation.amenityIds,
+    },
+  );
 
   if (error) {
     throw new Error(
@@ -269,33 +298,55 @@ export async function saveEstablishmentDraft(
     {
       target_establishment_id:
         input.establishmentId,
-      establishment_name: input.name,
+
+      establishment_name:
+        input.name,
+
       establishment_short_description:
         input.shortDescription,
+
       establishment_description:
         input.description,
-      establishment_address: input.address,
+
+      establishment_address:
+        input.address,
+
       establishment_whatsapp:
         input.whatsapp,
+
+      establishment_instagram_url:
+        input.instagramUrl,
+
       accommodation_price_per_night:
-        input.accommodation.pricePerNight,
+        input.accommodation
+          .pricePerNight,
+
       accommodation_capacity:
         input.accommodation.capacity,
+
       accommodation_bedrooms:
         input.accommodation.bedrooms,
+
       accommodation_bathrooms:
         input.accommodation.bathrooms,
+
       accommodation_minimum_nights:
-        input.accommodation.minimumNights,
+        input.accommodation
+          .minimumNights,
+
       accommodation_distance_to_beach_meters:
         input.accommodation
           .distanceToBeachMeters,
+
       accommodation_has_garage:
         input.accommodation.hasGarage,
+
       accommodation_allows_pets:
         input.accommodation.allowsPets,
+
       accommodation_is_available:
         input.accommodation.isAvailable,
+
       accommodation_amenity_ids:
         input.accommodation.amenityIds,
     },
@@ -322,6 +373,7 @@ export async function findEstablishmentForEdit(
       description,
       address,
       whatsapp,
+      instagram_url,
       categories!inner (
         name,
         slug
@@ -354,7 +406,8 @@ export async function findEstablishmentForEdit(
     return null;
   }
 
-  const accommodation = data.accommodations;
+  const accommodation =
+    data.accommodations;
 
   return {
     id: data.id,
@@ -364,6 +417,8 @@ export async function findEstablishmentForEdit(
     description: data.description,
     address: data.address,
     whatsapp: data.whatsapp,
+    instagramUrl:
+      data.instagram_url,
     category: {
       name: data.categories.name,
       slug: data.categories.slug,
@@ -419,7 +474,9 @@ export async function setEstablishmentPublicationStatus(
     {
       target_establishment_id:
         establishmentId,
-      target_status: status,
+
+      target_status:
+        status,
     },
   );
 

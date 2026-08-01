@@ -23,6 +23,7 @@ const MAX_DESCRIPTION_LENGTH = 5_000;
 const MAX_ADDRESS_LENGTH = 250;
 const MIN_WHATSAPP_DIGITS = 8;
 const MAX_WHATSAPP_DIGITS = 15;
+const MAX_INSTAGRAM_URL_LENGTH = 500;
 
 type CategoryRow = {
   id: string;
@@ -86,6 +87,11 @@ export async function createEstablishmentDraft(
     "whatsapp",
   );
 
+  const rawInstagramUrl = getFormString(
+    formData,
+    "instagramUrl",
+  );
+
   if (!name || !cityId || !categoryId) {
     return {
       error:
@@ -136,6 +142,31 @@ export async function createEstablishmentDraft(
     return {
       error:
         "Ingresá un número de WhatsApp válido con código de país.",
+    };
+  }
+
+  if (
+    rawInstagramUrl.length >
+    MAX_INSTAGRAM_URL_LENGTH
+  ) {
+    return {
+      error:
+        "El enlace de Instagram es demasiado largo.",
+    };
+  }
+
+  const instagramUrl =
+    normalizeInstagramUrl(
+      rawInstagramUrl,
+    );
+
+  if (
+    rawInstagramUrl &&
+    !instagramUrl
+  ) {
+    return {
+      error:
+        "Ingresá un usuario o enlace de Instagram válido.",
     };
   }
 
@@ -380,6 +411,7 @@ export async function createEstablishmentDraft(
         description,
         address,
         whatsapp,
+        instagramUrl,
         accommodation: {
           pricePerNight,
           capacity,
@@ -401,12 +433,12 @@ export async function createEstablishmentDraft(
 
     return {
       error:
-        "No pudimos crear el alojamiento.",
+        "No pudimos crear el establecimiento.",
     };
   }
 
   redirect(
-    `/dashboard/establishments/${establishmentId}?message=El alojamiento fue creado como borrador.`,
+    `/dashboard/establishments/${establishmentId}?message=El establecimiento fue creado como borrador.`,
   );
 }
 
@@ -423,6 +455,86 @@ function isValidWhatsapp(
     value.length >= MIN_WHATSAPP_DIGITS &&
     value.length <= MAX_WHATSAPP_DIGITS
   );
+}
+
+function normalizeInstagramUrl(
+  value: string,
+): string {
+  const normalizedValue =
+    value.trim();
+
+  if (!normalizedValue) {
+    return "";
+  }
+
+  const username =
+    extractInstagramUsername(
+      normalizedValue,
+    );
+
+  if (!username) {
+    return "";
+  }
+
+  return `https://www.instagram.com/${username}/`;
+}
+
+function extractInstagramUsername(
+  value: string,
+): string | null {
+  const withoutAt = value.startsWith("@")
+    ? value.slice(1)
+    : value;
+
+  if (
+    /^[a-zA-Z0-9._]{1,30}$/.test(
+      withoutAt,
+    )
+  ) {
+    return withoutAt;
+  }
+
+  const valueWithProtocol =
+    /^https?:\/\//i.test(value)
+      ? value
+      : `https://${value}`;
+
+  try {
+    const url = new URL(
+      valueWithProtocol,
+    );
+
+    const hostname =
+      url.hostname
+        .toLowerCase()
+        .replace(/^www\./, "");
+
+    if (
+      hostname !== "instagram.com" &&
+      hostname !== "m.instagram.com"
+    ) {
+      return null;
+    }
+
+    const [
+      username,
+    ] = url.pathname
+      .split("/")
+      .filter(Boolean);
+
+    if (
+      !username ||
+      !/^[a-zA-Z0-9._]{1,30}$/.test(
+        username,
+      )
+    ) {
+      return null;
+    }
+
+    return username;
+  } catch {
+    return null;
+  }
 }
 
 async function getValidAmenityIds(

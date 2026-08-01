@@ -278,25 +278,41 @@ export default async function EstablishmentPage({
     (image) => image.is_cover,
   );
 
-  const publicationChecklist = [
+  const isAccommodation =
+  establishment.categories.slug ===
+  "accommodations";
+
+const publicationChecklist = [
     {
-      label: "Nombre del establecimiento",
-      description:
-        "El nombre es obligatorio para publicar.",
+      label: isAccommodation
+        ? "Nombre del alojamiento"
+        : "Nombre del negocio",
+      description: isAccommodation
+        ? "El nombre del alojamiento es obligatorio para publicar."
+        : "El nombre del negocio es obligatorio para publicar.",
       completed: hasRequiredBasicInformation,
       icon: ClipboardCheck,
       actionHref: `/dashboard/establishments/${establishment.id}/edit`,
       actionLabel: "Agregar nombre",
     },
-    {
-      label: "Información del alojamiento",
-      description:
-        "Capacidad, dormitorios, baños y estadía mínima válidos.",
-      completed: hasAccommodationInformation,
-      icon: BedDouble,
-      actionHref: `/dashboard/establishments/${establishment.id}/edit`,
-      actionLabel: "Completar alojamiento",
-    },
+
+    ...(isAccommodation
+      ? [
+          {
+            label:
+              "Información del alojamiento",
+            description:
+              "Capacidad, dormitorios, baños y estadía mínima válidos.",
+            completed:
+              hasAccommodationInformation,
+            icon: BedDouble,
+            actionHref: `/dashboard/establishments/${establishment.id}/edit`,
+            actionLabel:
+              "Completar alojamiento",
+          },
+        ]
+      : []),
+
     {
       label: "Galería de imágenes",
       description: hasImages
@@ -311,14 +327,15 @@ export default async function EstablishmentPage({
       actionHref: `/dashboard/establishments/${establishment.id}/photos`,
       actionLabel: "Agregar imágenes",
     },
+
     {
       label: "Foto de portada",
       description:
-        "Elegí la imagen principal de la publicación.",
+        "La primera imagen de la galería será la portada de la publicación.",
       completed: hasCoverImage,
       icon: Image,
       actionHref: `/dashboard/establishments/${establishment.id}/photos`,
-      actionLabel: "Elegir portada",
+      actionLabel: "Ordenar imágenes",
     },
   ];
 

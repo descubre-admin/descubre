@@ -14,7 +14,9 @@ import {
 
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
+import { PublicPromotionList } from "@/components/promotions/PublicPromotionList";
 import { getPublicEstablishmentByCityAndSlug } from "@/services/publicEstablishmentService";
+import { getPublicEstablishmentPromotions } from "@/services/promotionService";
 import {
   formatBusinessHoursDay,
   getBusinessDayLabel,
@@ -129,6 +131,11 @@ export default async function BusinessPage({
     notFound();
   }
 
+  const promotions =
+    await getPublicEstablishmentPromotions(
+      business.id,
+    );
+
   const whatsappUrl =
     createWhatsappUrl(
       business.whatsapp,
@@ -174,6 +181,10 @@ export default async function BusinessPage({
             business.name
           }
           images={business.images}
+        />
+
+        <PublicPromotionList
+          promotions={promotions}
         />
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">

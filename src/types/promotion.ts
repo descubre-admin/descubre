@@ -25,6 +25,43 @@ export type Promotion = {
   updatedAt: string;
 };
 
+export type PublicPromotionListing = {
+  id: string;
+  establishmentId: string;
+  title: string;
+  slug: string;
+  shortDescription: string | null;
+  description: string | null;
+  termsAndConditions: string | null;
+  status: PromotionStatus;
+  startsAt: string | null;
+  endsAt: string | null;
+  originalPrice: number | null;
+  promotionalPrice: number | null;
+  currencyCode: string;
+  discountPercentage: number | null;
+  isFeatured: boolean;
+  createdAt: string;
+
+  businessName: string;
+  businessSlug: string;
+  businessDescription: string | null;
+  businessAddress: string | null;
+  businessWhatsapp: string | null;
+
+  cityName: string;
+  citySlug: string;
+
+  categoryName: string;
+  categorySlug: string;
+
+  imageUrl: string | null;
+  imageAlt: string | null;
+
+  coverImageUrl: string | null;
+  coverImageAlt: string;
+};
+
 export type CreatePromotionInput = {
   establishmentId: string;
   title: string;

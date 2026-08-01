@@ -5,8 +5,14 @@ import {
   Pencil,
 } from "lucide-react";
 
+import { uploadPromotionImage } from "@/actions/promotionImageActions";
 import { updatePromotionAction } from "@/actions/promotionActions";
 import { PromotionForm } from "@/components/promotions/PromotionForm";
+import { PromotionImageUpload } from "@/components/promotions/PromotionImageUpload";
+import {
+  getPromotionImage,
+  getPromotionImagePublicUrl,
+} from "@/repositories/promotionImageRepository";
 import { getPromotion } from "@/services/promotionService";
 
 type EditPromotionPageProps = {
@@ -14,26 +20,54 @@ type EditPromotionPageProps = {
     id: string;
     promotionId: string;
   }>;
+
+  searchParams: Promise<{
+    message?: string;
+    error?: string;
+  }>;
 };
 
 export default async function EditPromotionPage({
   params,
+  searchParams,
 }: EditPromotionPageProps) {
   const {
     id: establishmentId,
     promotionId,
   } = await params;
 
-  const promotion = await getPromotion(
-    promotionId,
-  );
+  const {
+    message,
+    error,
+  } = await searchParams;
+
+  const [
+    promotion,
+    promotionImage,
+  ] = await Promise.all([
+    getPromotion(
+      promotionId,
+    ),
+
+    getPromotionImage(
+      promotionId,
+    ),
+  ]);
 
   if (
     !promotion ||
-    promotion.establishmentId !== establishmentId
+    promotion.establishmentId !==
+      establishmentId
   ) {
     notFound();
   }
+
+  const currentImageUrl =
+    promotionImage
+      ? await getPromotionImagePublicUrl(
+          promotionImage.storage_path,
+        )
+      : null;
 
   return (
     <main className="min-h-screen bg-background">
@@ -42,7 +76,11 @@ export default async function EditPromotionPage({
           href={`/dashboard/establishments/${establishmentId}`}
           className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition hover:text-foreground"
         >
-          <ArrowLeft className="size-4" />
+          <ArrowLeft
+            className="size-4"
+            aria-hidden
+          />
+
           Volver al establecimiento
         </Link>
 
@@ -51,7 +89,7 @@ export default async function EditPromotionPage({
             <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
               <Pencil
                 className="size-6"
-                aria-hidden="true"
+                aria-hidden
               />
             </span>
 
@@ -65,19 +103,65 @@ export default async function EditPromotionPage({
               </h1>
 
               <p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-                Modificá los datos, la vigencia o el
-                estado de la promoción.
+                Modificá los datos, la
+                vigencia, el estado y la
+                imagen de la promoción.
               </p>
             </div>
           </div>
         </header>
 
-        <div className="mt-8">
-          <PromotionForm
-            action={updatePromotionAction}
-            establishmentId={establishmentId}
-            promotion={promotion}
-          />
+        {message ? (
+          <div
+            role="status"
+            className="mt-8 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm font-semibold text-emerald-800"
+          >
+            {message}
+          </div>
+        ) : null}
+
+        {error ? (
+          <div
+            role="alert"
+            className="mt-8 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm font-semibold text-red-700"
+          >
+            {error}
+          </div>
+        ) : null}
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+          <div className="min-w-0">
+            <PromotionForm
+              action={
+                updatePromotionAction
+              }
+              establishmentId={
+                establishmentId
+              }
+              promotion={promotion}
+            />
+          </div>
+
+          <aside className="lg:sticky lg:top-6">
+            <PromotionImageUpload
+              action={
+                uploadPromotionImage
+              }
+              promotionId={
+                promotionId
+              }
+              establishmentId={
+                establishmentId
+              }
+              currentImageUrl={
+                currentImageUrl
+              }
+              currentImageAlt={
+                promotionImage?.alt_text ??
+                promotion.title
+              }
+            />
+          </aside>
         </div>
       </section>
     </main>

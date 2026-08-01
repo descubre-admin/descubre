@@ -51,7 +51,7 @@ export async function saveBusinessHoursAction(
       periods.push({
         dayOfWeek: day,
         opensAt: "00:00",
-        closesAt: "23:59",
+        closesAt: "00:00",
       });
 
       continue;

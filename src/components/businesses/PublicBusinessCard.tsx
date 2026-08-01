@@ -3,12 +3,14 @@ import Link from "next/link";
 import { getPublicBusinessPath } from "@/utils/publicEstablishmentPath";
 import {
   ArrowUpRight,
+  Clock,
   ImageIcon,
   MapPin,
   Store,
 } from "lucide-react";
 
 import type { PublicEstablishment } from "@/repositories/publicEstablishmentRepository";
+import { getBusinessOpenStatus } from "@/utils/businessHours";
 
 type PublicBusinessCardProps = {
   business: PublicEstablishment;
@@ -43,6 +45,10 @@ export function PublicBusinessCard({
 
   const description = getBusinessDescription(
     business.description,
+  );
+
+  const openStatus = getBusinessOpenStatus(
+    business.businessHours,
   );
 
   return (
@@ -113,9 +119,16 @@ export function PublicBusinessCard({
               />
 
               <span className="truncate">
-                {business.cityName}
+                {business.address?.trim() || business.cityName}
               </span>
             </div>
+
+            {business.businessHours.length > 0 ? (
+              <div className={`mt-2 flex items-center gap-2 text-sm font-bold ${openStatus.isOpen ? "text-emerald-700" : "text-muted-foreground"}`}>
+                <Clock className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{openStatus.label}</span>
+              </div>
+            ) : null}
           </div>
 
           <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">

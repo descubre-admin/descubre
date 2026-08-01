@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Building2,
+  Clock,
   ExternalLink,
   MapPin,
   MessageCircle,
@@ -14,6 +15,11 @@ import {
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { getPublicEstablishmentByCityAndSlug } from "@/services/publicEstablishmentService";
+import {
+  formatBusinessHoursDay,
+  getBusinessDayLabel,
+  getBusinessOpenStatus,
+} from "@/utils/businessHours";
 
 type BusinessPageProps = {
   params: Promise<{
@@ -132,6 +138,16 @@ export default async function BusinessPage({
   const instagramUrl =
     business.instagramUrl?.trim() ||
     null;
+
+  const mapsUrl = business.address?.trim()
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+        `${business.address}, ${business.cityName}`,
+      )}`
+    : null;
+
+  const openStatus = getBusinessOpenStatus(
+    business.businessHours,
+  );
 
   return (
     <main className="min-h-screen bg-background">
@@ -257,6 +273,36 @@ export default async function BusinessPage({
               )}
             </section>
 
+            {business.businessHours.length > 0 ? (
+              <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
+                <div className="flex items-start gap-4">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
+                    <Clock className="size-5" aria-hidden />
+                  </span>
+
+                  <div>
+                    <h2 className="text-xl font-bold text-foreground">Horarios</h2>
+                    <p className={`mt-1 text-sm font-bold ${openStatus.isOpen ? "text-emerald-700" : "text-muted-foreground"}`}>
+                      {openStatus.label}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-6 divide-y divide-border rounded-2xl border border-border bg-background/60 px-4">
+                  {[1, 2, 3, 4, 5, 6, 0].map((day) => (
+                    <div key={day} className="flex items-center justify-between gap-4 py-3 text-sm">
+                      <span className="font-semibold text-foreground">
+                        {getBusinessDayLabel(day)}
+                      </span>
+                      <span className="text-right text-muted-foreground">
+                        {formatBusinessHoursDay(day, business.businessHours)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
             <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
               <div className="flex items-start gap-4">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
@@ -358,6 +404,18 @@ export default async function BusinessPage({
                   <div className="rounded-2xl bg-muted px-4 py-4 text-center text-sm font-semibold text-muted-foreground">
                     WhatsApp no disponible
                   </div>
+                )}
+
+                {mapsUrl && (
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border bg-background px-5 text-center font-semibold text-foreground transition hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    <MapPin className="size-5" aria-hidden />
+                    Cómo llegar
+                  </a>
                 )}
 
                 {instagramUrl && (

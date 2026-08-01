@@ -22,6 +22,7 @@ import {
   X,
   XCircle,
   CalendarDays,
+  Clock,
 } from "lucide-react";
 
 import {
@@ -450,6 +451,16 @@ const publicationChecklist = [
                 Administrar disponibilidad
               </Link>
             )}
+
+          {!isAccommodation && (
+            <Link
+              href={`/dashboard/establishments/${establishment.id}/hours`}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium text-foreground/80 transition hover:bg-background"
+            >
+              <Clock className="size-4" />
+              Administrar horarios
+            </Link>
+          )}
 
           <Link
             href={`/dashboard/establishments/${establishment.id}/edit`}

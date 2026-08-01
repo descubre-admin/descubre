@@ -2,9 +2,9 @@
 
 import { redirect } from "next/navigation";
 
-import { createEstablishmentDraft as createEstablishmentDraftService } from "@/services/establishmentService";
 import { isEstablishmentCategoryEnabledInBeta } from "@/constants/betaFeatures";
 import { createClient } from "@/lib/supabase/server";
+import { createEstablishmentDraft as createEstablishmentDraftService } from "@/services/establishmentService";
 import { generateSlug } from "@/utils/generateSlug";
 import {
   getFormCheckbox,
@@ -33,9 +33,14 @@ type IdRow = {
   id: string;
 };
 
+export type CreateEstablishmentState = {
+  error: string | null;
+};
+
 export async function createEstablishmentDraft(
+  _previousState: CreateEstablishmentState,
   formData: FormData,
-) {
+): Promise<CreateEstablishmentState> {
   const supabase = await createClient();
 
   const {
@@ -46,7 +51,10 @@ export async function createEstablishmentDraft(
     redirect("/login");
   }
 
-  const name = getFormString(formData, "name");
+  const name = getFormString(
+    formData,
+    "name",
+  );
 
   const cityId = getFormString(
     formData,
@@ -78,48 +86,44 @@ export async function createEstablishmentDraft(
     "whatsapp",
   );
 
-  const formUrl =
-    `/dashboard/establishments/new?category=${encodeURIComponent(
-      categoryId,
-    )}`;
-
   if (!name || !cityId || !categoryId) {
-    redirect(
-      "/dashboard/establishments/new?error=Completá el nombre, la ciudad y la categoría.",
-    );
+    return {
+      error:
+        "Completá el nombre, la ciudad y la categoría.",
+    };
   }
 
   if (
     name.length < MIN_NAME_LENGTH ||
     name.length > MAX_NAME_LENGTH
   ) {
-    redirect(
-      `${formUrl}&error=El nombre debe tener entre ${MIN_NAME_LENGTH} y ${MAX_NAME_LENGTH} caracteres.`,
-    );
+    return {
+      error: `El nombre debe tener entre ${MIN_NAME_LENGTH} y ${MAX_NAME_LENGTH} caracteres.`,
+    };
   }
 
   if (
     shortDescription.length >
     MAX_SHORT_DESCRIPTION_LENGTH
   ) {
-    redirect(
-      `${formUrl}&error=La descripción corta no puede superar los ${MAX_SHORT_DESCRIPTION_LENGTH} caracteres.`,
-    );
+    return {
+      error: `La descripción corta no puede superar los ${MAX_SHORT_DESCRIPTION_LENGTH} caracteres.`,
+    };
   }
 
   if (
     description.length >
     MAX_DESCRIPTION_LENGTH
   ) {
-    redirect(
-      `${formUrl}&error=La descripción completa no puede superar los ${MAX_DESCRIPTION_LENGTH} caracteres.`,
-    );
+    return {
+      error: `La descripción completa no puede superar los ${MAX_DESCRIPTION_LENGTH} caracteres.`,
+    };
   }
 
   if (address.length > MAX_ADDRESS_LENGTH) {
-    redirect(
-      `${formUrl}&error=La dirección no puede superar los ${MAX_ADDRESS_LENGTH} caracteres.`,
-    );
+    return {
+      error: `La dirección no puede superar los ${MAX_ADDRESS_LENGTH} caracteres.`,
+    };
   }
 
   const whatsapp =
@@ -129,9 +133,10 @@ export async function createEstablishmentDraft(
     rawWhatsapp &&
     !isValidWhatsapp(whatsapp)
   ) {
-    redirect(
-      `${formUrl}&error=Ingresá un número de WhatsApp válido con código de país.`,
-    );
+    return {
+      error:
+        "Ingresá un número de WhatsApp válido con código de país.",
+    };
   }
 
   const [
@@ -162,20 +167,25 @@ export async function createEstablishmentDraft(
       categoryResult.error,
     );
 
-    redirect(
-      "/dashboard/establishments/new?error=La categoría seleccionada no es válida.",
-    );
+    return {
+      error:
+        "La categoría seleccionada no es válida.",
+    };
   }
 
-  if (cityResult.error || !cityResult.data) {
+  if (
+    cityResult.error ||
+    !cityResult.data
+  ) {
     console.error(
       "Could not validate city:",
       cityResult.error,
     );
 
-    redirect(
-      `${formUrl}&error=La ciudad seleccionada no es válida.`,
-    );
+    return {
+      error:
+        "La ciudad seleccionada no es válida.",
+    };
   }
 
   const categorySlug =
@@ -186,17 +196,19 @@ export async function createEstablishmentDraft(
       categorySlug,
     )
   ) {
-    redirect(
-      "/dashboard/establishments/new?error=Esta categoría todavía no está disponible en la versión beta.",
-    );
+    return {
+      error:
+        "Esta categoría todavía no está disponible en la versión beta.",
+    };
   }
 
   const baseSlug = generateSlug(name);
 
   if (!baseSlug) {
-    redirect(
-      `${formUrl}&error=No pudimos generar un identificador válido.`,
-    );
+    return {
+      error:
+        "No pudimos generar un identificador válido.",
+    };
   }
 
   const pricePerNight =
@@ -270,9 +282,10 @@ export async function createEstablishmentDraft(
       !Number.isInteger(capacity) ||
       capacity < 1
     ) {
-      redirect(
-        `${formUrl}&error=Ingresá una capacidad válida en números enteros.`,
-      );
+      return {
+        error:
+          "Ingresá una capacidad válida en números enteros.",
+      };
     }
 
     if (
@@ -280,9 +293,10 @@ export async function createEstablishmentDraft(
       !Number.isInteger(bedrooms) ||
       bedrooms < 0
     ) {
-      redirect(
-        `${formUrl}&error=Ingresá una cantidad válida de dormitorios.`,
-      );
+      return {
+        error:
+          "Ingresá una cantidad válida de dormitorios.",
+      };
     }
 
     if (
@@ -290,9 +304,10 @@ export async function createEstablishmentDraft(
       !Number.isInteger(bathrooms) ||
       bathrooms < 0
     ) {
-      redirect(
-        `${formUrl}&error=Ingresá una cantidad válida de baños.`,
-      );
+      return {
+        error:
+          "Ingresá una cantidad válida de baños.",
+      };
     }
 
     if (
@@ -300,18 +315,20 @@ export async function createEstablishmentDraft(
       !Number.isInteger(minimumNights) ||
       minimumNights < 1
     ) {
-      redirect(
-        `${formUrl}&error=Ingresá una estadía mínima válida.`,
-      );
+      return {
+        error:
+          "Ingresá una estadía mínima válida.",
+      };
     }
 
     if (
       pricePerNight !== null &&
       pricePerNight < 0
     ) {
-      redirect(
-        `${formUrl}&error=Ingresá un precio válido.`,
-      );
+      return {
+        error:
+          "Ingresá un precio válido.",
+      };
     }
 
     if (
@@ -321,16 +338,29 @@ export async function createEstablishmentDraft(
       ) ||
         distanceToBeachMeters < 0)
     ) {
-      redirect(
-        `${formUrl}&error=Ingresá una distancia válida en metros enteros.`,
-      );
+      return {
+        error:
+          "Ingresá una distancia válida en metros enteros.",
+      };
     }
 
-    amenityIds =
-      await getValidAmenityIds(
-        supabase,
-        submittedAmenityIds,
+    try {
+      amenityIds =
+        await getValidAmenityIds(
+          supabase,
+          submittedAmenityIds,
+        );
+    } catch (error) {
+      console.error(
+        "Could not validate amenities:",
+        error,
       );
+
+      return {
+        error:
+          "No pudimos validar las comodidades seleccionadas.",
+      };
+    }
   }
 
   const slug = `${baseSlug}-${crypto
@@ -369,9 +399,10 @@ export async function createEstablishmentDraft(
       error,
     );
 
-    redirect(
-      `${formUrl}&error=No pudimos crear el alojamiento.`,
-    );
+    return {
+      error:
+        "No pudimos crear el alojamiento.",
+    };
   }
 
   redirect(
@@ -401,19 +432,27 @@ async function getValidAmenityIds(
   amenityIds: string[],
 ): Promise<string[]> {
   const uniqueAmenityIds = [
-    ...new Set(amenityIds.filter(Boolean)),
+    ...new Set(
+      amenityIds.filter(Boolean),
+    ),
   ];
 
-  if (uniqueAmenityIds.length === 0) {
+  if (
+    uniqueAmenityIds.length === 0
+  ) {
     return [];
   }
 
-  const { data, error } = await supabase
-    .from("amenities")
-    .select("id")
-    .in("id", uniqueAmenityIds)
-    .eq("is_active", true)
-    .returns<IdRow[]>();
+  const { data, error } =
+    await supabase
+      .from("amenities")
+      .select("id")
+      .in(
+        "id",
+        uniqueAmenityIds,
+      )
+      .eq("is_active", true)
+      .returns<IdRow[]>();
 
   if (error) {
     throw new Error(

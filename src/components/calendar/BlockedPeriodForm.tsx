@@ -262,6 +262,7 @@ export function BlockedPeriodForm({
             endDate || undefined
           }
           onDateSelect={handleDateSelect}
+          disablePastDates
         />
 
         <p className="mt-3 text-xs leading-5 text-muted-foreground">

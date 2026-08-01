@@ -160,12 +160,16 @@ export function PublicAvailabilityInquiry({
     );
   }, [selectedStartDate, selectedEndDate]);
 
+  const canConsult =
+  selectedStartDate &&
+  selectedEndDate &&
+  numberOfNights > 0;
+
   const whatsappHref = useMemo(() => {
     if (
       !whatsapp ||
-      !selectedStartDate ||
-      !selectedEndDate
-    ) {
+      !canConsult
+    ){
       return null;
     }
 
@@ -240,7 +244,8 @@ export function PublicAvailabilityInquiry({
       )
     ) {
       setSelectionError(
-        "El período seleccionado incluye una fecha bloqueada. Elegí otra fecha de salida.",
+        `Hay fechas no disponibles dentro del período seleccionado.
+         Elegí otro rango de estadía.`,
       );
       return;
     }
@@ -252,6 +257,7 @@ export function PublicAvailabilityInquiry({
     setSelectedStartDate(undefined);
     setSelectedEndDate(undefined);
     setSelectionError(undefined);
+    setGuests(1);
   }
 
   function decreaseGuests(): void {
@@ -278,6 +284,7 @@ export function PublicAvailabilityInquiry({
         }
         selectedEndDate={selectedEndDate}
         onDateSelect={handleDateSelect}
+        disablePastDates
       />
 
       <div className="grid gap-3 sm:grid-cols-2">

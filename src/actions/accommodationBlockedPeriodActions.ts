@@ -36,6 +36,11 @@ function revalidateCalendarPaths(
   revalidatePath(
     `/dashboard/establishments/${accommodationId}/calendar`,
   );
+
+  revalidatePath(
+    "/[citySlug]/establishments/[slug]",
+    "page",
+  );
 }
 
 function getActionErrorMessage(

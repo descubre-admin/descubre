@@ -1,6 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import {
+  type FormEvent,
+  useActionState,
+} from "react";
 import {
   CalendarX2,
   CheckCircle2,
@@ -45,7 +48,7 @@ function formatDate(date: string): string {
   );
 }
 
-function getBlockedNightCount(
+function getBlockedDayCount(
   startDate: string,
   endDate: string,
 ): number {
@@ -72,7 +75,7 @@ function getBlockedDaysLabel(
   startDate: string,
   endDate: string,
 ): string {
-  const blockedDays = getBlockedNightCount(
+  const blockedDays = getBlockedDayCount(
     startDate,
     endDate,
   );
@@ -120,9 +123,28 @@ function DeleteBlockedPeriodForm({
     initialState,
   );
 
+  function handleSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    const shouldDelete = window.confirm(
+      `¿Seguro que querés eliminar el bloqueo desde el ${formatDate(
+        period.startDate,
+      )} hasta el ${formatDate(
+        period.endDate,
+      )}? Las fechas volverán a aparecer como disponibles.`,
+    );
+
+    if (!shouldDelete) {
+      event.preventDefault();
+    }
+  }
+
   return (
     <div className="space-y-3">
-      <form action={formAction}>
+      <form
+        action={formAction}
+        onSubmit={handleSubmit}
+      >
         <input
           type="hidden"
           name="accommodationId"

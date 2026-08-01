@@ -2,9 +2,9 @@ import {
   createAccommodationBlockedPeriod,
   findAccommodationBlockedPeriodById,
   findAccommodationBlockedPeriods,
+  findPublicAccommodationBlockedPeriods,
   removeAccommodationBlockedPeriod,
   updateAccommodationBlockedPeriod,
-  findPublicAccommodationBlockedPeriods
 } from "@/repositories/accommodationBlockedPeriodRepository";
 
 import type {
@@ -14,6 +14,8 @@ import type {
 } from "@/types/accommodationBlockedPeriod";
 
 const MAX_NOTE_LENGTH = 300;
+const ARGENTINA_TIME_ZONE =
+  "America/Argentina/Buenos_Aires";
 
 type AccommodationBlockedPeriodServiceErrorCode =
   | "INVALID_ACCOMMODATION_ID"
@@ -21,6 +23,7 @@ type AccommodationBlockedPeriodServiceErrorCode =
   | "INVALID_START_DATE"
   | "INVALID_END_DATE"
   | "INVALID_DATE_RANGE"
+  | "PAST_DATE"
   | "NOTE_TOO_LONG"
   | "PERIOD_NOT_FOUND"
   | "OVERLAPPING_PERIOD"
@@ -65,6 +68,36 @@ function isValidDateString(
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day
   );
+}
+
+function getTodayDateKey(): string {
+  const dateParts =
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: ARGENTINA_TIME_ZONE,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+
+  const year = dateParts.find(
+    (part) => part.type === "year",
+  )?.value;
+
+  const month = dateParts.find(
+    (part) => part.type === "month",
+  )?.value;
+
+  const day = dateParts.find(
+    (part) => part.type === "day",
+  )?.value;
+
+  if (!year || !month || !day) {
+    throw new Error(
+      "Could not determine the current date.",
+    );
+  }
+
+  return `${year}-${month}-${day}`;
 }
 
 function validateAccommodationId(
@@ -112,6 +145,16 @@ function validatePeriodData(
     throw new AccommodationBlockedPeriodServiceError(
       "INVALID_DATE_RANGE",
       "La fecha de finalización no puede ser anterior a la fecha de inicio.",
+    );
+  }
+
+  const todayDateKey =
+    getTodayDateKey();
+
+  if (startDate < todayDateKey) {
+    throw new AccommodationBlockedPeriodServiceError(
+      "PAST_DATE",
+      "No podés crear ni modificar un bloqueo para que comience en una fecha pasada.",
     );
   }
 
@@ -362,17 +405,32 @@ export type PublicAccommodationBlockedPeriod = {
 export async function getPublicAccommodationBlockedPeriods(
   accommodationId: string,
 ): Promise<PublicAccommodationBlockedPeriod[]> {
-  if (!accommodationId) {
+  const normalizedAccommodationId =
+    accommodationId.trim();
+
+  if (!normalizedAccommodationId) {
     return [];
   }
 
-  const periods =
-    await findPublicAccommodationBlockedPeriods(
-      accommodationId,
+  try {
+    const periods =
+      await findPublicAccommodationBlockedPeriods(
+        normalizedAccommodationId,
+      );
+
+    return periods.map((period) => ({
+      startDate: period.start_date,
+      endDate: period.end_date,
+    }));
+  } catch (error) {
+    console.error(
+      "Could not load public accommodation blocked periods:",
+      error,
     );
 
-  return periods.map((period) => ({
-    startDate: period.start_date,
-    endDate: period.end_date,
-  }));
+    throw new AccommodationBlockedPeriodServiceError(
+      "LOAD_PERIODS_FAILED",
+      "No pudimos cargar la disponibilidad del alojamiento.",
+    );
+  }
 }

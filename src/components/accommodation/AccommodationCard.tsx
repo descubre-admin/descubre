@@ -1,125 +1,331 @@
-import Image from "next/image";
-import Link from "next/link";
+/* eslint-disable @next/next/no-img-element */
 
-import { getPublicEstablishmentPath } from "@/utils/publicEstablishmentPath";
+import Link from "next/link";
 import {
+  ArrowRight,
   BedDouble,
   Car,
+  CheckCircle2,
+  ImageIcon,
   MapPin,
   PawPrint,
+  ShowerHead,
   Users,
+  Waves,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-} from "@/components/ui/card";
-import { buttonVariants } from "@/components/ui/button";
-
-import type { Accommodation } from "@/types/accommodation";
-
-import { formatCurrency } from "@/utils/formatCurrency";
-import { cn } from "@/lib/utils";
+import type { AccommodationListing } from "@/types/accommodationListing";
+import { getPublicEstablishmentPath } from "@/utils/publicEstablishmentPath";
 
 type AccommodationCardProps = {
-  accommodation: Accommodation;
+  accommodation: AccommodationListing;
 };
 
 export function AccommodationCard({
   accommodation,
 }: AccommodationCardProps) {
-  return (
-    <Card className="overflow-hidden py-0">
-      <div className="relative aspect-[4/3] overflow-hidden">
-        <Image
-          src={accommodation.image}
-          alt={accommodation.name}
-          fill
-          className="object-cover transition-transform duration-300 hover:scale-105"
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-        />
+  const publicPath =
+    getPublicEstablishmentPath(
+      accommodation.citySlug,
+      accommodation.slug,
+    );
 
-        <div className="absolute left-3 top-3">
-          <Badge
-            variant={
-              accommodation.isAvailable
-                ? "default"
-                : "secondary"
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/10">
+      <Link
+        href={publicPath}
+        className="relative block aspect-[4/3] overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        aria-label={`Ver ${accommodation.name}`}
+      >
+        {accommodation.coverImageUrl ? (
+          <img
+            src={accommodation.coverImageUrl}
+            alt={
+              accommodation.coverImageAlt ||
+              accommodation.name
             }
+            className="size-full object-cover transition duration-500 group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex size-full items-center justify-center bg-gradient-to-br from-secondary via-background to-muted">
+            <div className="flex flex-col items-center text-center text-muted-foreground">
+              <div className="flex size-16 items-center justify-center rounded-full bg-white/80 text-primary shadow-sm backdrop-blur">
+                <ImageIcon
+                  aria-hidden
+                  className="size-8"
+                />
+              </div>
+
+              <p className="mt-3 text-sm font-semibold">
+                Sin imagen de portada
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0D2B45]/45 to-transparent" />
+
+        <div className="absolute left-4 top-4">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold shadow-sm backdrop-blur ${
+              accommodation.isAvailable
+                ? "text-primary"
+                : "text-amber-700"
+            }`}
           >
+            <CheckCircle2
+              aria-hidden
+              className="size-3.5"
+            />
+
             {accommodation.isAvailable
               ? "Disponible"
-              : "No disponible"}
-          </Badge>
+              : "Consultar disponibilidad"}
+          </span>
         </div>
-      </div>
+      </Link>
 
-      <CardContent className="space-y-4 p-5">
+      <div className="flex flex-1 flex-col p-6">
         <div>
-          <h2 className="text-xl font-semibold text-foreground">
-            {accommodation.name}
-          </h2>
+          <Link
+            href={publicPath}
+            className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            <h2 className="text-xl font-bold tracking-tight text-foreground transition group-hover:text-primary">
+              {accommodation.name}
+            </h2>
+          </Link>
 
-          <div className="mt-2 flex items-center gap-1 text-sm text-muted-foreground">
-            <MapPin className="size-4" />
-            A {accommodation.distanceToBeach} metros de la playa
+          <div className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+            <MapPin
+              aria-hidden
+              className="size-4 shrink-0 text-primary"
+            />
+
+            <span>Reta</span>
           </div>
         </div>
 
-        <p className="line-clamp-2 text-sm leading-6 text-muted-foreground">
-          {accommodation.description}
-        </p>
+        {accommodation.description && (
+          <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">
+            {accommodation.description}
+          </p>
+        )}
 
-        <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-          <span className="flex items-center gap-1">
-            <Users className="size-4" />
-            {accommodation.capacity} personas
-          </span>
+        <div className="mt-5 grid grid-cols-3 gap-2">
+          <CardFeature
+            icon={
+              <Users
+                aria-hidden
+                className="size-4"
+              />
+            }
+            value={`${accommodation.capacity}`}
+            label={
+              accommodation.capacity === 1
+                ? "huésped"
+                : "huéspedes"
+            }
+          />
 
-          <span className="flex items-center gap-1">
-            <BedDouble className="size-4" />
-            {accommodation.bedrooms} dormitorios
-          </span>
+          <CardFeature
+            icon={
+              <BedDouble
+                aria-hidden
+                className="size-4"
+              />
+            }
+            value={`${accommodation.bedrooms}`}
+            label={
+              accommodation.bedrooms === 1
+                ? "dormitorio"
+                : "dormitorios"
+            }
+          />
 
+          <CardFeature
+            icon={
+              <ShowerHead
+                aria-hidden
+                className="size-4"
+              />
+            }
+            value={`${accommodation.bathrooms}`}
+            label={
+              accommodation.bathrooms === 1
+                ? "baño"
+                : "baños"
+            }
+          />
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
           {accommodation.hasGarage && (
-            <span className="flex items-center gap-1">
-              <Car className="size-4" />
-              Cochera
-            </span>
+            <FeatureBadge
+              icon={
+                <Car
+                  aria-hidden
+                  className="size-3.5"
+                />
+              }
+              text="Cochera"
+            />
           )}
 
           {accommodation.allowsPets && (
-            <span className="flex items-center gap-1">
-              <PawPrint className="size-4" />
-              Mascotas
-            </span>
+            <FeatureBadge
+              icon={
+                <PawPrint
+                  aria-hidden
+                  className="size-3.5"
+                />
+              }
+              text="Mascotas"
+            />
+          )}
+
+          {accommodation.distanceToBeach !==
+            null && (
+            <FeatureBadge
+              icon={
+                <Waves
+                  aria-hidden
+                  className="size-3.5"
+                />
+              }
+              text={formatDistance(
+                accommodation.distanceToBeach,
+              )}
+            />
           )}
         </div>
 
-        <div>
-          <p className="text-2xl font-bold text-foreground">
-            {formatCurrency(accommodation.pricePerNight)}
-          </p>
+        <div className="mt-auto border-t border-border/60 pt-5">
+          <div className="flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+                Desde
+              </p>
 
-          <p className="text-sm text-muted-foreground">
-            por noche
-          </p>
+              {accommodation.pricePerNight !==
+              null ? (
+                <>
+                  <p className="mt-1 truncate text-2xl font-bold text-foreground">
+                    {formatPrice(
+                      accommodation.pricePerNight,
+                      accommodation.currencyCode,
+                    )}
+                  </p>
+
+                  <p className="text-xs text-muted-foreground">
+                    por noche
+                  </p>
+                </>
+              ) : (
+                <p className="mt-1 text-lg font-bold text-foreground">
+                  Precio a consultar
+                </p>
+              )}
+            </div>
+
+            <Link
+              href={publicPath}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              aria-label={`Ver detalles de ${accommodation.name}`}
+            >
+              Ver alojamiento
+
+              <ArrowRight
+                aria-hidden
+                className="size-4"
+              />
+            </Link>
+          </div>
         </div>
-      </CardContent>
-
-      <CardFooter className="p-5 pt-0">
-        <Link
-          href={getPublicEstablishmentPath("reta", accommodation.slug)}
-          className={cn(
-            buttonVariants(),
-            "w-full",
-          )}
-        >
-          Ver alojamiento
-        </Link>
-      </CardFooter>
-    </Card>
+      </div>
+    </article>
   );
+}
+
+type CardFeatureProps = {
+  icon: React.ReactNode;
+  value: string;
+  label: string;
+};
+
+function CardFeature({
+  icon,
+  value,
+  label,
+}: CardFeatureProps) {
+  return (
+    <div className="rounded-2xl bg-background px-3 py-3 text-center">
+      <span className="mx-auto flex size-8 items-center justify-center rounded-lg bg-white text-primary shadow-sm">
+        {icon}
+      </span>
+
+      <p className="mt-2 text-sm font-bold text-foreground">
+        {value}
+      </p>
+
+      <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+        {label}
+      </p>
+    </div>
+  );
+}
+
+type FeatureBadgeProps = {
+  icon: React.ReactNode;
+  text: string;
+};
+
+function FeatureBadge({
+  icon,
+  text,
+}: FeatureBadgeProps) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-primary">
+      {icon}
+
+      {text}
+    </span>
+  );
+}
+
+function formatPrice(
+  value: number,
+  currencyCode: string,
+): string {
+  try {
+    return new Intl.NumberFormat(
+      "es-AR",
+      {
+        style: "currency",
+        currency: currencyCode,
+        maximumFractionDigits: 0,
+      },
+    ).format(value);
+  } catch {
+    return `${currencyCode} ${new Intl.NumberFormat(
+      "es-AR",
+    ).format(value)}`;
+  }
+}
+
+function formatDistance(
+  distanceInMeters: number,
+): string {
+  if (distanceInMeters < 1000) {
+    return `${distanceInMeters} m de la playa`;
+  }
+
+  return `${new Intl.NumberFormat(
+    "es-AR",
+    {
+      maximumFractionDigits: 1,
+    },
+  ).format(
+    distanceInMeters / 1000,
+  )} km de la playa`;
 }

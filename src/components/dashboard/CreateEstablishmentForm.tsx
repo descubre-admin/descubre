@@ -1,11 +1,9 @@
 "use client";
 
 import {
-  createContext,
   type FormEvent,
   type ReactNode,
   useActionState,
-  useContext,
   useEffect,
   useRef,
   useTransition,
@@ -15,20 +13,15 @@ import {
   createEstablishmentDraft,
   type CreateEstablishmentState,
 } from "@/actions/establishmentActions";
+import { FORM_SUBMIT_FAILED_EVENT } from "@/components/dashboard/UnsavedChangesGuard";
+import { FormPendingProvider } from "@/components/dashboard/FormSubmitButton";
 
 type CreateEstablishmentFormProps = {
   children: ReactNode;
   initialError?: string;
 };
 
-const CreateEstablishmentPendingContext =
-  createContext(false);
-
-export function useCreateEstablishmentPending() {
-  return useContext(
-    CreateEstablishmentPendingContext,
-  );
-}
+const FORM_ID = "new-establishment-form";
 
 export function CreateEstablishmentForm({
   children,
@@ -49,6 +42,12 @@ export function CreateEstablishmentForm({
   const errorRef =
     useRef<HTMLDivElement>(null);
 
+  const submissionStartedRef =
+    useRef(false);
+
+  const wasPendingRef =
+    useRef(false);
+
   function handleSubmit(
     event: FormEvent<HTMLFormElement>,
   ) {
@@ -61,6 +60,8 @@ export function CreateEstablishmentForm({
     const formData = new FormData(
       event.currentTarget,
     );
+
+    submissionStartedRef.current = true;
 
     startTransition(() => {
       formAction(formData);
@@ -79,7 +80,9 @@ export function CreateEstablishmentForm({
           block: "center",
         });
 
-        errorRef.current?.focus();
+        errorRef.current?.focus({
+          preventScroll: true,
+        });
       });
 
     return () => {
@@ -87,10 +90,34 @@ export function CreateEstablishmentForm({
     };
   }, [state.error]);
 
+  useEffect(() => {
+    const submissionJustFinished =
+      wasPendingRef.current &&
+      !isPending &&
+      submissionStartedRef.current;
+
+    if (submissionJustFinished) {
+      submissionStartedRef.current = false;
+
+      if (state.error) {
+        window.dispatchEvent(
+          new CustomEvent(
+            FORM_SUBMIT_FAILED_EVENT,
+            {
+              detail: {
+                formId: FORM_ID,
+              },
+            },
+          ),
+        );
+      }
+    }
+
+    wasPendingRef.current = isPending;
+  }, [isPending, state.error]);
+
   return (
-    <CreateEstablishmentPendingContext.Provider
-      value={isPending}
-    >
+    <FormPendingProvider pending={isPending}>
       {state.error && (
         <div
           ref={errorRef}
@@ -122,12 +149,12 @@ export function CreateEstablishmentForm({
       )}
 
       <form
-        id="new-establishment-form"
+        id={FORM_ID}
         onSubmit={handleSubmit}
         className="mt-8 space-y-6"
       >
         {children}
       </form>
-    </CreateEstablishmentPendingContext.Provider>
+    </FormPendingProvider>
   );
 }

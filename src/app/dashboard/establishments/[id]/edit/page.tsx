@@ -10,7 +10,6 @@ import {
   redirect,
 } from "next/navigation";
 
-import { updateEstablishmentDraft } from "@/actions/updateEstablishmentActions";
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
 import { FormSection } from "@/components/dashboard/FormSection";
 import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
@@ -18,6 +17,7 @@ import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard"
 import { createClient } from "@/lib/supabase/server";
 import { getActiveAmenitiesService } from "@/services/amenityService";
 import { getEstablishmentForEdit } from "@/services/establishmentService";
+import { UpdateEstablishmentForm } from "@/components/dashboard/UpdateEstablishmentForm";
 
 type EditEstablishmentPageProps = {
   params: Promise<{
@@ -100,16 +100,8 @@ export default async function EditEstablishmentPage({
           </p>
         </div>
 
-        {pageError && (
-          <div className="mt-8 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-            {pageError}
-          </div>
-        )}
-
-        <form
-          id="edit-establishment-form"
-          action={updateEstablishmentDraft}
-          className="mt-8 space-y-6"
+        <UpdateEstablishmentForm
+          initialError={pageError}
         >
           <input
             type="hidden"
@@ -327,7 +319,7 @@ export default async function EditEstablishmentPage({
               />
             </div>
           </div>
-        </form>
+        </UpdateEstablishmentForm>
       </section>
     </UnsavedChangesGuard>
   );

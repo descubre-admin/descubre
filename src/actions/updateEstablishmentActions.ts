@@ -33,9 +33,14 @@ type IdRow = {
   id: string;
 };
 
+export type UpdateEstablishmentState = {
+  error: string | null;
+};
+
 export async function updateEstablishmentDraft(
+  _previousState: UpdateEstablishmentState,
   formData: FormData,
-) {
+): Promise<UpdateEstablishmentState> {
   const establishmentId = getFormString(
     formData,
     "establishmentId",
@@ -44,9 +49,6 @@ export async function updateEstablishmentDraft(
   if (!establishmentId) {
     redirect("/dashboard");
   }
-
-  const editUrl =
-    `/dashboard/establishments/${establishmentId}/edit`;
 
   const supabase = await createClient();
 
@@ -115,7 +117,10 @@ export async function updateEstablishmentDraft(
   const categorySlug =
     establishment.categories.slug;
 
-  const name = getFormString(formData, "name");
+  const name = getFormString(
+    formData,
+    "name",
+  );
 
   const shortDescription = getFormString(
     formData,
@@ -141,33 +146,36 @@ export async function updateEstablishmentDraft(
     name.length < MIN_NAME_LENGTH ||
     name.length > MAX_NAME_LENGTH
   ) {
-    redirect(
-      `${editUrl}?error=El nombre debe tener entre ${MIN_NAME_LENGTH} y ${MAX_NAME_LENGTH} caracteres.`,
-    );
+    return {
+      error: `El nombre debe tener entre ${MIN_NAME_LENGTH} y ${MAX_NAME_LENGTH} caracteres.`,
+    };
   }
 
   if (
     shortDescription.length >
     MAX_SHORT_DESCRIPTION_LENGTH
   ) {
-    redirect(
-      `${editUrl}?error=La descripción corta no puede superar los ${MAX_SHORT_DESCRIPTION_LENGTH} caracteres.`,
-    );
+    return {
+      error: `La descripción corta no puede superar los ${MAX_SHORT_DESCRIPTION_LENGTH} caracteres.`,
+    };
   }
 
   if (
     description.length >
     MAX_DESCRIPTION_LENGTH
   ) {
-    redirect(
-      `${editUrl}?error=La descripción completa no puede superar los ${MAX_DESCRIPTION_LENGTH} caracteres.`,
-    );
+    return {
+      error: `La descripción completa no puede superar los ${MAX_DESCRIPTION_LENGTH} caracteres.`,
+    };
   }
 
-  if (address.length > MAX_ADDRESS_LENGTH) {
-    redirect(
-      `${editUrl}?error=La dirección no puede superar los ${MAX_ADDRESS_LENGTH} caracteres.`,
-    );
+  if (
+    address.length >
+    MAX_ADDRESS_LENGTH
+  ) {
+    return {
+      error: `La dirección no puede superar los ${MAX_ADDRESS_LENGTH} caracteres.`,
+    };
   }
 
   const whatsapp =
@@ -177,9 +185,10 @@ export async function updateEstablishmentDraft(
     rawWhatsapp &&
     !isValidWhatsapp(whatsapp)
   ) {
-    redirect(
-      `${editUrl}?error=Ingresá un número de WhatsApp válido con código de país.`,
-    );
+    return {
+      error:
+        "Ingresá un número de WhatsApp válido con código de país.",
+    };
   }
 
   const pricePerNight =
@@ -253,9 +262,10 @@ export async function updateEstablishmentDraft(
       !Number.isInteger(capacity) ||
       capacity < 1
     ) {
-      redirect(
-        `${editUrl}?error=Ingresá una capacidad válida en números enteros.`,
-      );
+      return {
+        error:
+          "Ingresá una capacidad válida en números enteros.",
+      };
     }
 
     if (
@@ -263,9 +273,10 @@ export async function updateEstablishmentDraft(
       !Number.isInteger(bedrooms) ||
       bedrooms < 0
     ) {
-      redirect(
-        `${editUrl}?error=Ingresá una cantidad válida de dormitorios.`,
-      );
+      return {
+        error:
+          "Ingresá una cantidad válida de dormitorios.",
+      };
     }
 
     if (
@@ -273,9 +284,10 @@ export async function updateEstablishmentDraft(
       !Number.isInteger(bathrooms) ||
       bathrooms < 0
     ) {
-      redirect(
-        `${editUrl}?error=Ingresá una cantidad válida de baños.`,
-      );
+      return {
+        error:
+          "Ingresá una cantidad válida de baños.",
+      };
     }
 
     if (
@@ -283,37 +295,54 @@ export async function updateEstablishmentDraft(
       !Number.isInteger(minimumNights) ||
       minimumNights < 1
     ) {
-      redirect(
-        `${editUrl}?error=Ingresá una estadía mínima válida.`,
-      );
+      return {
+        error:
+          "Ingresá una estadía mínima válida.",
+      };
     }
 
     if (
       pricePerNight !== null &&
       pricePerNight < 0
     ) {
-      redirect(
-        `${editUrl}?error=Ingresá un precio válido.`,
-      );
+      return {
+        error:
+          "Ingresá un precio válido.",
+      };
     }
 
     if (
       distanceToBeachMeters !== null &&
-      (!Number.isInteger(
-        distanceToBeachMeters,
-      ) ||
-        distanceToBeachMeters < 0)
+      (
+        !Number.isInteger(
+          distanceToBeachMeters,
+        ) ||
+        distanceToBeachMeters < 0
+      )
     ) {
-      redirect(
-        `${editUrl}?error=Ingresá una distancia válida en metros enteros.`,
-      );
+      return {
+        error:
+          "Ingresá una distancia válida en metros enteros.",
+      };
     }
 
-    amenityIds =
-      await getValidAmenityIds(
-        supabase,
-        submittedAmenityIds,
+    try {
+      amenityIds =
+        await getValidAmenityIds(
+          supabase,
+          submittedAmenityIds,
+        );
+    } catch (error) {
+      console.error(
+        "Could not validate amenities:",
+        error,
       );
+
+      return {
+        error:
+          "No pudimos validar las comodidades seleccionadas.",
+      };
+    }
   }
 
   try {
@@ -343,9 +372,10 @@ export async function updateEstablishmentDraft(
       error,
     );
 
-    redirect(
-      `${editUrl}?error=No pudimos guardar los cambios.`,
-    );
+    return {
+      error:
+        "No pudimos guardar los cambios.",
+    };
   }
 
   redirect(
@@ -375,19 +405,27 @@ async function getValidAmenityIds(
   amenityIds: string[],
 ): Promise<string[]> {
   const uniqueAmenityIds = [
-    ...new Set(amenityIds.filter(Boolean)),
+    ...new Set(
+      amenityIds.filter(Boolean),
+    ),
   ];
 
-  if (uniqueAmenityIds.length === 0) {
+  if (
+    uniqueAmenityIds.length === 0
+  ) {
     return [];
   }
 
-  const { data, error } = await supabase
-    .from("amenities")
-    .select("id")
-    .in("id", uniqueAmenityIds)
-    .eq("is_active", true)
-    .returns<IdRow[]>();
+  const { data, error } =
+    await supabase
+      .from("amenities")
+      .select("id")
+      .in(
+        "id",
+        uniqueAmenityIds,
+      )
+      .eq("is_active", true)
+      .returns<IdRow[]>();
 
   if (error) {
     throw new Error(

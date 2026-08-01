@@ -13,6 +13,7 @@ import {
 
 import { PublicBusinessCard } from "@/components/businesses/PublicBusinessCard";
 import type { PublicEstablishment } from "@/repositories/publicEstablishmentRepository";
+import { getBusinessOpenStatus } from "@/utils/businessHours";
 
 type PublicBusinessesExplorerProps = {
   businesses: PublicEstablishment[];
@@ -37,6 +38,7 @@ export function PublicBusinessesExplorer({
     selectedCategory,
     setSelectedCategory,
   ] = useState("");
+  const [openNowOnly, setOpenNowOnly] = useState(false);
 
   const cities = useMemo(
     () =>
@@ -104,10 +106,17 @@ export function PublicBusinessesExplorer({
         business.categoryName ===
           selectedCategory;
 
+      const matchesOpenNow =
+        !openNowOnly ||
+        getBusinessOpenStatus(
+          business.businessHours,
+        ).isOpen;
+
       return (
         matchesSearch &&
         matchesCity &&
-        matchesCategory
+        matchesCategory &&
+        matchesOpenNow
       );
     });
   }, [
@@ -115,17 +124,20 @@ export function PublicBusinessesExplorer({
     search,
     selectedCategory,
     selectedCity,
+    openNowOnly,
   ]);
 
   const hasActiveFilters =
     search.trim().length > 0 ||
     selectedCity.length > 0 ||
-    selectedCategory.length > 0;
+    selectedCategory.length > 0 ||
+    openNowOnly;
 
   function clearFilters() {
     setSearch("");
     setSelectedCity("");
     setSelectedCategory("");
+    setOpenNowOnly(false);
   }
 
   return (
@@ -154,7 +166,7 @@ export function PublicBusinessesExplorer({
           </div>
         </div>
 
-        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px_220px]">
+        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1fr)_200px_200px_180px]">
           <div>
             <label
               htmlFor="business-search"
@@ -248,6 +260,16 @@ export function PublicBusinessesExplorer({
               ))}
             </select>
           </div>
+
+          <label className="flex min-h-12 cursor-pointer items-center gap-3 self-end rounded-2xl border border-border bg-background px-4 text-sm font-bold text-foreground/80 transition hover:bg-muted/40">
+            <input
+              type="checkbox"
+              checked={openNowOnly}
+              onChange={(event) => setOpenNowOnly(event.target.checked)}
+              className="size-4 accent-primary"
+            />
+            Abiertos ahora
+          </label>
         </div>
 
         {hasActiveFilters ? (

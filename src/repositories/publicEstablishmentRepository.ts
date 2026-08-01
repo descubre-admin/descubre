@@ -1,5 +1,6 @@
 import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
 import { createClient } from "@/lib/supabase/server";
+import type { BusinessHourPeriod } from "@/types/businessHours";
 
 type AccommodationRow = {
   price_per_night: number | null;
@@ -95,6 +96,7 @@ export type PublicEstablishment = {
   categorySlug: string;
   accommodation: PublicAccommodationDetails | null;
   images: PublicEstablishmentImage[];
+  businessHours: BusinessHourPeriod[];
 };
 
 const PUBLIC_ESTABLISHMENT_SELECT = `
@@ -209,7 +211,7 @@ function mapPublicEstablishment(
     address: establishment.address,
     whatsapp: establishment.whatsapp,
     instagramUrl:
-      establishment.instagram_url,    
+      establishment.instagram_url,
     cityName: establishment.cities.name,
     citySlug: establishment.cities.slug,
     categoryName:
@@ -223,6 +225,7 @@ function mapPublicEstablishment(
       supabase,
       images,
     ),
+    businessHours: [],
   };
 }
 

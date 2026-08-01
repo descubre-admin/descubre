@@ -14,6 +14,7 @@ type EstablishmentImageRow = {
 export type CurrentEstablishmentImage = {
   id: string;
   storagePath: string;
+  displayOrder: number;
   isCover: boolean;
 };
 
@@ -92,6 +93,7 @@ export async function findCurrentEstablishmentImages(
     .select(`
       id,
       storage_path,
+      display_order,
       is_cover
     `)
     .eq("establishment_id", establishmentId)
@@ -102,6 +104,7 @@ export async function findCurrentEstablishmentImages(
       {
         id: string;
         storage_path: string;
+        display_order: number;
         is_cover: boolean;
       }[]
     >();
@@ -115,6 +118,7 @@ export async function findCurrentEstablishmentImages(
   return (data ?? []).map((row) => ({
     id: row.id,
     storagePath: row.storage_path,
+    displayOrder: row.display_order,
     isCover: row.is_cover,
   }));
 }

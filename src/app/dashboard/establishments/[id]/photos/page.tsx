@@ -1,28 +1,22 @@
-/* eslint-disable @next/next/no-img-element */
-
 import Link from "next/link";
 import {
   ArrowLeft,
-  ImagePlus,
   Images,
-  Star,
-  Trash2,
 } from "lucide-react";
 import {
   notFound,
   redirect,
 } from "next/navigation";
+
 import {
-  EstablishmentImageUpload,
-} from "@/components/establishment/EstablishmentImageUpload";
-import {
-  deleteEstablishmentImage,
-  setCoverImage,
   uploadEstablishmentImage,
 } from "@/actions/establishmentImageActions";
+import { EstablishmentImageUpload } from "@/components/establishment/EstablishmentImageUpload";
+import { SortableEstablishmentImageGrid } from "@/components/establishment/SortableEstablishmentImageGrid";
 import { createClient } from "@/lib/supabase/server";
 import { getEstablishmentImages } from "@/services/establishmentImageService";
 import type { EstablishmentImage } from "@/types/establishmentImage";
+
 type EstablishmentPhotosPageProps = {
   params: Promise<{
     id: string;
@@ -50,8 +44,7 @@ export default async function EstablishmentPhotosPage({
     message,
   } = await searchParams;
 
-  const supabase =
-    await createClient();
+  const supabase = await createClient();
 
   const {
     data: { user },
@@ -77,7 +70,7 @@ export default async function EstablishmentPhotosPage({
     notFound();
   }
 
-  let images:EstablishmentImage[] = [];
+  let images: EstablishmentImage[] = [];
 
   try {
     images =
@@ -97,7 +90,11 @@ export default async function EstablishmentPhotosPage({
         href={`/dashboard/establishments/${establishment.id}`}
         className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft
+          aria-hidden="true"
+          className="size-4"
+        />
+
         Volver a la administración
       </Link>
 
@@ -111,18 +108,26 @@ export default async function EstablishmentPhotosPage({
         </h1>
 
         <p className="mt-3 max-w-2xl text-muted-foreground">
-          Cargá las imágenes que se mostrarán en la publicación y elegí una como portada.
+          Cargá las imágenes que se mostrarán en la
+          publicación, elegí una como portada y
+          arrastralas para cambiar su orden.
         </p>
       </div>
 
       {pageError && (
-        <div className="mt-8 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div
+          role="alert"
+          className="mt-8 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+        >
           {pageError}
         </div>
       )}
 
       {message && (
-        <div className="mt-8 rounded-xl border border-primary/25 bg-secondary p-4 text-sm text-primary">
+        <div
+          role="status"
+          className="mt-8 rounded-xl border border-primary/25 bg-secondary p-4 text-sm text-primary"
+        >
           {message}
         </div>
       )}
@@ -131,7 +136,12 @@ export default async function EstablishmentPhotosPage({
         <aside>
           <EstablishmentImageUpload
             action={uploadEstablishmentImage}
-            establishmentId={id}
+            establishmentId={
+              establishment.id
+            }
+            currentImageCount={
+              images.length
+            }
           />
         </aside>
 
@@ -153,7 +163,10 @@ export default async function EstablishmentPhotosPage({
           {images.length === 0 ? (
             <div className="mt-6 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed bg-background p-8 text-center">
               <div className="flex size-14 items-center justify-center rounded-full bg-white text-muted-foreground shadow-sm">
-                <Images className="size-6" />
+                <Images
+                  aria-hidden="true"
+                  className="size-6"
+                />
               </div>
 
               <h3 className="mt-5 font-semibold text-foreground">
@@ -161,108 +174,22 @@ export default async function EstablishmentPhotosPage({
               </h3>
 
               <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                La primera imagen que subas quedará seleccionada automáticamente como portada.
+                La primera imagen que subas quedará
+                seleccionada automáticamente como
+                portada.
               </p>
             </div>
           ) : (
-            <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              {images.map((image) => (
-                <article
-                  key={image.id}
-                  className="overflow-hidden rounded-2xl border bg-white shadow-sm"
-                >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                    <img
-                      src={image.publicUrl}
-                      alt={
-                        image.altText ??
-                        `Imagen de ${establishment.name}`
-                      }
-                      className="size-full object-cover"
-                    />
-
-                    {image.isCover && (
-                      <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-[#0D2B45] px-3 py-1.5 text-xs font-semibold text-white shadow">
-                        <Star className="size-3.5 fill-current" />
-                        Portada
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-4">
-                    <p className="min-h-10 text-sm text-muted-foreground">
-                      {image.altText ||
-                        "Sin descripción"}
-                    </p>
-
-                    <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                      {!image.isCover && (
-                        <form
-                          action={
-                            setCoverImage
-                          }
-                          className="flex-1"
-                        >
-                          <input
-                            type="hidden"
-                            name="establishmentId"
-                            value={
-                              establishment.id
-                            }
-                          />
-
-                          <input
-                            type="hidden"
-                            name="imageId"
-                            value={image.id}
-                          />
-
-                          <button
-                            type="submit"
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium text-foreground/80 transition hover:bg-background"
-                          >
-                            <Star className="size-4" />
-                            Usar como portada
-                          </button>
-                        </form>
-                      )}
-
-                      <form
-                        action={
-                          deleteEstablishmentImage
-                        }
-                        className={
-                          image.isCover
-                            ? "w-full"
-                            : ""
-                        }
-                      >
-                        <input
-                          type="hidden"
-                          name="establishmentId"
-                          value={
-                            establishment.id
-                          }
-                        />
-
-                        <input
-                          type="hidden"
-                          name="imageId"
-                          value={image.id}
-                        />
-
-                        <button
-                          type="submit"
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50"
-                        >
-                          <Trash2 className="size-4" />
-                          Eliminar
-                        </button>
-                      </form>
-                    </div>
-                  </div>
-                </article>
-              ))}
+            <div className="mt-6">
+              <SortableEstablishmentImageGrid
+                establishmentId={
+                  establishment.id
+                }
+                establishmentName={
+                  establishment.name
+                }
+                initialImages={images}
+              />
             </div>
           )}
         </div>

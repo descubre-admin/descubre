@@ -90,8 +90,16 @@ export async function uploadEstablishmentImageService(
   const hasCover = currentImages.some(
     (currentImage) => currentImage.isCover,
   );
-
-  const displayOrder = currentImages.length;
+  const displayOrder =
+    currentImages.length === 0
+      ? 0
+      : Math.max(
+          ...currentImages.map(
+            (currentImage) =>
+              currentImage.displayOrder,
+          ),
+        ) + 1;
+  
 
   const storagePath =
     createEstablishmentImagePath(

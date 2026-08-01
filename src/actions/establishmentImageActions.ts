@@ -12,6 +12,9 @@ import {
   uploadEstablishmentImageService,
 } from "@/services/establishmentImageService";
 
+const MAX_IMAGES_PER_UPLOAD = 10;
+const MAX_IMAGES_PER_ESTABLISHMENT = 15;
+
 function getString(
   formData: FormData,
   fieldName: string,
@@ -119,13 +122,14 @@ export async function uploadEstablishmentImage(
     );
   }
 
-  const maximumImagesPerUpload = 10;
-
-  if (images.length > maximumImagesPerUpload) {
+  if (
+    images.length >
+    MAX_IMAGES_PER_UPLOAD
+  ) {
     redirect(
       getPhotosUrl(establishmentId, {
         error:
-          `Podés subir hasta ${maximumImagesPerUpload} imágenes por vez.`,
+          `Podés subir hasta ${MAX_IMAGES_PER_UPLOAD} imágenes por vez.`,
       }),
     );
   }
@@ -139,6 +143,63 @@ export async function uploadEstablishmentImage(
   if (!user) {
     redirect("/login");
   }
+
+  const {
+  count: currentImageCount,
+  error: imageCountError,
+} = await supabase
+  .from("establishment_images")
+  .select("id", {
+    count: "exact",
+    head: true,
+  })
+  .eq(
+    "establishment_id",
+    establishmentId,
+  );
+
+if (imageCountError) {
+  console.error(
+    "Could not count establishment images:",
+    imageCountError,
+  );
+
+  redirect(
+    getPhotosUrl(establishmentId, {
+      error:
+        "No pudimos verificar cuántas imágenes tiene el establecimiento.",
+    }),
+  );
+}
+
+const existingImageCount =
+  currentImageCount ?? 0;
+
+const availableSlots =
+  MAX_IMAGES_PER_ESTABLISHMENT -
+  existingImageCount;
+
+if (availableSlots <= 0) {
+  redirect(
+    getPhotosUrl(establishmentId, {
+      error:
+        `Este establecimiento ya alcanzó el máximo de ${MAX_IMAGES_PER_ESTABLISHMENT} imágenes.`,
+    }),
+  );
+}
+
+if (images.length > availableSlots) {
+  redirect(
+    getPhotosUrl(establishmentId, {
+      error:
+        `Este establecimiento admite hasta ${MAX_IMAGES_PER_ESTABLISHMENT} imágenes. Actualmente podés subir ${
+          availableSlots === 1
+            ? "1 imagen más"
+            : `${availableSlots} imágenes más`
+        }.`,
+    }),
+  );
+}
 
   let uploadedImageCount = 0;
 

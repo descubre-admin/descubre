@@ -8,11 +8,78 @@ import type {
 } from "@/types/businessHours";
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const MINUTES_PER_DAY = 24 * 60;
+const MINUTES_PER_WEEK = 7 * MINUTES_PER_DAY;
+
+type WeeklyInterval = {
+  start: number;
+  end: number;
+};
 
 export class BusinessHoursServiceError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "BusinessHoursServiceError";
+  }
+}
+
+function timeToMinutes(value: string): number {
+  const [hours, minutes] = value.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+function toWeeklyInterval(
+  period: SaveBusinessHourPeriodInput,
+): WeeklyInterval {
+  const opensAt = timeToMinutes(period.opensAt);
+  const closesAt = timeToMinutes(period.closesAt);
+  const start = period.dayOfWeek * MINUTES_PER_DAY + opensAt;
+
+  if (opensAt === closesAt) {
+    return {
+      start,
+      end: start + MINUTES_PER_DAY,
+    };
+  }
+
+  return {
+    start,
+    end:
+      closesAt > opensAt
+        ? period.dayOfWeek * MINUTES_PER_DAY + closesAt
+        : (period.dayOfWeek + 1) * MINUTES_PER_DAY + closesAt,
+  };
+}
+
+function validateNoOverlaps(
+  periods: SaveBusinessHourPeriodInput[],
+): void {
+  const intervals = periods.map(toWeeklyInterval);
+
+  const comparableIntervals = [
+    ...intervals,
+    ...intervals.map((interval) => ({
+      start: interval.start + MINUTES_PER_WEEK,
+      end: interval.end + MINUTES_PER_WEEK,
+    })),
+  ].sort((first, second) => first.start - second.start);
+
+  for (
+    let index = 1;
+    index < comparableIntervals.length;
+    index += 1
+  ) {
+    const previous = comparableIntervals[index - 1];
+    const current = comparableIntervals[index];
+
+    if (
+      current.start < previous.end &&
+      current.start < MINUTES_PER_WEEK * 2
+    ) {
+      throw new BusinessHoursServiceError(
+        "Hay horarios superpuestos. Revisá también los intervalos que continúan después de la medianoche.",
+      );
+    }
   }
 }
 
@@ -54,27 +121,21 @@ export async function saveBusinessHours(
         "Revisá los días y horarios ingresados.",
       );
     }
+  }
 
-    if (period.opensAt >= period.closesAt) {
+  for (let day = 0; day <= 6; day += 1) {
+    const dayPeriodCount = normalized.filter(
+      (period) => period.dayOfWeek === day,
+    ).length;
+
+    if (dayPeriodCount > 2) {
       throw new BusinessHoursServiceError(
-        "La hora de cierre debe ser posterior a la hora de apertura.",
+        "Solo se permiten hasta dos intervalos por día.",
       );
     }
   }
 
-  for (let day = 0; day <= 6; day += 1) {
-    const dayPeriods = normalized
-      .filter((period) => period.dayOfWeek === day)
-      .sort((a, b) => a.opensAt.localeCompare(b.opensAt));
-
-    for (let index = 1; index < dayPeriods.length; index += 1) {
-      if (dayPeriods[index].opensAt < dayPeriods[index - 1].closesAt) {
-        throw new BusinessHoursServiceError(
-          "Hay horarios superpuestos en un mismo día.",
-        );
-      }
-    }
-  }
+  validateNoOverlaps(normalized);
 
   await replaceBusinessHours(establishmentId, normalized);
 }

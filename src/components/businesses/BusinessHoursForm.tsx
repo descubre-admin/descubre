@@ -81,7 +81,7 @@ function createInitialSchedule(
 
       const open24Hours =
         firstPeriod?.opensAt === "00:00" &&
-        firstPeriod?.closesAt === "23:59" &&
+        firstPeriod?.closesAt === "00:00" &&
         !secondPeriod;
 
       schedule[day.value] = {

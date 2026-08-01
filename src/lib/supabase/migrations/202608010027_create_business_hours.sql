@@ -4,8 +4,7 @@ create table if not exists public.business_hour_periods (
   day_of_week smallint not null check (day_of_week between 0 and 6),
   opens_at time not null,
   closes_at time not null,
-  created_at timestamptz not null default now(),
-  constraint business_hour_periods_valid_range check (opens_at < closes_at)
+  created_at timestamptz not null default now()
 );
 
 create index if not exists business_hour_periods_establishment_day_idx

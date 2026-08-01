@@ -231,40 +231,73 @@ export default async function EditEstablishmentPage({
           </FormSection>
 
           <FormSection
-            title="Contacto"
-            description="Número disponible para recibir consultas desde la publicación."
+            title="Contacto y redes"
+            description="Elegí cómo podrán encontrarte los visitantes."
             icon={MessageCircle}
           >
-            <div>
-              <label
-                htmlFor="whatsapp"
-                className="text-sm font-semibold text-foreground"
-              >
-                WhatsApp{" "}
-                <span className="font-normal text-muted-foreground">
-                  (opcional)
-                </span>
-              </label>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="whatsapp"
+                  className="text-sm font-semibold text-foreground"
+                >
+                  WhatsApp{" "}
+                  <span className="font-normal text-muted-foreground">
+                    (opcional)
+                  </span>
+                </label>
 
-              <input
-                id="whatsapp"
-                name="whatsapp"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                maxLength={25}
-                defaultValue={
-                  establishment.whatsapp ?? ""
-                }
-                placeholder="Ejemplo: +54 9 341 123-4567"
-                className={inputClassName}
-              />
+                <input
+                  id="whatsapp"
+                  name="whatsapp"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  maxLength={25}
+                  defaultValue={
+                    establishment.whatsapp ?? ""
+                  }
+                  placeholder="Ejemplo: +54 9 341 123-4567"
+                  className={inputClassName}
+                />
 
-              <p className="mt-2 text-xs leading-5 text-muted-foreground">
-                Podés escribirlo con espacios o
-                símbolos. Se guardará únicamente el
-                número con código de país.
-              </p>
+                <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                  Podés escribirlo con espacios o símbolos.
+                  Se guardará únicamente el número con código
+                  de país.
+                </p>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="instagramUrl"
+                  className="text-sm font-semibold text-foreground"
+                >
+                  Instagram{" "}
+                  <span className="font-normal text-muted-foreground">
+                    (opcional)
+                  </span>
+                </label>
+
+                <input
+                  id="instagramUrl"
+                  name="instagramUrl"
+                  type="text"
+                  inputMode="url"
+                  autoComplete="url"
+                  maxLength={500}
+                  defaultValue={
+                    establishment.instagramUrl ?? ""
+                  }
+                  placeholder="@mi_negocio o instagram.com/mi_negocio"
+                  className={inputClassName}
+                />
+
+                <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                  Podés ingresar el usuario o el enlace completo
+                  del perfil.
+                </p>
+              </div>
             </div>
           </FormSection>
 

@@ -28,7 +28,9 @@ type PublicEstablishmentRow = {
   slug: string;
   name: string;
   description: string | null;
+  address: string | null;
   whatsapp: string | null;
+  instagram_url: string | null;
   cities: {
     name: string;
     slug: string;
@@ -84,7 +86,9 @@ export type PublicEstablishment = {
   slug: string;
   name: string;
   description: string | null;
+  address: string | null;
   whatsapp: string | null;
+  instagramUrl: string | null;
   cityName: string;
   citySlug: string;
   categoryName: string;
@@ -98,7 +102,9 @@ const PUBLIC_ESTABLISHMENT_SELECT = `
   slug,
   name,
   description,
+  address,
   whatsapp,
+  instagram_url,
   cities!inner (
     name,
     slug
@@ -200,7 +206,10 @@ function mapPublicEstablishment(
     slug: establishment.slug,
     name: establishment.name,
     description: establishment.description,
+    address: establishment.address,
     whatsapp: establishment.whatsapp,
+    instagramUrl:
+      establishment.instagram_url,    
     cityName: establishment.cities.name,
     citySlug: establishment.cities.slug,
     categoryName:
@@ -210,7 +219,10 @@ function mapPublicEstablishment(
     accommodation: mapAccommodation(
       establishment.accommodations,
     ),
-    images: mapImages(supabase, images),
+    images: mapImages(
+      supabase,
+      images,
+    ),
   };
 }
 
@@ -245,31 +257,33 @@ export async function findPublicEstablishmentByCityAndSlug(
     return null;
   }
 
-  const { data: images, error: imagesError } =
-    await supabase
-      .from("establishment_images")
-      .select(`
-        id,
-        establishment_id,
-        storage_path,
-        alt_text,
-        display_order,
-        is_cover
-      `)
-      .eq(
-        "establishment_id",
-        establishment.id,
-      )
-      .order("is_cover", {
-        ascending: false,
-      })
-      .order("display_order", {
-        ascending: true,
-      })
-      .overrideTypes<
-        EstablishmentImageRow[],
-        { merge: false }
-      >();
+  const {
+    data: images,
+    error: imagesError,
+  } = await supabase
+    .from("establishment_images")
+    .select(`
+      id,
+      establishment_id,
+      storage_path,
+      alt_text,
+      display_order,
+      is_cover
+    `)
+    .eq(
+      "establishment_id",
+      establishment.id,
+    )
+    .order("is_cover", {
+      ascending: false,
+    })
+    .order("display_order", {
+      ascending: true,
+    })
+    .overrideTypes<
+      EstablishmentImageRow[],
+      { merge: false }
+    >();
 
   if (imagesError) {
     throw new Error(
@@ -325,31 +339,33 @@ export async function findPublicEstablishmentsByIds(
       (establishment) => establishment.id,
     );
 
-  const { data: images, error: imagesError } =
-    await supabase
-      .from("establishment_images")
-      .select(`
-        id,
-        establishment_id,
-        storage_path,
-        alt_text,
-        display_order,
-        is_cover
-      `)
-      .in(
-        "establishment_id",
-        availableEstablishmentIds,
-      )
-      .order("is_cover", {
-        ascending: false,
-      })
-      .order("display_order", {
-        ascending: true,
-      })
-      .overrideTypes<
-        EstablishmentImageRow[],
-        { merge: false }
-      >();
+  const {
+    data: images,
+    error: imagesError,
+  } = await supabase
+    .from("establishment_images")
+    .select(`
+      id,
+      establishment_id,
+      storage_path,
+      alt_text,
+      display_order,
+      is_cover
+    `)
+    .in(
+      "establishment_id",
+      availableEstablishmentIds,
+    )
+    .order("is_cover", {
+      ascending: false,
+    })
+    .order("display_order", {
+      ascending: true,
+    })
+    .overrideTypes<
+      EstablishmentImageRow[],
+      { merge: false }
+    >();
 
   if (imagesError) {
     throw new Error(
@@ -392,7 +408,9 @@ export async function findPublicEstablishmentsByIds(
   return uniqueEstablishmentIds.flatMap(
     (establishmentId) => {
       const establishment =
-        establishmentsById.get(establishmentId);
+        establishmentsById.get(
+          establishmentId,
+        );
 
       return establishment
         ? [establishment]
@@ -435,35 +453,38 @@ export async function findPublishedBusinesses(): Promise<
     return [];
   }
 
-  const establishmentIds = establishments.map(
-    (establishment) => establishment.id,
-  );
+  const establishmentIds =
+    establishments.map(
+      (establishment) => establishment.id,
+    );
 
-  const { data: images, error: imagesError } =
-    await supabase
-      .from("establishment_images")
-      .select(`
-        id,
-        establishment_id,
-        storage_path,
-        alt_text,
-        display_order,
-        is_cover
-      `)
-      .in(
-        "establishment_id",
-        establishmentIds,
-      )
-      .order("is_cover", {
-        ascending: false,
-      })
-      .order("display_order", {
-        ascending: true,
-      })
-      .overrideTypes<
-        EstablishmentImageRow[],
-        { merge: false }
-      >();
+  const {
+    data: images,
+    error: imagesError,
+  } = await supabase
+    .from("establishment_images")
+    .select(`
+      id,
+      establishment_id,
+      storage_path,
+      alt_text,
+      display_order,
+      is_cover
+    `)
+    .in(
+      "establishment_id",
+      establishmentIds,
+    )
+    .order("is_cover", {
+      ascending: false,
+    })
+    .order("display_order", {
+      ascending: true,
+    })
+    .overrideTypes<
+      EstablishmentImageRow[],
+      { merge: false }
+    >();
 
   if (imagesError) {
     throw new Error(

@@ -18,6 +18,7 @@ export type EstablishmentEditData = {
   description: string | null;
   address: string | null;
   whatsapp: string | null;
+  instagramUrl: string | null;
   category: {
     name: string;
     slug: string;

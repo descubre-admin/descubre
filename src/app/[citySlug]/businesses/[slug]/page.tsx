@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Building2,
+  ExternalLink,
   MapPin,
   MessageCircle,
   ShieldCheck,
@@ -21,7 +22,9 @@ type BusinessPageProps = {
   }>;
 };
 
-function normalizeWhatsapp(whatsapp: string): string {
+function normalizeWhatsapp(
+  whatsapp: string,
+): string {
   return whatsapp.replace(/\D/g, "");
 }
 
@@ -33,7 +36,8 @@ function createWhatsappUrl(
     return null;
   }
 
-  const phoneNumber = normalizeWhatsapp(whatsapp);
+  const phoneNumber =
+    normalizeWhatsapp(whatsapp);
 
   if (!phoneNumber) {
     return null;
@@ -49,14 +53,19 @@ function createWhatsappUrl(
 export async function generateMetadata({
   params,
 }: BusinessPageProps): Promise<Metadata> {
-  const { citySlug, slug } = await params;
+  const { citySlug, slug } =
+    await params;
 
   const business =
-    await getPublicEstablishmentByCityAndSlug(citySlug, slug);
+    await getPublicEstablishmentByCityAndSlug(
+      citySlug,
+      slug,
+    );
 
   if (
     !business ||
-    business.categorySlug === "accommodations"
+    business.categorySlug ===
+      "accommodations"
   ) {
     return {
       title: "Negocio no encontrado",
@@ -82,7 +91,8 @@ export async function generateMetadata({
       images: coverImage
         ? [
             {
-              url: coverImage.publicUrl,
+              url:
+                coverImage.publicUrl,
               alt:
                 coverImage.altText ??
                 business.name,
@@ -96,22 +106,32 @@ export async function generateMetadata({
 export default async function BusinessPage({
   params,
 }: BusinessPageProps) {
-  const { citySlug, slug } = await params;
+  const { citySlug, slug } =
+    await params;
 
   const business =
-    await getPublicEstablishmentByCityAndSlug(citySlug, slug);
+    await getPublicEstablishmentByCityAndSlug(
+      citySlug,
+      slug,
+    );
 
   if (
     !business ||
-    business.categorySlug === "accommodations"
+    business.categorySlug ===
+      "accommodations"
   ) {
     notFound();
   }
 
-  const whatsappUrl = createWhatsappUrl(
-    business.whatsapp,
-    business.name,
-  );
+  const whatsappUrl =
+    createWhatsappUrl(
+      business.whatsapp,
+      business.name,
+    );
+
+  const instagramUrl =
+    business.instagramUrl?.trim() ||
+    null;
 
   return (
     <main className="min-h-screen bg-background">
@@ -134,7 +154,9 @@ export default async function BusinessPage({
         </nav>
 
         <PublicEstablishmentGallery
-          establishmentName={business.name}
+          establishmentName={
+            business.name
+          }
           images={business.images}
         />
 
@@ -150,7 +172,9 @@ export default async function BusinessPage({
                         aria-hidden
                       />
 
-                      {business.categoryName}
+                      {
+                        business.categoryName
+                      }
                     </span>
                   </div>
 
@@ -158,7 +182,7 @@ export default async function BusinessPage({
                     {business.name}
                   </h1>
 
-                  <div className="mt-4 flex items-center gap-2 text-base text-muted-foreground">
+                  <div className="mt-4 flex items-start gap-3 text-base text-muted-foreground">
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-primary">
                       <MapPin
                         className="size-5"
@@ -166,15 +190,31 @@ export default async function BusinessPage({
                       />
                     </span>
 
-                    <span className="font-medium">
-                      {business.cityName}
-                    </span>
+                    <div>
+                      <p className="font-medium text-foreground">
+                        {business.address?.trim()
+                          ? business.address
+                          : business.cityName}
+                      </p>
+
+                      {business.address?.trim() && (
+                        <p className="mt-0.5 text-sm text-muted-foreground">
+                          {
+                            business.cityName
+                          }
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
 
                 <FavoriteButton
-                  establishmentId={business.id}
-                  establishmentName={business.name}
+                  establishmentId={
+                    business.id
+                  }
+                  establishmentName={
+                    business.name
+                  }
                   className="shrink-0"
                 />
               </div>
@@ -195,20 +235,24 @@ export default async function BusinessPage({
                   </h2>
 
                   <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                    Conocé su propuesta y todo lo que
-                    tiene para ofrecer.
+                    Conocé su propuesta y
+                    todo lo que tiene para
+                    ofrecer.
                   </p>
                 </div>
               </div>
 
               {business.description?.trim() ? (
                 <p className="mt-6 whitespace-pre-line text-base leading-8 text-muted-foreground">
-                  {business.description}
+                  {
+                    business.description
+                  }
                 </p>
               ) : (
                 <p className="mt-6 text-base leading-8 text-muted-foreground">
-                  Este negocio todavía no agregó una
-                  descripción detallada.
+                  Este negocio todavía no
+                  agregó una descripción
+                  detallada.
                 </p>
               )}
             </section>
@@ -228,8 +272,9 @@ export default async function BusinessPage({
                   </h2>
 
                   <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                    Confirmá directamente con el negocio
-                    los detalles de tu consulta.
+                    Confirmá directamente
+                    con el negocio los
+                    detalles de tu consulta.
                   </p>
                 </div>
               </div>
@@ -246,8 +291,9 @@ export default async function BusinessPage({
                   </h3>
 
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    La consulta se realiza directamente
-                    con el responsable del negocio.
+                    La consulta se realiza
+                    directamente con el
+                    responsable del negocio.
                   </p>
                 </div>
 
@@ -262,9 +308,11 @@ export default async function BusinessPage({
                   </h3>
 
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    Consultá precios, horarios,
-                    disponibilidad y condiciones antes
-                    de concretar una compra o servicio.
+                    Consultá precios,
+                    horarios, disponibilidad
+                    y condiciones antes de
+                    concretar una compra o
+                    servicio.
                   </p>
                 </div>
               </div>
@@ -279,12 +327,14 @@ export default async function BusinessPage({
                 </p>
 
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground">
-                  ¿Querés hacer una consulta?
+                  ¿Querés hacer una
+                  consulta?
                 </h2>
 
                 <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                  Comunicate directamente para consultar
-                  horarios, productos, servicios o
+                  Comunicate directamente
+                  para consultar horarios,
+                  productos, servicios o
                   disponibilidad.
                 </p>
               </div>
@@ -294,8 +344,8 @@ export default async function BusinessPage({
                   <a
                     href={whatsappUrl}
                     target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-center font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-5 text-center font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     <MessageCircle
                       className="size-5"
@@ -308,6 +358,22 @@ export default async function BusinessPage({
                   <div className="rounded-2xl bg-muted px-4 py-4 text-center text-sm font-semibold text-muted-foreground">
                     WhatsApp no disponible
                   </div>
+                )}
+
+                {instagramUrl && (
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-border bg-background px-5 text-center font-semibold text-foreground transition hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    <ExternalLink
+                      className="size-5"
+                      aria-hidden
+                    />
+
+                    Ver Instagram
+                  </a>
                 )}
 
                 <Link
@@ -325,10 +391,12 @@ export default async function BusinessPage({
                 />
 
                 <p>
-                  Descubre muestra la información
-                  publicada por cada negocio. Confirmá
-                  los detalles directamente antes de
-                  realizar una compra o contratación.
+                  Descubre muestra la
+                  información publicada por
+                  cada negocio. Confirmá los
+                  detalles directamente antes
+                  de realizar una compra o
+                  contratación.
                 </p>
               </div>
             </div>

@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import { DiscoverReta } from "@/components/home/DiscoverReta";
 import { DiscoveryCategories } from "@/components/home/DiscoveryCategories";
 import { FeaturedAccommodations } from "@/components/home/FeaturedAccommodations";
+import { FeaturedPromotions } from "@/components/home/FeaturedPromotions";
 import { Hero } from "@/components/home/Hero";
 import { BusinessCTA } from "@/components/shared/BusinessCTA";
 import { getFeaturedAccommodations } from "@/services/homeService";
+import { getPublicPromotions } from "@/services/promotionService";
 
 export const metadata: Metadata = {
   title: "Descubrí Balneario Reta",
@@ -14,8 +16,25 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const featuredAccommodations =
-    await getFeaturedAccommodations("reta", 6);
+  const [
+    featuredAccommodations,
+    publicPromotions,
+  ] = await Promise.all([
+    getFeaturedAccommodations(
+      "reta",
+      6,
+    ),
+    getPublicPromotions(),
+  ]);
+
+  const featuredPromotions =
+    publicPromotions
+      .filter(
+        (promotion) =>
+          promotion.citySlug ===
+          "reta",
+      )
+      .slice(0, 6);
 
   return (
     <main className="min-h-screen bg-background">
@@ -23,8 +42,17 @@ export default async function HomePage() {
 
       <DiscoveryCategories />
 
+      <FeaturedPromotions
+        promotions={
+          featuredPromotions
+        }
+        citySlug="reta"
+      />
+
       <FeaturedAccommodations
-        accommodations={featuredAccommodations}
+        accommodations={
+          featuredAccommodations
+        }
       />
 
       <DiscoverReta />

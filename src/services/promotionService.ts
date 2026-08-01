@@ -3,6 +3,7 @@ import {
   deletePromotion,
   findPromotionById,
   findPromotionsByEstablishmentId,
+  findPublicPromotions,
   updatePromotion,
   updatePromotionStatus,
 } from "@/repositories/promotionRepository";
@@ -11,44 +12,64 @@ import type {
   CreatePromotionInput,
   Promotion,
   PromotionStatus,
+  PublicPromotionListing,
   UpdatePromotionInput,
 } from "@/types/promotion";
 
 export async function getEstablishmentPromotions(
   establishmentId: string,
 ): Promise<Promotion[]> {
-  return findPromotionsByEstablishmentId(establishmentId);
+  return findPromotionsByEstablishmentId(
+    establishmentId,
+  );
 }
 
 export async function getPromotion(
   promotionId: string,
 ): Promise<Promotion | null> {
-  return findPromotionById(promotionId);
+  return findPromotionById(
+    promotionId,
+  );
+}
+
+export async function getPublicPromotions(): Promise<
+  PublicPromotionListing[]
+> {
+  return findPublicPromotions();
 }
 
 export async function createPromotionService(
   input: CreatePromotionInput,
 ): Promise<Promotion> {
-  return createPromotion(input);
+  return createPromotion(
+    input,
+  );
 }
 
 export async function updatePromotionService(
   input: UpdatePromotionInput,
 ): Promise<Promotion> {
-  return updatePromotion(input);
+  return updatePromotion(
+    input,
+  );
 }
 
 export async function updatePromotionStatusService(
   promotionId: string,
   status: PromotionStatus,
 ): Promise<Promotion> {
-  return updatePromotionStatus(promotionId, status);
+  return updatePromotionStatus(
+    promotionId,
+    status,
+  );
 }
 
 export async function deletePromotionService(
   promotionId: string,
 ): Promise<void> {
-  await deletePromotion(promotionId);
+  await deletePromotion(
+    promotionId,
+  );
 }
 
 export async function getPublicEstablishmentPromotions(
@@ -63,23 +84,34 @@ export async function getPublicEstablishmentPromotions(
 
   return promotions
     .filter((promotion) => {
-      const startsAt = promotion.startsAt
-        ? new Date(promotion.startsAt).getTime()
-        : null;
+      const startsAt =
+        promotion.startsAt
+          ? new Date(
+              promotion.startsAt,
+            ).getTime()
+          : null;
 
-      const endsAt = promotion.endsAt
-        ? new Date(promotion.endsAt).getTime()
-        : null;
+      const endsAt =
+        promotion.endsAt
+          ? new Date(
+              promotion.endsAt,
+            ).getTime()
+          : null;
 
       const isActive =
-        promotion.status === "active";
+        promotion.status ===
+        "active";
 
       const isScheduledAndStarted =
-        promotion.status === "scheduled" &&
+        promotion.status ===
+          "scheduled" &&
         startsAt !== null &&
         startsAt <= now;
 
-      if (!isActive && !isScheduledAndStarted) {
+      if (
+        !isActive &&
+        !isScheduledAndStarted
+      ) {
         return false;
       }
 
@@ -99,23 +131,29 @@ export async function getPublicEstablishmentPromotions(
 
       return true;
     })
-    .sort((firstPromotion, secondPromotion) => {
-      if (
-        firstPromotion.isFeatured !==
-        secondPromotion.isFeatured
-      ) {
-        return firstPromotion.isFeatured
-          ? -1
-          : 1;
-      }
+    .sort(
+      (
+        firstPromotion,
+        secondPromotion,
+      ) => {
+        if (
+          firstPromotion.isFeatured !==
+          secondPromotion.isFeatured
+        ) {
+          return firstPromotion
+            .isFeatured
+            ? -1
+            : 1;
+        }
 
-      return (
-        new Date(
-          secondPromotion.createdAt,
-        ).getTime() -
-        new Date(
-          firstPromotion.createdAt,
-        ).getTime()
-      );
-    });
+        return (
+          new Date(
+            secondPromotion.createdAt,
+          ).getTime() -
+          new Date(
+            firstPromotion.createdAt,
+          ).getTime()
+        );
+      },
+    );
 }

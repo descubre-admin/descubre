@@ -1,10 +1,15 @@
+import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CreatePromotionInput,
   Promotion,
   PromotionStatus,
+  PublicPromotionListing,
   UpdatePromotionInput,
 } from "@/types/promotion";
+
+const PROMOTION_IMAGE_BUCKET =
+  "promotion-images";
 
 type PromotionRow = {
   id: string;
@@ -24,6 +29,38 @@ type PromotionRow = {
   is_featured: boolean;
   created_at: string;
   updated_at: string;
+};
+
+type PublicPromotionRow = PromotionRow & {
+  establishments: {
+    id: string;
+    name: string;
+    slug: string;
+    description: string | null;
+    address: string | null;
+    whatsapp: string | null;
+    status: string;
+    cities: {
+      name: string;
+      slug: string;
+    };
+    categories: {
+      name: string;
+      slug: string;
+    };
+  };
+};
+
+type PromotionCoverImageRow = {
+  establishment_id: string;
+  storage_path: string;
+  alt_text: string | null;
+};
+
+type PromotionImageRow = {
+  promotion_id: string;
+  storage_path: string;
+  alt_text: string | null;
 };
 
 const PROMOTION_SELECT = `
@@ -46,6 +83,27 @@ const PROMOTION_SELECT = `
   updated_at
 `;
 
+const PUBLIC_PROMOTION_SELECT = `
+  ${PROMOTION_SELECT},
+  establishments!inner (
+    id,
+    name,
+    slug,
+    description,
+    address,
+    whatsapp,
+    status,
+    cities!inner (
+      name,
+      slug
+    ),
+    categories!inner (
+      name,
+      slug
+    )
+  )
+`;
+
 export async function findPromotionsByEstablishmentId(
   establishmentId: string,
 ): Promise<Promotion[]> {
@@ -54,7 +112,10 @@ export async function findPromotionsByEstablishmentId(
   const { data, error } = await supabase
     .from("promotions")
     .select(PROMOTION_SELECT)
-    .eq("establishment_id", establishmentId)
+    .eq(
+      "establishment_id",
+      establishmentId,
+    )
     .order("created_at", {
       ascending: false,
     })
@@ -71,7 +132,9 @@ export async function findPromotionsByEstablishmentId(
     );
   }
 
-  return (data ?? []).map(mapPromotionRow);
+  return (data ?? []).map(
+    mapPromotionRow,
+  );
 }
 
 export async function findPromotionById(
@@ -85,17 +148,229 @@ export async function findPromotionById(
     .eq("id", promotionId)
     .maybeSingle()
     .overrideTypes<
-      PromotionRow,
+      PromotionRow | null,
       {
         merge: false;
       }
     >();
 
   if (error) {
-    throw new Error(`Could not load promotion: ${error.message}`);
+    throw new Error(
+      `Could not load promotion: ${error.message}`,
+    );
   }
 
-  return data ? mapPromotionRow(data) : null;
+  return data
+    ? mapPromotionRow(data)
+    : null;
+}
+
+export async function findPublicPromotions(): Promise<
+  PublicPromotionListing[]
+> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("promotions")
+    .select(PUBLIC_PROMOTION_SELECT)
+    .in("status", [
+      "active",
+      "scheduled",
+    ])
+    .eq(
+      "establishments.status",
+      "published",
+    )
+    .neq(
+      "establishments.categories.slug",
+      "accommodations",
+    )
+    .order("is_featured", {
+      ascending: false,
+    })
+    .order("created_at", {
+      ascending: false,
+    })
+    .overrideTypes<
+      PublicPromotionRow[],
+      {
+        merge: false;
+      }
+    >();
+
+  if (error) {
+    throw new Error(
+      `Could not load public promotions: ${error.message}`,
+    );
+  }
+
+  const now = new Date();
+
+  const visiblePromotions = (
+    data ?? []
+  ).filter((promotion) =>
+    isPromotionPubliclyVisible(
+      promotion,
+      now,
+    ),
+  );
+
+  if (
+    visiblePromotions.length === 0
+  ) {
+    return [];
+  }
+
+  const establishmentIds = [
+    ...new Set(
+      visiblePromotions.map(
+        (promotion) =>
+          promotion.establishment_id,
+      ),
+    ),
+  ];
+
+  const {
+    data: coverImages,
+    error: coverImagesError,
+  } = await supabase
+    .from("establishment_images")
+    .select(`
+      establishment_id,
+      storage_path,
+      alt_text
+    `)
+    .in(
+      "establishment_id",
+      establishmentIds,
+    )
+    .eq("is_cover", true)
+    .overrideTypes<
+      PromotionCoverImageRow[],
+      {
+        merge: false;
+      }
+    >();
+
+  if (coverImagesError) {
+    throw new Error(
+      `Could not load promotion cover images: ${coverImagesError.message}`,
+    );
+  }
+
+  const promotionIds =
+    visiblePromotions.map(
+      (promotion) => promotion.id,
+    );
+
+  const {
+    data: promotionImages,
+    error: promotionImagesError,
+  } = await supabase
+    .from("promotion_images")
+    .select(`
+      promotion_id,
+      storage_path,
+      alt_text
+    `)
+    .in(
+      "promotion_id",
+      promotionIds,
+    )
+    .overrideTypes<
+      PromotionImageRow[],
+      {
+        merge: false;
+      }
+    >();
+
+  if (promotionImagesError) {
+    throw new Error(
+      `Could not load promotion images: ${promotionImagesError.message}`,
+    );
+  }
+
+  const coverImageByEstablishmentId =
+    new Map(
+      (coverImages ?? []).map(
+        (image) => [
+          image.establishment_id,
+          image,
+        ],
+      ),
+    );
+
+  const promotionImageByPromotionId =
+    new Map(
+      (promotionImages ?? []).map(
+        (image) => [
+          image.promotion_id,
+          image,
+        ],
+      ),
+    );
+
+  return visiblePromotions
+    .map((promotion) => {
+      const coverImage =
+        coverImageByEstablishmentId.get(
+          promotion.establishment_id,
+        );
+
+      const promotionImage =
+        promotionImageByPromotionId.get(
+          promotion.id,
+        );
+
+      let promotionImageUrl:
+        | string
+        | null = null;
+
+      let coverImageUrl:
+        | string
+        | null = null;
+
+      if (promotionImage) {
+        const {
+          data: publicUrlData,
+        } = supabase.storage
+          .from(
+            PROMOTION_IMAGE_BUCKET,
+          )
+          .getPublicUrl(
+            promotionImage.storage_path,
+          );
+
+        promotionImageUrl =
+          publicUrlData.publicUrl;
+      }
+
+      if (coverImage) {
+        const {
+          data: publicUrlData,
+        } = supabase.storage
+          .from(
+            ESTABLISHMENT_IMAGE_BUCKET,
+          )
+          .getPublicUrl(
+            coverImage.storage_path,
+          );
+
+        coverImageUrl =
+          publicUrlData.publicUrl;
+      }
+
+      return mapPublicPromotionRow(
+        promotion,
+        promotionImageUrl,
+        promotionImage?.alt_text ??
+          promotion.title,
+        coverImageUrl,
+        coverImage?.alt_text ??
+          promotion.establishments.name,
+      );
+    })
+    .sort(comparePublicPromotions);
 }
 
 export async function createPromotion(
@@ -106,20 +381,32 @@ export async function createPromotion(
   const { data, error } = await supabase
     .from("promotions")
     .insert({
-      establishment_id: input.establishmentId,
+      establishment_id:
+        input.establishmentId,
       title: input.title,
       slug: input.slug,
-      short_description: input.shortDescription ?? null,
-      description: input.description ?? null,
-      terms_and_conditions: input.termsAndConditions ?? null,
-      status: input.status ?? "draft",
-      starts_at: input.startsAt ?? null,
-      ends_at: input.endsAt ?? null,
-      original_price: input.originalPrice ?? null,
-      promotional_price: input.promotionalPrice ?? null,
-      currency_code: input.currencyCode ?? "ARS",
-      discount_percentage: input.discountPercentage ?? null,
-      is_featured: input.isFeatured ?? false,
+      short_description:
+        input.shortDescription ?? null,
+      description:
+        input.description ?? null,
+      terms_and_conditions:
+        input.termsAndConditions ?? null,
+      status:
+        input.status ?? "draft",
+      starts_at:
+        input.startsAt ?? null,
+      ends_at:
+        input.endsAt ?? null,
+      original_price:
+        input.originalPrice ?? null,
+      promotional_price:
+        input.promotionalPrice ?? null,
+      currency_code:
+        input.currencyCode ?? "ARS",
+      discount_percentage:
+        input.discountPercentage ?? null,
+      is_featured:
+        input.isFeatured ?? false,
     })
     .select(PROMOTION_SELECT)
     .single()
@@ -131,7 +418,9 @@ export async function createPromotion(
     >();
 
   if (error) {
-    throw new Error(`Could not create promotion: ${error.message}`);
+    throw new Error(
+      `Could not create promotion: ${error.message}`,
+    );
   }
 
   return mapPromotionRow(data);
@@ -147,17 +436,27 @@ export async function updatePromotion(
     .update({
       title: input.title,
       slug: input.slug,
-      short_description: input.shortDescription ?? null,
-      description: input.description ?? null,
-      terms_and_conditions: input.termsAndConditions ?? null,
+      short_description:
+        input.shortDescription ?? null,
+      description:
+        input.description ?? null,
+      terms_and_conditions:
+        input.termsAndConditions ?? null,
       status: input.status,
-      starts_at: input.startsAt ?? null,
-      ends_at: input.endsAt ?? null,
-      original_price: input.originalPrice ?? null,
-      promotional_price: input.promotionalPrice ?? null,
-      currency_code: input.currencyCode,
-      discount_percentage: input.discountPercentage ?? null,
-      is_featured: input.isFeatured,
+      starts_at:
+        input.startsAt ?? null,
+      ends_at:
+        input.endsAt ?? null,
+      original_price:
+        input.originalPrice ?? null,
+      promotional_price:
+        input.promotionalPrice ?? null,
+      currency_code:
+        input.currencyCode,
+      discount_percentage:
+        input.discountPercentage ?? null,
+      is_featured:
+        input.isFeatured,
     })
     .eq("id", input.id)
     .select(PROMOTION_SELECT)
@@ -170,7 +469,9 @@ export async function updatePromotion(
     >();
 
   if (error) {
-    throw new Error(`Could not update promotion: ${error.message}`);
+    throw new Error(
+      `Could not update promotion: ${error.message}`,
+    );
   }
 
   return mapPromotionRow(data);
@@ -217,37 +518,230 @@ export async function deletePromotion(
     .eq("id", promotionId);
 
   if (error) {
-    throw new Error(`Could not delete promotion: ${error.message}`);
+    throw new Error(
+      `Could not delete promotion: ${error.message}`,
+    );
   }
 }
 
-function mapPromotionRow(row: PromotionRow): Promotion {
+function isPromotionPubliclyVisible(
+  promotion: PublicPromotionRow,
+  now: Date,
+): boolean {
+  if (
+    promotion.status !== "active" &&
+    promotion.status !== "scheduled"
+  ) {
+    return false;
+  }
+
+  if (promotion.starts_at) {
+    const startsAt = new Date(
+      promotion.starts_at,
+    );
+
+    if (
+      Number.isNaN(
+        startsAt.getTime(),
+      ) ||
+      startsAt > now
+    ) {
+      return false;
+    }
+  }
+
+  if (promotion.ends_at) {
+    const endsAt = new Date(
+      promotion.ends_at,
+    );
+
+    if (
+      Number.isNaN(
+        endsAt.getTime(),
+      ) ||
+      endsAt < now
+    ) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function comparePublicPromotions(
+  firstPromotion: PublicPromotionListing,
+  secondPromotion: PublicPromotionListing,
+): number {
+  if (
+    firstPromotion.isFeatured !==
+    secondPromotion.isFeatured
+  ) {
+    return firstPromotion.isFeatured
+      ? -1
+      : 1;
+  }
+
+  const firstEndDate =
+    getTimestampOrInfinity(
+      firstPromotion.endsAt,
+    );
+
+  const secondEndDate =
+    getTimestampOrInfinity(
+      secondPromotion.endsAt,
+    );
+
+  if (
+    firstEndDate !== secondEndDate
+  ) {
+    return (
+      firstEndDate -
+      secondEndDate
+    );
+  }
+
+  return (
+    new Date(
+      secondPromotion.createdAt,
+    ).getTime() -
+    new Date(
+      firstPromotion.createdAt,
+    ).getTime()
+  );
+}
+
+function getTimestampOrInfinity(
+  value: string | null,
+): number {
+  if (!value) {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  const timestamp =
+    new Date(value).getTime();
+
+  return Number.isNaN(timestamp)
+    ? Number.POSITIVE_INFINITY
+    : timestamp;
+}
+
+function mapPromotionRow(
+  row: PromotionRow,
+): Promotion {
   return {
     id: row.id,
-    establishmentId: row.establishment_id,
+    establishmentId:
+      row.establishment_id,
     title: row.title,
     slug: row.slug,
-    shortDescription: row.short_description,
+    shortDescription:
+      row.short_description,
     description: row.description,
-    termsAndConditions: row.terms_and_conditions,
+    termsAndConditions:
+      row.terms_and_conditions,
     status: row.status,
     startsAt: row.starts_at,
     endsAt: row.ends_at,
     originalPrice:
       row.original_price !== null
-        ? Number(row.original_price)
+        ? Number(
+            row.original_price,
+          )
         : null,
     promotionalPrice:
-      row.promotional_price !== null
-        ? Number(row.promotional_price)
+      row.promotional_price !==
+      null
+        ? Number(
+            row.promotional_price,
+          )
         : null,
-    currencyCode: row.currency_code,
+    currencyCode:
+      row.currency_code,
     discountPercentage:
-      row.discount_percentage !== null
-        ? Number(row.discount_percentage)
+      row.discount_percentage !==
+      null
+        ? Number(
+            row.discount_percentage,
+          )
         : null,
     isFeatured: row.is_featured,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+  };
+}
+
+function mapPublicPromotionRow(
+  row: PublicPromotionRow,
+  imageUrl: string | null,
+  imageAlt: string,
+  coverImageUrl: string | null,
+  coverImageAlt: string,
+): PublicPromotionListing {
+  return {
+    id: row.id,
+    establishmentId:
+      row.establishment_id,
+    title: row.title,
+    slug: row.slug,
+    shortDescription:
+      row.short_description,
+    description: row.description,
+    termsAndConditions:
+      row.terms_and_conditions,
+    status: row.status,
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    originalPrice:
+      row.original_price !== null
+        ? Number(
+            row.original_price,
+          )
+        : null,
+    promotionalPrice:
+      row.promotional_price !==
+      null
+        ? Number(
+            row.promotional_price,
+          )
+        : null,
+    currencyCode:
+      row.currency_code,
+    discountPercentage:
+      row.discount_percentage !==
+      null
+        ? Number(
+            row.discount_percentage,
+          )
+        : null,
+    isFeatured: row.is_featured,
+    createdAt: row.created_at,
+
+    businessName:
+      row.establishments.name,
+    businessSlug:
+      row.establishments.slug,
+    businessDescription:
+      row.establishments.description,
+    businessAddress:
+      row.establishments.address,
+    businessWhatsapp:
+      row.establishments.whatsapp,
+
+    cityName:
+      row.establishments.cities.name,
+    citySlug:
+      row.establishments.cities.slug,
+
+    categoryName:
+      row.establishments.categories
+        .name,
+    categorySlug:
+      row.establishments.categories
+        .slug,
+
+    imageUrl,
+    imageAlt,
+    coverImageUrl,
+    coverImageAlt,
   };
 }

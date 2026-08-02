@@ -9,6 +9,7 @@ import {
   LogIn,
   Menu,
   PlusCircle,
+  Tags,
   X,
 } from "lucide-react";
 
@@ -75,6 +76,18 @@ export function HeaderClient({
             />
 
             Negocios
+          </Link>
+
+          <Link
+            href="/reta/promotions"
+            className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <Tags
+              className="size-4"
+              aria-hidden
+            />
+
+            Promociones
           </Link>
         </nav>
 
@@ -196,6 +209,19 @@ export function HeaderClient({
               />
 
               Negocios
+            </Link>
+
+            <Link
+              href="/reta/promotions"
+              onClick={closeMenu}
+              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+            >
+              <Tags
+                className="size-4 text-primary"
+                aria-hidden
+              />
+
+              Promociones
             </Link>
 
             <div onClick={closeMenu}>

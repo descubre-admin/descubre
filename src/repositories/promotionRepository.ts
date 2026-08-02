@@ -181,10 +181,6 @@ export async function findPublicPromotions(): Promise<
       "establishments.status",
       "published",
     )
-    .neq(
-      "establishments.categories.slug",
-      "accommodations",
-    )
     .order("is_featured", {
       ascending: false,
     })
@@ -559,7 +555,7 @@ function isPromotionPubliclyVisible(
       Number.isNaN(
         endsAt.getTime(),
       ) ||
-      endsAt < now
+      endsAt <= now
     ) {
       return false;
     }

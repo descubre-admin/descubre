@@ -154,8 +154,28 @@ function createWhatsappUrl(
 export function PublicPromotionCard({
   promotion,
 }: PublicPromotionCardProps) {
-  const businessUrl =
-    `/${promotion.citySlug}/businesses/${promotion.businessSlug}`;
+  const isAccommodation =
+    promotion.categorySlug ===
+    "accommodations";
+
+  const establishmentUrl =
+    isAccommodation
+      ? `/${promotion.citySlug}/establishments/${promotion.businessSlug}`
+      : `/${promotion.citySlug}/businesses/${promotion.businessSlug}`;
+
+  const establishmentLabel =
+    isAccommodation
+      ? "Ver alojamiento"
+      : "Ver negocio";
+
+  const displayImageUrl =
+    promotion.imageUrl ??
+    promotion.coverImageUrl;
+
+  const displayImageAlt =
+    promotion.imageAlt ??
+    promotion.coverImageAlt ??
+    promotion.title;
 
   const endDate =
     formatPromotionEndDate(
@@ -196,18 +216,14 @@ export function PublicPromotionCard({
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10">
       <Link
-        href={businessUrl}
+        href={establishmentUrl}
         className="block"
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-          {promotion.coverImageUrl ? (
+          {displayImageUrl ? (
             <Image
-              src={
-                promotion.coverImageUrl
-              }
-              alt={
-                promotion.coverImageAlt
-              }
+              src={displayImageUrl}
+              alt={displayImageAlt}
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-105"
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
@@ -373,10 +389,10 @@ export function PublicPromotionCard({
 
         <div className="mt-5 space-y-3 border-t border-border/70 pt-5">
           <Link
-            href={businessUrl}
+            href={establishmentUrl}
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            Ver negocio
+            {establishmentLabel}
 
             <ArrowRight
               className="size-4 transition-transform group-hover:translate-x-1"

@@ -1,28 +1,10 @@
-import {
-  ArrowRight,
-  Building2,
-  Camera,
-  CircleCheckBig,
-  Clock3,
-  Eye,
-  Images,
-  FilePenLine,
-  LogOut,
-  Plus,
-  Sparkles,
-} from "lucide-react";
 import { redirect } from "next/navigation";
 
-import { logout } from "@/actions/authActions";
-import { EstablishmentCard } from "@/components/dashboard/EstablishmentCard";
-import { ActionLink } from "@/components/ui/action-link";
-import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
-import { PageHeader } from "@/components/ui/page-header";
-import { SectionHeading } from "@/components/ui/section-heading";
-import { StatCard } from "@/components/ui/stat-card";
+import { BusinessesSection } from "@/components/dashboard/BusinessesSection";
+import { DashboardHome } from "@/components/dashboard/DashboardHome";
 import { createClient } from "@/lib/supabase/server";
 import { getManagedEstablishments } from "@/services/establishmentService";
+import { AccommodationsSection } from "@/components/dashboard/AccommodationsSection";
 
 type Profile = {
   first_name: string;
@@ -30,7 +12,15 @@ type Profile = {
   role: "owner" | "admin";
 };
 
-export default async function DashboardPage() {
+type DashboardPageProps = {
+  searchParams: Promise<{
+    section?: string;
+  }>;
+};
+
+export default async function DashboardPage({
+  searchParams,
+}: DashboardPageProps) {
   const supabase = await createClient();
 
   const {
@@ -40,6 +30,8 @@ export default async function DashboardPage() {
   if (!user) {
     redirect("/login");
   }
+
+  const { section = "inicio" } = await searchParams;
 
   const [
     { data: profile, error: profileError },
@@ -63,465 +55,102 @@ export default async function DashboardPage() {
 
   const firstName =
     profile?.first_name?.trim() ||
-    String(user.user_metadata?.first_name ?? "").trim() ||
+    String(
+      user.user_metadata?.first_name ?? "",
+    ).trim() ||
     "Usuario";
 
-  const totalCount = establishments.length;
-
-  const publishedCount = establishments.filter(
+  const businesses = establishments.filter(
     (establishment) =>
-      establishment.status === "published",
-  ).length;
+      establishment.categorySlug === "businesses",
+  );
 
-  const reviewCount = establishments.filter(
+  const accommodations = establishments.filter(
     (establishment) =>
-      establishment.status === "pending_review",
-  ).length;
+      establishment.categorySlug ===
+      "accommodations",
+  );
 
-  const draftCount = establishments.filter(
-    (establishment) =>
-      establishment.status === "draft",
-  ).length;
-
-  const inactiveCount = establishments.filter(
-    (establishment) =>
-      ["paused", "rejected", "suspended"].includes(
-        establishment.status,
-      ),
-  ).length;
-
-  const attentionCount =
-    draftCount + inactiveCount;
-
-  const attentionHelper =
-    getAttentionHelper(
-      draftCount,
-      inactiveCount,
+  if (section === "comercios") {
+    return (
+      <BusinessesSection
+        businesses={businesses}
+      />
     );
+  }
 
-  const priorityEstablishment =
-    establishments.find((establishment) =>
-      ["rejected", "draft", "paused"].includes(
-        establishment.status,
-      ),
-    ) ?? null;
+  if (section === "alojamientos") {
+    return (
+      <AccommodationsSection
+        accommodations={accommodations}
+      />
+    );
+  }
 
-  const latestEstablishment =
-    establishments[0] ?? null;
+  if (section === "promociones") {
+    return (
+      <DashboardSectionPlaceholder
+        title="Promociones"
+        description="Acá vas a poder administrar todas tus promociones."
+      />
+    );
+  }
 
-  const summaryItems = [
-    {
-      label: "Total",
-      value: totalCount,
-      helper: formatEstablishmentCount(totalCount),
-      icon: Building2,
-    },
-    {
-      label: "Publicados",
-      value: publishedCount,
-      helper:
-        publishedCount === 1
-          ? "visible al público"
-          : "visibles al público",
-      icon: Eye,
-    },
-    {
-      label: "En revisión",
-      value: reviewCount,
-      helper:
-        reviewCount === 1
-          ? "pendiente de aprobación"
-          : "pendientes de aprobación",
-      icon: Clock3,
-    },
-    {
-      label:
-        attentionCount > 0
-          ? "Requieren atención"
-          : "Estado general",
-      value:
-        attentionCount > 0
-          ? attentionCount
-          : "Al día",
-      helper: attentionHelper,
-      icon:
-        attentionCount > 0
-          ? FilePenLine
-          : CircleCheckBig,
-    },
-  ];
+  if (section === "calendario") {
+    return (
+      <DashboardSectionPlaceholder
+        title="Calendario"
+        description="Acá vas a poder consultar la disponibilidad de tus alojamientos."
+      />
+    );
+  }
+
+  if (section === "configuracion") {
+    return (
+      <DashboardSectionPlaceholder
+        title="Configuración"
+        description="Acá vas a poder administrar los datos de tu cuenta."
+      />
+    );
+  }
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-background/70">
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-        <PageHeader
-          eyebrow="Panel del propietario"
-          title={
-            <>
-              Hola, {firstName}
-            </>
-          }
-          description={
-            <p>
-              Administrá tus alojamientos, revisá su estado y mantené tus publicaciones actualizadas.
-            </p>
-          }
-          actions={
-            <>
-              <ActionLink
-                href="/dashboard/establishments/new"
-                size="lg"
-                className="bg-[#0D2B45] text-white shadow-sm hover:bg-[#173C59]"
-              >
-                <Plus
-                  className="size-4"
-                  aria-hidden
-                />
+    <DashboardHome
+      firstName={firstName}
+      businessesCount={businesses.length}
+      accommodationsCount={
+        accommodations.length
+      }
+      promotionsCount={0}
+      establishments={establishments}
+    />
+  );
+}
 
-                Nuevo alojamiento
-              </ActionLink>
+type DashboardSectionPlaceholderProps = {
+  title: string;
+  description: string;
+};
 
-              <form action={logout}>
-                <Button
-                  type="submit"
-                  variant="outline"
-                  size="lg"
-                  className="w-full border-border text-muted-foreground hover:bg-background hover:text-foreground sm:w-auto"
-                >
-                  <LogOut
-                    className="size-4"
-                    aria-hidden
-                  />
+function DashboardSectionPlaceholder({
+  title,
+  description,
+}: DashboardSectionPlaceholderProps) {
+  return (
+    <main className="min-h-screen bg-[#F6F8FA]">
+      <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#127D8B]">
+          Panel de gestión
+        </p>
 
-                  Cerrar sesión
-                </Button>
-              </form>
-            </>
-          }
-        >
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {summaryItems.map((item) => (
-              <StatCard
-                key={item.label}
-                {...item}
-              />
-            ))}
-          </div>
-        </PageHeader>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#0D2B45] sm:text-4xl">
+          {title}
+        </h1>
 
-        {totalCount > 0 && (
-          <section className="mt-8 grid gap-6 lg:grid-cols-[1.35fr_1fr]">
-            <NextStepCard
-              priorityEstablishment={
-                priorityEstablishment
-              }
-              publishedCount={publishedCount}
-            />
-
-            <div className="rounded-3xl border border-border bg-white p-6 shadow-sm">
-              <div className="flex items-center gap-3">
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-[#0D2B45] text-white">
-                  <Sparkles
-                    className="size-5"
-                    aria-hidden
-                  />
-                </span>
-
-                <div>
-                  <h2 className="font-bold text-foreground">
-                    Acciones rápidas
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    Atajos para las tareas más frecuentes.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                <QuickAction
-                  href="/dashboard/establishments/new"
-                  icon={Plus}
-                  label="Nuevo alojamiento"
-                />
-
-                <QuickAction
-                  href="/accommodations"
-                  icon={Eye}
-                  label="Explorar publicaciones"
-                />
-
-                {latestEstablishment && (
-                  <>
-                    <QuickAction
-                      href={`/dashboard/establishments/${latestEstablishment.id}`}
-                      icon={Building2}
-                      label="Administrar el último"
-                    />
-
-                    <QuickAction
-                      href={`/dashboard/establishments/${latestEstablishment.id}/photos`}
-                      icon={Images}
-                      label="Gestionar sus fotos"
-                    />
-                  </>
-                )}
-              </div>
-            </div>
-          </section>
-        )}
-
-        <section className="mt-8">
-          <SectionHeading
-            title="Mis alojamientos"
-            description={
-              totalCount === 0
-                ? "Todavía no tenés alojamientos cargados."
-                : totalCount === 1
-                  ? "Tenés 1 alojamiento para administrar."
-                  : `Tenés ${totalCount} alojamientos para administrar.`
-            }
-          />
-
-          {totalCount > 0 ? (
-            <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {establishments.map(
-                (establishment) => (
-                  <EstablishmentCard
-                    key={establishment.id}
-                    establishment={
-                      establishment
-                    }
-                  />
-                ),
-              )}
-            </div>
-          ) : (
-            <EmptyState
-              className="mt-6"
-              icon={Building2}
-              title="Creá tu primer alojamiento"
-              description="Completá los datos básicos, agregá fotos y prepará tu alojamiento para aparecer en Descubre."
-              action={
-                <ActionLink
-                  href="/dashboard/establishments/new"
-                  size="lg"
-                  className="bg-[#0D2B45] text-white shadow-sm hover:bg-[#173C59]"
-                >
-                  <Plus
-                    className="size-4"
-                    aria-hidden
-                  />
-
-                  Crear alojamiento
-                </ActionLink>
-              }
-            />
-          )}
-        </section>
+        <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">
+          {description}
+        </p>
       </div>
     </main>
   );
 }
-
-function formatEstablishmentCount(
-  count: number,
-): string {
-  return count === 1
-    ? "establecimiento"
-    : "establecimientos";
-}
-
-function getAttentionHelper(
-  draftCount: number,
-  inactiveCount: number,
-): string {
-  if (
-    draftCount > 0 &&
-    inactiveCount > 0
-  ) {
-    return `${draftCount} ${
-      draftCount === 1
-        ? "borrador"
-        : "borradores"
-    } · ${inactiveCount} ${
-      inactiveCount === 1
-        ? "inactivo"
-        : "inactivos"
-    }`;
-  }
-
-  if (draftCount > 0) {
-    return `${draftCount} ${
-      draftCount === 1
-        ? "borrador para completar"
-        : "borradores para completar"
-    }`;
-  }
-
-  if (inactiveCount > 0) {
-    return `${inactiveCount} ${
-      inactiveCount === 1
-        ? "establecimiento inactivo"
-        : "establecimientos inactivos"
-    }`;
-  }
-
-  return "No hay publicaciones pendientes";
-}
-
-type NextStepCardProps = {
-  priorityEstablishment:
-    | Awaited<
-        ReturnType<
-          typeof getManagedEstablishments
-        >
-      >[number]
-    | null;
-  publishedCount: number;
-};
-
-function NextStepCard({
-  priorityEstablishment,
-  publishedCount,
-}: NextStepCardProps) {
-  const hasPriority = Boolean(
-    priorityEstablishment,
-  );
-
-  return (
-    <div className="relative overflow-hidden rounded-3xl bg-[#0D2B45] p-6 text-white shadow-sm sm:p-7">
-      <div
-        className="absolute -right-16 -top-20 size-52 rounded-full bg-accent/15 blur-3xl"
-        aria-hidden
-      />
-
-      <div className="relative">
-        <div className="flex items-start gap-4">
-          <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-accent ring-1 ring-white/10">
-            {hasPriority ? (
-              <FilePenLine
-                className="size-5"
-                aria-hidden
-              />
-            ) : (
-              <CircleCheckBig
-                className="size-5"
-                aria-hidden
-              />
-            )}
-          </span>
-
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent">
-              Próximo paso recomendado
-            </p>
-
-            <h2 className="mt-2 text-xl font-bold sm:text-2xl">
-              {priorityEstablishment
-                ? `Continuá con ${priorityEstablishment.name}`
-                : "Tus publicaciones están al día"}
-            </h2>
-
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-white/70">
-              {priorityEstablishment
-                ? getPriorityDescription(
-                    priorityEstablishment.status,
-                  )
-                : publishedCount > 0
-                  ? "Revisá cómo se ven públicamente y mantené sus datos y fotografías actualizados."
-                  : "Ya no tenés borradores pendientes. Podés crear otro establecimiento cuando lo necesites."}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-6">
-          {priorityEstablishment ? (
-            <ActionLink
-              href={`/dashboard/establishments/${priorityEstablishment.id}`}
-              className="bg-white text-foreground shadow-sm hover:bg-muted"
-            >
-              Continuar ahora
-
-              <ArrowRight
-                className="size-4"
-                aria-hidden
-              />
-            </ActionLink>
-          ) : (
-            <ActionLink
-              href={
-                publishedCount > 0
-                  ? "/accommodations"
-                  : "/dashboard/establishments/new"
-              }
-              className="bg-white text-foreground shadow-sm hover:bg-muted"
-            >
-              {publishedCount > 0
-                ? "Ver publicaciones"
-                : "Crear alojamiento"}
-
-              <ArrowRight
-                className="size-4"
-                aria-hidden
-              />
-            </ActionLink>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-type QuickActionProps = {
-  href: string;
-  icon: typeof Camera;
-  label: string;
-};
-
-function QuickAction({
-  href,
-  icon: Icon,
-  label,
-}: QuickActionProps) {
-  return (
-    <ActionLink
-      href={href}
-      variant="outline"
-      className="h-auto min-h-12 justify-start gap-3 rounded-2xl border-border px-4 py-3 text-left text-foreground/80 hover:border-border hover:bg-background hover:text-foreground"
-    >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground">
-        <Icon
-          className="size-4"
-          aria-hidden
-        />
-      </span>
-
-      <span className="leading-5">{label}</span>
-    </ActionLink>
-  );
-}
-
-function getPriorityDescription(
-  status:
-    | "draft"
-    | "rejected"
-    | "paused"
-    | "pending_review"
-    | "published"
-    | "suspended",
-): string {
-  switch (status) {
-    case "draft":
-      return "Completá la información y las fotografías para dejar la publicación lista.";
-
-    case "rejected":
-      return "Revisá las observaciones y corregí la publicación antes de volver a enviarla.";
-
-    case "paused":
-      return "Revisá sus datos y volvé a publicarla cuando esté disponible.";
-
-    default:
-      return "Revisá el estado y mantené la información actualizada.";
-  }
-}
-

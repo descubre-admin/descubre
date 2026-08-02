@@ -102,16 +102,16 @@ function revalidatePromotionPaths(
     "/dashboard/establishments",
   );
 
-  revalidatePath(
-    "/promotions",
-  );
-
   if (
     citySlug &&
     businessSlug
   ) {
     revalidatePath(
       `/${citySlug}/businesses/${businessSlug}`,
+    );
+
+    revalidatePath(
+      `/${citySlug}/establishments/${businessSlug}`,
     );
 
     revalidatePath(

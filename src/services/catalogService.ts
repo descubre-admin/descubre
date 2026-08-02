@@ -1,6 +1,7 @@
 import {
   findActiveCategories,
   findActiveCities,
+  findActiveCityBySlug,
 } from "@/repositories/catalogRepository";
 
 import type { SelectOption } from "@/types/selectOption";
@@ -45,6 +46,26 @@ export async function getEstablishmentFormOptions(): Promise<EstablishmentFormOp
     throw new CatalogServiceError(
       "LOAD_CATALOG_OPTIONS_FAILED",
       "No pudimos cargar las opciones del formulario.",
+    );
+  }
+}
+
+export async function getActiveCityBySlug(
+  citySlug: string,
+): Promise<SelectOption | null> {
+  try {
+    return await findActiveCityBySlug(
+      citySlug,
+    );
+  } catch (error) {
+    console.error(
+      "Could not load active city:",
+      error,
+    );
+
+    throw new CatalogServiceError(
+      "LOAD_CATALOG_OPTIONS_FAILED",
+      "No pudimos cargar la ciudad.",
     );
   }
 }

@@ -29,6 +29,34 @@ export async function findActiveCities(): Promise<
   return data ?? [];
 }
 
+
+export async function findActiveCityBySlug(
+  citySlug: string,
+): Promise<SelectOption | null> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("cities")
+    .select("id, name, slug")
+    .eq("slug", citySlug)
+    .eq("is_active", true)
+    .maybeSingle()
+    .overrideTypes<
+      CatalogRow | null,
+      {
+        merge: false;
+      }
+    >();
+
+  if (error) {
+    throw new Error(
+      `Could not load city: ${error.message}`,
+    );
+  }
+
+  return data;
+}
+
 export async function findActiveCategories(): Promise<
   SelectOption[]
 > {

@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import {
   createPromotionService,
   deletePromotionService,
+  getPromotion,
   updatePromotionService,
   updatePromotionStatusService,
 } from "@/services/promotionService";
@@ -145,6 +146,10 @@ function validatePromotionDates(
 
   if (status === "scheduled" && startsAtTime !== null && startsAtTime <= now) {
     throw new Error("La fecha programada debe ser posterior al momento actual.");
+  }
+
+  if (status === "active" && startsAtTime !== null && startsAtTime > now) {
+    throw new Error("Para publicar ahora, la fecha de inicio no puede ser futura.");
   }
 
   if (status === "active" && endsAtTime !== null && endsAtTime <= now) {
@@ -338,22 +343,56 @@ export async function updatePromotionAction(
 
 export async function deletePromotionAction(
   promotionId: string,
-  establishmentId: string,
 ): Promise<void> {
-  await deletePromotionService(promotionId);
-  revalidatePromotionPaths(establishmentId);
+  const promotion = await getPromotion(
+    promotionId,
+  );
+
+  if (!promotion) {
+    throw new Error(
+      "No se encontró la promoción o no tenés permiso para eliminarla.",
+    );
+  }
+
+  await deletePromotionService(
+    promotionId,
+  );
+
+  revalidatePromotionPaths(
+    promotion.establishmentId,
+  );
 }
 
 export async function setPromotionStatusAction(
   promotionId: string,
-  establishmentId: string,
   status: PromotionStatus,
 ) {
   if (!quickActionStatuses.includes(status)) {
-    throw new Error("Ese cambio de estado no está permitido desde esta acción.");
+    throw new Error(
+      "Ese cambio de estado no está permitido desde esta acción.",
+    );
   }
 
-  const promotion = await updatePromotionStatusService(promotionId, status);
-  revalidatePromotionPaths(establishmentId);
+  const existingPromotion =
+    await getPromotion(
+      promotionId,
+    );
+
+  if (!existingPromotion) {
+    throw new Error(
+      "No se encontró la promoción o no tenés permiso para modificarla.",
+    );
+  }
+
+  const promotion =
+    await updatePromotionStatusService(
+      promotionId,
+      status,
+    );
+
+  revalidatePromotionPaths(
+    existingPromotion.establishmentId,
+  );
+
   return promotion;
 }

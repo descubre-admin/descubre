@@ -7,6 +7,9 @@ import {
   updatePromotion,
   updatePromotionStatus,
 } from "@/repositories/promotionRepository";
+import {
+  deletePromotionImageService,
+} from "@/services/promotionImageService";
 
 import type {
   CreatePromotionInput,
@@ -32,10 +35,12 @@ export async function getPromotion(
   );
 }
 
-export async function getPublicPromotions(): Promise<
-  PublicPromotionListing[]
-> {
-  return findPublicPromotions();
+export async function getPublicPromotions(
+  citySlug?: string,
+): Promise<PublicPromotionListing[]> {
+  return findPublicPromotions(
+    citySlug,
+  );
 }
 
 export async function createPromotionService(
@@ -67,6 +72,10 @@ export async function updatePromotionStatusService(
 export async function deletePromotionService(
   promotionId: string,
 ): Promise<void> {
+  await deletePromotionImageService(
+    promotionId,
+  );
+
   await deletePromotion(
     promotionId,
   );

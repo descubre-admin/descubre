@@ -1,19 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import {
+  usePathname,
+  useSearchParams,
+} from "next/navigation";
 import {
   BedDouble,
   CalendarDays,
   Home,
   LogOut,
   Megaphone,
-  PlusCircle,
   Settings,
   Store,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
+import { logout } from "@/actions/authActions";
 import { cn } from "@/lib/utils";
 
 type DashboardSidebarProps = {
@@ -24,6 +27,7 @@ type NavigationItem = {
   label: string;
   href: string;
   icon: LucideIcon;
+  section: string;
 };
 
 type NavigationSection = {
@@ -40,19 +44,16 @@ const navigation: NavigationEntry[] = [
     label: "Inicio",
     href: "/dashboard",
     icon: Home,
+    section: "inicio",
   },
   {
     section: "COMERCIOS",
     items: [
       {
         label: "Mis comercios",
-        href: "/dashboard/commercios",
+        href: "/dashboard?section=comercios",
         icon: Store,
-      },
-      {
-        label: "Nuevo comercio",
-        href: "/dashboard/establishments/new?category=businesses",
-        icon: PlusCircle,
+        section: "comercios",
       },
     ],
   },
@@ -61,18 +62,15 @@ const navigation: NavigationEntry[] = [
     items: [
       {
         label: "Mis alojamientos",
-        href: "/dashboard/alojamientos",
+        href: "/dashboard?section=alojamientos",
         icon: BedDouble,
-      },
-      {
-        label: "Nuevo alojamiento",
-        href: "/dashboard/establishments/new?category=accommodations",
-        icon: PlusCircle,
+        section: "alojamientos",
       },
       {
         label: "Calendario",
-        href: "/dashboard/calendar",
+        href: "/dashboard?section=calendario",
         icon: CalendarDays,
+        section: "calendario",
       },
     ],
   },
@@ -81,13 +79,9 @@ const navigation: NavigationEntry[] = [
     items: [
       {
         label: "Mis promociones",
-        href: "/dashboard/promotions",
+        href: "/dashboard?section=promociones",
         icon: Megaphone,
-      },
-      {
-        label: "Nueva promoción",
-        href: "/dashboard/promotions/new",
-        icon: PlusCircle,
+        section: "promociones",
       },
     ],
   },
@@ -97,15 +91,50 @@ export function DashboardSidebar({
   userName,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  function isCurrentPath(href: string): boolean {
-    const [path] = href.split("?");
+  const currentSection =
+    searchParams.get("section") ?? "inicio";
 
-    if (path === "/dashboard") {
-      return pathname === path;
+  function isCurrentItem(
+    item: NavigationItem,
+  ): boolean {
+    const [itemPath] = item.href.split("?");
+
+    if (itemPath === "/dashboard") {
+      return (
+        pathname === "/dashboard" &&
+        currentSection === item.section
+      );
     }
 
-    return pathname === path || pathname.startsWith(`${path}/`);
+    return (
+      pathname === itemPath ||
+      pathname.startsWith(`${itemPath}/`)
+    );
+  }
+
+  function renderNavigationItem(
+    item: NavigationItem,
+  ) {
+    const Icon = item.icon;
+    const isActive = isCurrentItem(item);
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        className={cn(
+          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+          isActive
+            ? "bg-[#127D8B] text-white shadow-sm"
+            : "text-white/75 hover:bg-white/10 hover:text-white",
+        )}
+      >
+        <Icon className="h-5 w-5 shrink-0" />
+        {item.label}
+      </Link>
+    );
   }
 
   return (
@@ -125,25 +154,8 @@ export function DashboardSidebar({
 
       <nav className="mt-8 flex-1 space-y-6">
         {navigation.map((entry) => {
-          if (!("section" in entry)) {
-            const Icon = entry.icon;
-            const isActive = isCurrentPath(entry.href);
-
-            return (
-              <Link
-                key={entry.href}
-                href={entry.href}
-                className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                  isActive
-                    ? "bg-[#127D8B] text-white shadow-sm"
-                    : "text-white/75 hover:bg-white/10 hover:text-white",
-                )}
-              >
-                <Icon className="h-5 w-5 shrink-0" />
-                {entry.label}
-              </Link>
-            );
+          if (!("items" in entry)) {
+            return renderNavigationItem(entry);
           }
 
           return (
@@ -153,27 +165,9 @@ export function DashboardSidebar({
               </p>
 
               <div className="space-y-1">
-                {entry.items.map((item) => {
-                  const Icon = item.icon;
-                  const isActive =
-                    isCurrentPath(item.href);
-
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={cn(
-                        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                        isActive
-                          ? "bg-[#127D8B] text-white shadow-sm"
-                          : "text-white/75 hover:bg-white/10 hover:text-white",
-                      )}
-                    >
-                      <Icon className="h-5 w-5 shrink-0" />
-                      {item.label}
-                    </Link>
-                  );
-                })}
+                {entry.items.map(
+                  renderNavigationItem,
+                )}
               </div>
             </div>
           );
@@ -188,20 +182,29 @@ export function DashboardSidebar({
         ) : null}
 
         <Link
-          href="/dashboard/settings"
-          className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
+          href="/dashboard?section=configuracion"
+          className={cn(
+            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition",
+            pathname === "/dashboard" &&
+              currentSection ===
+                "configuracion"
+              ? "bg-[#127D8B] text-white shadow-sm"
+              : "text-white/75 hover:bg-white/10 hover:text-white",
+          )}
         >
           <Settings className="h-5 w-5 shrink-0" />
           Configuración
         </Link>
 
-        <button
-          type="button"
-          className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
-        >
-          <LogOut className="h-5 w-5 shrink-0" />
-          Cerrar sesión
-        </button>
+        <form action={logout}>
+          <button
+            type="submit"
+            className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-white/75 transition hover:bg-white/10 hover:text-white"
+          >
+            <LogOut className="h-5 w-5 shrink-0" />
+            Cerrar sesión
+          </button>
+        </form>
       </div>
     </aside>
   );

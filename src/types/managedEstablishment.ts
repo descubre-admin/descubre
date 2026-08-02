@@ -12,6 +12,7 @@ export type ManagedEstablishment = {
   slug: string;
   status: EstablishmentStatus;
   categoryName: string;
+  categorySlug: string;
   cityName: string;
   citySlug: string;
   memberRole: "owner" | "manager";

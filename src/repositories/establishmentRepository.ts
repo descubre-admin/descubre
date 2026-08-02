@@ -26,6 +26,7 @@ type MembershipRow = {
     };
     categories: {
       name: string;
+      slug: string;
     };
   };
 };
@@ -85,7 +86,8 @@ export async function findEstablishmentsByUserId(
             slug
           ),
           categories!inner (
-            name
+            name,
+            slug
           )
         )
       `)
@@ -185,6 +187,8 @@ export async function findEstablishmentsByUserId(
         status: establishment.status,
         categoryName:
           establishment.categories.name,
+        categorySlug:
+          establishment.categories.slug,
         cityName:
           establishment.cities.name,
         citySlug:

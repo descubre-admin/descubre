@@ -53,7 +53,11 @@ export function CategoryChoiceCard({
 
         <p className="mt-1 text-sm text-muted-foreground">
           {isEnabled
-            ? "Creá una publicación de alojamiento."
+            ? category.slug === "accommodations"
+              ? "Publicá una casa, departamento, cabaña u otro alojamiento."
+              : category.slug === "businesses"
+                ? "Publicá tu comercio, sus datos y medios de contacto."
+                : `Creá una publicación en ${category.name.toLowerCase()}.`
             : "Esta categoría estará disponible en una próxima etapa de Descubre."}
         </p>
       </div>

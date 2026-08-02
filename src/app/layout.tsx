@@ -3,7 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -33,15 +33,14 @@ export default function RootLayout({
   return (
     <html lang="es" data-scroll-behavior="smooth">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}
       >
-        <Header />
-
-        <div className="flex-1">
+        <SiteChrome
+          header={<Header />}
+          footer={<Footer />}
+        >
           {children}
-        </div>
-
-        <Footer />
+        </SiteChrome>
       </body>
     </html>
   );

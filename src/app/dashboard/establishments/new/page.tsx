@@ -64,6 +64,40 @@ export default async function NewEstablishmentPage({
         )
       : false;
 
+
+  const isAccommodation =
+  selectedCategory?.slug === "accommodations";
+
+  const isBusiness =
+    selectedCategory?.slug === "businesses";
+
+  const publicationTypeLabel = isAccommodation
+    ? "alojamiento"
+    : isBusiness
+      ? "comercio"
+      : "establecimiento";
+
+  const publicationTypeLabelCapitalized =
+    isAccommodation
+      ? "Alojamiento"
+      : isBusiness
+        ? "Comercio"
+        : "Establecimiento";
+
+  const publicationNamePlaceholder =
+    isAccommodation
+      ? "Ejemplo: Casa del Mar"
+      : isBusiness
+        ? "Ejemplo: Mercado del Centro"
+        : "Ejemplo: Mi establecimiento";
+
+  const publicationDescriptionPlaceholder =
+    isAccommodation
+      ? "Contá qué ofrece el alojamiento y por qué deberían elegirlo."
+      : isBusiness
+        ? "Contá qué ofrece el comercio, qué productos o servicios brinda y por qué deberían visitarlo."
+        : "Contá qué ofrece el establecimiento y por qué deberían elegirlo.";
+
   if (
     selectedCategory &&
     !isSelectedCategoryEnabled
@@ -94,14 +128,13 @@ export default async function NewEstablishmentPage({
           </p>
 
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Publicá tu alojamiento en Descubre
+            ¿Qué querés publicar en Descubre?
           </h1>
 
           <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Durante esta beta estamos probando el
-            módulo de alojamientos. Las demás
-            categorías estarán disponibles
-            próximamente.
+            Elegí el tipo de establecimiento que querés crear.
+            Podrás completar sus datos, agregar fotografías y
+            administrar la publicación desde el dashboard.
           </p>
         </div>
 
@@ -158,7 +191,7 @@ export default async function NewEstablishmentPage({
               </p>
 
               <p className="text-sm font-medium text-foreground">
-                Nuevo alojamiento
+                Nuevo {publicationTypeLabel}
               </p>
             </div>
           </div>
@@ -166,13 +199,13 @@ export default async function NewEstablishmentPage({
 
         <div className="mt-8 max-w-2xl">
           <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Completá los datos de tu alojamiento
+            Completá los datos de tu {publicationTypeLabel}
           </h1>
 
           <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Estás creando una publicación de
-            alojamiento. Podrás administrar las fotos
-            después de guardar el borrador.
+            Estás creando una publicación de{" "}
+            {publicationTypeLabel}. Podrás administrar las
+            fotos después de guardar el borrador.
           </p>
         </div>
 
@@ -187,7 +220,7 @@ export default async function NewEstablishmentPage({
 
           <FormSection
             title="Información general"
-            description="Los datos principales con los que se presentará tu alojamiento."
+            description={`Los datos principales con los que se presentará tu ${publicationTypeLabel}.`}
             icon={Building2}
           >
             <div>
@@ -195,7 +228,7 @@ export default async function NewEstablishmentPage({
                 htmlFor="name"
                 className="text-sm font-semibold text-foreground"
               >
-                Nombre del alojamiento{" "}
+                Nombre del {publicationTypeLabel}{" "}
                 <span className="text-red-500">
                   *
                 </span>
@@ -208,7 +241,7 @@ export default async function NewEstablishmentPage({
                 minLength={3}
                 maxLength={120}
                 required
-                placeholder="Ejemplo: Casa del Mar"
+                placeholder={publicationNamePlaceholder}
                 className={inputClassName}
               />
 
@@ -257,7 +290,7 @@ export default async function NewEstablishmentPage({
                 name="description"
                 rows={7}
                 maxLength={5000}
-                placeholder="Contá qué ofrece el alojamiento y por qué deberían elegirlo."
+                placeholder={publicationDescriptionPlaceholder}                
                 className={`${inputClassName} resize-y leading-6`}
               />
 
@@ -420,8 +453,8 @@ export default async function NewEstablishmentPage({
               </Link>
 
               <FormSubmitButton
-                idleText="Guardar borrador"
-                pendingText="Guardando borrador..."
+                idleText={`Crear ${publicationTypeLabel}`}
+                pendingText={`Creando ${publicationTypeLabel}...`}
               />
             </div>
           </div>

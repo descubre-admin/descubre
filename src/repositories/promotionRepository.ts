@@ -167,6 +167,7 @@ export async function findPromotionById(
 
 export async function findPublicPromotions(
   citySlug?: string,
+  limit = 100,
 ): Promise<PublicPromotionListing[]> {
   const supabase = await createClient();
 
@@ -315,8 +316,8 @@ export async function findPublicPromotions(
       ),
     );
 
-  return visiblePromotions
-    .map((promotion) => {
+  const mappedPromotions = await Promise.all(
+    visiblePromotions.map(async (promotion) => {
       const coverImage =
         coverImageByEstablishmentId.get(
           promotion.establishment_id,
@@ -336,18 +337,25 @@ export async function findPublicPromotions(
         | null = null;
 
       if (promotionImage) {
-        const {
-          data: publicUrlData,
-        } = supabase.storage
-          .from(
-            PROMOTION_IMAGE_BUCKET,
-          )
-          .getPublicUrl(
-            promotionImage.storage_path,
-          );
+        const { data, error } =
+          await supabase.storage
+            .from(
+              PROMOTION_IMAGE_BUCKET,
+            )
+            .createSignedUrl(
+              promotionImage.storage_path,
+              60 * 60,
+            );
 
-        promotionImageUrl =
-          publicUrlData.publicUrl;
+        if (error) {
+          console.error(
+            "Could not create signed promotion image URL:",
+            error,
+          );
+        } else {
+          promotionImageUrl =
+            data.signedUrl;
+        }
       }
 
       if (coverImage) {
@@ -374,8 +382,12 @@ export async function findPublicPromotions(
         coverImage?.alt_text ??
           promotion.establishments.name,
       );
-    })
-    .sort(comparePublicPromotions);
+    }),
+  );
+
+  return mappedPromotions.sort(
+    comparePublicPromotions,
+  );
 }
 
 export async function createPromotion(
@@ -464,10 +476,11 @@ export async function updatePromotion(
         input.isFeatured,
     })
     .eq("id", input.id)
+    .eq("updated_at", input.expectedUpdatedAt)
     .select(PROMOTION_SELECT)
-    .single()
+    .maybeSingle()
     .overrideTypes<
-      PromotionRow,
+      PromotionRow | null,
       {
         merge: false;
       }
@@ -479,12 +492,19 @@ export async function updatePromotion(
     );
   }
 
+  if (!data) {
+    throw new Error(
+      "La promoción fue modificada o eliminada desde otra pestaña. Recargá la página antes de guardar nuevamente.",
+    );
+  }
+
   return mapPromotionRow(data);
 }
 
 export async function updatePromotionStatus(
   promotionId: string,
   status: PromotionStatus,
+  expectedUpdatedAt?: string,
 ): Promise<Promotion> {
   const supabase = await createClient();
 
@@ -498,14 +518,23 @@ export async function updatePromotionStatus(
           status,
         };
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("promotions")
     .update(updateValues)
-    .eq("id", promotionId)
+    .eq("id", promotionId);
+
+  if (expectedUpdatedAt) {
+    query = query.eq(
+      "updated_at",
+      expectedUpdatedAt,
+    );
+  }
+
+  const { data, error } = await query
     .select(PROMOTION_SELECT)
-    .single()
+    .maybeSingle()
     .overrideTypes<
-      PromotionRow,
+      PromotionRow | null,
       {
         merge: false;
       }
@@ -517,6 +546,12 @@ export async function updatePromotionStatus(
     );
   }
 
+  if (!data) {
+    throw new Error(
+      "La promoción fue modificada o eliminada desde otra pestaña. Recargá la página e intentá nuevamente.",
+    );
+  }
+
   return mapPromotionRow(data);
 }
 
@@ -525,14 +560,22 @@ export async function deletePromotion(
 ): Promise<void> {
   const supabase = await createClient();
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("promotions")
     .delete()
-    .eq("id", promotionId);
+    .eq("id", promotionId)
+    .select("id")
+    .maybeSingle();
 
   if (error) {
     throw new Error(
       `Could not delete promotion: ${error.message}`,
+    );
+  }
+
+  if (!data) {
+    throw new Error(
+      "La promoción ya fue eliminada o no tenés permiso para eliminarla.",
     );
   }
 }

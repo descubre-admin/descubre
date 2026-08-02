@@ -175,7 +175,7 @@ export function PromotionImageUpload({
     }
   }
 
-  function handleFileChange(
+  async function handleFileChange(
     event:
       ChangeEvent<HTMLInputElement>,
   ) {
@@ -196,6 +196,28 @@ export function PromotionImageUpload({
       return;
     }
 
+    let preparedFile = file;
+
+    try {
+      preparedFile =
+        await optimizePromotionImage(
+          file,
+        );
+    } catch (optimizationError) {
+      console.error(
+        "No se pudo optimizar la imagen:",
+        optimizationError,
+      );
+    }
+
+    const dataTransfer =
+      new DataTransfer();
+    dataTransfer.items.add(
+      preparedFile,
+    );
+    event.target.files =
+      dataTransfer.files;
+
     if (selectedImage) {
       URL.revokeObjectURL(
         selectedImage.previewUrl,
@@ -203,9 +225,11 @@ export function PromotionImageUpload({
     }
 
     setSelectedImage({
-      file,
+      file: preparedFile,
       previewUrl:
-        URL.createObjectURL(file),
+        URL.createObjectURL(
+          preparedFile,
+        ),
     });
 
     setError(null);
@@ -383,5 +407,82 @@ export function PromotionImageUpload({
         )}
       />
     </form>
+  );
+}
+
+const MAX_PROMOTION_IMAGE_DIMENSION = 1600;
+const PROMOTION_IMAGE_QUALITY = 0.82;
+
+async function optimizePromotionImage(
+  file: File,
+): Promise<File> {
+  const bitmap =
+    await createImageBitmap(file);
+
+  const scale = Math.min(
+    1,
+    MAX_PROMOTION_IMAGE_DIMENSION /
+      Math.max(
+        bitmap.width,
+        bitmap.height,
+      ),
+  );
+
+  const width = Math.max(
+    1,
+    Math.round(bitmap.width * scale),
+  );
+  const height = Math.max(
+    1,
+    Math.round(bitmap.height * scale),
+  );
+
+  const canvas =
+    document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+
+  const context =
+    canvas.getContext("2d");
+
+  if (!context) {
+    bitmap.close();
+    return file;
+  }
+
+  context.drawImage(
+    bitmap,
+    0,
+    0,
+    width,
+    height,
+  );
+  bitmap.close();
+
+  const blob = await new Promise<Blob | null>(
+    (resolve) =>
+      canvas.toBlob(
+        resolve,
+        "image/webp",
+        PROMOTION_IMAGE_QUALITY,
+      ),
+  );
+
+  if (!blob || blob.size >= file.size) {
+    return file;
+  }
+
+  const baseName = file.name.replace(
+    /\.[^.]+$/,
+    "",
+  );
+
+  return new File(
+    [blob],
+    `${baseName}.webp`,
+    {
+      type: "image/webp",
+      lastModified: Date.now(),
+    },
   );
 }

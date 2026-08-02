@@ -10,7 +10,6 @@ import { validateEstablishmentImage } from "@/utils/establishmentImages";
 export type UploadPromotionImageInput = {
   promotionId: string;
   establishmentId: string;
-  userId: string;
   image: File;
   altText?: string;
 };
@@ -74,7 +73,6 @@ export async function uploadPromotionImageService(
 
   const storagePath =
     createPromotionImagePath(
-      input.userId,
       input.establishmentId,
       input.promotionId,
       input.image,
@@ -215,7 +213,6 @@ export async function deletePromotionImageService(
 }
 
 function createPromotionImagePath(
-  userId: string,
   establishmentId: string,
   promotionId: string,
   image: File,
@@ -223,14 +220,13 @@ function createPromotionImagePath(
   const extension =
     getSafeFileExtension(image);
 
-  const uniqueFileName =
-    `${crypto.randomUUID()}.${extension}`;
-
+  // Ruta estable por promoción: evita archivos huérfanos cuando dos
+  // reemplazos ocurren casi al mismo tiempo y permite que cualquier
+  // owner/manager autorizado administre la misma imagen.
   return [
-    userId,
     establishmentId,
     promotionId,
-    uniqueFileName,
+    `cover.${extension}`,
   ].join("/");
 }
 

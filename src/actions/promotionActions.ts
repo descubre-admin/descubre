@@ -22,6 +22,11 @@ export type PromotionActionState = {
   message: string | null;
   error: string | null;
 };
+export type PromotionQuickActionResult = {
+  success: boolean;
+  message: string;
+};
+
 
 const editablePromotionStatuses: PromotionStatus[] = [
   "draft",
@@ -219,8 +224,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 function revalidatePromotionPaths(establishmentId: string): void {
   revalidatePath(`/dashboard/establishments/${establishmentId}`);
-  // Public establishment pages are nested under a dynamic city slug.
-  revalidatePath("/", "layout");
+  revalidatePath("/");
 }
 
 function buildPromotionPayload(formData: FormData) {
@@ -303,29 +307,44 @@ export async function updatePromotionAction(
 ): Promise<PromotionActionState> {
   void previousState;
   const promotionId = getString(formData, "promotionId");
-  const establishmentId = getString(formData, "establishmentId");
+  let redirectEstablishmentId = getString(formData, "establishmentId");
 
   try {
-    if (!promotionId || !establishmentId) {
+    if (!promotionId) {
       throw new Error("No se pudo identificar la promoción.");
     }
 
-    const payload = buildPromotionPayload(formData);
-    const existingSlug = getRequiredString(
+    const existingPromotion =
+      await getPromotion(promotionId);
+
+    if (!existingPromotion) {
+      throw new Error(
+        "No se encontró la promoción o no tenés permiso para modificarla.",
+      );
+    }
+
+    redirectEstablishmentId =
+      existingPromotion.establishmentId;
+
+    const expectedUpdatedAt = getRequiredString(
       formData,
-      "existingSlug",
-      "El identificador interno",
-      180,
+      "expectedUpdatedAt",
+      "La versión de la promoción",
     );
+
+    const payload = buildPromotionPayload(formData);
 
     const input: UpdatePromotionInput = {
       id: promotionId,
+      expectedUpdatedAt,
       ...payload,
-      slug: existingSlug,
+      slug: existingPromotion.slug,
     };
 
     await updatePromotionService(input);
-    revalidatePromotionPaths(establishmentId);
+    revalidatePromotionPaths(
+      existingPromotion.establishmentId,
+    );
   } catch (error) {
     return {
       success: false,
@@ -335,7 +354,7 @@ export async function updatePromotionAction(
   }
 
   redirect(
-    `/dashboard/establishments/${establishmentId}?message=${encodeURIComponent(
+    `/dashboard/establishments/${redirectEstablishmentId}?message=${encodeURIComponent(
       "Promoción actualizada correctamente",
     )}`,
   );
@@ -343,56 +362,97 @@ export async function updatePromotionAction(
 
 export async function deletePromotionAction(
   promotionId: string,
-): Promise<void> {
-  const promotion = await getPromotion(
-    promotionId,
-  );
-
-  if (!promotion) {
-    throw new Error(
-      "No se encontró la promoción o no tenés permiso para eliminarla.",
+): Promise<PromotionQuickActionResult> {
+  try {
+    const promotion = await getPromotion(
+      promotionId,
     );
+
+    if (!promotion) {
+      throw new Error(
+        "La promoción ya fue eliminada o no tenés permiso para eliminarla.",
+      );
+    }
+
+    await deletePromotionService(
+      promotionId,
+    );
+
+    revalidatePromotionPaths(
+      promotion.establishmentId,
+    );
+
+    return {
+      success: true,
+      message: "La promoción se eliminó correctamente.",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: getErrorMessage(
+        error,
+        "No se pudo eliminar la promoción. Intentá nuevamente.",
+      ),
+    };
   }
-
-  await deletePromotionService(
-    promotionId,
-  );
-
-  revalidatePromotionPaths(
-    promotion.establishmentId,
-  );
 }
 
 export async function setPromotionStatusAction(
   promotionId: string,
   status: PromotionStatus,
-) {
-  if (!quickActionStatuses.includes(status)) {
-    throw new Error(
-      "Ese cambio de estado no está permitido desde esta acción.",
-    );
-  }
+  expectedUpdatedAt?: string,
+): Promise<PromotionQuickActionResult> {
+  try {
+    if (!quickActionStatuses.includes(status)) {
+      throw new Error(
+        "Ese cambio de estado no está permitido desde esta acción.",
+      );
+    }
 
-  const existingPromotion =
-    await getPromotion(
-      promotionId,
-    );
+    const existingPromotion =
+      await getPromotion(promotionId);
 
-  if (!existingPromotion) {
-    throw new Error(
-      "No se encontró la promoción o no tenés permiso para modificarla.",
-    );
-  }
+    if (!existingPromotion) {
+      throw new Error(
+        "No se encontró la promoción o no tenés permiso para modificarla.",
+      );
+    }
 
-  const promotion =
+    if (
+      status === "active" &&
+      existingPromotion.endsAt &&
+      new Date(existingPromotion.endsAt).getTime() <= Date.now()
+    ) {
+      throw new Error(
+        "Actualizá la fecha de finalización antes de publicar esta promoción.",
+      );
+    }
+
     await updatePromotionStatusService(
       promotionId,
       status,
+      expectedUpdatedAt ??
+        existingPromotion.updatedAt,
     );
 
-  revalidatePromotionPaths(
-    existingPromotion.establishmentId,
-  );
+    revalidatePromotionPaths(
+      existingPromotion.establishmentId,
+    );
 
-  return promotion;
+    return {
+      success: true,
+      message:
+        status === "active"
+          ? "La promoción ya está publicada."
+          : "La promoción quedó pausada.",
+    };
+  } catch (error) {
+    return {
+      success: false,
+      message: getErrorMessage(
+        error,
+        "No se pudo actualizar la promoción. Intentá nuevamente.",
+      ),
+    };
+  }
 }

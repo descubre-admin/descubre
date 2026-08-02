@@ -81,6 +81,7 @@ export type CreatePromotionInput = {
 
 export type UpdatePromotionInput = {
   id: string;
+  expectedUpdatedAt: string;
   title: string;
   slug: string;
   shortDescription?: string;

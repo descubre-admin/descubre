@@ -24,17 +24,11 @@ export default async function HomePage() {
       "reta",
       6,
     ),
-    getPublicPromotions(),
+    getPublicPromotions("reta", 6),
   ]);
 
   const featuredPromotions =
-    publicPromotions
-      .filter(
-        (promotion) =>
-          promotion.citySlug ===
-          "reta",
-      )
-      .slice(0, 6);
+    publicPromotions.slice(0, 6);
 
   return (
     <main className="min-h-screen bg-background">

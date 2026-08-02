@@ -8,8 +8,9 @@ import {
   updatePromotionStatus,
 } from "@/repositories/promotionRepository";
 import {
-  deletePromotionImageService,
-} from "@/services/promotionImageService";
+  getPromotionImage,
+  removePromotionImageFile,
+} from "@/repositories/promotionImageRepository";
 
 import type {
   CreatePromotionInput,
@@ -37,9 +38,11 @@ export async function getPromotion(
 
 export async function getPublicPromotions(
   citySlug?: string,
+  limit = 100,
 ): Promise<PublicPromotionListing[]> {
   return findPublicPromotions(
     citySlug,
+    limit,
   );
 }
 
@@ -62,23 +65,51 @@ export async function updatePromotionService(
 export async function updatePromotionStatusService(
   promotionId: string,
   status: PromotionStatus,
+  expectedUpdatedAt?: string,
 ): Promise<Promotion> {
   return updatePromotionStatus(
     promotionId,
     status,
+    expectedUpdatedAt,
   );
 }
 
 export async function deletePromotionService(
   promotionId: string,
 ): Promise<void> {
-  await deletePromotionImageService(
-    promotionId,
-  );
+  let imagePath: string | null = null;
 
+  try {
+    const image = await getPromotionImage(
+      promotionId,
+    );
+    imagePath = image?.storage_path ?? null;
+  } catch (error) {
+    console.error(
+      "Could not load promotion image before deleting the promotion:",
+      error,
+    );
+  }
+
+  // La promoción es el dato principal. Su eliminación no debe quedar
+  // bloqueada por una falla temporal de Storage. La fila de imagen se
+  // elimina por cascada junto con la promoción.
   await deletePromotion(
     promotionId,
   );
+
+  if (imagePath) {
+    try {
+      await removePromotionImageFile(
+        imagePath,
+      );
+    } catch (error) {
+      console.error(
+        "Promotion deleted, but its image file could not be removed:",
+        error,
+      );
+    }
+  }
 }
 
 export async function getPublicEstablishmentPromotions(

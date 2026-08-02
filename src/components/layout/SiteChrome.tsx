@@ -1,0 +1,38 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+
+type SiteChromeProps = {
+  children: ReactNode;
+  header: ReactNode;
+  footer: ReactNode;
+};
+
+export function SiteChrome({
+  children,
+  header,
+  footer,
+}: SiteChromeProps) {
+  const pathname = usePathname();
+
+  const isDashboard =
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/");
+
+  if (isDashboard) {
+    return <>{children}</>;
+  }
+
+  return (
+    <>
+      {header}
+
+      <div className="flex-1">
+        {children}
+      </div>
+
+      {footer}
+    </>
+  );
+}

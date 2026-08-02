@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
   CalendarDays,
@@ -75,6 +74,7 @@ function formatPromotionDate(value: string | null | undefined): string | null {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "America/Argentina/Buenos_Aires",
   }).format(date);
 }
 
@@ -131,7 +131,6 @@ export function PromotionList({
   establishmentId,
   promotions,
 }: PromotionListProps) {
-  const router = useRouter();
   const [pendingPromotionId, setPendingPromotionId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Promotion | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -141,6 +140,7 @@ export function PromotionList({
   function handleStatusChange(
     promotionId: string,
     status: PromotionStatus,
+    expectedUpdatedAt: string,
   ) {
     setFeedback(null);
     setOpenMenuId(null);
@@ -148,14 +148,15 @@ export function PromotionList({
 
     startTransition(async () => {
       try {
-        await setPromotionStatusAction(promotionId, status);
+        const result = await setPromotionStatusAction(
+          promotionId,
+          status,
+          expectedUpdatedAt,
+        );
         setFeedback({
-          type: "success",
-          message: status === "active"
-            ? "La promoción ya está publicada."
-            : "La promoción quedó pausada.",
+          type: result.success ? "success" : "error",
+          message: result.message,
         });
-        router.refresh();
       } catch (error) {
         console.error("No se pudo actualizar la promoción:", error);
         setFeedback({
@@ -177,13 +178,14 @@ export function PromotionList({
 
     startTransition(async () => {
       try {
-        await deletePromotionAction(promotionId);
-        setDeleteTarget(null);
+        const result = await deletePromotionAction(promotionId);
+        if (result.success) {
+          setDeleteTarget(null);
+        }
         setFeedback({
-          type: "success",
-          message: "La promoción se eliminó correctamente.",
+          type: result.success ? "success" : "error",
+          message: result.message,
         });
-        router.refresh();
       } catch (error) {
         console.error("No se pudo eliminar la promoción:", error);
         setFeedback({
@@ -351,7 +353,13 @@ export function PromotionList({
                       <button
                         type="button"
                         disabled={isThisPromotionPending}
-                        onClick={() => handleStatusChange(promotion.id, "active")}
+                        onClick={() =>
+                          handleStatusChange(
+                            promotion.id,
+                            "active",
+                            promotion.updatedAt,
+                          )
+                        }
                         className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-[#0D2B45] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#173C59] disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
                       >
                         <Play className="size-4" aria-hidden="true" />
@@ -363,7 +371,13 @@ export function PromotionList({
                       <button
                         type="button"
                         disabled={isThisPromotionPending}
-                        onClick={() => handleStatusChange(promotion.id, "paused")}
+                        onClick={() =>
+                          handleStatusChange(
+                            promotion.id,
+                            "paused",
+                            promotion.updatedAt,
+                          )
+                        }
                         className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60 sm:flex-none"
                       >
                         <Pause className="size-4" aria-hidden="true" />

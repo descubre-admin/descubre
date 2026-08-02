@@ -203,7 +203,7 @@ export function PromotionForm({
       {promotion && (
         <>
           <input type="hidden" name="promotionId" value={promotion.id} />
-          <input type="hidden" name="existingSlug" value={promotion.slug} />
+          <input type="hidden" name="expectedUpdatedAt" value={promotion.updatedAt} />
         </>
       )}
 

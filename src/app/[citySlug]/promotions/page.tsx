@@ -20,15 +20,25 @@ export async function generateMetadata({
   params,
 }: PromotionsPageProps): Promise<Metadata> {
   const { citySlug } = await params;
+  const city = await getActiveCityBySlug(
+    citySlug,
+  );
 
-  const cityName =
-    formatCityName(citySlug);
+  if (!city) {
+    return {
+      title: "Ciudad no encontrada | Descubre",
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
 
   const title =
-    `Promociones en ${cityName} | Descubre`;
+    `Promociones en ${city.name} | Descubre`;
 
   const description =
-    `Descubrí promociones, descuentos y beneficios de los comercios de ${cityName}.`;
+    `Descubrí promociones, descuentos y beneficios de los comercios de ${city.name}.`;
 
   return {
     title,
@@ -46,19 +56,18 @@ export default async function PromotionsPage({
 }: PromotionsPageProps) {
   const { citySlug } = await params;
 
-  const [city, cityPromotions] =
-    await Promise.all([
-      getActiveCityBySlug(
-        citySlug,
-      ),
-      getPublicPromotions(
-        citySlug,
-      ),
-    ]);
+  const city = await getActiveCityBySlug(
+    citySlug,
+  );
 
   if (!city) {
     notFound();
   }
+
+  const cityPromotions =
+    await getPublicPromotions(
+      citySlug,
+    );
 
   const cityName = city.name;
 
@@ -176,18 +185,4 @@ export default async function PromotionsPage({
       </section>
     </main>
   );
-}
-
-function formatCityName(
-  citySlug: string,
-): string {
-  return citySlug
-    .split("-")
-    .filter(Boolean)
-    .map(
-      (word) =>
-        word.charAt(0).toUpperCase() +
-        word.slice(1),
-    )
-    .join(" ");
 }

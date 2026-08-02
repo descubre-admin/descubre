@@ -112,7 +112,7 @@ export async function uploadPromotionImageFile(
         {
           cacheControl:
             "3600",
-          upsert: false,
+          upsert: true,
         },
       );
 
@@ -151,14 +151,21 @@ export async function getPromotionImagePublicUrl(
   const supabase =
     await createClient();
 
-  const { data } =
-    supabase.storage
+  const { data, error } =
+    await supabase.storage
       .from(
         PROMOTION_IMAGE_BUCKET,
       )
-      .getPublicUrl(
+      .createSignedUrl(
         storagePath,
+        60 * 60,
       );
 
-  return data.publicUrl;
+  if (error || !data) {
+    throw new Error(
+      `Could not create promotion image URL: ${error?.message ?? "unknown error"}`,
+    );
+  }
+
+  return data.signedUrl;
 }

@@ -271,7 +271,6 @@ export async function uploadPromotionImage(
       {
         promotionId,
         establishmentId,
-        userId: user.id,
         image,
         altText,
       },

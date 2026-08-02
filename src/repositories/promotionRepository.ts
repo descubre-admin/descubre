@@ -165,12 +165,12 @@ export async function findPromotionById(
     : null;
 }
 
-export async function findPublicPromotions(): Promise<
-  PublicPromotionListing[]
-> {
+export async function findPublicPromotions(
+  citySlug?: string,
+): Promise<PublicPromotionListing[]> {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
+  let query = supabase
     .from("promotions")
     .select(PUBLIC_PROMOTION_SELECT)
     .in("status", [
@@ -180,7 +180,16 @@ export async function findPublicPromotions(): Promise<
     .eq(
       "establishments.status",
       "published",
-    )
+    );
+
+  if (citySlug) {
+    query = query.eq(
+      "establishments.cities.slug",
+      citySlug,
+    );
+  }
+
+  const { data, error } = await query
     .order("is_featured", {
       ascending: false,
     })
@@ -479,11 +488,19 @@ export async function updatePromotionStatus(
 ): Promise<Promotion> {
   const supabase = await createClient();
 
+  const updateValues =
+    status === "active"
+      ? {
+          status,
+          starts_at: null,
+        }
+      : {
+          status,
+        };
+
   const { data, error } = await supabase
     .from("promotions")
-    .update({
-      status,
-    })
+    .update(updateValues)
     .eq("id", promotionId)
     .select(PROMOTION_SELECT)
     .single()

@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowLeft, Megaphone } from "lucide-react";
 
 import { createPromotionAction } from "@/actions/promotionActions";
 import { PromotionForm } from "@/components/promotions/PromotionForm";
+import { getEstablishmentForEdit } from "@/services/establishmentService";
 
 type NewPromotionPageProps = {
   params: Promise<{
@@ -14,6 +16,15 @@ export default async function NewPromotionPage({
   params,
 }: NewPromotionPageProps) {
   const { id: establishmentId } = await params;
+
+  const establishment =
+    await getEstablishmentForEdit(
+      establishmentId,
+    );
+
+  if (!establishment) {
+    notFound();
+  }
 
   return (
     <main className="min-h-screen bg-background">

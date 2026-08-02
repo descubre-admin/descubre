@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Gift,
 } from "lucide-react";
 
 import { PublicPromotionsExplorer } from "@/components/promotions/PublicPromotionsExplorer";
+import { getActiveCityBySlug } from "@/services/catalogService";
 import { getPublicPromotions } from "@/services/promotionService";
 
 type PromotionsPageProps = {
@@ -44,19 +46,21 @@ export default async function PromotionsPage({
 }: PromotionsPageProps) {
   const { citySlug } = await params;
 
-  const promotions =
-    await getPublicPromotions();
-
-  const cityPromotions =
-    promotions.filter(
-      (promotion) =>
-        promotion.citySlug ===
+  const [city, cityPromotions] =
+    await Promise.all([
+      getActiveCityBySlug(
         citySlug,
-    );
+      ),
+      getPublicPromotions(
+        citySlug,
+      ),
+    ]);
 
-  const cityName =
-    cityPromotions[0]?.cityName ??
-    formatCityName(citySlug);
+  if (!city) {
+    notFound();
+  }
+
+  const cityName = city.name;
 
   const promotionCount =
     cityPromotions.length;

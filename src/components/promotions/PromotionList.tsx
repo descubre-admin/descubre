@@ -148,7 +148,7 @@ export function PromotionList({
 
     startTransition(async () => {
       try {
-        await setPromotionStatusAction(promotionId, establishmentId, status);
+        await setPromotionStatusAction(promotionId, status);
         setFeedback({
           type: "success",
           message: status === "active"
@@ -177,7 +177,7 @@ export function PromotionList({
 
     startTransition(async () => {
       try {
-        await deletePromotionAction(promotionId, establishmentId);
+        await deletePromotionAction(promotionId);
         setDeleteTarget(null);
         setFeedback({
           type: "success",

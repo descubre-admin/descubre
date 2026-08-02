@@ -291,11 +291,8 @@ export function PromotionImageUpload({
                 src={previewUrl}
                 alt={previewAlt}
                 fill
-                unoptimized={
-                  Boolean(
-                    selectedImage,
-                  )
-                }
+                sizes="(max-width: 640px) 100vw, 720px"
+                unoptimized
                 className="object-cover"
               />
 

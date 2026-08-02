@@ -6,19 +6,29 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
   PromotionImageServiceError,
-  uploadPromotionImageService,
   deletePromotionImageService,
+  uploadPromotionImageService,
 } from "@/services/promotionImageService";
+
+type PromotionCityRow = {
+  slug: string;
+};
+
+type PromotionEstablishmentRow = {
+  slug: string;
+  cities:
+    | PromotionCityRow
+    | PromotionCityRow[]
+    | null;
+};
 
 type PromotionContextRow = {
   id: string;
   establishment_id: string;
-  establishments: Array<{
-    slug: string;
-    cities: Array<{
-      slug: string;
-    }>;
-  }>;
+  establishments:
+    | PromotionEstablishmentRow
+    | PromotionEstablishmentRow[]
+    | null;
 };
 
 function getString(
@@ -30,6 +40,20 @@ function getString(
   ).trim();
 }
 
+function getFirstRelation<T>(
+  relation: T | T[] | null,
+): T | null {
+  if (!relation) {
+    return null;
+  }
+
+  if (Array.isArray(relation)) {
+    return relation[0] ?? null;
+  }
+
+  return relation;
+}
+
 function getPromotionImageUrl(
   establishmentId: string,
   promotionId: string,
@@ -38,7 +62,8 @@ function getPromotionImageUrl(
     message?: string;
   },
 ): string {
-  const baseUrl =`/dashboard/establishments/${establishmentId}/promotions/${promotionId}/edit`;
+  const baseUrl =
+    `/dashboard/establishments/${establishmentId}/promotions/${promotionId}/edit`;
 
   const searchParams =
     new URLSearchParams();
@@ -126,21 +151,41 @@ async function loadPromotionContext(
     >();
 
   if (error || !data) {
+    console.error(
+      "Could not load promotion context:",
+      error,
+    );
+
     throw new Error(
       "Could not load promotion context.",
     );
   }
 
   const establishment =
-    data.establishments[0];
+    getFirstRelation(
+      data.establishments,
+    );
 
   const city =
-    establishment?.cities[0];
+    getFirstRelation(
+      establishment?.cities ?? null,
+    );
 
   if (
     !establishment ||
     !city
   ) {
+    console.error(
+      "Could not resolve promotion establishment context:",
+      {
+        promotionId,
+        establishmentId:
+          data.establishment_id,
+        establishments:
+          data.establishments,
+      },
+    );
+
     throw new Error(
       "Could not resolve promotion establishment context.",
     );
@@ -216,7 +261,9 @@ export async function uploadPromotionImage(
     await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/login");
+    redirect(
+      "/login",
+    );
   }
 
   try {
@@ -247,6 +294,7 @@ export async function uploadPromotionImage(
     }
 
     console.error(
+      "Unexpected promotion image upload error:",
       error,
     );
 
@@ -262,15 +310,27 @@ export async function uploadPromotionImage(
     );
   }
 
-  const context =
-    await loadPromotionContext(
-      promotionId,
+  try {
+    const context =
+      await loadPromotionContext(
+        promotionId,
+      );
+
+    revalidatePromotionPaths(
+      context.citySlug,
+      context.businessSlug,
+    );
+  } catch (error) {
+    console.error(
+      "Promotion image was uploaded, but paths could not be revalidated:",
+      error,
     );
 
-  revalidatePromotionPaths(
-    context.citySlug,
-    context.businessSlug,
-  );
+    revalidatePromotionPaths(
+      null,
+      null,
+    );
+  }
 
   redirect(
     getPromotionImageUrl(
@@ -299,10 +359,27 @@ export async function deletePromotionImage(
     );
   }
 
-  const context =
-    await loadPromotionContext(
-      promotionId,
+  let context: Awaited<
+    ReturnType<
+      typeof loadPromotionContext
+    >
+  >;
+
+  try {
+    context =
+      await loadPromotionContext(
+        promotionId,
+      );
+  } catch (error) {
+    console.error(
+      "Could not load context before deleting promotion image:",
+      error,
     );
+
+    redirect(
+      "/dashboard?error=No+pudimos+cargar+la+promoción.",
+    );
+  }
 
   try {
     await deletePromotionImageService(
@@ -325,7 +402,21 @@ export async function deletePromotionImage(
       );
     }
 
-    throw error;
+    console.error(
+      "Unexpected promotion image deletion error:",
+      error,
+    );
+
+    redirect(
+      getPromotionImageUrl(
+        context.establishmentId,
+        promotionId,
+        {
+          error:
+            "No pudimos eliminar la imagen.",
+        },
+      ),
+    );
   }
 
   revalidatePromotionPaths(

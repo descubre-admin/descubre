@@ -1,6 +1,7 @@
 import {
   createPromotion,
   deletePromotion,
+  findManagedPromotionsByUserId,
   findPromotionById,
   findPromotionsByEstablishmentId,
   findPublicPromotions,
@@ -14,11 +15,18 @@ import {
 
 import type {
   CreatePromotionInput,
+  ManagedPromotion,
   Promotion,
   PromotionStatus,
   PublicPromotionListing,
   UpdatePromotionInput,
 } from "@/types/promotion";
+
+export async function getManagedPromotions(
+  userId: string,
+): Promise<ManagedPromotion[]> {
+  return findManagedPromotionsByUserId(userId);
+}
 
 export async function getEstablishmentPromotions(
   establishmentId: string,

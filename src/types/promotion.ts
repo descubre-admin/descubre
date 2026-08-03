@@ -25,6 +25,18 @@ export type Promotion = {
   updatedAt: string;
 };
 
+
+export type ManagedPromotion = Promotion & {
+  establishmentName: string;
+  establishmentSlug: string;
+  establishmentCategoryName: string;
+  establishmentCategorySlug: string;
+  cityName: string;
+  citySlug: string;
+  imageUrl: string | null;
+  imageAlt: string | null;
+};
+
 export type PublicPromotionListing = {
   id: string;
   establishmentId: string;

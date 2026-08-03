@@ -2,8 +2,10 @@ import { redirect } from "next/navigation";
 
 import { BusinessesSection } from "@/components/dashboard/BusinessesSection";
 import { DashboardHome } from "@/components/dashboard/DashboardHome";
+import { PromotionsSection } from "@/components/dashboard/PromotionsSection";
 import { createClient } from "@/lib/supabase/server";
 import { getManagedEstablishments } from "@/services/establishmentService";
+import { getManagedPromotions } from "@/services/promotionService";
 import { AccommodationsSection } from "@/components/dashboard/AccommodationsSection";
 
 type Profile = {
@@ -36,6 +38,7 @@ export default async function DashboardPage({
   const [
     { data: profile, error: profileError },
     establishments,
+    promotions,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -44,6 +47,7 @@ export default async function DashboardPage({
       .maybeSingle<Profile>(),
 
     getManagedEstablishments(user.id),
+    getManagedPromotions(user.id),
   ]);
 
   if (profileError) {
@@ -89,10 +93,7 @@ export default async function DashboardPage({
 
   if (section === "promociones") {
     return (
-      <DashboardSectionPlaceholder
-        title="Promociones"
-        description="Acá vas a poder administrar todas tus promociones."
-      />
+      <PromotionsSection promotions={promotions} />
     );
   }
 
@@ -121,7 +122,7 @@ export default async function DashboardPage({
       accommodationsCount={
         accommodations.length
       }
-      promotionsCount={0}
+      promotionsCount={promotions.length}
       establishments={establishments}
     />
   );

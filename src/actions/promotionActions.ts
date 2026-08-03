@@ -11,6 +11,10 @@ import {
   updatePromotionService,
   updatePromotionStatusService,
 } from "@/services/promotionService";
+import {
+  PromotionImageServiceError,
+  uploadPromotionImageService,
+} from "@/services/promotionImageService";
 import type {
   CreatePromotionInput,
   PromotionStatus,
@@ -224,6 +228,7 @@ function getErrorMessage(error: unknown, fallback: string): string {
 
 function revalidatePromotionPaths(establishmentId: string): void {
   revalidatePath(`/dashboard/establishments/${establishmentId}`);
+  revalidatePath("/dashboard");
   revalidatePath("/");
 }
 
@@ -272,26 +277,85 @@ export async function createPromotionAction(
   formData: FormData,
 ): Promise<PromotionActionState> {
   void previousState;
-  const establishmentId = getString(formData, "establishmentId");
+
+  const establishmentId = getString(
+    formData,
+    "establishmentId",
+  );
+
+  let createdPromotionId: string | null = null;
+  let imageUploadWarning: string | null = null;
 
   try {
-    if (!establishmentId) throw new Error("No se pudo identificar el establecimiento.");
+    if (!establishmentId) {
+      throw new Error(
+        "No se pudo identificar el establecimiento.",
+      );
+    }
 
-    const payload = buildPromotionPayload(formData);
+    const payload =
+      buildPromotionPayload(formData);
+
     const input: CreatePromotionInput = {
       establishmentId,
       ...payload,
       slug: `${slugify(payload.title)}-${randomUUID().slice(0, 8)}`,
     };
 
-    await createPromotionService(input);
-    revalidatePromotionPaths(establishmentId);
+    const promotion =
+      await createPromotionService(input);
+
+    createdPromotionId = promotion.id;
+
+    const image = formData.get("image");
+
+    if (
+      image instanceof File &&
+      image.size > 0
+    ) {
+      try {
+        await uploadPromotionImageService({
+          promotionId: promotion.id,
+          establishmentId,
+          image,
+          altText: promotion.title,
+        });
+      } catch (error) {
+        console.error(
+          "Promotion created, but its image could not be uploaded:",
+          error,
+        );
+
+        imageUploadWarning =
+          error instanceof PromotionImageServiceError
+            ? error.message
+            : "No pudimos subir la imagen seleccionada.";
+      }
+    }
+
+    revalidatePromotionPaths(
+      establishmentId,
+    );
   } catch (error) {
     return {
       success: false,
       message: null,
-      error: getErrorMessage(error, "No pudimos crear la promoción."),
+      error: getErrorMessage(
+        error,
+        "No pudimos crear la promoción.",
+      ),
     };
+  }
+
+  if (
+    imageUploadWarning &&
+    createdPromotionId
+  ) {
+    redirect(
+      `/dashboard/establishments/${establishmentId}/promotions/${createdPromotionId}/edit?error=${encodeURIComponent(
+        `La promoción fue creada correctamente, pero ${imageUploadWarning.toLowerCase()} Podés intentarlo nuevamente desde esta pantalla.`,
+      )}`,
+    );
   }
 
   redirect(

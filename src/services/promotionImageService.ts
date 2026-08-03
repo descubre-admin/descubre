@@ -5,6 +5,7 @@ import {
   savePromotionImage,
   uploadPromotionImageFile,
 } from "@/repositories/promotionImageRepository";
+import { createClient } from "@/lib/supabase/server";
 import { validateEstablishmentImage } from "@/utils/establishmentImages";
 
 export type UploadPromotionImageInput = {
@@ -71,8 +72,23 @@ export async function uploadPromotionImageService(
     );
   }
 
+  const supabase = await createClient();
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    throw new PromotionImageServiceError(
+      "UPLOAD_FAILED",
+      "No pudimos verificar tu sesión para subir la imagen.",
+    );
+  }
+
   const storagePath =
     createPromotionImagePath(
+      user.id,
       input.establishmentId,
       input.promotionId,
       input.image,
@@ -213,6 +229,7 @@ export async function deletePromotionImageService(
 }
 
 function createPromotionImagePath(
+  userId: string,
   establishmentId: string,
   promotionId: string,
   image: File,
@@ -220,10 +237,10 @@ function createPromotionImagePath(
   const extension =
     getSafeFileExtension(image);
 
-  // Ruta estable por promoción: evita archivos huérfanos cuando dos
-  // reemplazos ocurren casi al mismo tiempo y permite que cualquier
-  // owner/manager autorizado administre la misma imagen.
+  // Conservamos el userId como primer segmento para ser compatibles
+  // con las políticas históricas del bucket promotion-images.
   return [
+    userId,
     establishmentId,
     promotionId,
     `cover.${extension}`,

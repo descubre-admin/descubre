@@ -16,7 +16,7 @@ import {
   Tag,
 } from "lucide-react";
 import { useFormStatus } from "react-dom";
-
+import { PromotionImageField } from "@/components/promotions/PromotionImageField";
 import type { PromotionActionState } from "@/actions/promotionActions";
 import type { Promotion, PromotionStatus } from "@/types/promotion";
 import { formatCurrency } from "@/utils/formatCurrency";
@@ -259,6 +259,7 @@ export function PromotionForm({
                 />
                 <FieldHelp text="Aparece como explicación principal en la tarjeta pública." count={`${shortDescription.length}/240`} />
               </Field>
+              <PromotionImageField />
 
               <Field label="Detalles de la promoción" htmlFor="description">
                 <textarea

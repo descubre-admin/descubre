@@ -2,6 +2,7 @@ import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CreatePromotionInput,
+  ManagedPromotion,
   Promotion,
   PromotionStatus,
   PublicPromotionListing,
@@ -49,6 +50,26 @@ type PublicPromotionRow = PromotionRow & {
       slug: string;
     };
   };
+};
+
+type ManagedPromotionRow = PromotionRow & {
+  establishments: {
+    id: string;
+    name: string;
+    slug: string;
+    cities: {
+      name: string;
+      slug: string;
+    };
+    categories: {
+      name: string;
+      slug: string;
+    };
+  };
+};
+
+type ManagedPromotionMembershipRow = {
+  establishment_id: string;
 };
 
 type PromotionCoverImageRow = {
@@ -103,6 +124,162 @@ const PUBLIC_PROMOTION_SELECT = `
     )
   )
 `;
+
+const MANAGED_PROMOTION_SELECT = `
+  ${PROMOTION_SELECT},
+  establishments!inner (
+    id,
+    name,
+    slug,
+    cities!inner (
+      name,
+      slug
+    ),
+    categories!inner (
+      name,
+      slug
+    )
+  )
+`;
+
+export async function findManagedPromotionsByUserId(
+  userId: string,
+): Promise<ManagedPromotion[]> {
+  const supabase = await createClient();
+
+  const { data: memberships, error: membershipsError } =
+    await supabase
+      .from("establishment_members")
+      .select("establishment_id")
+      .eq("user_id", userId)
+      .in("role", ["owner", "manager"])
+      .overrideTypes<
+        ManagedPromotionMembershipRow[],
+        { merge: false }
+      >();
+
+  if (membershipsError) {
+    throw new Error(
+      `Could not load promotion memberships: ${membershipsError.message}`,
+    );
+  }
+
+  const establishmentIds = [
+    ...new Set(
+      (memberships ?? []).map(
+        (membership) => membership.establishment_id,
+      ),
+    ),
+  ];
+
+  if (establishmentIds.length === 0) {
+    return [];
+  }
+
+  const { data, error } = await supabase
+    .from("promotions")
+    .select(MANAGED_PROMOTION_SELECT)
+    .in("establishment_id", establishmentIds)
+    .order("updated_at", { ascending: false })
+    .overrideTypes<
+      ManagedPromotionRow[],
+      { merge: false }
+    >();
+
+  if (error) {
+    throw new Error(
+      `Could not load managed promotions: ${error.message}`,
+    );
+  }
+
+  const promotions = data ?? [];
+
+  if (promotions.length === 0) {
+    return [];
+  }
+
+  const promotionIds = promotions.map(
+    (promotion) => promotion.id,
+  );
+
+  const {
+    data: promotionImages,
+    error: promotionImagesError,
+  } = await supabase
+    .from("promotion_images")
+    .select(`
+      promotion_id,
+      storage_path,
+      alt_text
+    `)
+    .in("promotion_id", promotionIds)
+    .overrideTypes<
+      PromotionImageRow[],
+      { merge: false }
+    >();
+
+  if (promotionImagesError) {
+    throw new Error(
+      `Could not load managed promotion images: ${promotionImagesError.message}`,
+    );
+  }
+
+  const promotionImageByPromotionId = new Map(
+    (promotionImages ?? []).map((image) => [
+      image.promotion_id,
+      image,
+    ]),
+  );
+
+  return Promise.all(
+    promotions.map(async (promotion) => {
+      const promotionImage =
+        promotionImageByPromotionId.get(promotion.id);
+
+      let imageUrl: string | null = null;
+
+      if (promotionImage) {
+        const { data: signedUrlData, error: signedUrlError } =
+          await supabase.storage
+            .from(PROMOTION_IMAGE_BUCKET)
+            .createSignedUrl(
+              promotionImage.storage_path,
+              60 * 60,
+            );
+
+        if (signedUrlError) {
+          console.error(
+            "Could not create managed promotion image URL:",
+            signedUrlError,
+          );
+        } else {
+          imageUrl = signedUrlData.signedUrl;
+        }
+      }
+
+      const basePromotion = mapPromotionRow(promotion);
+
+      return {
+        ...basePromotion,
+        establishmentName:
+          promotion.establishments.name,
+        establishmentSlug:
+          promotion.establishments.slug,
+        establishmentCategoryName:
+          promotion.establishments.categories.name,
+        establishmentCategorySlug:
+          promotion.establishments.categories.slug,
+        cityName:
+          promotion.establishments.cities.name,
+        citySlug:
+          promotion.establishments.cities.slug,
+        imageUrl,
+        imageAlt:
+          promotionImage?.alt_text ?? promotion.title,
+      };
+    }),
+  );
+}
 
 export async function findPromotionsByEstablishmentId(
   establishmentId: string,

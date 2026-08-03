@@ -24,7 +24,7 @@ import {
   CalendarDays,
   Clock,
 } from "lucide-react";
-
+import { DeleteEstablishmentDialog } from "@/components/establishment/DeleteEstablishmentDialog";
 import {
   setEstablishmentPublicationStatusAction,
 } from "@/actions/establishmentPublicationActions";
@@ -93,6 +93,10 @@ type EstablishmentRow = {
 type EstablishmentImageRow = {
   id: string;
   is_cover: boolean;
+};
+
+type EstablishmentMembershipRow = {
+  role: "owner" | "manager";
 };
 
 const statusLabels: Record<
@@ -219,6 +223,32 @@ export default async function EstablishmentPage({
   if (error || !establishment) {
     notFound();
   }
+
+  const {
+    data: membership,
+    error: membershipError,
+  } = await supabase
+    .from("establishment_members")
+    .select("role")
+    .eq(
+      "establishment_id",
+      establishment.id,
+    )
+    .eq("user_id", user.id)
+    .maybeSingle<EstablishmentMembershipRow>();
+
+  if (membershipError) {
+    throw new Error(
+      `Could not load establishment membership: ${membershipError.message}`,
+    );
+  }
+
+  if (!membership) {
+    notFound();
+  }
+
+  const isOwner =
+    membership.role === "owner";
 
   const {
     data: establishmentImages,
@@ -901,6 +931,40 @@ const publicationChecklist = [
               </div>
             </div>
           )}
+        {isOwner ? (
+          <section className="mt-8 rounded-2xl border border-red-200 bg-red-50/60 p-6 shadow-sm sm:p-8">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+              <div className="max-w-2xl">
+                <p className="text-sm font-semibold uppercase tracking-[0.16em] text-red-700">
+                  Zona de peligro
+                </p>
+
+                <h2 className="mt-2 text-xl font-bold text-red-900">
+                  Eliminar este comercio
+                </h2>
+
+                <p className="mt-2 text-sm leading-6 text-red-800/80">
+                  Esta acción es permanente. Se eliminarán
+                  el comercio, sus promociones, imágenes,
+                  horarios, disponibilidad y toda la
+                  información relacionada.
+                </p>
+              </div>
+
+              <div className="shrink-0">
+                <DeleteEstablishmentDialog
+                  establishmentId={
+                    establishment.id
+                  }
+                  establishmentName={
+                    establishment.name
+                  }
+                />
+              </div>
+            </div>
+          </section>
+        ) : null}
+
       </div>
     </section>
   );

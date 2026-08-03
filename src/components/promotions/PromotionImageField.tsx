@@ -22,13 +22,22 @@ type SelectedImage = {
   previewUrl: string;
 };
 
+type PromotionImageFieldProps = {
+  initialPreviewUrl?: string | null;
+  onPreviewChange?: (
+    previewUrl: string | null,
+  ) => void;
+};
+
 function formatFileSize(size: number): string {
   const megabytes = size / (1024 * 1024);
 
   return `${megabytes.toFixed(2)} MB`;
 }
 
-function validateImage(file: File): string | null {
+function validateImage(
+  file: File,
+): string | null {
   const isAllowedType =
     ALLOWED_ESTABLISHMENT_IMAGE_TYPES.includes(
       file.type as
@@ -43,26 +52,49 @@ function validateImage(file: File): string | null {
     return "El archivo seleccionado está vacío.";
   }
 
-  if (file.size > MAX_ESTABLISHMENT_IMAGE_SIZE) {
+  if (
+    file.size >
+    MAX_ESTABLISHMENT_IMAGE_SIZE
+  ) {
     return "La imagen no puede superar los 5 MB.";
   }
 
   return null;
 }
 
-export function PromotionImageField() {
+export function PromotionImageField({
+  initialPreviewUrl = null,
+  onPreviewChange,
+}: PromotionImageFieldProps) {
   const inputRef =
     useRef<HTMLInputElement>(null);
 
-  const [selectedImage, setSelectedImage] =
-    useState<SelectedImage | null>(null);
+  const [
+    selectedImage,
+    setSelectedImage,
+  ] = useState<SelectedImage | null>(
+    null,
+  );
+
+  const [
+    existingPreviewUrl,
+    setExistingPreviewUrl,
+  ] = useState<string | null>(
+    initialPreviewUrl,
+  );
 
   const [error, setError] =
     useState<string | null>(null);
 
+  const activePreviewUrl =
+    selectedImage?.previewUrl ??
+    existingPreviewUrl;
+
   function clearImage(): void {
     setSelectedImage(null);
+    setExistingPreviewUrl(null);
     setError(null);
+    onPreviewChange?.(null);
 
     if (inputRef.current) {
       inputRef.current.value = "";
@@ -72,10 +104,10 @@ export function PromotionImageField() {
   function handleImageChange(
     event: ChangeEvent<HTMLInputElement>,
   ): void {
-    const file = event.target.files?.[0];
+    const file =
+      event.target.files?.[0];
 
     if (!file) {
-      clearImage();
       return;
     }
 
@@ -89,23 +121,37 @@ export function PromotionImageField() {
       return;
     }
 
-    const reader = new FileReader();
+    const reader =
+      new FileReader();
 
     reader.onload = () => {
-      if (typeof reader.result !== "string") {
+      if (
+        typeof reader.result !==
+        "string"
+      ) {
         setError(
           "No pudimos preparar la vista previa de la imagen.",
         );
         return;
       }
 
-      setSelectedImage({
-        name: file.name,
-        size: file.size,
-        previewUrl: reader.result,
-      });
+      const nextSelectedImage: SelectedImage =
+        {
+          name: file.name,
+          size: file.size,
+          previewUrl:
+            reader.result,
+        };
 
+      setExistingPreviewUrl(null);
+      setSelectedImage(
+        nextSelectedImage,
+      );
       setError(null);
+
+      onPreviewChange?.(
+        nextSelectedImage.previewUrl,
+      );
     };
 
     reader.onerror = () => {
@@ -126,18 +172,20 @@ export function PromotionImageField() {
         </p>
 
         <h2 className="mt-2 text-xl font-bold text-foreground">
-          Agregá una imagen a la promoción
+          Agregá una imagen a la
+          promoción
         </h2>
 
         <p className="mt-2 text-sm leading-6 text-muted-foreground">
-          Es opcional. Si no seleccionás una imagen,
-          usaremos la portada del comercio o alojamiento
+          Es opcional. Si no seleccionás
+          una imagen, usaremos la portada
+          del comercio o alojamiento
           cuando esté disponible.
         </p>
 
         <p className="mt-2 text-xs text-muted-foreground">
-          Formatos admitidos: JPG, PNG y WebP. Tamaño
-          máximo: 5 MB.
+          Formatos admitidos: JPG, PNG y
+          WebP. Tamaño máximo: 5 MB.
         </p>
       </div>
 
@@ -151,13 +199,17 @@ export function PromotionImageField() {
         className="sr-only"
       />
 
-      {selectedImage ? (
+      {activePreviewUrl ? (
         <div className="mt-6 space-y-4">
           <div className="overflow-hidden rounded-2xl border border-border">
             <div className="relative aspect-[16/10] bg-muted">
               <Image
-                src={selectedImage.previewUrl}
-                alt="Vista previa de la imagen seleccionada"
+                src={activePreviewUrl}
+                alt={
+                  selectedImage
+                    ? "Vista previa de la imagen seleccionada"
+                    : "Imagen actual de la promoción"
+                }
                 fill
                 unoptimized
                 sizes="(max-width: 768px) 100vw, 720px"
@@ -167,7 +219,7 @@ export function PromotionImageField() {
               <button
                 type="button"
                 onClick={clearImage}
-                aria-label="Quitar imagen seleccionada"
+                aria-label="Quitar imagen de la promoción"
                 className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full bg-white/95 text-slate-700 shadow-sm transition hover:bg-white hover:text-red-600"
               >
                 <Trash2
@@ -179,13 +231,34 @@ export function PromotionImageField() {
 
             <div className="flex items-center justify-between gap-4 p-4">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">
-                  {selectedImage.name}
-                </p>
+                {selectedImage ? (
+                  <>
+                    <p className="truncate text-sm font-semibold text-foreground">
+                      {
+                        selectedImage.name
+                      }
+                    </p>
 
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {formatFileSize(selectedImage.size)}
-                </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {formatFileSize(
+                        selectedImage.size,
+                      )}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-sm font-semibold text-foreground">
+                      Imagen actual de la
+                      promoción
+                    </p>
+
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Podés reemplazarla
+                      seleccionando otra
+                      imagen.
+                    </p>
+                  </>
+                )}
               </div>
 
               <label
@@ -214,7 +287,8 @@ export function PromotionImageField() {
           </span>
 
           <span className="mt-1 text-xs text-muted-foreground">
-            Elegí una imagen desde tu dispositivo
+            Elegí una imagen desde tu
+            dispositivo
           </span>
         </label>
       )}

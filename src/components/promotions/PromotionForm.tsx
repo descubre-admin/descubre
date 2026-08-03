@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import {
   CalendarClock,
-  CheckCircle2,
   CircleAlert,
   Eye,
   FileText,
@@ -13,13 +12,12 @@ import {
   Send,
   Sparkles,
   Star,
-  Tag,
 } from "lucide-react";
 import { useFormStatus } from "react-dom";
 import { PromotionImageField } from "@/components/promotions/PromotionImageField";
+import { PromotionPreview } from "@/components/promotions/PromotionPreview";
 import type { PromotionActionState } from "@/actions/promotionActions";
 import type { Promotion, PromotionStatus } from "@/types/promotion";
-import { formatCurrency } from "@/utils/formatCurrency";
 
 type PromotionFormProps = {
   action: (
@@ -27,7 +25,16 @@ type PromotionFormProps = {
     formData: FormData,
   ) => Promise<PromotionActionState>;
   establishmentId: string;
+  establishment: PromotionFormEstablishment;
+  initialImageUrl?: string | null;
   promotion?: Promotion;
+};
+
+type PromotionFormEstablishment = {
+  name: string;
+  address: string | null;
+  categoryName: string;
+  categorySlug: string;
 };
 
 type PublicationMode = "draft" | "active" | "scheduled" | "paused";
@@ -113,25 +120,6 @@ function formatDateTimeLocal(value: string | null | undefined): string {
   return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
-function parseArgentinaLocalDate(value: string): Date | null {
-  if (!value) return null;
-  const date = new Date(`${value}:00-03:00`);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
-function formatPreviewDate(value: string): string | null {
-  const date = parseArgentinaLocalDate(value);
-  if (!date) return null;
-
-  return new Intl.DateTimeFormat("es-AR", {
-    timeZone: "America/Argentina/Buenos_Aires",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
-}
 
 function getInitialPublicationMode(status?: PromotionStatus): PublicationMode {
   if (status === "active" || status === "scheduled" || status === "paused") {
@@ -143,6 +131,8 @@ function getInitialPublicationMode(status?: PromotionStatus): PublicationMode {
 export function PromotionForm({
   action,
   establishmentId,
+  establishment,
+  initialImageUrl = null,
   promotion,
 }: PromotionFormProps) {
   const isEditing = Boolean(promotion);
@@ -171,9 +161,12 @@ export function PromotionForm({
   const [publicationMode, setPublicationMode] =
     useState<PublicationMode>(initialMode);
   const [isFeatured, setIsFeatured] = useState(promotion?.isFeatured ?? false);
-
-  const previewStart = formatPreviewDate(startsAt);
-  const previewEnd = formatPreviewDate(endsAt);
+  const [
+    previewImageUrl,
+    setPreviewImageUrl,
+  ] = useState<string | null>(
+    initialImageUrl,
+  );
   const originalPriceNumber = Number(originalPrice);
   const promotionalPriceNumber = Number(promotionalPrice);
   const discountPercentage = useMemo(() => {
@@ -196,6 +189,93 @@ export function PromotionForm({
   const selectedStatus: PromotionStatus = publicationMode;
   const showPausedOption = isEditing && initialMode === "paused";
 
+  const isGastronomy =
+    establishment.categorySlug ===
+    "gastronomy";
+
+  const isAccommodation =
+    establishment.categorySlug ===
+    "accommodations";
+
+  const isBusiness =
+    establishment.categorySlug ===
+    "businesses";
+
+  const formCopy = isGastronomy
+  ? {
+      titleLabel: "Nombre del plato o menú",
+      titlePlaceholder:
+        "Ejemplo: Milanesa napolitana con papas",
+      titleHelp:
+        "Usá el nombre del plato, menú o beneficio gastronómico.",
+
+      summaryLabel: "¿Qué incluye?",
+      summaryPlaceholder:
+        "Ejemplo: Incluye papas fritas, bebida y postre.",
+      summaryHelp:
+        "Este texto aparecerá directamente en la tarjeta.",
+
+      descriptionLabel:
+        "Detalles del menú o promoción",
+      descriptionPlaceholder:
+        "Contá qué incluye, qué días está disponible y cómo solicitarlo.",
+
+      originalPriceLabel:
+        "Precio habitual",
+      promotionalPriceLabel:
+        "Precio del menú o promocional",
+    }
+  : isAccommodation
+    ? {
+        titleLabel:
+          "Nombre del beneficio o estadía",
+        titlePlaceholder:
+          "Ejemplo: Quedate 5 noches y pagá 4",
+        titleHelp:
+          "Resumí el beneficio principal para el huésped.",
+
+        summaryLabel:
+          "¿Qué incluye la estadía?",
+        summaryPlaceholder:
+          "Ejemplo: Una noche sin cargo, desayuno y cochera.",
+        summaryHelp:
+          "Este texto aparecerá directamente en la tarjeta.",
+
+        descriptionLabel:
+          "Detalles de la promoción",
+        descriptionPlaceholder:
+          "Explicá condiciones, fechas, capacidad y cómo reservar.",
+
+        originalPriceLabel:
+          "Tarifa habitual",
+        promotionalPriceLabel:
+          "Tarifa promocional",
+      }
+    : {
+        titleLabel:
+          "Producto o servicio en promoción",
+        titlePlaceholder:
+          "Ejemplo: 30% de descuento en zapatillas",
+        titleHelp:
+          "Indicá claramente qué producto, servicio o beneficio ofrecés.",
+
+        summaryLabel:
+          "Descripción breve",
+        summaryPlaceholder:
+          "Ejemplo: Modelos seleccionados hasta agotar stock.",
+        summaryHelp:
+          "Este texto aparecerá directamente en la tarjeta.",
+
+        descriptionLabel:
+          "Detalles de la promoción",
+        descriptionPlaceholder:
+          "Explicá qué productos incluye, condiciones y cómo comprar.",
+
+        originalPriceLabel:
+          "Precio habitual",
+        promotionalPriceLabel:
+          "Precio promocional",
+      };
   return (
     <form action={formAction} className="space-y-8" noValidate={false}>
       <input type="hidden" name="establishmentId" value={establishmentId} />
@@ -225,12 +305,32 @@ export function PromotionForm({
           <section className="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
             <SectionHeading
               eyebrow="Información principal"
-              title="Contá el beneficio con claridad"
-              description="El visitante debería entender la oferta en pocos segundos."
+              title={
+                isGastronomy
+                  ? "Presentá tu plato o menú"
+                  : isAccommodation
+                    ? "Presentá tu estadía"
+                    : isBusiness
+                      ? "Presentá tu promoción"
+                      : "Contá el beneficio con claridad"
+              }
+              description={
+                isGastronomy
+                  ? "Mostrá rápidamente qué va a comer el cliente."
+                  : isAccommodation
+                    ? "Explicá por qué vale la pena reservar."
+                    : isBusiness
+                      ? "Contá el beneficio de forma clara."
+                      : "El visitante debería entender la oferta en pocos segundos."
+              }
             />
 
             <div className="mt-6 grid gap-6">
-              <Field label="Título" htmlFor="title" required>
+              <Field
+                label={formCopy.titleLabel}
+                htmlFor="title"
+                required
+              >
                 <input
                   id="title"
                   name="title"
@@ -240,13 +340,19 @@ export function PromotionForm({
                   autoFocus={!isEditing}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  placeholder="Ejemplo: Quedate 5 noches y pagá 4"
+                  placeholder={formCopy.titlePlaceholder}
                   className={inputClassName}
                 />
-                <FieldHelp text="Usá un título corto, concreto y centrado en el beneficio." count={`${title.length}/120`} />
+                <FieldHelp
+                  text={formCopy.titleHelp}
+                  count={`${title.length}/120`}
+                />
               </Field>
 
-              <Field label="Resumen" htmlFor="shortDescription">
+              <Field
+                label={formCopy.summaryLabel}
+                htmlFor="shortDescription"
+              >
                 <textarea
                   id="shortDescription"
                   name="shortDescription"
@@ -254,14 +360,23 @@ export function PromotionForm({
                   maxLength={240}
                   value={shortDescription}
                   onChange={(event) => setShortDescription(event.target.value)}
-                  placeholder="Ejemplo: Una noche sin cargo en reservas de cinco noches consecutivas."
+                  placeholder={formCopy.summaryPlaceholder}
                   className={textareaClassName}
                 />
-                <FieldHelp text="Aparece como explicación principal en la tarjeta pública." count={`${shortDescription.length}/240`} />
+                <FieldHelp
+                  text={formCopy.summaryHelp}
+                  count={`${shortDescription.length}/240`}
+                />
               </Field>
-              <PromotionImageField />
+              <PromotionImageField
+                initialPreviewUrl={initialImageUrl}
+                onPreviewChange={setPreviewImageUrl}
+              />
 
-              <Field label="Detalles de la promoción" htmlFor="description">
+              <Field
+                label={formCopy.descriptionLabel}
+                htmlFor="description"
+              >
                 <textarea
                   id="description"
                   name="description"
@@ -269,7 +384,7 @@ export function PromotionForm({
                   maxLength={3000}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
-                  placeholder="Explicá qué incluye el beneficio y cómo solicitarlo."
+                  placeholder={formCopy.descriptionPlaceholder}
                   className={textareaClassName}
                 />
                 <FieldHelp text="Podés usar saltos de línea para facilitar la lectura." count={`${description.length}/3000`} />
@@ -299,7 +414,10 @@ export function PromotionForm({
             />
 
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <Field label="Precio habitual" htmlFor="originalPrice">
+              <Field
+                label={formCopy.originalPriceLabel}
+                htmlFor="originalPrice"
+              >
                 <input
                   id="originalPrice"
                   name="originalPrice"
@@ -314,7 +432,10 @@ export function PromotionForm({
                 />
               </Field>
 
-              <Field label="Precio promocional" htmlFor="promotionalPrice">
+              <Field
+                label={formCopy.promotionalPriceLabel}
+                htmlFor="promotionalPrice"
+              >
                 <input
                   id="promotionalPrice"
                   name="promotionalPrice"
@@ -479,54 +600,39 @@ export function PromotionForm({
               <Eye className="size-4" aria-hidden="true" />
               Vista previa
             </div>
-            <p className="mt-2 text-xs leading-5 text-muted-foreground">Así se verá aproximadamente en la página pública.</p>
 
-            <article className={`mt-5 overflow-hidden rounded-2xl border ${isFeatured ? "border-primary/30 ring-2 ring-primary/10" : "border-border"}`}>
-              {isFeatured && (
-                <div className="flex items-center gap-2 bg-[#0D2B45] px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-white">
-                  <Star className="size-3.5" aria-hidden="true" />
-                  Promoción destacada
-                </div>
-              )}
-              <div className="p-5">
-                {!isFeatured && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-3 py-1 text-xs font-semibold text-primary">
-                    <Tag className="size-3" aria-hidden="true" />
-                    Promoción
-                  </span>
-                )}
-                <h3 className="mt-3 break-words text-xl font-bold text-foreground">{title.trim() || "Título de la promoción"}</h3>
-                <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted-foreground">{shortDescription.trim() || "El resumen aparecerá en este lugar."}</p>
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">
+              Así se verá la promoción en la página pública.
+            </p>
 
-                {(originalPrice || promotionalPrice) && (
-                  <div className="mt-5 rounded-xl bg-[#0D2B45] p-4 text-white">
-                    {originalPrice && Number.isFinite(originalPriceNumber) && (
-                      <p className="text-sm text-white/65 line-through">{formatCurrency(originalPriceNumber, currencyCode)}</p>
-                    )}
-                    {promotionalPrice && Number.isFinite(promotionalPriceNumber) && (
-                      <p className="mt-1 text-2xl font-bold">{formatCurrency(promotionalPriceNumber, currencyCode)}</p>
-                    )}
-                    {discountPercentage !== null && (
-                      <p className="mt-1 text-xs font-semibold text-white/80">Ahorrás {discountPercentage}%</p>
-                    )}
-                  </div>
-                )}
-
-                {(previewStart || previewEnd) && (
-                  <p className="mt-4 text-xs leading-5 text-muted-foreground">
-                    {previewStart && previewEnd
-                      ? `Válida del ${previewStart} al ${previewEnd}`
-                      : previewStart
-                        ? `Disponible desde el ${previewStart}`
-                        : `Disponible hasta el ${previewEnd}`}
-                  </p>
-                )}
-              </div>
-            </article>
+            <div className="mt-5">
+              <PromotionPreview
+                establishment={{
+                  id: establishmentId,
+                  name: establishment.name,
+                  address: establishment.address,
+                  categoryName: establishment.categoryName,
+                  categorySlug: establishment.categorySlug,
+                }}
+                title={title}
+                shortDescription={shortDescription}
+                description={description}
+                originalPrice={originalPrice}
+                promotionalPrice={promotionalPrice}
+                currencyCode={currencyCode}
+                startsAt={startsAt}
+                endsAt={endsAt}
+                status={selectedStatus}
+                isFeatured={isFeatured}
+                imageUrl={previewImageUrl}
+              />
+            </div>
 
             <div className="mt-5 flex items-start gap-3 rounded-xl bg-secondary/50 p-4 text-sm leading-6 text-primary">
               <Sparkles className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
-              <p>Revisá especialmente el título, el beneficio y las fechas antes de guardar.</p>
+              <p>
+                Revisá especialmente el título, el beneficio y las fechas antes de guardar.
+              </p>
             </div>
           </div>
         </aside>

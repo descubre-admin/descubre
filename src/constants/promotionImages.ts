@@ -1,0 +1,1 @@
+export const PROMOTION_IMAGE_BUCKET = "promotion-images";

@@ -67,6 +67,14 @@ export default async function NewPromotionPage({
           <PromotionForm
             action={createPromotionAction}
             establishmentId={establishmentId}
+            establishment={{
+              name: establishment.name,
+              address: establishment.address,
+              categoryName:
+                establishment.category.name,
+              categorySlug:
+                establishment.category.slug,
+            }}
           />
         </div>
       </section>

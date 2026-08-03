@@ -14,6 +14,7 @@ import {
   getPromotionImagePublicUrl,
 } from "@/repositories/promotionImageRepository";
 import { getPromotion } from "@/services/promotionService";
+import { getEstablishmentForEdit } from "@/services/establishmentService";
 
 type EditPromotionPageProps = {
   params: Promise<{
@@ -44,6 +45,7 @@ export default async function EditPromotionPage({
   const [
     promotion,
     promotionImage,
+    establishment,
   ] = await Promise.all([
     getPromotion(
       promotionId,
@@ -52,10 +54,15 @@ export default async function EditPromotionPage({
     getPromotionImage(
       promotionId,
     ),
+
+    getEstablishmentForEdit(
+      establishmentId,
+    ),
   ]);
 
   if (
     !promotion ||
+    !establishment ||
     promotion.establishmentId !==
       establishmentId
   ) {
@@ -132,12 +139,17 @@ export default async function EditPromotionPage({
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
           <div className="min-w-0">
             <PromotionForm
-              action={
-                updatePromotionAction
-              }
-              establishmentId={
-                establishmentId
-              }
+              action={updatePromotionAction}
+              establishmentId={establishmentId}
+              establishment={{
+                name: establishment.name,
+                address: establishment.address,
+                categoryName:
+                  establishment.category.name,
+                categorySlug:
+                  establishment.category.slug,
+              }}
+              initialImageUrl={currentImageUrl}
               promotion={promotion}
             />
           </div>

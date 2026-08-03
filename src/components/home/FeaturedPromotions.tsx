@@ -1,6 +1,11 @@
+"use client";
+
+import { useRef } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Gift,
 } from "lucide-react";
 
@@ -16,8 +21,40 @@ export function FeaturedPromotions({
   promotions,
   citySlug,
 }: FeaturedPromotionsProps) {
+  const carouselRef =
+    useRef<HTMLDivElement>(null);
+
   if (promotions.length === 0) {
     return null;
+  }
+
+  function scrollCarousel(
+    direction: "left" | "right",
+  ): void {
+    const carousel =
+      carouselRef.current;
+
+    if (!carousel) {
+      return;
+    }
+
+    const firstCard =
+      carousel.firstElementChild as
+        | HTMLElement
+        | null;
+
+    const cardWidth =
+      firstCard?.offsetWidth ?? 280;
+
+    const gap = 16;
+
+    carousel.scrollBy({
+      left:
+        direction === "right"
+          ? cardWidth + gap
+          : -(cardWidth + gap),
+      behavior: "smooth",
+    });
   }
 
   return (
@@ -62,17 +99,54 @@ export function FeaturedPromotions({
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {promotions.map(
-            (promotion) => (
-              <PublicPromotionCard
-                key={promotion.id}
-                promotion={
-                  promotion
-                }
-              />
-            ),
-          )}
+        <div className="relative mt-10">
+          <button
+            type="button"
+            onClick={() =>
+              scrollCarousel("left")
+            }
+            aria-label="Ver promociones anteriores"
+            className="absolute left-0 top-1/2 z-10 hidden size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background shadow-lg transition hover:scale-105 hover:bg-muted md:flex"
+          >
+            <ChevronLeft
+              className="size-5"
+              aria-hidden
+            />
+          </button>
+
+          <div
+            ref={carouselRef}
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {promotions.map(
+              (promotion) => (
+                <div
+                  key={promotion.id}
+                  className="w-[82vw] shrink-0 snap-start sm:w-[300px] md:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
+                >
+                  <PublicPromotionCard
+                    promotion={
+                      promotion
+                    }
+                  />
+                </div>
+              ),
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              scrollCarousel("right")
+            }
+            aria-label="Ver más promociones"
+            className="absolute right-0 top-1/2 z-10 hidden size-11 translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background shadow-lg transition hover:scale-105 hover:bg-muted md:flex"
+          >
+            <ChevronRight
+              className="size-5"
+              aria-hidden
+            />
+          </button>
         </div>
       </div>
     </section>

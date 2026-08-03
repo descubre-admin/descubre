@@ -12,6 +12,7 @@ import {
 
 import { PublicPromotionCard } from "@/components/promotions/PublicPromotionCard";
 import type { PublicPromotionListing } from "@/types/promotion";
+import { PromotionCategoryCarousel } from "@/components/promotions/PromotionCategoryCarousel";
 
 type PublicPromotionsExplorerProps = {
   promotions: PublicPromotionListing[];
@@ -97,6 +98,32 @@ export function PublicPromotionsExplorer({
       promotions,
       query,
     ]);
+
+    const promotionsByCategory =
+  useMemo(() => {
+    return {
+      gastronomy:
+        filteredPromotions.filter(
+          (promotion) =>
+            promotion.categorySlug ===
+            "gastronomy",
+        ),
+
+      accommodations:
+        filteredPromotions.filter(
+          (promotion) =>
+            promotion.categorySlug ===
+            "accommodations",
+        ),
+
+      businesses:
+        filteredPromotions.filter(
+          (promotion) =>
+            promotion.categorySlug ===
+            "businesses",
+        ),
+    };
+  }, [filteredPromotions]);
 
   const hasActiveFilters =
     query.trim() !== "" ||
@@ -239,16 +266,33 @@ export function PublicPromotionsExplorer({
 
       {filteredPromotions.length >
       0 ? (
-        <section className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-          {filteredPromotions.map(
-            (promotion) => (
-              <PublicPromotionCard
-                key={promotion.id}
-                promotion={promotion}
-              />
-            ),
-          )}
-        </section>
+        <section className="mt-8 space-y-14">
+
+        <PromotionCategoryCarousel
+          title="🍽 Gastronomía"
+          description="Menús, descuentos y promociones gastronómicas."
+          promotions={
+            promotionsByCategory.gastronomy
+          }
+        />
+
+        <PromotionCategoryCarousel
+          title="🏨 Alojamientos"
+          description="Promociones para disfrutar tu estadía."
+          promotions={
+            promotionsByCategory.accommodations
+          }
+        />
+
+        <PromotionCategoryCarousel
+          title="🛍 Comercios"
+          description="Descuentos y beneficios en comercios."
+          promotions={
+            promotionsByCategory.businesses
+          }
+        />
+
+      </section>
       ) : (
         <section className="mt-8 flex flex-col items-center justify-center rounded-3xl border border-dashed border-border bg-white px-6 py-16 text-center">
           <span className="flex size-14 items-center justify-center rounded-full bg-secondary text-primary">

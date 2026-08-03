@@ -65,6 +65,13 @@ type EstablishmentEditRow = {
   } | null;
 };
 
+type EstablishmentDeletionManifest = {
+  establishmentId: string;
+  establishmentName: string;
+  establishmentImagePaths: string[];
+  promotionImagePaths: string[];
+};
+
 export async function findEstablishmentsByUserId(
   userId: string,
 ): Promise<ManagedEstablishment[]> {
@@ -500,4 +507,56 @@ export async function setEstablishmentPublicationStatus(
   }
 
   return updatedStatus;
+}
+
+export async function getEstablishmentDeletionManifest(
+  establishmentId: string,
+): Promise<EstablishmentDeletionManifest> {
+  const supabase =
+    await createClient();
+
+  const {
+    data,
+    error,
+  } = await supabase.rpc(
+    "get_establishment_deletion_manifest",
+    {
+      target_establishment_id:
+        establishmentId,
+    },
+  );
+
+  if (error) {
+    throw new Error(
+      `Could not load deletion manifest: ${error.message}`,
+    );
+  }
+
+  return data as EstablishmentDeletionManifest;
+}
+
+export async function deleteEstablishmentById(
+  establishmentId: string,
+  confirmationName: string,
+): Promise<void> {
+  const supabase =
+    await createClient();
+
+  const { error } =
+    await supabase.rpc(
+      "delete_establishment",
+      {
+        target_establishment_id:
+          establishmentId,
+
+        confirmation_name:
+          confirmationName,
+      },
+    );
+
+  if (error) {
+    throw new Error(
+      `Could not delete establishment: ${error.message}`,
+    );
+  }
 }

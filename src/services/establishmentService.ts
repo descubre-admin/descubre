@@ -1,6 +1,8 @@
 import {
+  deleteEstablishmentById,
   findEstablishmentForEdit,
   findEstablishmentsByUserId,
+  getEstablishmentDeletionManifest,
   insertEstablishmentDraft,
   saveEstablishmentDraft,
 } from "@/repositories/establishmentRepository";
@@ -10,6 +12,13 @@ import type {
 } from "@/types/establishmentDraft";
 import type { EstablishmentEditData } from "@/types/establishmentEdit";
 import type { ManagedEstablishment } from "@/types/managedEstablishment";
+
+type EstablishmentDeletionManifest = {
+  establishmentId: string;
+  establishmentName: string;
+  establishmentImagePaths: string[];
+  promotionImagePaths: string[];
+};
 
 export async function getManagedEstablishments(
   userId: string,
@@ -40,5 +49,23 @@ export async function getEstablishmentForEdit(
 ): Promise<EstablishmentEditData | null> {
   return findEstablishmentForEdit(
     establishmentId,
+  );
+}
+
+export async function getDeletionManifest(
+  establishmentId: string,
+): Promise<EstablishmentDeletionManifest> {
+  return getEstablishmentDeletionManifest(
+    establishmentId,
+  );
+}
+
+export async function deleteEstablishment(
+  establishmentId: string,
+  confirmationName: string,
+): Promise<void> {
+  await deleteEstablishmentById(
+    establishmentId,
+    confirmationName,
   );
 }

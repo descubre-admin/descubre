@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
+  Building2,
   CalendarDays,
+  Eye,
   ImageIcon,
   Pause,
   Pencil,
   Play,
+  Share2,
   Trash2,
 } from "lucide-react";
 
@@ -20,30 +23,43 @@ import type {
   ManagedPromotion,
   PromotionStatus,
 } from "@/types/promotion";
+import {
+  getPublicBusinessPath,
+  getPublicEstablishmentPath,
+} from "@/utils/publicEstablishmentPath";
+import { DeletePromotionDialog } from "@/components/promotions/DeletePromotionDialog";
 
 const statusStyles: Record<
   PromotionStatus,
-  { label: string; className: string }
+  {
+    label: string;
+    badgeClassName: string;
+  }
 > = {
   draft: {
     label: "Borrador",
-    className: "border-slate-200 bg-slate-100 text-slate-700",
+    badgeClassName:
+      "border-slate-200 bg-white/95 text-slate-700",
   },
   scheduled: {
     label: "Programada",
-    className: "border-blue-200 bg-blue-50 text-blue-700",
+    badgeClassName:
+      "border-orange-200 bg-orange-500 text-white",
   },
   active: {
-    label: "Activa",
-    className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    label: "Publicada",
+    badgeClassName:
+      "border-emerald-600 bg-emerald-600 text-white",
   },
   paused: {
     label: "Pausada",
-    className: "border-amber-200 bg-amber-50 text-amber-700",
+    badgeClassName:
+      "border-red-500 bg-red-500 text-white",
   },
   expired: {
     label: "Finalizada",
-    className: "border-red-200 bg-red-50 text-red-700",
+    badgeClassName:
+      "border-slate-600 bg-slate-700 text-white",
   },
 };
 
@@ -55,24 +71,47 @@ export function ManagedPromotionCard({
   promotion,
 }: ManagedPromotionCardProps) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const [message, setMessage] = useState<string | null>(null);
-  const effectiveStatus = getEffectiveStatus(promotion);
+  const [isPending, startTransition] =
+    useTransition();
+  const [message, setMessage] =
+    useState<string | null>(null);
+
+  const effectiveStatus =
+    getEffectiveStatus(promotion);
   const status = statusStyles[effectiveStatus];
   const canPublish =
     effectiveStatus === "draft" ||
     effectiveStatus === "paused";
   const canPause = effectiveStatus === "active";
+  const canShare = effectiveStatus === "active";
+  const [
+    isDeleteDialogOpen,
+    setIsDeleteDialogOpen,
+  ] = useState(false);
+  const publicPath =
+    promotion.establishmentCategorySlug ===
+    "businesses"
+      ? getPublicBusinessPath(
+          promotion.citySlug,
+          promotion.establishmentSlug,
+        )
+      : getPublicEstablishmentPath(
+          promotion.citySlug,
+          promotion.establishmentSlug,
+        );
 
-  function changeStatus(status: PromotionStatus): void {
+  function changeStatus(
+    nextStatus: PromotionStatus,
+  ): void {
     setMessage(null);
 
     startTransition(async () => {
-      const result = await setPromotionStatusAction(
-        promotion.id,
-        status,
-        promotion.updatedAt,
-      );
+      const result =
+        await setPromotionStatusAction(
+          promotion.id,
+          nextStatus,
+          promotion.updatedAt,
+        );
 
       setMessage(result.message);
       router.refresh();
@@ -80,79 +119,163 @@ export function ManagedPromotionCard({
   }
 
   function removePromotion(): void {
-    const confirmed = window.confirm(
-      `¿Querés eliminar “${promotion.title}”? Esta acción no se puede deshacer.`,
-    );
-
-    if (!confirmed) return;
-
     setMessage(null);
 
     startTransition(async () => {
-      const result = await deletePromotionAction(
-        promotion.id,
-      );
+      const result =
+        await deletePromotionAction(
+          promotion.id,
+        );
 
+      setIsDeleteDialogOpen(false);
       setMessage(result.message);
       router.refresh();
     });
   }
 
+  async function sharePromotion(): Promise<void> {
+    const url = new URL(
+      publicPath,
+      window.location.origin,
+    ).toString();
+
+    const shareData = {
+      title: promotion.title,
+      text: `Mirá la promoción “${promotion.title}” de ${promotion.establishmentName} en Descubre.`,
+      url,
+    };
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+
+      await navigator.clipboard.writeText(url);
+      setMessage(
+        "Enlace copiado al portapapeles.",
+      );
+    } catch (error) {
+      if (
+        error instanceof DOMException &&
+        error.name === "AbortError"
+      ) {
+        return;
+      }
+
+      setMessage(
+        "No pudimos compartir la promoción.",
+      );
+    }
+  }
+
   return (
-    <article className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-      <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+    <>
+      <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+      <div className="relative aspect-[16/9] overflow-hidden bg-slate-100">
         {promotion.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={promotion.imageUrl}
-            alt={promotion.imageAlt ?? promotion.title}
-            className="size-full object-cover"
+            alt={
+              promotion.imageAlt ??
+              promotion.title
+            }
+            loading="lazy"
+            decoding="async"
+            className="size-full object-cover transition duration-500 group-hover:scale-[1.025]"
           />
         ) : (
-          <div className="flex size-full items-center justify-center text-slate-400">
-            <ImageIcon className="size-10" aria-hidden />
+          <div className="flex size-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
+            <ImageIcon
+              className="size-9"
+              aria-hidden
+            />
+            <span className="text-xs font-semibold">
+              Sin imagen
+            </span>
           </div>
         )}
 
+        <div
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/15"
+          aria-hidden
+        />
+
         <span
-          className={`absolute left-4 top-4 rounded-full border px-3 py-1 text-xs font-semibold ${status.className}`}
+          className={`absolute left-3 top-3 rounded-lg border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide shadow-sm ${status.badgeClassName}`}
         >
           {status.label}
         </span>
+
+        {canShare ? (
+          <Link
+            href={publicPath}
+            aria-label="Ver publicación"
+            title="Ver publicación"
+            className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full border border-white/70 bg-white/95 text-[#0D2B45] shadow-sm backdrop-blur transition hover:bg-white hover:text-[#127D8B]"
+          >
+            <Eye
+              className="size-4"
+              aria-hidden
+            />
+          </Link>
+        ) : null}
       </div>
 
-      <div className="p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#127D8B]">
-          {promotion.establishmentName}
-        </p>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            {getBenefitLabel(promotion) ? (
+              <p className="text-xs font-black uppercase tracking-[0.12em] text-[#127D8B]">
+                {getBenefitLabel(promotion)}
+              </p>
+            ) : null}
 
-        <h3 className="mt-2 line-clamp-2 text-xl font-bold text-[#0D2B45]">
-          {promotion.title}
-        </h3>
+            <h3 className="mt-1 line-clamp-2 text-lg font-bold leading-tight text-[#0D2B45]">
+              {promotion.title}
+            </h3>
+          </div>
+        </div>
 
-        {promotion.shortDescription ? (
-          <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
-            {promotion.shortDescription}
-          </p>
-        ) : null}
+        <div className="mt-4 space-y-2.5 text-sm text-slate-600">
+          <div className="flex min-w-0 items-center gap-2">
+            <Building2
+              className="size-4 shrink-0 text-slate-400"
+              aria-hidden
+            />
+            <span className="truncate font-medium">
+              {promotion.establishmentName}
+            </span>
+          </div>
 
-        <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-          <CalendarDays className="size-4" aria-hidden />
-          <span>{formatPeriod(promotion)}</span>
+          <div className="flex items-center gap-2">
+            <CalendarDays
+              className="size-4 shrink-0 text-slate-400"
+              aria-hidden
+            />
+            <span>{formatPeriod(promotion)}</span>
+          </div>
         </div>
 
         {message ? (
-          <p className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
+          <p
+            role="status"
+            className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600"
+          >
             {message}
           </p>
         ) : null}
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <div className="mt-auto flex items-center gap-1 border-t border-slate-100 pt-4">
           <Link
             href={`/dashboard/establishments/${promotion.establishmentId}/promotions/${promotion.id}/edit`}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-semibold text-[#0D2B45] transition hover:border-[#127D8B]"
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#0D2B45] transition hover:bg-slate-50 hover:text-[#127D8B]"
           >
-            <Pencil className="size-4" aria-hidden />
+            <Pencil
+              className="size-4"
+              aria-hidden
+            />
             Editar
           </Link>
 
@@ -160,10 +283,15 @@ export function ManagedPromotionCard({
             <button
               type="button"
               disabled={isPending}
-              onClick={() => changeStatus("active")}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#127D8B] px-3 text-sm font-semibold text-white transition hover:bg-[#0D2B45] disabled:opacity-60"
+              onClick={() =>
+                changeStatus("active")
+              }
+              className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 disabled:opacity-60"
             >
-              <Play className="size-4" aria-hidden />
+              <Play
+                className="size-4"
+                aria-hidden
+              />
               Publicar
             </button>
           ) : null}
@@ -172,26 +300,63 @@ export function ManagedPromotionCard({
             <button
               type="button"
               disabled={isPending}
-              onClick={() => changeStatus("paused")}
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 text-sm font-semibold text-amber-700 transition hover:bg-amber-100 disabled:opacity-60"
+              onClick={() =>
+                changeStatus("paused")
+              }
+              className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-amber-700 transition hover:bg-amber-50 disabled:opacity-60"
             >
-              <Pause className="size-4" aria-hidden />
+              <Pause
+                className="size-4"
+                aria-hidden
+              />
               Pausar
+            </button>
+          ) : null}
+
+          {canShare ? (
+            <button
+              type="button"
+              onClick={sharePromotion}
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-[#127D8B] transition hover:bg-teal-50"
+              aria-label="Compartir promoción"
+              title="Compartir"
+            >
+              <Share2
+                className="size-4"
+                aria-hidden
+              />
             </button>
           ) : null}
 
           <button
             type="button"
             disabled={isPending}
-            onClick={removePromotion}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-200 px-3 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-60"
+            onClick={() =>
+              setIsDeleteDialogOpen(true)
+            }
+            className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-red-600 transition hover:bg-red-50 disabled:opacity-60"
+            aria-label="Eliminar promoción"
+            title="Eliminar"
           >
-            <Trash2 className="size-4" aria-hidden />
-            Eliminar
+            <Trash2
+              className="size-4"
+              aria-hidden
+            />
           </button>
         </div>
       </div>
-    </article>
+      </article>
+
+      <DeletePromotionDialog
+        isOpen={isDeleteDialogOpen}
+        promotionTitle={promotion.title}
+        isPending={isPending}
+        onCancel={() =>
+          setIsDeleteDialogOpen(false)
+        }
+        onConfirm={removePromotion}
+      />
+    </>
   );
 }
 
@@ -225,25 +390,53 @@ function getEffectiveStatus(
   return promotion.status;
 }
 
+function getBenefitLabel(
+  promotion: ManagedPromotion,
+): string | null {
+  if (
+    promotion.discountPercentage !== null &&
+    promotion.discountPercentage > 0
+  ) {
+    return `${Math.round(promotion.discountPercentage)}% OFF`;
+  }
+
+  if (promotion.promotionalPrice !== null) {
+    return "Precio especial";
+  }
+
+  return null;
+}
+
 function formatPeriod(
   promotion: ManagedPromotion,
 ): string {
-  const formatter = new Intl.DateTimeFormat("es-AR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    timeZone: "America/Argentina/Buenos_Aires",
-  });
+  const formatter = new Intl.DateTimeFormat(
+    "es-AR",
+    {
+      day: "2-digit",
+      month: "short",
+      timeZone:
+        "America/Argentina/Buenos_Aires",
+    },
+  );
 
   const startsAt = promotion.startsAt
-    ? formatter.format(new Date(promotion.startsAt))
+    ? formatter.format(
+        new Date(promotion.startsAt),
+      )
     : null;
   const endsAt = promotion.endsAt
-    ? formatter.format(new Date(promotion.endsAt))
+    ? formatter.format(
+        new Date(promotion.endsAt),
+      )
     : null;
 
-  if (startsAt && endsAt) return `${startsAt} al ${endsAt}`;
+  if (startsAt && endsAt) {
+    return `${startsAt} – ${endsAt}`;
+  }
+
   if (startsAt) return `Desde ${startsAt}`;
   if (endsAt) return `Hasta ${endsAt}`;
+
   return "Sin fecha definida";
 }

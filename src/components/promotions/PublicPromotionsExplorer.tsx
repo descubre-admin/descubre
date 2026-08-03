@@ -239,7 +239,7 @@ export function PublicPromotionsExplorer({
 
       {filteredPromotions.length >
       0 ? (
-        <section className="mt-8 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <section className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
           {filteredPromotions.map(
             (promotion) => (
               <PublicPromotionCard

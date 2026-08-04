@@ -123,8 +123,8 @@ export function DashboardHome({
               />
 
               <QuickAction
-                href="/dashboard?section=calendario"
-                label="Ir al calendario"
+                href="/dashboard?section=disponibilidad"
+                label="Ver disponibilidad"
                 icon={CalendarDays}
                 iconClassName="bg-blue-50 text-blue-600"
               />

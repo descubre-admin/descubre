@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { getManagedEstablishments } from "@/services/establishmentService";
 import { getManagedPromotions } from "@/services/promotionService";
 import { AccommodationsSection } from "@/components/dashboard/AccommodationsSection";
+import { AvailabilitySection } from "@/components/dashboard/AvailabilitySection";
+import { getAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
 
 type Profile = {
   first_name: string;
@@ -97,13 +99,15 @@ export default async function DashboardPage({
     );
   }
 
-  if (section === "calendario") {
-    return (
-      <DashboardSectionPlaceholder
-        title="Calendario"
-        description="Acá vas a poder consultar la disponibilidad de tus alojamientos."
-      />
+  if (section === "disponibilidad" || section === "calendario") {
+    const availability = await Promise.all(
+      accommodations.map(async (establishment) => ({
+        establishment,
+        blockedPeriods: await getAccommodationBlockedPeriods(establishment.id),
+      })),
     );
+
+    return <AvailabilitySection accommodations={availability} />;
   }
 
   if (section === "configuracion") {

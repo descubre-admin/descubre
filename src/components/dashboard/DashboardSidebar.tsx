@@ -67,10 +67,10 @@ const navigation: NavigationEntry[] = [
         section: "alojamientos",
       },
       {
-        label: "Calendario",
-        href: "/dashboard?section=calendario",
+        label: "Disponibilidad",
+        href: "/dashboard?section=disponibilidad",
         icon: CalendarDays,
-        section: "calendario",
+        section: "disponibilidad",
       },
     ],
   },

@@ -5,10 +5,16 @@ export type FeaturedAccommodation = {
   description: string | null;
   cityName: string;
   citySlug: string;
+  whatsapp: string | null;
   pricePerNight: number | null;
   currencyCode: string;
   capacity: number;
   bedrooms: number;
+  bathrooms: number;
   distanceToBeach: number | null;
+  hasGarage: boolean;
+  allowsPets: boolean;
+  isAvailable: boolean;
   coverImageUrl: string | null;
+  coverImageAlt: string;
 };

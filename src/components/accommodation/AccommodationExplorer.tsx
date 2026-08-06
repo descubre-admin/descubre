@@ -6,12 +6,10 @@ import {
 } from "react";
 
 import { AccommodationCard } from "@/components/accommodation/AccommodationCard";
-import { ActiveAccommodationFilters } from "@/components/accommodation/ActiveAccommodationFilters";
 import {
   AccommodationFilters,
   initialAccommodationFilters,
 } from "@/components/accommodation/AccommodationFilters";
-import { AccommodationSearchHero } from "@/components/accommodation/AccommodationSearchHero";
 import {
   AccommodationSort,
   type AccommodationSortValue,
@@ -115,6 +113,33 @@ export function AccommodationExplorer({
             !accommodation.allowsPets
           ) {
             return false;
+          }
+
+          if (
+            filters.amenitySlugs.length >
+            0
+          ) {
+            const accommodationAmenitySlugs =
+              new Set(
+                accommodation.amenities.map(
+                  (amenity) =>
+                    amenity.slug,
+                ),
+              );
+
+            const hasAllSelectedAmenities =
+              filters.amenitySlugs.every(
+                (amenitySlug) =>
+                  accommodationAmenitySlugs.has(
+                    amenitySlug,
+                  ),
+              );
+
+            if (
+              !hasAllSelectedAmenities
+            ) {
+              return false;
+            }
           }
 
           return true;
@@ -226,15 +251,17 @@ export function AccommodationExplorer({
       filters.maximumPrice !== "",
       filters.hasGarage,
       filters.allowsPets,
+      filters.amenitySlugs.length >
+        0,
     ].filter(Boolean).length;
 
-  function clearFilters() {
+  function clearFilters(): void {
     setFilters(
       initialAccommodationFilters,
     );
   }
 
-  function clearAllFilters() {
+  function clearAllFilters(): void {
     setQuery("");
     clearFilters();
     setSort("recommended");
@@ -242,37 +269,16 @@ export function AccommodationExplorer({
 
   return (
     <>
-      <AccommodationSearchHero
-        query={query}
-        resultCount={
-          sortedAccommodations.length
-        }
-        totalCount={
-          accommodations.length
-        }
-        onQueryChange={setQuery}
-        onClear={() => {
-          setQuery("");
-        }}
-      />
-
       <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <AccommodationFilters
-          values={filters}
-          activeFilterCount={
-            activeFilterCount
-          }
-          onChange={setFilters}
-          onClear={clearFilters}
-        />
-      </section>
-
-      <section className="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ActiveAccommodationFilters
-          values={filters}
-          onChange={setFilters}
-          onClear={clearFilters}
-        />
+       <AccommodationFilters
+        values={filters}
+        query={query}
+        activeFilterCount={activeFilterCount}
+        resultCount={sortedAccommodations.length}
+        onQueryChange={setQuery}
+        onChange={setFilters}
+        onClear={clearFilters}
+      />
       </section>
 
       <section className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -287,7 +293,10 @@ export function AccommodationExplorer({
 
       {sortedAccommodations.length >
       0 ? (
-        <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+        <section
+          id="accommodation-results"
+          className="scroll-mt-24 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8"
+        >
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {sortedAccommodations.map(
               (accommodation) => (

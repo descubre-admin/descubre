@@ -3,6 +3,16 @@ import { createClient } from "@/lib/supabase/server";
 
 import type { AccommodationListing } from "@/types/accommodationListing";
 
+type AmenityRow = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
+type AccommodationAmenityRow = {
+  amenities: AmenityRow | AmenityRow[] | null;
+};
+
 type AccommodationRow = {
   price_per_night: number | null;
   currency_code: string;
@@ -13,6 +23,7 @@ type AccommodationRow = {
   has_garage: boolean;
   allows_pets: boolean;
   is_available: boolean;
+  accommodation_amenities: AccommodationAmenityRow[];
 };
 
 type EstablishmentImageRow = {
@@ -32,7 +43,9 @@ type EstablishmentRow = {
     | AccommodationRow
     | AccommodationRow[];
   establishment_images: EstablishmentImageRow[];
-  cities: { slug: string };
+  cities: {
+    slug: string;
+  };
 };
 
 export async function findPublishedAccommodationsByCity(
@@ -57,7 +70,14 @@ export async function findPublishedAccommodationsByCity(
         distance_to_beach_meters,
         has_garage,
         allows_pets,
-        is_available
+        is_available,
+        accommodation_amenities (
+          amenities (
+            id,
+            name,
+            slug
+          )
+        )
       ),
       establishment_images (
         storage_path,
@@ -114,29 +134,54 @@ export async function findPublishedAccommodationsByCity(
         );
       });
 
-      const coverImage = orderedImages[0] ?? null;
+      const coverImage =
+        orderedImages[0] ?? null;
 
       const coverImageUrl = coverImage
         ? supabase.storage
-            .from(ESTABLISHMENT_IMAGE_BUCKET)
-            .getPublicUrl(coverImage.storage_path)
-            .data.publicUrl
+            .from(
+              ESTABLISHMENT_IMAGE_BUCKET,
+            )
+            .getPublicUrl(
+              coverImage.storage_path,
+            ).data.publicUrl
         : null;
+
+      const amenities = (
+        accommodation.accommodation_amenities ??
+        []
+      ).flatMap((item) => {
+        if (!item.amenities) {
+          return [];
+        }
+
+        return Array.isArray(
+          item.amenities,
+        )
+          ? item.amenities
+          : [item.amenities];
+      });
 
       return {
         id: establishment.id,
         slug: establishment.slug,
-        citySlug: establishment.cities.slug,
+        citySlug:
+          establishment.cities.slug,
         name: establishment.name,
-        description: establishment.description,
-        whatsapp: establishment.whatsapp,
+        description:
+          establishment.description,
+        whatsapp:
+          establishment.whatsapp,
         pricePerNight:
           accommodation.price_per_night,
         currencyCode:
           accommodation.currency_code,
-        capacity: accommodation.capacity,
-        bedrooms: accommodation.bedrooms,
-        bathrooms: accommodation.bathrooms,
+        capacity:
+          accommodation.capacity,
+        bedrooms:
+          accommodation.bedrooms,
+        bathrooms:
+          accommodation.bathrooms,
         distanceToBeach:
           accommodation.distance_to_beach_meters,
         hasGarage:
@@ -149,6 +194,7 @@ export async function findPublishedAccommodationsByCity(
         coverImageAlt:
           coverImage?.alt_text ??
           establishment.name,
+        amenities,
       };
     })
     .filter(

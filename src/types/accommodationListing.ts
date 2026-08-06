@@ -16,4 +16,9 @@ export type AccommodationListing = {
   isAvailable: boolean;
   coverImageUrl: string | null;
   coverImageAlt: string;
+  amenities: Array<{
+    id: string;
+    name: string;
+    slug: string;
+  }>;
 };

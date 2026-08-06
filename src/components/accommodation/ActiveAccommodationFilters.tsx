@@ -1,8 +1,10 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   Car,
   PawPrint,
+  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -27,7 +29,8 @@ export function ActiveAccommodationFilters({
     values.minimumBedrooms > 0 ||
     values.maximumPrice !== "" ||
     values.hasGarage ||
-    values.allowsPets;
+    values.allowsPets ||
+    values.amenitySlugs.length > 0;
 
   if (!hasActiveFilters) {
     return null;
@@ -38,11 +41,22 @@ export function ActiveAccommodationFilters({
   >(
     key: Key,
     value: AccommodationFilterValues[Key],
-  ) {
+  ): void {
     onChange({
       ...values,
       [key]: value,
     });
+  }
+
+  function removeAmenity(
+    amenitySlug: string,
+  ): void {
+    clearFilter(
+      "amenitySlugs",
+      values.amenitySlugs.filter(
+        (slug) => slug !== amenitySlug,
+      ),
+    );
   }
 
   return (
@@ -59,7 +73,7 @@ export function ActiveAccommodationFilters({
           label={`${values.minimumGuests}+ huéspedes`}
           icon={
             <Users
-              aria-hidden="true"
+              aria-hidden
               className="size-3.5"
             />
           }
@@ -107,7 +121,7 @@ export function ActiveAccommodationFilters({
           label="Cochera"
           icon={
             <Car
-              aria-hidden="true"
+              aria-hidden
               className="size-3.5"
             />
           }
@@ -125,7 +139,7 @@ export function ActiveAccommodationFilters({
           label="Mascotas"
           icon={
             <PawPrint
-              aria-hidden="true"
+              aria-hidden
               className="size-3.5"
             />
           }
@@ -138,10 +152,32 @@ export function ActiveAccommodationFilters({
         />
       )}
 
+      {values.amenitySlugs.map(
+        (amenitySlug) => (
+          <FilterChip
+            key={amenitySlug}
+            label={formatAmenityName(
+              amenitySlug,
+            )}
+            icon={
+              <Sparkles
+                aria-hidden
+                className="size-3.5"
+              />
+            }
+            onRemove={() => {
+              removeAmenity(
+                amenitySlug,
+              );
+            }}
+          />
+        ),
+      )}
+
       <button
         type="button"
         onClick={onClear}
-        className="ml-1 text-sm font-semibold text-primary transition hover:underline focus:outline-none focus:ring-4 focus:ring-primary/15"
+        className="ml-1 rounded-md px-2 py-1 text-sm font-semibold text-primary transition hover:bg-secondary hover:underline focus:outline-none focus:ring-4 focus:ring-primary/15"
       >
         Limpiar todos
       </button>
@@ -151,7 +187,7 @@ export function ActiveAccommodationFilters({
 
 type FilterChipProps = {
   label: string;
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   onRemove: () => void;
 };
 
@@ -164,7 +200,7 @@ function FilterChip({
     <span className="inline-flex min-h-9 items-center gap-2 rounded-full border border-primary/20 bg-secondary px-3 text-sm font-semibold text-primary">
       {icon}
 
-      {label}
+      <span>{label}</span>
 
       <button
         type="button"
@@ -173,7 +209,7 @@ function FilterChip({
         className="inline-flex size-6 items-center justify-center rounded-full transition hover:bg-primary/10 focus:outline-none focus:ring-2 focus:ring-primary/20"
       >
         <X
-          aria-hidden="true"
+          aria-hidden
           className="size-3.5"
         />
       </button>
@@ -198,4 +234,42 @@ function formatPrice(
       maximumFractionDigits: 0,
     },
   ).format(numberValue);
+}
+
+function formatAmenityName(
+  slug: string,
+): string {
+  const amenityNames: Record<
+    string,
+    string
+  > = {
+    wifi: "WiFi",
+    parrilla: "Parrilla",
+    pileta: "Pileta",
+    piscina: "Piscina",
+    "aire-acondicionado":
+      "Aire acondicionado",
+    television: "Televisión",
+    tv: "Televisión",
+    "cocina-equipada":
+      "Cocina equipada",
+    "vista-al-mar":
+      "Vista al mar",
+    balcon: "Balcón",
+    jardin: "Jardín",
+    lavarropas: "Lavarropas",
+    calefaccion: "Calefacción",
+  };
+
+  return (
+    amenityNames[slug] ??
+    slug
+      .split("-")
+      .map(
+        (word) =>
+          word.charAt(0).toUpperCase() +
+          word.slice(1),
+      )
+      .join(" ")
+  );
 }

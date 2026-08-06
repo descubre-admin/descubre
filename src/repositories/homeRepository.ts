@@ -1,5 +1,6 @@
-import { createClient } from "@/lib/supabase/server";
 import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
+import { createClient } from "@/lib/supabase/server";
+
 import type { FeaturedAccommodation } from "@/types/featuredAccommodation";
 
 type FeaturedAccommodationRow = {
@@ -7,6 +8,7 @@ type FeaturedAccommodationRow = {
   slug: string;
   name: string;
   description: string | null;
+  whatsapp: string | null;
   cities: {
     name: string;
     slug: string;
@@ -16,7 +18,10 @@ type FeaturedAccommodationRow = {
     currency_code: string;
     capacity: number;
     bedrooms: number;
+    bathrooms: number;
     distance_to_beach_meters: number | null;
+    has_garage: boolean;
+    allows_pets: boolean;
     is_available: boolean;
   };
 };
@@ -24,6 +29,7 @@ type FeaturedAccommodationRow = {
 type CoverImageRow = {
   establishment_id: string;
   storage_path: string;
+  alt_text: string | null;
 };
 
 export async function findFeaturedAccommodations(
@@ -42,6 +48,7 @@ export async function findFeaturedAccommodations(
       slug,
       name,
       description,
+      whatsapp,
       cities!inner (
         name,
         slug
@@ -54,7 +61,10 @@ export async function findFeaturedAccommodations(
         currency_code,
         capacity,
         bedrooms,
+        bathrooms,
         distance_to_beach_meters,
+        has_garage,
+        allows_pets,
         is_available
       )
     `)
@@ -63,8 +73,8 @@ export async function findFeaturedAccommodations(
     .eq("status", "published")
     .eq("accommodations.is_available", true)
     .order("updated_at", {
-        ascending: false,
-      })
+      ascending: false,
+    })
     .limit(limit)
     .overrideTypes<
       FeaturedAccommodationRow[],
@@ -90,7 +100,8 @@ export async function findFeaturedAccommodations(
       .from("establishment_images")
       .select(`
         establishment_id,
-        storage_path
+        storage_path,
+        alt_text
       `)
       .in("establishment_id", establishmentIds)
       .eq("is_cover", true)
@@ -108,7 +119,7 @@ export async function findFeaturedAccommodations(
   const coverImageByEstablishmentId = new Map(
     (coverImages ?? []).map((image) => [
       image.establishment_id,
-      image.storage_path,
+      image,
     ]),
   );
 
@@ -116,15 +127,16 @@ export async function findFeaturedAccommodations(
     const accommodation =
       establishment.accommodations;
 
-    const coverImagePath =
+    const coverImage =
       coverImageByEstablishmentId.get(
         establishment.id,
       );
 
-    const coverImageUrl = coverImagePath
+    const coverImageUrl = coverImage
       ? supabase.storage
           .from(ESTABLISHMENT_IMAGE_BUCKET)
-          .getPublicUrl(coverImagePath).data.publicUrl
+          .getPublicUrl(coverImage.storage_path)
+          .data.publicUrl
       : null;
 
     return {
@@ -134,15 +146,26 @@ export async function findFeaturedAccommodations(
       description: establishment.description,
       cityName: establishment.cities.name,
       citySlug: establishment.cities.slug,
+      whatsapp: establishment.whatsapp,
       pricePerNight:
         accommodation.price_per_night,
       currencyCode:
         accommodation.currency_code,
       capacity: accommodation.capacity,
       bedrooms: accommodation.bedrooms,
+      bathrooms: accommodation.bathrooms,
       distanceToBeach:
         accommodation.distance_to_beach_meters,
+      hasGarage:
+        accommodation.has_garage,
+      allowsPets:
+        accommodation.allows_pets,
+      isAvailable:
+        accommodation.is_available,
       coverImageUrl,
+      coverImageAlt:
+        coverImage?.alt_text ??
+        establishment.name,
     };
   });
 }

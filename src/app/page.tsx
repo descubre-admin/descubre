@@ -34,7 +34,7 @@ export default async function HomePage() {
     <main className="min-h-screen bg-background">
       <Hero />
 
-      <DiscoveryCategories />
+        {/* <DiscoveryCategories /> */}
 
       <FeaturedPromotions
         promotions={

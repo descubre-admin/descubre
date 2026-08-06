@@ -4,7 +4,7 @@ import { HeroContent } from "@/components/home/HeroContent";
 
 export function Hero() {
   return (
-    <section className="relative isolate flex min-h-[680px] flex-col overflow-hidden bg-[#0D2B45] sm:min-h-[760px] lg:min-h-[760px]">
+    <section className="relative isolate flex min-h-[560px] flex-col overflow-hidden bg-[#0D2B45] sm:min-h-[620px] lg:min-h-[640px]">
       <Image
         src="/images/reta-hero.jpg"
         alt=""
@@ -15,17 +15,17 @@ export function Hero() {
       />
 
       <div
-        className="absolute inset-0 bg-gradient-to-b from-[#0D2B45]/80 via-[#0D2B45]/35 to-[#0D2B45]/90"
+        className="absolute inset-0 bg-gradient-to-b from-[#0D2B45]/65 via-[#0D2B45]/25 to-[#0D2B45]/75"
         aria-hidden
       />
 
       <div
-        className="absolute inset-0 bg-gradient-to-r from-[#0D2B45]/70 via-[#127D8B]/20 to-transparent"
+        className="absolute inset-0 bg-gradient-to-r from-[#0D2B45]/90 via-[#0D2B45]/55 to-transparent"
         aria-hidden
       />
 
       <div
-        className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0D2B45]/70 to-transparent"
+        className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0D2B45]/60 to-transparent"
         aria-hidden
       />
 

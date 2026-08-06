@@ -4,21 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import {
   BedDouble,
-  Building2,
+  BriefcaseBusiness,
   LayoutDashboard,
   LogIn,
   Menu,
-  PlusCircle,
-  Tags,
+  Sparkles,
+  UserPlus,
   X,
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { FavoritesNavLink } from "@/components/favorites/FavoritesNavLink";
-import {
-  Button,
-  buttonVariants,
-} from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type HeaderClientProps = {
@@ -28,267 +24,241 @@ type HeaderClientProps = {
 export function HeaderClient({
   isAuthenticated,
 }: HeaderClientProps) {
-  const [isMenuOpen, setIsMenuOpen] =
-    useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   function closeMenu(): void {
     setIsMenuOpen(false);
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/80 bg-white/90 shadow-sm shadow-[#0D2B45]/5 backdrop-blur-xl supports-[backdrop-filter]:bg-white/80">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[4.5rem] sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-50 border-b border-[#0D2B45]/10 bg-white/95 shadow-sm shadow-[#0D2B45]/5 backdrop-blur-xl">
+      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="group flex items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           onClick={closeMenu}
-          aria-label="Ir al inicio de Descubre"
+          className="shrink-0"
+          aria-label="Ir al inicio"
         >
-          <BrandLogo
-            markClassName="size-11 transition-transform duration-200 group-hover:-translate-y-0.5"
-            textClassName="hidden sm:flex"
-          />
+          <BrandLogo />
         </Link>
 
-        <nav
-          className="hidden items-center gap-1 md:flex"
-          aria-label="Navegación principal"
-        >
-          <Link
+        {/* Desktop */}
+        <nav className="hidden items-center gap-1 lg:flex">
+          <NavLink
             href="/accommodations"
-            className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            icon={BedDouble}
           >
-            <BedDouble
-              className="size-4"
-              aria-hidden
-            />
-
             Alojamientos
-          </Link>
+          </NavLink>
 
-          <Link
+          <NavLink
             href="/businesses"
-            className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            icon={BriefcaseBusiness}
           >
-            <Building2
-              className="size-4"
-              aria-hidden
-            />
-
             Negocios
-          </Link>
+          </NavLink>
 
-          <Link
-            href="/reta/promotions"
-            className="inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          <NavLink
+            href="/promotions"
+            icon={Sparkles}
           >
-            <Tags
-              className="size-4"
-              aria-hidden
-            />
-
             Promociones
-          </Link>
+          </NavLink>
+
+          <div className="ml-1">
+            <FavoritesNavLink />
+          </div>
         </nav>
 
-        <div className="hidden items-center gap-2 md:flex">
-          <FavoritesNavLink />
-
+        <div className="hidden items-center gap-2 lg:flex">
           {isAuthenticated ? (
             <Link
               href="/dashboard"
-              className={cn(
-                buttonVariants(),
-                "gap-2 shadow-sm shadow-primary/20",
-              )}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-[#0D2B45] transition-colors hover:bg-[#2CB7B2]/10 hover:text-[#168E8A]"
             >
               <LayoutDashboard
-                className="size-4"
+                className="h-4 w-4 text-[#2CB7B2]"
                 aria-hidden
               />
-
               Mi panel
             </Link>
           ) : (
             <>
               <Link
                 href="/login"
-                className={cn(
-                  buttonVariants({
-                    variant: "ghost",
-                  }),
-                  "gap-2",
-                )}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-[#0D2B45] transition-colors hover:bg-[#2CB7B2]/10 hover:text-[#168E8A]"
               >
                 <LogIn
-                  className="size-4"
+                  className="h-4 w-4 text-[#2CB7B2]"
                   aria-hidden
                 />
-
                 Ingresar
               </Link>
 
               <Link
                 href="/register"
-                className={cn(
-                  buttonVariants(),
-                  "gap-2 shadow-sm shadow-primary/20",
-                )}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#2CB7B2] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#249E9A] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2CB7B2] focus-visible:ring-offset-2"
               >
-                <PlusCircle
-                  className="size-4"
+                <UserPlus
+                  className="h-4 w-4"
                   aria-hidden
                 />
-
-                Publicar
+                Registrate
               </Link>
             </>
           )}
         </div>
 
-        <Button
+        {/* Mobile button */}
+        <button
           type="button"
-          variant="ghost"
-          size="icon"
-          className="text-foreground md:hidden"
+          onClick={() => setIsMenuOpen((current) => !current)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#0D2B45] transition-colors hover:bg-[#2CB7B2]/10 lg:hidden"
           aria-label={
             isMenuOpen
               ? "Cerrar menú"
               : "Abrir menú"
           }
           aria-expanded={isMenuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() =>
-            setIsMenuOpen(
-              (currentValue) => !currentValue,
-            )
-          }
         >
           {isMenuOpen ? (
-            <X
-              className="size-5"
-              aria-hidden
-            />
+            <X className="h-5 w-5" aria-hidden />
           ) : (
-            <Menu
-              className="size-5"
-              aria-hidden
-            />
+            <Menu className="h-5 w-5" aria-hidden />
           )}
-        </Button>
+        </button>
       </div>
 
+      {/* Mobile menu */}
       {isMenuOpen && (
-        <nav
-          id="mobile-navigation"
-          className="border-t border-border/80 bg-white/95 px-4 py-4 shadow-lg shadow-[#0D2B45]/5 backdrop-blur-xl md:hidden"
-          aria-label="Navegación móvil"
-        >
-          <div className="mx-auto flex max-w-7xl flex-col gap-2">
-            <Link
+        <div className="border-t border-[#0D2B45]/10 bg-white lg:hidden">
+          <nav className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
+            <MobileNavLink
               href="/accommodations"
+              icon={BedDouble}
               onClick={closeMenu}
-              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
             >
-              <BedDouble
-                className="size-4 text-primary"
-                aria-hidden
-              />
-
               Alojamientos
-            </Link>
+            </MobileNavLink>
 
-            <Link
+            <MobileNavLink
               href="/businesses"
+              icon={BriefcaseBusiness}
               onClick={closeMenu}
-              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
             >
-              <Building2
-                className="size-4 text-primary"
-                aria-hidden
-              />
-
               Negocios
-            </Link>
+            </MobileNavLink>
 
-            <Link
-              href="/reta/promotions"
+            <MobileNavLink
+              href="/promotions"
+              icon={Sparkles}
               onClick={closeMenu}
-              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
             >
-              <Tags
-                className="size-4 text-primary"
-                aria-hidden
-              />
-
               Promociones
-            </Link>
+            </MobileNavLink>
 
-            <div onClick={closeMenu}>
-              <FavoritesNavLink
-                className="w-full justify-start px-3 py-3"
-                showLabel
-              />
+            <div
+              onClick={closeMenu}
+              className="rounded-xl px-3 py-2"
+            >
+              <FavoritesNavLink />
             </div>
 
-            <div className="my-2 h-px bg-border" />
+            <div className="my-2 border-t border-[#0D2B45]/10" />
 
             {isAuthenticated ? (
-              <Link
+              <MobileNavLink
                 href="/dashboard"
+                icon={LayoutDashboard}
                 onClick={closeMenu}
-                className={cn(
-                  buttonVariants(),
-                  "w-full gap-2 shadow-sm shadow-primary/20",
-                )}
               >
-                <LayoutDashboard
-                  className="size-4"
-                  aria-hidden
-                />
-
                 Mi panel
-              </Link>
+              </MobileNavLink>
             ) : (
               <>
-                <Link
+                <MobileNavLink
                   href="/login"
+                  icon={LogIn}
                   onClick={closeMenu}
-                  className={cn(
-                    buttonVariants({
-                      variant: "outline",
-                    }),
-                    "w-full gap-2",
-                  )}
                 >
-                  <LogIn
-                    className="size-4"
-                    aria-hidden
-                  />
-
                   Ingresar
-                </Link>
+                </MobileNavLink>
 
                 <Link
                   href="/register"
                   onClick={closeMenu}
-                  className={cn(
-                    buttonVariants(),
-                    "w-full gap-2 shadow-sm shadow-primary/20",
-                  )}
+                  className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#2CB7B2] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#249E9A]"
                 >
-                  <PlusCircle
-                    className="size-4"
+                  <UserPlus
+                    className="h-4 w-4"
                     aria-hidden
                   />
-
-                  Publicar establecimiento
+                  Registrate
                 </Link>
               </>
             )}
-          </div>
-        </nav>
+          </nav>
+        </div>
       )}
     </header>
+  );
+}
+
+type NavLinkProps = {
+  href: string;
+  icon: React.ComponentType<{
+    className?: string;
+    "aria-hidden"?: boolean;
+  }>;
+  children: React.ReactNode;
+};
+
+function NavLink({
+  href,
+  icon: Icon,
+  children,
+}: NavLinkProps) {
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "group inline-flex h-10 items-center gap-2 rounded-xl px-3",
+        "text-sm font-semibold text-[#0D2B45]",
+        "transition-colors hover:bg-[#2CB7B2]/10 hover:text-[#168E8A]",
+      )}
+    >
+      <Icon
+        className="h-4 w-4 text-[#2CB7B2] transition-colors group-hover:text-[#168E8A]"
+        aria-hidden
+      />
+
+      {children}
+    </Link>
+  );
+}
+
+type MobileNavLinkProps = NavLinkProps & {
+  onClick: () => void;
+};
+
+function MobileNavLink({
+  href,
+  icon: Icon,
+  children,
+  onClick,
+}: MobileNavLinkProps) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className="group flex min-h-11 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-[#0D2B45] transition-colors hover:bg-[#2CB7B2]/10 hover:text-[#168E8A]"
+    >
+      <Icon
+        className="h-4 w-4 shrink-0 text-[#2CB7B2]"
+        aria-hidden
+      />
+
+      <span>{children}</span>
+    </Link>
   );
 }

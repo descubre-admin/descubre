@@ -28,6 +28,7 @@ export function FeaturedAccommodationCard({
     isAvailable: accommodation.isAvailable,
     coverImageUrl: accommodation.coverImageUrl,
     coverImageAlt: accommodation.coverImageAlt,
+    amenities: [],
   };
 
   return (

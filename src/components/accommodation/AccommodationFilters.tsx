@@ -276,17 +276,6 @@ export function AccommodationFilters({
               );
             }}
           />
-
-          <button
-            type="button"
-            onClick={scrollToResults}
-            className="inline-flex min-h-12 items-center justify-center whitespace-nowrap rounded-xl bg-primary px-5 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:bg-primary/90 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-primary/20"
-          >
-            Ver {resultCount}{" "}
-            {resultCount === 1
-              ? "alojamiento"
-              : "alojamientos"}
-          </button>
         </div>
 
         {activeFilterCount > 0 && (

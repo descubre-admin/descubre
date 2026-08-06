@@ -10,10 +10,6 @@ import {
   AccommodationFilters,
   initialAccommodationFilters,
 } from "@/components/accommodation/AccommodationFilters";
-import {
-  AccommodationSort,
-  type AccommodationSortValue,
-} from "@/components/accommodation/AccommodationSort";
 import type { AccommodationListing } from "@/types/accommodationListing";
 
 type AccommodationExplorerProps = {
@@ -29,11 +25,6 @@ export function AccommodationExplorer({
   const [filters, setFilters] =
     useState(
       initialAccommodationFilters,
-    );
-
-  const [sort, setSort] =
-    useState<AccommodationSortValue>(
-      "recommended",
     );
 
   const filteredAccommodations =
@@ -151,99 +142,6 @@ export function AccommodationExplorer({
       query,
     ]);
 
-  const sortedAccommodations =
-    useMemo(() => {
-      const items = [
-        ...filteredAccommodations,
-      ];
-
-      switch (sort) {
-        case "price-asc":
-          items.sort((a, b) => {
-            if (
-              a.pricePerNight === null
-            ) {
-              return 1;
-            }
-
-            if (
-              b.pricePerNight === null
-            ) {
-              return -1;
-            }
-
-            return (
-              a.pricePerNight -
-              b.pricePerNight
-            );
-          });
-
-          break;
-
-        case "price-desc":
-          items.sort((a, b) => {
-            if (
-              a.pricePerNight === null
-            ) {
-              return 1;
-            }
-
-            if (
-              b.pricePerNight === null
-            ) {
-              return -1;
-            }
-
-            return (
-              b.pricePerNight -
-              a.pricePerNight
-            );
-          });
-
-          break;
-
-        case "capacity-desc":
-          items.sort(
-            (a, b) =>
-              b.capacity -
-              a.capacity,
-          );
-
-          break;
-
-        case "distance-asc":
-          items.sort((a, b) => {
-            if (
-              a.distanceToBeach === null
-            ) {
-              return 1;
-            }
-
-            if (
-              b.distanceToBeach === null
-            ) {
-              return -1;
-            }
-
-            return (
-              a.distanceToBeach -
-              b.distanceToBeach
-            );
-          });
-
-          break;
-
-        case "recommended":
-        default:
-          break;
-      }
-
-      return items;
-    }, [
-      filteredAccommodations,
-      sort,
-    ]);
-
   const activeFilterCount =
     [
       filters.minimumGuests > 0,
@@ -264,7 +162,6 @@ export function AccommodationExplorer({
   function clearAllFilters(): void {
     setQuery("");
     clearFilters();
-    setSort("recommended");
   }
 
   return (
@@ -274,31 +171,21 @@ export function AccommodationExplorer({
         values={filters}
         query={query}
         activeFilterCount={activeFilterCount}
-        resultCount={sortedAccommodations.length}
+        resultCount={filteredAccommodations.length}
         onQueryChange={setQuery}
         onChange={setFilters}
         onClear={clearFilters}
       />
       </section>
 
-      <section className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <AccommodationSort
-          value={sort}
-          resultCount={
-            sortedAccommodations.length
-          }
-          onChange={setSort}
-        />
-      </section>
-
-      {sortedAccommodations.length >
+      {filteredAccommodations.length >
       0 ? (
         <section
           id="accommodation-results"
           className="scroll-mt-24 mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8"
         >
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {sortedAccommodations.map(
+            {filteredAccommodations.map(
               (accommodation) => (
                 <AccommodationCard
                   key={accommodation.id}

@@ -29,7 +29,7 @@ export const categories: Category[] = [
   {
     name: "Promociones",
     description: "Descubrí ofertas y beneficios disponibles en Reta.",
-    href: "/promotions",
+    href: "/reta/promotions",
     icon: Tags,
   },
 ];

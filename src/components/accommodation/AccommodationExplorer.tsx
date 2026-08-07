@@ -24,10 +24,14 @@ export function AccommodationExplorer({
 }: AccommodationExplorerProps) {
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState(initialAccommodationFilters);
+  const [appliedQuery, setAppliedQuery] = useState("");
+  const [appliedFilters, setAppliedFilters] = useState(
+    initialAccommodationFilters,
+  );
   const [view, setView] = useState<AccommodationView>(initialView);
 
   const filteredAccommodations = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("es");
+    const normalizedQuery = appliedQuery.trim().toLocaleLowerCase("es");
 
     return accommodations.filter((accommodation) => {
       const searchableText = [
@@ -42,21 +46,21 @@ export function AccommodationExplorer({
       }
 
       if (
-        filters.minimumGuests > 0 &&
-        accommodation.capacity < filters.minimumGuests
+        appliedFilters.minimumGuests > 0 &&
+        accommodation.capacity < appliedFilters.minimumGuests
       ) {
         return false;
       }
 
       if (
-        filters.minimumBedrooms > 0 &&
-        accommodation.bedrooms < filters.minimumBedrooms
+        appliedFilters.minimumBedrooms > 0 &&
+        accommodation.bedrooms < appliedFilters.minimumBedrooms
       ) {
         return false;
       }
 
-      if (filters.maximumPrice) {
-        const maximumPrice = Number(filters.maximumPrice);
+      if (appliedFilters.maximumPrice) {
+        const maximumPrice = Number(appliedFilters.maximumPrice);
 
         if (accommodation.pricePerNight === null) {
           return false;
@@ -70,20 +74,20 @@ export function AccommodationExplorer({
         }
       }
 
-      if (filters.hasGarage && !accommodation.hasGarage) {
+      if (appliedFilters.hasGarage && !accommodation.hasGarage) {
         return false;
       }
 
-      if (filters.allowsPets && !accommodation.allowsPets) {
+      if (appliedFilters.allowsPets && !accommodation.allowsPets) {
         return false;
       }
 
-      if (filters.amenitySlugs.length > 0) {
+      if (appliedFilters.amenitySlugs.length > 0) {
         const accommodationAmenitySlugs = new Set(
           accommodation.amenities.map((amenity) => amenity.slug),
         );
 
-        const hasAllSelectedAmenities = filters.amenitySlugs.every(
+        const hasAllSelectedAmenities = appliedFilters.amenitySlugs.every(
           (amenitySlug) => accommodationAmenitySlugs.has(amenitySlug),
         );
 
@@ -94,7 +98,7 @@ export function AccommodationExplorer({
 
       return true;
     });
-  }, [accommodations, filters, query]);
+  }, [accommodations, appliedFilters, appliedQuery]);
 
   const activeFilterCount = [
     filters.minimumGuests > 0,
@@ -105,13 +109,20 @@ export function AccommodationExplorer({
     filters.amenitySlugs.length > 0,
   ].filter(Boolean).length;
 
+  function applyFilters(): void {
+    setAppliedQuery(query);
+    setAppliedFilters(filters);
+  }
+
   function clearFilters(): void {
     setFilters(initialAccommodationFilters);
   }
 
   function clearAllFilters(): void {
     setQuery("");
-    clearFilters();
+    setFilters(initialAccommodationFilters);
+    setAppliedQuery("");
+    setAppliedFilters(initialAccommodationFilters);
   }
 
   return (
@@ -121,10 +132,10 @@ export function AccommodationExplorer({
           values={filters}
           query={query}
           activeFilterCount={activeFilterCount}
-          resultCount={filteredAccommodations.length}
           onQueryChange={setQuery}
           onChange={setFilters}
           onClear={clearFilters}
+          onSearch={applyFilters}
         />
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

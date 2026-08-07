@@ -59,7 +59,7 @@ export function HeaderClient({
           </NavLink>
 
           <NavLink
-            href="/promotions"
+            href="/reta/promotions"
             icon={Sparkles}
           >
             Promociones
@@ -150,7 +150,7 @@ export function HeaderClient({
             </MobileNavLink>
 
             <MobileNavLink
-              href="/promotions"
+              href="/reta/promotions"
               icon={Sparkles}
               onClick={closeMenu}
             >

@@ -29,12 +29,12 @@ type AccommodationFiltersProps = {
   values: AccommodationFilterValues;
   query: string;
   activeFilterCount: number;
-  resultCount: number;
   onQueryChange: (query: string) => void;
   onChange: (
     values: AccommodationFilterValues,
   ) => void;
   onClear: () => void;
+  onSearch: () => void;
 };
 
 export const initialAccommodationFilters: AccommodationFilterValues = {
@@ -65,10 +65,10 @@ export function AccommodationFilters({
   values,
   query,
   activeFilterCount,
-  resultCount,
   onQueryChange,
   onChange,
   onClear,
+  onSearch,
 }: AccommodationFiltersProps) {
   function updateFilter<
     Key extends keyof AccommodationFilterValues,
@@ -82,13 +82,17 @@ export function AccommodationFilters({
     });
   }
 
-  function scrollToResults(): void {
-    document
-      .getElementById("accommodation-results")
-      ?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+  function applySearch(): void {
+    onSearch();
+
+    requestAnimationFrame(() => {
+      document
+        .getElementById("accommodation-results")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    });
   }
 
   return (
@@ -131,6 +135,12 @@ export function AccommodationFilters({
               value={query}
               onChange={(event) => {
                 onQueryChange(event.target.value);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  applySearch();
+                }
               }}
               placeholder="Buscar por nombre o descripción"
               aria-label="Buscar alojamientos"
@@ -276,6 +286,18 @@ export function AccommodationFilters({
               );
             }}
           />
+
+          <button
+            type="button"
+            onClick={applySearch}
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:bg-primary/90 focus:outline-none focus:ring-4 focus:ring-primary/20"
+          >
+            <Search
+              aria-hidden
+              className="size-4"
+            />
+            Buscar
+          </button>
         </div>
 
         {activeFilterCount > 0 && (

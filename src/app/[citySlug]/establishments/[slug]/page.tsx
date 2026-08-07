@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -5,7 +6,6 @@ import {
   AirVent,
   ArrowLeft,
   BedDouble,
-  CalendarCheck2,
   Car,
   Check,
   CheckCircle2,
@@ -18,7 +18,6 @@ import {
   Refrigerator,
   ShieldCheck,
   ShowerHead,
-  Sparkles,
   Tv,
   Users,
   UtensilsCrossed,
@@ -27,13 +26,13 @@ import {
   Wifi,
 } from "lucide-react";
 
-import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
-import { getPublicEstablishmentByCityAndSlug } from "@/services/publicEstablishmentService";
 import { PublicAvailabilityInquiry } from "@/components/calendar/PublicAvailabilityInquiry";
-import { getPublicAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
-import { getPublicEstablishmentPromotions } from "@/services/promotionService";
+import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PublicPromotionList } from "@/components/promotions/PublicPromotionList";
+import { getPublicAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
+import { getPublicEstablishmentByCityAndSlug } from "@/services/publicEstablishmentService";
+import { getPublicEstablishmentPromotions } from "@/services/promotionService";
 
 type PublicEstablishmentPageProps = {
   params: Promise<{
@@ -60,9 +59,8 @@ export async function generateMetadata({
     `Conocé ${establishment.name}, un alojamiento ubicado en ${establishment.cityName}.`;
 
   const coverImage =
-    establishment.images.find(
-      (image) => image.isCover,
-    ) ?? establishment.images[0];
+    establishment.images.find((image) => image.isCover) ??
+    establishment.images[0];
 
   return {
     title: `${establishment.name} | ${establishment.cityName}`,
@@ -75,9 +73,7 @@ export async function generateMetadata({
         ? [
             {
               url: coverImage.publicUrl,
-              alt:
-                coverImage.altText ??
-                establishment.name,
+              alt: coverImage.altText ?? establishment.name,
             },
           ]
         : undefined,
@@ -97,20 +93,15 @@ export default async function PublicEstablishmentPage({
     notFound();
   }
 
-  const promotions =
-    await getPublicEstablishmentPromotions(
-      establishment.id,
-    );
+  const promotions = await getPublicEstablishmentPromotions(
+    establishment.id,
+  );
 
-  const accommodation =
-    establishment.accommodation;
+  const accommodation = establishment.accommodation;
 
-  const blockedPeriods =
-    accommodation
-      ? await getPublicAccommodationBlockedPeriods(
-          establishment.id,
-        )
-      : [];
+  const blockedPeriods = accommodation
+    ? await getPublicAccommodationBlockedPeriods(establishment.id)
+    : [];
 
   const formattedPrice =
     accommodation?.pricePerNight !== null &&
@@ -121,22 +112,22 @@ export default async function PublicEstablishmentPage({
         )
       : null;
 
+  const whatsappHref = establishment.whatsapp
+    ? buildWhatsappHref(
+        establishment.whatsapp,
+        establishment.name,
+      )
+    : null;
+
   return (
-    <main className="min-h-screen bg-background">
-      <div className="mx-auto max-w-7xl px-4 pb-28 pt-5 sm:px-6 sm:pb-20 sm:pt-8 lg:px-8">
-        <nav
-          aria-label="Navegación"
-          className="mb-5"
-        >
+    <main className="min-h-screen bg-white">
+      <div className="mx-auto max-w-7xl px-4 pb-32 pt-5 sm:px-6 sm:pt-8 lg:px-8">
+        <nav aria-label="Navegación" className="mb-5">
           <Link
             href="/accommodations"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-white hover:text-primary hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex min-h-10 items-center gap-2 rounded-full px-2 text-sm font-semibold text-muted-foreground transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <ArrowLeft
-              className="size-4"
-              aria-hidden
-            />
-
+            <ArrowLeft className="size-4" aria-hidden />
             Volver a alojamientos
           </Link>
         </nav>
@@ -146,209 +137,162 @@ export default async function PublicEstablishmentPage({
           images={establishment.images}
         />
 
-        <PublicPromotionList
-          promotions={promotions}
-        />
-
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-          <div className="min-w-0 space-y-8">
-            <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
-              <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
-                      {establishment.categoryName}
-                    </span>
-
-                    {accommodation && (
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                          accommodation.isAvailable
-                            ? "bg-secondary text-primary"
-                            : "bg-amber-50 text-amber-700"
-                        }`}
-                      >
-                        <CheckCircle2
-                          className="size-3.5"
-                          aria-hidden
-                        />
-
-                        {accommodation.isAvailable
-                          ? "Disponible"
-                          : "Consultar disponibilidad"}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-start justify-between gap-4">
-                    <h1 className="min-w-0 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
-                      {establishment.name}
-                    </h1>
-
-                    <FavoriteButton
-                      establishmentId={establishment.id}
-                      establishmentName={establishment.name}
-                      className="shrink-0"
-                    />
-                  </div>
-
-                  <div className="mt-4 flex items-center gap-2 text-base text-muted-foreground">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-primary">
-                      <MapPin
-                        className="size-5"
-                        aria-hidden
-                      />
-                    </span>
-
-                    <span className="font-medium">
-                      {establishment.cityName}
-                    </span>
-                  </div>
-                </div>
-
-                {formattedPrice && (
-                  <div className="w-fit shrink-0 rounded-2xl bg-[#0D2B45] px-5 py-4 text-white shadow-sm">
-                    <p className="text-xs font-medium uppercase tracking-wide text-white/70">
-                      Desde
-                    </p>
-
-                    <p className="mt-1 text-2xl font-bold">
-                      {formattedPrice}
-                    </p>
-
-                    <p className="mt-0.5 text-sm text-white/70">
-                      por noche
-                    </p>
-                  </div>
-                )}
-              </div>
+        <div className="mt-7 flex items-start justify-between gap-5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full bg-secondary px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
+                {establishment.categoryName}
+              </span>
 
               {accommodation && (
-                <div className="mt-8 grid grid-cols-2 gap-3 border-t border-border/60 pt-8 sm:grid-cols-3">
-                  <Feature
-                    icon={
-                      <Users className="size-5" />
-                    }
-                    value={`${accommodation.capacity}`}
-                    label={formatLabel(
-                      accommodation.capacity,
-                      "huésped",
-                      "huéspedes",
-                    )}
-                  />
-
-                  <Feature
-                    icon={
-                      <BedDouble className="size-5" />
-                    }
-                    value={`${accommodation.bedrooms}`}
-                    label={formatLabel(
-                      accommodation.bedrooms,
-                      "dormitorio",
-                      "dormitorios",
-                    )}
-                  />
-
-                  <Feature
-                    icon={
-                      <ShowerHead className="size-5" />
-                    }
-                    value={`${accommodation.bathrooms}`}
-                    label={formatLabel(
-                      accommodation.bathrooms,
-                      "baño",
-                      "baños",
-                    )}
-                  />
-
-                  <Feature
-                    icon={
-                      <Car className="size-5" />
-                    }
-                    value={
-                      accommodation.hasGarage
-                        ? "Sí"
-                        : "No"
-                    }
-                    label="cochera"
-                  />
-
-                  <Feature
-                    icon={
-                      <PawPrint className="size-5" />
-                    }
-                    value={
-                      accommodation.allowsPets
-                        ? "Sí"
-                        : "No"
-                    }
-                    label="mascotas"
-                  />
-
-                  {accommodation.distanceToBeach !==
-                    null && (
-                    <Feature
-                      icon={
-                        <Waves className="size-5" />
-                      }
-                      value={formatDistance(
-                        accommodation.distanceToBeach,
-                      )}
-                      label="de la playa"
-                    />
-                  )}
-                </div>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+                    accommodation.isAvailable
+                      ? "bg-emerald-50 text-emerald-700"
+                      : "bg-amber-50 text-amber-700"
+                  }`}
+                >
+                  <CheckCircle2 className="size-3.5" aria-hidden />
+                  {accommodation.isAvailable
+                    ? "Disponible"
+                    : "Consultar disponibilidad"}
+                </span>
               )}
-            </section>
+            </div>
 
+            <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
+              {establishment.name}
+            </h1>
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground sm:text-base">
+              <span className="inline-flex items-center gap-1.5 font-medium text-foreground/80">
+                <MapPin className="size-4 text-primary" aria-hidden />
+                {establishment.cityName}
+              </span>
+
+              {establishment.address && (
+                <>
+                  <span className="hidden text-border sm:inline">•</span>
+                  <span>{establishment.address}</span>
+                </>
+              )}
+
+              {accommodation?.distanceToBeach !== null &&
+                accommodation?.distanceToBeach !== undefined && (
+                  <>
+                    <span className="hidden text-border sm:inline">•</span>
+                    <span>
+                      A {formatDistance(accommodation.distanceToBeach)} de la playa
+                    </span>
+                  </>
+                )}
+            </div>
+          </div>
+
+          <FavoriteButton
+            establishmentId={establishment.id}
+            establishmentName={establishment.name}
+            className="mt-1 shrink-0"
+          />
+        </div>
+
+        {accommodation && (
+          <div className="mt-7 flex flex-wrap gap-x-1 gap-y-4 border-y border-border/70 py-5 sm:gap-x-0">
+            <CompactFeature
+              icon={<Users className="size-5" />}
+              value={`${accommodation.capacity}`}
+              label={formatLabel(
+                accommodation.capacity,
+                "huésped",
+                "huéspedes",
+              )}
+            />
+            <CompactFeature
+              icon={<BedDouble className="size-5" />}
+              value={`${accommodation.bedrooms}`}
+              label={formatLabel(
+                accommodation.bedrooms,
+                "dormitorio",
+                "dormitorios",
+              )}
+            />
+            <CompactFeature
+              icon={<ShowerHead className="size-5" />}
+              value={`${accommodation.bathrooms}`}
+              label={formatLabel(
+                accommodation.bathrooms,
+                "baño",
+                "baños",
+              )}
+            />
+            <CompactFeature
+              icon={<Car className="size-5" />}
+              value={accommodation.hasGarage ? "Sí" : "No"}
+              label="cochera"
+            />
+            <CompactFeature
+              icon={<PawPrint className="size-5" />}
+              value={accommodation.allowsPets ? "Sí" : "No"}
+              label="mascotas"
+            />
+            {accommodation.distanceToBeach !== null && (
+              <CompactFeature
+                icon={<Waves className="size-5" />}
+                value={formatDistance(accommodation.distanceToBeach)}
+                label="de la playa"
+              />
+            )}
+          </div>
+        )}
+
+        <div className="mt-3 grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-12">
+          <div className="min-w-0">
             {establishment.description && (
-              <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
-                <SectionTitle
-                  icon={
-                    <Sparkles className="size-5" />
-                  }
+              <section className="border-b border-border/70 py-8 sm:py-10">
+                <SectionHeading
                   title="Sobre este alojamiento"
-                  description="Conocé sus principales características antes de realizar tu consulta."
+                  description="Conocé el espacio y todo lo que vas a encontrar durante tu estadía."
                 />
 
-                <p className="mt-6 whitespace-pre-line text-base leading-8 text-muted-foreground">
+                <p className="mt-5 max-w-3xl whitespace-pre-line text-base leading-8 text-muted-foreground sm:text-[1.05rem]">
                   {establishment.description}
                 </p>
               </section>
             )}
 
-            {accommodation &&
-  accommodation.amenities.length > 0 && (
-    <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
-      <SectionTitle
-        icon={<Sparkles className="size-5" />}
-        title="Comodidades"
-        description="Todo lo que este alojamiento ofrece durante tu estadía."
-      />
+            <PublicPromotionList promotions={promotions} />
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {accommodation.amenities.map((amenity) => (
-              <AmenityItem
-                key={amenity.id}
-                name={amenity.name}
-                slug={amenity.slug}
-                iconName={amenity.iconName}
-              />
-            ))}
-          </div>
-        </section>
-      )}
-            {accommodation && (
-              <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
-                <SectionTitle
-                  icon={
-                    <CalendarCheck2 className="size-5" />
-                  }
-                  title="Disponibilidad"
-                  description="Consultá las fechas disponibles antes de comunicarte con el alojamiento."
+            {accommodation && accommodation.amenities.length > 0 && (
+              <section className="border-b border-border/70 py-8 sm:py-10">
+                <SectionHeading
+                  title="Lo que ofrece"
+                  description="Servicios y comodidades incluidos en el alojamiento."
                 />
 
-                <div className="mt-6">
+                <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  {accommodation.amenities.map((amenity) => (
+                    <AmenityItem
+                      key={amenity.id}
+                      name={amenity.name}
+                      slug={amenity.slug}
+                      iconName={amenity.iconName}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {accommodation && (
+              <section
+                id="availability"
+                className="scroll-mt-24 border-b border-border/70 py-8 sm:py-10"
+              >
+                <SectionHeading
+                  title="Disponibilidad"
+                  description="Elegí tus fechas y la cantidad de huéspedes para enviar una consulta completa."
+                />
+
+                <div className="mt-6 rounded-3xl bg-background/70 p-4 sm:p-6">
                   <PublicAvailabilityInquiry
                     establishmentName={establishment.name}
                     whatsapp={establishment.whatsapp}
@@ -359,123 +303,157 @@ export default async function PublicEstablishmentPage({
               </section>
             )}
 
-            <section className="rounded-3xl border border-border/80 bg-white p-6 shadow-sm sm:p-8">
-              <SectionTitle
-                icon={
-                  <ShieldCheck className="size-5" />
-                }
-                title="Información para tu estadía"
-                description="Confirmá los detalles directamente con el responsable del alojamiento."
+            <section className="py-8 sm:py-10">
+              <SectionHeading
+                title="Antes de reservar"
+                description="Descubre conecta viajeros con alojamientos para que puedan coordinar directamente."
               />
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <InfoItem
-                  icon={
-                    <MessageCircle className="size-5" />
-                  }
+                  icon={<MessageCircle className="size-5" />}
                   title="Contacto directo"
                   text="La consulta se realiza directamente con el responsable del alojamiento, sin intermediarios."
                 />
-
                 <InfoItem
-                  icon={
-                    <CalendarCheck2 className="size-5" />
-                  }
-                  title="Confirmá disponibilidad"
-                  text="Consultá las fechas, la tarifa final y las condiciones antes de confirmar la estadía."
+                  icon={<ShieldCheck className="size-5" />}
+                  title="Confirmá los detalles"
+                  text="Verificá disponibilidad, tarifa final y condiciones antes de concretar la estadía."
                 />
               </div>
             </section>
           </div>
 
-          <aside className="lg:sticky lg:top-6">
-            <div className="overflow-hidden rounded-3xl border border-border/80 bg-white shadow-lg shadow-primary/10/50">
-              <div className="border-b border-border/60 p-6">
-                <p className="text-sm font-semibold text-muted-foreground">
-                  Consultá tu estadía
-                </p>
-
+          <aside className="hidden lg:block lg:sticky lg:top-6">
+            <div className="overflow-hidden rounded-3xl border border-border/80 bg-white shadow-xl shadow-slate-900/10">
+              <div className="p-6">
                 {formattedPrice ? (
-                  <div className="mt-3 flex flex-wrap items-end gap-2">
-                    <span className="text-3xl font-bold tracking-tight text-foreground">
+                  <div className="flex items-end gap-2">
+                    <span className="text-3xl font-black tracking-tight text-primary">
                       {formattedPrice}
                     </span>
-
                     <span className="pb-1 text-sm text-muted-foreground">
                       / noche
                     </span>
                   </div>
                 ) : (
-                  <p className="mt-3 text-2xl font-bold text-foreground">
+                  <p className="text-2xl font-black text-foreground">
                     Precio a consultar
                   </p>
                 )}
 
-                <p className="mt-3 text-sm leading-6 text-muted-foreground">
-                  Escribí para confirmar fechas,
-                  cantidad de huéspedes, precio final
-                  y condiciones.
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Confirmá el precio final con el alojamiento.
                 </p>
-              </div>
 
-              <div className="space-y-3 p-6">
-                <div className="rounded-2xl bg-background px-4 py-4 text-sm leading-6 text-muted-foreground">
-                Seleccioná las fechas y la cantidad de huéspedes en la sección de disponibilidad para enviar una consulta completa.
-              </div>
+                {accommodation && (
+                  <div
+                    className={`mt-5 flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold ${
+                      accommodation.isAvailable
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-amber-50 text-amber-700"
+                    }`}
+                  >
+                    <CheckCircle2 className="size-5" aria-hidden />
+                    {accommodation.isAvailable
+                      ? "Disponible para consultas"
+                      : "Consultá la disponibilidad"}
+                  </div>
+                )}
 
-                <Link
-                  href="/accommodations"
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-2xl border border-border px-5 text-center font-semibold text-foreground/80 transition hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                <a
+                  href="#availability"
+                  className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-primary px-5 text-center font-bold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
-                  Ver otros alojamientos
-                </Link>
-              </div>
+                  Consultar disponibilidad
+                </a>
 
-              <div className="flex items-start gap-3 bg-background px-6 py-5 text-sm leading-6 text-muted-foreground">
-                <ShieldCheck
-                  className="mt-0.5 size-5 shrink-0 text-primary"
-                  aria-hidden
-                />
+                {whatsappHref && (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-primary/35 px-5 text-center font-bold text-primary transition hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  >
+                    <MessageCircle className="size-5" aria-hidden />
+                    Contactar por WhatsApp
+                  </a>
+                )}
 
-                <p>
-                  Descubre muestra la información
-                  publicada por cada establecimiento.
-                  Verificá los detalles antes de
-                  concretar una reserva.
-                </p>
+                <div className="mt-5 flex items-start gap-3 rounded-2xl bg-secondary/70 p-4">
+                  <ShieldCheck
+                    className="mt-0.5 size-5 shrink-0 text-primary"
+                    aria-hidden
+                  />
+                  <div>
+                    <p className="text-sm font-bold text-foreground">
+                      Contacto sin intermediarios
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      Descubre no cobra por realizar la consulta. Confirmá los datos antes de reservar.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </aside>
         </div>
       </div>
+
+      {accommodation && (
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 py-3 shadow-[0_-8px_30px_rgba(13,43,69,0.10)] backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
+            <div className="min-w-0">
+              {formattedPrice ? (
+                <p className="truncate text-lg font-black text-primary">
+                  {formattedPrice}
+                  <span className="ml-1 text-xs font-medium text-muted-foreground">
+                    / noche
+                  </span>
+                </p>
+              ) : (
+                <p className="text-sm font-bold text-foreground">
+                  Precio a consultar
+                </p>
+              )}
+              <p className="text-xs text-muted-foreground">
+                {accommodation.isAvailable ? "Disponible" : "Consultar fechas"}
+              </p>
+            </div>
+
+            <a
+              href="#availability"
+              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl bg-primary px-6 text-sm font-bold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              Consultar
+            </a>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
 
-type FeatureProps = {
-  icon: React.ReactNode;
+type CompactFeatureProps = {
+  icon: ReactNode;
   value: string;
   label: string;
 };
 
-function Feature({
+function CompactFeature({
   icon,
   value,
   label,
-}: FeatureProps) {
+}: CompactFeatureProps) {
   return (
-    <div className="rounded-2xl border border-border bg-background/70 p-4 transition hover:border-primary/25 hover:bg-secondary/40">
-      <span className="flex size-10 items-center justify-center rounded-xl bg-white text-primary shadow-sm">
+    <div className="flex min-w-[145px] flex-1 items-center gap-3 border-border/70 px-3 first:pl-0 sm:border-r sm:px-5 sm:last:border-r-0">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
         {icon}
       </span>
-
-      <p className="mt-3 text-lg font-bold text-foreground">
-        {value}
-      </p>
-
-      <p className="text-sm text-muted-foreground">
-        {label}
-      </p>
+      <div className="min-w-0">
+        <p className="font-bold leading-tight text-foreground">{value}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
+      </div>
     </div>
   );
 }
@@ -492,14 +470,11 @@ function AmenityItem({
   iconName,
 }: AmenityItemProps) {
   return (
-    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-background/70 px-4 py-3 transition hover:border-primary/25 hover:bg-secondary/50">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm">
+    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-border/70 bg-white px-4 py-3 transition hover:border-primary/25 hover:bg-secondary/25">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
         {getAmenityIcon(slug, iconName)}
       </span>
-
-      <span className="text-sm font-semibold text-foreground">
-        {name}
-      </span>
+      <span className="text-sm font-semibold text-foreground">{name}</span>
     </div>
   );
 }
@@ -507,9 +482,8 @@ function AmenityItem({
 function getAmenityIcon(
   slug: string,
   iconName: string | null,
-): React.ReactNode {
-  const normalizedValue =
-    `${slug} ${iconName ?? ""}`.toLowerCase();
+): ReactNode {
+  const normalizedValue = `${slug} ${iconName ?? ""}`.toLowerCase();
 
   if (
     normalizedValue.includes("wifi") ||
@@ -563,12 +537,7 @@ function getAmenityIcon(
     normalizedValue.includes("vajilla") ||
     normalizedValue.includes("utensil")
   ) {
-    return (
-      <UtensilsCrossed
-        className="size-5"
-        aria-hidden
-      />
-    );
+    return <UtensilsCrossed className="size-5" aria-hidden />;
   }
 
   if (
@@ -576,12 +545,7 @@ function getAmenityIcon(
     normalizedValue.includes("refrigerador") ||
     normalizedValue.includes("refrigerator")
   ) {
-    return (
-      <Refrigerator
-        className="size-5"
-        aria-hidden
-      />
-    );
+    return <Refrigerator className="size-5" aria-hidden />;
   }
 
   if (
@@ -589,12 +553,7 @@ function getAmenityIcon(
     normalizedValue.includes("lavadora") ||
     normalizedValue.includes("washing")
   ) {
-    return (
-      <WashingMachine
-        className="size-5"
-        aria-hidden
-      />
-    );
+    return <WashingMachine className="size-5" aria-hidden />;
   }
 
   if (
@@ -602,30 +561,21 @@ function getAmenityIcon(
     normalizedValue.includes("garage") ||
     normalizedValue.includes("parking")
   ) {
-    return (
-      <CircleParking
-        className="size-5"
-        aria-hidden
-      />
-    );
+    return <CircleParking className="size-5" aria-hidden />;
   }
 
   if (
     normalizedValue.includes("mascota") ||
     normalizedValue.includes("pet")
   ) {
-    return (
-      <PawPrint className="size-5" aria-hidden />
-    );
+    return <PawPrint className="size-5" aria-hidden />;
   }
 
   if (
     normalizedValue.includes("cama") ||
     normalizedValue.includes("bed")
   ) {
-    return (
-      <BedDouble className="size-5" aria-hidden />
-    );
+    return <BedDouble className="size-5" aria-hidden />;
   }
 
   if (
@@ -634,9 +584,7 @@ function getAmenityIcon(
     normalizedValue.includes("bathroom") ||
     normalizedValue.includes("shower")
   ) {
-    return (
-      <ShowerHead className="size-5" aria-hidden />
-    );
+    return <ShowerHead className="size-5" aria-hidden />;
   }
 
   if (
@@ -648,38 +596,30 @@ function getAmenityIcon(
 
   return <Check className="size-5" aria-hidden />;
 }
-type SectionTitleProps = {
-  icon: React.ReactNode;
+
+type SectionHeadingProps = {
   title: string;
   description: string;
 };
 
-function SectionTitle({
-  icon,
+function SectionHeading({
   title,
   description,
-}: SectionTitleProps) {
+}: SectionHeadingProps) {
   return (
-    <div className="flex items-start gap-4">
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary">
-        {icon}
-      </span>
-
-      <div>
-        <h2 className="text-xl font-bold text-foreground sm:text-2xl">
-          {title}
-        </h2>
-
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">
-          {description}
-        </p>
-      </div>
+    <div>
+      <h2 className="text-2xl font-black tracking-tight text-foreground">
+        {title}
+      </h2>
+      <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">
+        {description}
+      </p>
     </div>
   );
 }
 
 type InfoItemProps = {
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   text: string;
 };
@@ -690,19 +630,13 @@ function InfoItem({
   text,
 }: InfoItemProps) {
   return (
-    <div className="flex gap-4 rounded-2xl bg-background p-5">
+    <div className="flex gap-4 rounded-2xl bg-background/70 p-5">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm">
         {icon}
       </span>
-
       <div>
-        <h3 className="font-bold text-foreground">
-          {title}
-        </h3>
-
-        <p className="mt-1 text-sm leading-6 text-muted-foreground">
-          {text}
-        </p>
+        <h3 className="font-bold text-foreground">{title}</h3>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">{text}</p>
       </div>
     </div>
   );
@@ -719,9 +653,7 @@ function formatPrice(
       maximumFractionDigits: 0,
     }).format(value);
   } catch {
-    return `${currencyCode} ${new Intl.NumberFormat(
-      "es-AR",
-    ).format(value)}`;
+    return `${currencyCode} ${new Intl.NumberFormat("es-AR").format(value)}`;
   }
 }
 
@@ -733,9 +665,7 @@ function formatLabel(
   return value === 1 ? singular : plural;
 }
 
-function formatDistance(
-  distanceInMeters: number,
-): string {
+function formatDistance(distanceInMeters: number): string {
   if (distanceInMeters < 1000) {
     return `${distanceInMeters} m`;
   }
@@ -743,4 +673,21 @@ function formatDistance(
   return `${new Intl.NumberFormat("es-AR", {
     maximumFractionDigits: 1,
   }).format(distanceInMeters / 1000)} km`;
+}
+
+function buildWhatsappHref(
+  whatsapp: string,
+  establishmentName: string,
+): string | null {
+  const phoneNumber = whatsapp.replace(/\D/g, "");
+
+  if (!phoneNumber) {
+    return null;
+  }
+
+  const message = encodeURIComponent(
+    `Hola, vi ${establishmentName} en Descubre y quisiera consultar disponibilidad y condiciones.`,
+  );
+
+  return `https://wa.me/${phoneNumber}?text=${message}`;
 }

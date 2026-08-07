@@ -241,7 +241,7 @@ export function PublicEstablishmentGallery({
           onClick={() =>
             openGallery(coverImage.id)
           }
-          className="block aspect-[16/9] w-full overflow-hidden rounded-3xl bg-muted"
+          className="block aspect-[16/9] w-full overflow-hidden rounded-[1.75rem] bg-muted"
           aria-label={`Abrir galería de ${establishmentName}`}
         >
           <img
@@ -253,7 +253,7 @@ export function PublicEstablishmentGallery({
       ) : (
         <section
           aria-label={`Galería de imágenes de ${establishmentName}`}
-          className="relative grid h-[300px] gap-2 overflow-hidden rounded-3xl bg-muted shadow-sm sm:h-[430px] lg:h-[520px] lg:grid-cols-2"
+          className="relative grid h-[320px] gap-2 overflow-hidden rounded-[1.75rem] bg-muted shadow-sm sm:h-[440px] lg:h-[500px] lg:grid-cols-2"
         >
           <button
             type="button"

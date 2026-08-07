@@ -37,7 +37,7 @@ const categories = [
   {
     title: "Promociones",
     description: "Descuentos y oportunidades para aprovechar durante tu visita.",
-    href: "/promotions",
+    href: "/reta/promotions",
     icon: Sparkles,
     available: false,
   },

@@ -4,6 +4,9 @@ export type AccommodationListing = {
   citySlug: string;
   name: string;
   description: string | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
   whatsapp: string | null;
   pricePerNight: number | null;
   currencyCode: string;

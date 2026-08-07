@@ -45,6 +45,8 @@ type EstablishmentEditRow = {
   address: string | null;
   whatsapp: string | null;
   instagram_url: string | null;
+  latitude: number | null;
+  longitude: number | null;
   categories: {
     name: string;
     slug: string;
@@ -249,6 +251,12 @@ export async function insertEstablishmentDraft(
       establishment_instagram_url:
         input.instagramUrl,
 
+      establishment_latitude:
+        input.latitude,
+
+      establishment_longitude:
+        input.longitude,
+
       accommodation_price_per_night:
         input.accommodation
           .pricePerNight,
@@ -328,6 +336,12 @@ export async function saveEstablishmentDraft(
       establishment_instagram_url:
         input.instagramUrl,
 
+      establishment_latitude:
+        input.latitude,
+
+      establishment_longitude:
+        input.longitude,
+
       accommodation_price_per_night:
         input.accommodation
           .pricePerNight,
@@ -385,6 +399,8 @@ export async function findEstablishmentForEdit(
       address,
       whatsapp,
       instagram_url,
+      latitude,
+      longitude,
       categories!inner (
         name,
         slug
@@ -430,6 +446,8 @@ export async function findEstablishmentForEdit(
     whatsapp: data.whatsapp,
     instagramUrl:
       data.instagram_url,
+    latitude: data.latitude,
+    longitude: data.longitude,
     category: {
       name: data.categories.name,
       slug: data.categories.slug,

@@ -328,6 +328,8 @@ export default async function EditEstablishmentPage({
                   accommodation?.isAvailable ?? true,
                 amenityIds:
                   accommodation?.amenityIds ?? [],
+                latitude: establishment.latitude,
+                longitude: establishment.longitude,
               }}
             />
           )}

@@ -275,6 +275,18 @@ export async function updateEstablishmentDraft(
       "distanceToBeachMeters",
     );
 
+  const latitude =
+    getOptionalFormNumber(
+      formData,
+      "latitude",
+    );
+
+  const longitude =
+    getOptionalFormNumber(
+      formData,
+      "longitude",
+    );
+
   const submittedAmenityIds =
     getFormStringArray(
       formData,
@@ -384,6 +396,37 @@ export async function updateEstablishmentDraft(
       };
     }
 
+    const hasOnlyOneCoordinate =
+      (latitude === null) !==
+      (longitude === null);
+
+    if (hasOnlyOneCoordinate) {
+      return {
+        error:
+          "Marcá la ubicación completa del alojamiento en el mapa.",
+      };
+    }
+
+    if (
+      latitude !== null &&
+      (latitude < -90 || latitude > 90)
+    ) {
+      return {
+        error:
+          "La latitud seleccionada no es válida.",
+      };
+    }
+
+    if (
+      longitude !== null &&
+      (longitude < -180 || longitude > 180)
+    ) {
+      return {
+        error:
+          "La longitud seleccionada no es válida.",
+      };
+    }
+
     try {
       amenityIds =
         await getValidAmenityIds(
@@ -412,6 +455,8 @@ export async function updateEstablishmentDraft(
       address,
       whatsapp,
       instagramUrl,
+      latitude,
+      longitude,
       accommodation: {
         pricePerNight,
         capacity,

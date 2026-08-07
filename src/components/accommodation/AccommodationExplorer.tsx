@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { Map } from "lucide-react";
+
 import {
   useMemo,
   useState,
@@ -167,6 +170,16 @@ export function AccommodationExplorer({
   return (
     <>
       <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-4 flex justify-end">
+          <Link
+            href="/accommodations/map"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary/25 bg-white px-4 text-sm font-semibold text-primary transition hover:bg-primary/5 focus:outline-none focus:ring-4 focus:ring-primary/15"
+          >
+            <Map className="size-4" aria-hidden />
+            Ver en mapa
+          </Link>
+        </div>
+
        <AccommodationFilters
         values={filters}
         query={query}

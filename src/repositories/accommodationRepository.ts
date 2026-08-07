@@ -38,6 +38,9 @@ type EstablishmentRow = {
   slug: string;
   name: string;
   description: string | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
   whatsapp: string | null;
   accommodations:
     | AccommodationRow
@@ -60,6 +63,9 @@ export async function findPublishedAccommodationsByCity(
       slug,
       name,
       description,
+      address,
+      latitude,
+      longitude,
       whatsapp,
       accommodations!inner (
         price_per_night,
@@ -170,6 +176,9 @@ export async function findPublishedAccommodationsByCity(
         name: establishment.name,
         description:
           establishment.description,
+        address: establishment.address,
+        latitude: establishment.latitude,
+        longitude: establishment.longitude,
         whatsapp:
           establishment.whatsapp,
         pricePerNight:

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { AccommodationMap } from "@/components/maps/AccommodationMap";
+import { AccommodationExplorer } from "@/components/accommodation/AccommodationExplorer";
 import { getPublishedAccommodations } from "@/services/accommodationService";
 
 export const metadata: Metadata = {
@@ -16,7 +16,10 @@ export default async function AccommodationsMapPage() {
 
   return (
     <main className="min-h-screen bg-background">
-      <AccommodationMap accommodations={accommodations} />
+      <AccommodationExplorer
+        accommodations={accommodations}
+        initialView="map"
+      />
     </main>
   );
 }

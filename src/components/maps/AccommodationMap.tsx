@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import { BedDouble, List, MapPin, Users } from "lucide-react";
+import { createPortal } from "react-dom";
+import { BedDouble, MapPin, Users } from "lucide-react";
 
+import { AccommodationCard } from "@/components/accommodation/AccommodationCard";
 import {
   createAccommodationMarkerIcon,
   loadLeaflet,
@@ -13,7 +14,6 @@ import {
 import { getTomTomApiKey, getTomTomRasterTileUrl } from "@/lib/tomtom";
 import type { AccommodationListing } from "@/types/accommodationListing";
 import { formatCurrency } from "@/utils/formatCurrency";
-import { getPublicEstablishmentPath } from "@/utils/publicEstablishmentPath";
 
 const RETA_CENTER: [number, number] = [-38.8945, -60.3478];
 
@@ -21,11 +21,13 @@ type AccommodationMapProps = {
   accommodations: AccommodationListing[];
 };
 
+type PopupPortal = {
+  id: string;
+  container: HTMLDivElement;
+  accommodation: AccommodationListing;
+};
+
 export function AccommodationMap({ accommodations }: AccommodationMapProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<LeafletMapInstance | null>(null);
-  const markersRef = useRef<LeafletMarkerInstance[]>([]);
-  const [loadError, setLoadError] = useState(false);
   const mappedAccommodations = useMemo(
     () =>
       accommodations.filter(
@@ -33,6 +35,58 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
       ),
     [accommodations],
   );
+
+  if (mappedAccommodations.length === 0) {
+    return (
+      <div>
+        <div className="overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
+          <MapState
+            title="Estos resultados todavía no tienen ubicación"
+            description="Los alojamientos coinciden con tus filtros, pero sus propietarios todavía no marcaron una ubicación en el mapa."
+          />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      <LeafletAccommodationMap accommodations={mappedAccommodations} />
+
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        <span className="inline-flex items-center gap-2">
+          <MapPin className="size-4 text-primary" aria-hidden />
+          {mappedAccommodations.length === 1
+            ? "1 resultado ubicado en el mapa"
+            : `${mappedAccommodations.length} resultados ubicados en el mapa`}
+        </span>
+
+        <span className="inline-flex items-center gap-2">
+          <Users className="size-4 text-primary" aria-hidden />
+          Tocá un precio para ver los detalles
+        </span>
+
+        <span className="inline-flex items-center gap-2">
+          <BedDouble className="size-4 text-primary" aria-hidden />
+          El mapa respeta tu búsqueda y filtros
+        </span>
+      </div>
+    </div>
+  );
+}
+
+type LeafletAccommodationMapProps = {
+  accommodations: AccommodationListing[];
+};
+
+function LeafletAccommodationMap({
+  accommodations,
+}: LeafletAccommodationMapProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<LeafletMapInstance | null>(null);
+  const markersRef = useRef<LeafletMarkerInstance[]>([]);
+  const [loadError, setLoadError] = useState(false);
+  const [popupPortals, setPopupPortals] = useState<PopupPortal[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,9 +121,13 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
           .addTo(map);
 
         const bounds: Array<[number, number]> = [];
+        const nextPopupPortals: PopupPortal[] = [];
 
-        for (const accommodation of mappedAccommodations) {
-          if (accommodation.latitude === null || accommodation.longitude === null) {
+        for (const accommodation of accommodations) {
+          if (
+            accommodation.latitude === null ||
+            accommodation.longitude === null
+          ) {
             continue;
           }
 
@@ -77,45 +135,39 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
             accommodation.latitude,
             accommodation.longitude,
           ];
+
           bounds.push(position);
 
-          const priceLabel = accommodation.pricePerNight === null
-            ? "Consultar"
-            : formatCurrency(
-                accommodation.pricePerNight,
-                accommodation.currencyCode,
-              );
+          const priceLabel =
+            accommodation.pricePerNight === null
+              ? "Consultar"
+              : formatCurrency(
+                  accommodation.pricePerNight,
+                  accommodation.currencyCode,
+                );
 
-          const popup = document.createElement("article");
-          popup.className = "descubre-map-popup";
+          const popupContainer = document.createElement("div");
+          popupContainer.className = "descubre-map-card-popup";
 
-          const title = document.createElement("strong");
-          title.textContent = accommodation.name;
-          popup.appendChild(title);
-
-          const details = document.createElement("p");
-          details.textContent = `${accommodation.capacity} huéspedes · ${accommodation.bedrooms} dormitorios`;
-          popup.appendChild(details);
-
-          const price = document.createElement("p");
-          price.className = "descubre-map-popup-price";
-          price.textContent = accommodation.pricePerNight === null
-            ? "Precio a consultar"
-            : `${priceLabel} por noche`;
-          popup.appendChild(price);
-
-          const link = document.createElement("a");
-          link.href = getPublicEstablishmentPath(
-            accommodation.citySlug,
-            accommodation.slug,
-          );
-          link.textContent = "Ver alojamiento";
-          popup.appendChild(link);
+          nextPopupPortals.push({
+            id: accommodation.id,
+            container: popupContainer,
+            accommodation,
+          });
 
           const marker = leaflet.marker(position, {
             icon: createAccommodationMarkerIcon(leaflet, priceLabel),
           });
-          marker.bindPopup(popup).addTo(map);
+
+          marker
+            .bindPopup(popupContainer, {
+              className: "descubre-leaflet-popup",
+              maxWidth: 310,
+              minWidth: 286,
+              offset: [0, -8],
+            })
+            .addTo(map);
+
           markersRef.current.push(marker);
         }
 
@@ -126,9 +178,16 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
         }
 
         mapRef.current = map;
+
+        if (!cancelled) {
+          setPopupPortals(nextPopupPortals);
+        }
       } catch (error) {
         console.error("Could not initialize accommodation map:", error);
-        setLoadError(true);
+
+        if (!cancelled) {
+          setLoadError(true);
+        }
       }
     }
 
@@ -136,90 +195,63 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
 
     return () => {
       cancelled = true;
+
       for (const marker of markersRef.current) {
         marker.remove();
       }
+
       markersRef.current = [];
       mapRef.current?.off();
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [mappedAccommodations]);
+  }, [accommodations]);
+
+  if (loadError) {
+    return (
+      <div className="overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
+        <MapState
+          title="No pudimos cargar el mapa"
+          description="Verificá la conexión y la variable NEXT_PUBLIC_TOMTOM_API_KEY."
+        />
+      </div>
+    );
+  }
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">
-            Alojamientos en Reta
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Explorá dónde alojarte
-          </h1>
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            Elegí una zona del balneario y abrí cada marcador para conocer el alojamiento.
-          </p>
-        </div>
-
-        <Link
-          href="/accommodations"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-semibold text-foreground transition hover:bg-background"
-        >
-          <List className="size-4" aria-hidden />
-          Ver como lista
-        </Link>
+    <>
+      <div className="overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
+        <div
+          ref={containerRef}
+          className="h-[520px] w-full sm:h-[580px] lg:h-[680px]"
+          aria-label="Mapa de alojamientos filtrados en Balneario Reta"
+        />
       </div>
 
-      <div className="mt-7 overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
-        {loadError ? (
-          <div className="flex min-h-[560px] items-center justify-center p-8 text-center">
-            <div>
-              <MapPin className="mx-auto size-10 text-primary" aria-hidden />
-              <h2 className="mt-4 text-xl font-bold text-foreground">
-                No pudimos cargar el mapa
-              </h2>
-              <p className="mt-2 text-muted-foreground">
-                Verificá la conexión y la variable NEXT_PUBLIC_TOMTOM_API_KEY.
-              </p>
-            </div>
-          </div>
-        ) : mappedAccommodations.length === 0 ? (
-          <div className="flex min-h-[560px] items-center justify-center p-8 text-center">
-            <div>
-              <MapPin className="mx-auto size-10 text-primary" aria-hidden />
-              <h2 className="mt-4 text-xl font-bold text-foreground">
-                Todavía no hay alojamientos ubicados
-              </h2>
-              <p className="mt-2 max-w-md text-muted-foreground">
-                Los propietarios deben marcar la ubicación desde la edición de su alojamiento.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div
-            ref={containerRef}
-            className="h-[560px] w-full lg:h-[680px]"
-            aria-label="Mapa de alojamientos publicados en Balneario Reta"
-          />
-        )}
-      </div>
-
-      {mappedAccommodations.length > 0 && (
-        <div className="mt-5 flex flex-wrap gap-4 text-sm text-muted-foreground">
-          <span className="inline-flex items-center gap-2">
-            <MapPin className="size-4 text-primary" aria-hidden />
-            {mappedAccommodations.length} ubicados en el mapa
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <Users className="size-4 text-primary" aria-hidden />
-            Tocá un precio para ver los detalles
-          </span>
-          <span className="inline-flex items-center gap-2">
-            <BedDouble className="size-4 text-primary" aria-hidden />
-            Solo se muestran publicaciones activas
-          </span>
-        </div>
+      {popupPortals.map(({ id, container, accommodation }) =>
+        createPortal(
+          <AccommodationCard accommodation={accommodation} variant="map" />,
+          container,
+          id,
+        ),
       )}
+    </>
+  );
+}
+
+type MapStateProps = {
+  title: string;
+  description: string;
+};
+
+function MapState({ title, description }: MapStateProps) {
+  return (
+    <div className="flex min-h-[520px] items-center justify-center p-8 text-center sm:min-h-[580px] lg:min-h-[680px]">
+      <div>
+        <MapPin className="mx-auto size-10 text-primary" aria-hidden />
+        <h2 className="mt-4 text-xl font-bold text-foreground">{title}</h2>
+        <p className="mt-2 max-w-md text-muted-foreground">{description}</p>
+      </div>
     </div>
   );
 }

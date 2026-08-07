@@ -26,9 +26,19 @@ export type LeafletMapInstance = {
   ) => void;
 };
 
+export type LeafletPopupOptions = {
+  className?: string;
+  maxWidth?: number;
+  minWidth?: number;
+  offset?: [number, number];
+};
+
 export type LeafletMarkerInstance = {
   addTo: (map: LeafletMapInstance) => LeafletMarkerInstance;
-  bindPopup: (content: HTMLElement) => LeafletMarkerInstance;
+  bindPopup: (
+    content: HTMLElement,
+    options?: LeafletPopupOptions,
+  ) => LeafletMarkerInstance;
   openPopup: () => LeafletMarkerInstance;
   setLatLng: (latLng: [number, number]) => LeafletMarkerInstance;
   remove: () => void;

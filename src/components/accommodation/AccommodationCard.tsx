@@ -20,15 +20,104 @@ import { getPublicEstablishmentPath } from "@/utils/publicEstablishmentPath";
 
 type AccommodationCardProps = {
   accommodation: AccommodationListing;
+  variant?: "default" | "map";
 };
 
 export function AccommodationCard({
   accommodation,
+  variant = "default",
 }: AccommodationCardProps) {
   const publicPath = getPublicEstablishmentPath(
     accommodation.citySlug,
     accommodation.slug,
   );
+
+  if (variant === "map") {
+    return (
+      <article className="group w-[286px] overflow-hidden rounded-[22px] bg-white text-left">
+        <Link
+          href={publicPath}
+          aria-label={`Ver ${accommodation.name}`}
+          className="relative block aspect-[16/9] overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        >
+          {accommodation.coverImageUrl ? (
+            <img
+              src={accommodation.coverImageUrl}
+              alt={accommodation.coverImageAlt || accommodation.name}
+              className="size-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div className="flex size-full items-center justify-center bg-gradient-to-br from-secondary via-background to-muted">
+              <ImageIcon aria-hidden className="size-8 text-primary" />
+            </div>
+          )}
+
+          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent" />
+          <span
+            className={[
+              "absolute left-3 top-3 inline-flex min-h-7 items-center rounded-full px-2.5 text-[11px] font-extrabold shadow-sm",
+              accommodation.isAvailable
+                ? "bg-emerald-600 text-white"
+                : "bg-amber-500 text-white",
+            ].join(" ")}
+          >
+            {accommodation.isAvailable ? "Disponible" : "Consultar fechas"}
+          </span>
+        </Link>
+
+        <div className="p-4">
+          <Link href={publicPath} className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <h3 className="line-clamp-1 text-base font-extrabold tracking-tight text-foreground transition group-hover:text-primary">
+              {accommodation.name}
+            </h3>
+          </Link>
+
+          <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+            <MapPin aria-hidden className="size-3.5 shrink-0 text-primary" />
+            <span>Reta, Buenos Aires</span>
+          </div>
+
+          <div className="mt-3 flex items-center gap-3 border-y border-border/60 py-2.5 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <Users aria-hidden className="size-3.5 text-primary" />
+              <strong className="text-foreground">{accommodation.capacity}</strong> huéspedes
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <BedDouble aria-hidden className="size-3.5 text-primary" />
+              <strong className="text-foreground">{accommodation.bedrooms}</strong> dorm.
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <ShowerHead aria-hidden className="size-3.5 text-primary" />
+              <strong className="text-foreground">{accommodation.bathrooms}</strong> baños
+            </span>
+          </div>
+
+          <div className="mt-3">
+            <div className="min-w-0">
+              {accommodation.pricePerNight !== null ? (
+                <>
+                  <p className="truncate text-lg font-extrabold tracking-tight text-foreground">
+                    {formatPrice(accommodation.pricePerNight, accommodation.currencyCode)}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">por noche</p>
+                </>
+              ) : (
+                <p className="text-sm font-extrabold text-foreground">Consultar precio</p>
+              )}
+            </div>
+
+            <Link
+              href={publicPath}
+              className="mt-3 inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#127d8b] px-4 text-sm font-extrabold text-white! no-underline shadow-sm transition hover:bg-[#0f6c78] hover:text-white! focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#127d8b] focus-visible:ring-offset-2"
+            >
+              Ver detalle
+              <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
+        </div>
+      </article>
+    );
+  }
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-[26px] border border-border/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/10">

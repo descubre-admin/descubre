@@ -11,6 +11,7 @@ import { formatCurrency } from "@/utils/formatCurrency";
 
 type PublicPromotionListProps = {
   promotions: Promotion[];
+  contextLabel?: "alojamiento" | "negocio";
 };
 
 function formatPromotionPeriod(promotion: Promotion): string | null {
@@ -34,7 +35,10 @@ function formatPromotionPeriod(promotion: Promotion): string | null {
   return `Válida hasta el ${end}`;
 }
 
-export function PublicPromotionList({ promotions }: PublicPromotionListProps) {
+export function PublicPromotionList({
+  promotions,
+  contextLabel = "alojamiento",
+}: PublicPromotionListProps) {
   if (promotions.length === 0) return null;
 
   return (
@@ -51,7 +55,7 @@ export function PublicPromotionList({ promotions }: PublicPromotionListProps) {
             Ofertas para tu estadía
           </h2>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
-            Aprovechá estos beneficios disponibles en este alojamiento.
+            Aprovechá estos beneficios disponibles en este {contextLabel}.
           </p>
         </div>
 

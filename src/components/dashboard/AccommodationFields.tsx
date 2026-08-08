@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 
 import { AmenitySelector } from "@/components/accommodation/AmenitySelector";
-import { AccommodationLocationPicker } from "@/components/maps/AccommodationLocationPicker";
 import { FormSection } from "@/components/dashboard/FormSection";
 import type { Amenity } from "@/types/amenity";
 
@@ -193,11 +192,7 @@ export function AccommodationFields({
       </div>
 
       <div className="border-t pt-6">
-        <AccommodationLocationPicker
-          initialLatitude={values?.latitude ?? null}
-          initialLongitude={values?.longitude ?? null}
-        />
-      </div>
+</div>
 
       <div className="space-y-4 border-t pt-6">
         <div>

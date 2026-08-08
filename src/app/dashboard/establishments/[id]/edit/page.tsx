@@ -11,6 +11,7 @@ import {
 } from "next/navigation";
 
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
+import { EstablishmentLocationPicker } from "@/components/maps/EstablishmentLocationPicker";
 import { FormSection } from "@/components/dashboard/FormSection";
 import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
 import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard";
@@ -228,6 +229,16 @@ export default async function EditEstablishmentPage({
                 Máximo 250 caracteres.
               </p>
             </div>
+
+            <EstablishmentLocationPicker
+              initialLatitude={establishment.latitude}
+              initialLongitude={establishment.longitude}
+              kind={
+                establishment.category.slug === "accommodations"
+                  ? "accommodation"
+                  : "business"
+              }
+            />
           </FormSection>
 
           <FormSection

@@ -30,6 +30,8 @@ type PublicEstablishmentRow = {
   name: string;
   description: string | null;
   address: string | null;
+  latitude: number | null;
+  longitude: number | null;
   whatsapp: string | null;
   instagram_url: string | null;
   cities: {
@@ -93,6 +95,8 @@ export type PublicEstablishment = {
   name: string;
   description: string | null;
   address: string | null;
+  latitude: number | null;
+  longitude: number | null;
   whatsapp: string | null;
   instagramUrl: string | null;
   cityName: string;
@@ -111,6 +115,8 @@ const PUBLIC_ESTABLISHMENT_SELECT = `
   name,
   description,
   address,
+  latitude,
+  longitude,
   whatsapp,
   instagram_url,
   cities!inner (
@@ -215,6 +221,8 @@ function mapPublicEstablishment(
     name: establishment.name,
     description: establishment.description,
     address: establishment.address,
+    latitude: establishment.latitude,
+    longitude: establishment.longitude,
     whatsapp: establishment.whatsapp,
     instagramUrl:
       establishment.instagram_url,

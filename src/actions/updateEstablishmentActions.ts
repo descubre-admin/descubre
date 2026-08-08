@@ -287,6 +287,37 @@ export async function updateEstablishmentDraft(
       "longitude",
     );
 
+  const hasOnlyOneCoordinate =
+    (latitude === null) !==
+    (longitude === null);
+
+  if (hasOnlyOneCoordinate) {
+    return {
+      error:
+        "Marcá la ubicación completa del establecimiento en el mapa.",
+    };
+  }
+
+  if (
+    latitude !== null &&
+    (latitude < -90 || latitude > 90)
+  ) {
+    return {
+      error:
+        "La latitud seleccionada no es válida.",
+    };
+  }
+
+  if (
+    longitude !== null &&
+    (longitude < -180 || longitude > 180)
+  ) {
+    return {
+      error:
+        "La longitud seleccionada no es válida.",
+    };
+  }
+
   const submittedAmenityIds =
     getFormStringArray(
       formData,
@@ -395,39 +426,7 @@ export async function updateEstablishmentDraft(
           "Ingresá una distancia válida en metros enteros.",
       };
     }
-
-    const hasOnlyOneCoordinate =
-      (latitude === null) !==
-      (longitude === null);
-
-    if (hasOnlyOneCoordinate) {
-      return {
-        error:
-          "Marcá la ubicación completa del alojamiento en el mapa.",
-      };
-    }
-
-    if (
-      latitude !== null &&
-      (latitude < -90 || latitude > 90)
-    ) {
-      return {
-        error:
-          "La latitud seleccionada no es válida.",
-      };
-    }
-
-    if (
-      longitude !== null &&
-      (longitude < -180 || longitude > 180)
-    ) {
-      return {
-        error:
-          "La longitud seleccionada no es válida.",
-      };
-    }
-
-    try {
+try {
       amenityIds =
         await getValidAmenityIds(
           supabase,

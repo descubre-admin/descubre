@@ -20,6 +20,7 @@ import {
   ShowerHead,
   Tv,
   Users,
+  UserRound,
   UtensilsCrossed,
   WashingMachine,
   Waves,
@@ -260,8 +261,6 @@ export default async function PublicEstablishmentPage({
               </section>
             )}
 
-            <PublicPromotionList promotions={promotions} />
-
             {accommodation && accommodation.amenities.length > 0 && (
               <section className="border-b border-border/70 py-8 sm:py-10">
                 <SectionHeading
@@ -281,6 +280,8 @@ export default async function PublicEstablishmentPage({
                 </div>
               </section>
             )}
+
+            <PublicPromotionList promotions={promotions} />
 
             {accommodation && (
               <section
@@ -396,6 +397,40 @@ export default async function PublicEstablishmentPage({
                 </div>
               </div>
             </div>
+
+            <div className="mt-4 rounded-3xl border border-border/80 bg-white p-6 shadow-lg shadow-slate-900/5">
+              <h2 className="text-lg font-black tracking-tight text-foreground">
+                Anfitrión
+              </h2>
+
+              <div className="mt-4 flex items-center gap-4">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-black text-primary">
+                  {establishment.host
+                    ? getInitials(
+                        establishment.host.firstName,
+                        establishment.host.lastName,
+                      )
+                    : <UserRound className="size-6" aria-hidden />}
+                </div>
+
+                <div className="min-w-0">
+                  <p className="truncate font-bold text-foreground">
+                    {establishment.host
+                      ? formatHostName(
+                          establishment.host.firstName,
+                          establishment.host.lastName,
+                        )
+                      : `Anfitrión de ${establishment.name}`}
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-primary">
+                    Anfitrión en Descubre
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                    Contacto directo con el responsable del alojamiento.
+                  </p>
+                </div>
+              </div>
+            </div>
           </aside>
         </div>
       </div>
@@ -432,6 +467,17 @@ export default async function PublicEstablishmentPage({
       )}
     </main>
   );
+}
+
+function formatHostName(firstName: string, lastName: string): string {
+  const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+  return fullName || "Anfitrión";
+}
+
+function getInitials(firstName: string, lastName: string): string {
+  const firstInitial = firstName.trim().charAt(0);
+  const lastInitial = lastName.trim().charAt(0);
+  return `${firstInitial}${lastInitial}`.toUpperCase() || "A";
 }
 
 type CompactFeatureProps = {

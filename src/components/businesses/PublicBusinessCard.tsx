@@ -1,151 +1,108 @@
 import Link from "next/link";
+import { Clock3, ImageIcon, MapPin } from "lucide-react";
 
-import { getPublicBusinessPath } from "@/utils/publicEstablishmentPath";
-import {
-  ArrowUpRight,
-  Clock,
-  ImageIcon,
-  MapPin,
-  Store,
-} from "lucide-react";
-
+import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import type { PublicEstablishment } from "@/repositories/publicEstablishmentRepository";
 import { getBusinessOpenStatus } from "@/utils/businessHours";
+import { getPublicBusinessPath } from "@/utils/publicEstablishmentPath";
 
 type PublicBusinessCardProps = {
   business: PublicEstablishment;
+  featured?: boolean;
 };
-
-function getBusinessDescription(
-  description: string | null,
-): string {
-  const normalizedDescription =
-    description?.trim();
-
-  if (!normalizedDescription) {
-    return "Conocé este negocio y descubrí todo lo que tiene para ofrecer.";
-  }
-
-  if (normalizedDescription.length <= 140) {
-    return normalizedDescription;
-  }
-
-  return `${normalizedDescription
-    .slice(0, 137)
-    .trimEnd()}...`;
-}
 
 export function PublicBusinessCard({
   business,
+  featured = false,
 }: PublicBusinessCardProps) {
   const coverImage =
-    business.images.find(
-      (image) => image.isCover,
-    ) ?? business.images[0];
+    business.images.find((image) => image.isCover) ?? business.images[0];
 
-  const description = getBusinessDescription(
-    business.description,
-  );
-
-  const openStatus = getBusinessOpenStatus(
-    business.businessHours,
-  );
+  const openStatus = getBusinessOpenStatus(business.businessHours);
+  const businessPath = getPublicBusinessPath(business.citySlug, business.slug);
 
   return (
-    <article className="group relative overflow-hidden rounded-3xl border border-border/80 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/10">
-      <Link
-        href={getPublicBusinessPath(business.citySlug, business.slug)}
-        aria-label={`Ver ${business.name}`}
-        className="block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
-      >
-        <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+    <article className="group overflow-hidden rounded-[1.35rem] border border-border/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#0D2B45]/10">
+      <div className={`relative overflow-hidden bg-muted ${featured ? "aspect-[16/10]" : "aspect-[4/3]"}`}>
+        <Link
+          href={businessPath}
+          aria-label={`Ver ${business.name}`}
+          className="block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        >
           {coverImage ? (
             <img
               src={coverImage.publicUrl}
-              alt={
-                coverImage.altText ??
-                business.name
-              }
+              alt={coverImage.altText ?? business.name}
               loading="lazy"
               decoding="async"
               className="size-full object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (
             <div className="flex size-full flex-col items-center justify-center bg-gradient-to-br from-secondary via-white to-muted text-muted-foreground/70">
-              <span className="flex size-16 items-center justify-center rounded-2xl bg-white shadow-sm">
-                <ImageIcon
-                  className="size-7"
-                  aria-hidden
-                />
-              </span>
-
-              <span className="mt-3 text-xs font-semibold">
-                Sin imágenes
-              </span>
+              <ImageIcon className="size-8" aria-hidden />
+              <span className="mt-2 text-xs font-semibold">Sin imágenes</span>
             </div>
           )}
+        </Link>
 
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0D2B45]/45 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/30 to-transparent" />
 
-          <span className="absolute left-4 top-4 inline-flex max-w-[calc(100%-2rem)] items-center gap-2 rounded-full border border-white/50 bg-white/90 px-3 py-1.5 text-xs font-bold text-foreground/80 shadow-sm backdrop-blur-md">
-            <Store
-              className="size-3.5 shrink-0 text-primary"
-              aria-hidden
-            />
-
-            <span className="truncate">
-              {business.categoryName}
-            </span>
+        {featured ? (
+          <span className="absolute left-3 top-3 rounded-full bg-amber-500 px-3 py-1.5 text-xs font-extrabold text-white shadow-sm">
+            Destacado
           </span>
+        ) : null}
 
-          <span className="absolute bottom-4 right-4 flex size-10 items-center justify-center rounded-full bg-white text-primary shadow-md transition duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:bg-primary group-hover:text-white">
-            <ArrowUpRight
-              className="size-5"
-              aria-hidden
-            />
+        <FavoriteButton
+          establishmentId={business.id}
+          establishmentName={business.name}
+          className="absolute right-3 top-3 size-10 border-white/60 bg-white/90 shadow-md backdrop-blur"
+        />
+      </div>
+
+      <div className="p-4 sm:p-5">
+        <Link href={businessPath} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <h2 className="line-clamp-1 text-lg font-black tracking-tight text-[#13283f] transition group-hover:text-primary">
+            {business.name}
+          </h2>
+        </Link>
+
+        <p className="mt-1 text-sm font-semibold text-[#a16b43]">
+          {business.categoryName}
+        </p>
+
+        <div className="mt-3 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+          <MapPin className="size-4 shrink-0 text-[#0D2B45]" aria-hidden />
+          <span className="truncate">
+            {business.address?.trim() || business.cityName}
           </span>
         </div>
 
-        <div className="flex h-[230px] flex-col p-5 sm:p-6">
-          <div>
-            <h2 className="line-clamp-2 text-xl font-black tracking-tight text-foreground transition group-hover:text-primary">
-              {business.name}
-            </h2>
-
-            <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-              <MapPin
-                className="size-4 shrink-0 text-primary"
-                aria-hidden
-              />
-
-              <span className="truncate">
-                {business.address?.trim() || business.cityName}
-              </span>
+        <div className="mt-4 flex items-center justify-between gap-3">
+          {business.businessHours.length > 0 ? (
+            <div className="flex min-w-0 items-center gap-1.5 text-xs font-bold text-muted-foreground">
+              <Clock3 className="size-3.5 shrink-0" aria-hidden />
+              <span className="truncate">{openStatus.label}</span>
             </div>
-
-            {business.businessHours.length > 0 ? (
-              <div className={`mt-2 flex items-center gap-2 text-sm font-bold ${openStatus.isOpen ? "text-emerald-700" : "text-muted-foreground"}`}>
-                <Clock className="size-4 shrink-0" aria-hidden />
-                <span className="truncate">{openStatus.label}</span>
-              </div>
-            ) : null}
-          </div>
-
-          <p className="mt-4 line-clamp-3 text-sm leading-6 text-muted-foreground">
-            {description}
-          </p>
-
-          <div className="mt-auto flex items-center justify-between border-t border-border/60 pt-4">
-            <span className="text-sm font-bold text-primary">
-              Ver negocio
+          ) : (
+            <span className="text-xs font-semibold text-muted-foreground/70">
+              Ver información
             </span>
+          )}
 
-            <span className="text-xs font-semibold text-muted-foreground/70 transition group-hover:text-muted-foreground">
-              Más información
+          {business.businessHours.length > 0 ? (
+            <span
+              className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
+                openStatus.isOpen
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-amber-50 text-amber-700"
+              }`}
+            >
+              {openStatus.isOpen ? "Abierto" : "Cerrado"}
             </span>
-          </div>
+          ) : null}
         </div>
-      </Link>
+      </div>
     </article>
   );
 }

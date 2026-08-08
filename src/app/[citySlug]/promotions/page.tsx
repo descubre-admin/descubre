@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  Gift,
-} from "lucide-react";
+import { Gift } from "lucide-react";
 
 import { PublicPromotionsExplorer } from "@/components/promotions/PublicPromotionsExplorer";
 import { getActiveCityBySlug } from "@/services/catalogService";
@@ -76,52 +73,6 @@ export default async function PromotionsPage({
 
   return (
     <main className="min-h-screen bg-background">
-      <section className="border-b border-border/70 bg-white">
-        <div className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 sm:pb-16 sm:pt-8 lg:px-8">
-          <nav
-            aria-label="Navegación"
-            className="mb-8"
-          >
-            <Link
-              href="/"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              <ArrowLeft
-                className="size-4"
-                aria-hidden
-              />
-
-              Volver al inicio
-            </Link>
-          </nav>
-
-          <div className="max-w-3xl">
-            <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-secondary text-primary">
-              <Gift
-                className="size-7"
-                aria-hidden
-              />
-            </span>
-
-            <p className="mt-6 text-sm font-bold uppercase tracking-[0.2em] text-primary">
-              Descubre promociones
-            </p>
-
-            <h1 className="mt-3 text-4xl font-black tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Promociones en{" "}
-              {cityName}
-            </h1>
-
-            <p className="mt-5 max-w-2xl text-base leading-8 text-muted-foreground sm:text-lg">
-              Encontrá descuentos,
-              beneficios y oportunidades
-              de los comercios de la
-              ciudad.
-            </p>
-          </div>
-        </div>
-      </section>
-
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>

@@ -82,6 +82,11 @@ export type PublicAccommodationDetails = {
   amenities: PublicAmenity[];
 };
 
+export type PublicEstablishmentHost = {
+  firstName: string;
+  lastName: string;
+};
+
 export type PublicEstablishment = {
   id: string;
   slug: string;
@@ -97,6 +102,7 @@ export type PublicEstablishment = {
   accommodation: PublicAccommodationDetails | null;
   images: PublicEstablishmentImage[];
   businessHours: BusinessHourPeriod[];
+  host: PublicEstablishmentHost | null;
 };
 
 const PUBLIC_ESTABLISHMENT_SELECT = `
@@ -226,6 +232,7 @@ function mapPublicEstablishment(
       images,
     ),
     businessHours: [],
+    host: null,
   };
 }
 
@@ -294,11 +301,38 @@ export async function findPublicEstablishmentByCityAndSlug(
     );
   }
 
-  return mapPublicEstablishment(
+  const { data: hostRows, error: hostError } =
+    await supabase
+      .rpc("get_public_establishment_host", {
+        target_establishment_id: establishment.id,
+      })
+      .overrideTypes<
+        { first_name: string; last_name: string }[],
+        { merge: false }
+      >();
+
+  if (hostError) {
+    console.error(
+      `Could not load public establishment host: ${hostError.message}`,
+    );
+  }
+
+  const mappedEstablishment = mapPublicEstablishment(
     supabase,
     establishment,
     images ?? [],
   );
+  const host = hostRows?.[0];
+
+  return {
+    ...mappedEstablishment,
+    host: host
+      ? {
+          firstName: host.first_name,
+          lastName: host.last_name,
+        }
+      : null,
+  };
 }
 
 export async function findPublicEstablishmentsByIds(

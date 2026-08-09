@@ -444,7 +444,9 @@ try {
 
   try {
     establishmentId =
-      await createEstablishmentDraftService({
+      await createEstablishmentDraftService(
+        user.id,
+        {
         name,
         slug,
         cityId,
@@ -475,8 +477,32 @@ try {
       error,
     );
 
+    const errorCode =
+      error instanceof Error
+        ? error.message
+        : "";
+
+    const planErrorMessages: Record<
+      string,
+      string
+    > = {
+      PLAN_REQUIRED:
+        "Necesitás elegir un plan para comenzar a publicar.",
+      PLAN_CATEGORY_NOT_ALLOWED:
+        "Tu plan no permite crear este tipo de publicación.",
+      PLAN_LIMIT_REACHED:
+        "Alcanzaste el límite de publicaciones de tu plan.",
+      PLAN_CATEGORY_NOT_AVAILABLE:
+        "La categoría de tu plan todavía no está disponible.",
+      PLAN_CREATION_NOT_ALLOWED:
+        "Tu plan actual no permite crear esta publicación.",
+      INVALID_ESTABLISHMENT_CATEGORY:
+        "La categoría seleccionada no es válida.",
+    };
+
     return {
       error:
+        planErrorMessages[errorCode] ??
         "No pudimos crear el establecimiento.",
     };
   }

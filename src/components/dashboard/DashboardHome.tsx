@@ -13,6 +13,10 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { StatusBadge } from "@/components/ui/status-badge";
+import {
+  getAllowedCategory,
+  getPlanLimit,
+} from "@/lib/planPermissions";
 import type { ManagedEstablishment } from "@/types/managedEstablishment";
 
 type DashboardHomeProps = {
@@ -21,7 +25,34 @@ type DashboardHomeProps = {
   accommodationsCount: number;
   promotionsCount: number;
   establishments: ManagedEstablishment[];
+  planId:
+    | "accommodation-individual"
+    | "accommodation-professional"
+    | "business"
+    | "services"
+    | null;
+  billingPeriod:
+    | "monthly"
+    | "annual"
+    | null;
 };
+
+function getPlanLabel(
+  planId: DashboardHomeProps["planId"],
+): string {
+  switch (planId) {
+    case "accommodation-individual":
+      return "Alojamiento Individual";
+    case "accommodation-professional":
+      return "Alojamiento Profesional";
+    case "business":
+      return "Negocios";
+    case "services":
+      return "Servicios";
+    default:
+      return "Sin plan";
+  }
+}
 
 export function DashboardHome({
   firstName,
@@ -29,10 +60,43 @@ export function DashboardHome({
   accommodationsCount,
   promotionsCount,
   establishments,
+  planId,
+  billingPeriod,
 }: DashboardHomeProps) {
   const recentEstablishments = getRecentEstablishments(
     establishments,
   );
+
+  const planLabel = getPlanLabel(planId);
+
+  const usage =
+    planId === "accommodation-individual"
+      ? `${accommodationsCount} de 1 alojamiento utilizado`
+      : planId === "accommodation-professional"
+        ? `${accommodationsCount} de 5 alojamientos utilizados`
+        : planId === "business"
+          ? `${businessesCount} de 1 negocio utilizado`
+          : planId === "services"
+            ? `${businessesCount} de 1 servicio utilizado`
+            : "Elegí un plan para comenzar";
+
+  const billingLabel =
+    billingPeriod === "annual"
+      ? "Facturación anual"
+      : billingPeriod === "monthly"
+        ? "Facturación mensual"
+        : null;
+
+  const allowedCategory = getAllowedCategory(planId);
+  const currentPlanCount =
+    allowedCategory === "accommodations"
+      ? accommodationsCount
+      : allowedCategory === "businesses"
+        ? businessesCount
+        : 0;
+  const planLimit = getPlanLimit(planId);
+  const hasReachedPlanLimit =
+    planLimit > 0 && currentPlanCount >= planLimit;
 
   return (
     <main className="min-h-screen bg-[#F6F8FA]">
@@ -47,7 +111,31 @@ export function DashboardHome({
           </p>
         </header>
 
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="mt-8">
+          <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-medium text-slate-500">
+                Plan actual
+              </p>
+
+              <h2 className="text-xl font-bold text-[#0D2B45]">
+                {planLabel}
+              </h2>
+
+              <p className="text-sm text-slate-600">
+                {usage}
+              </p>
+
+              {billingLabel ? (
+                <p className="text-sm font-medium text-[#127D8B]">
+                  {billingLabel}
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <SummaryCard
             title="Comercios"
             count={businessesCount}
@@ -101,19 +189,57 @@ export function DashboardHome({
             </div>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
-              <QuickAction
-                href="/dashboard/establishments/new?category=businesses"
-                label="Nuevo comercio"
-                icon={Store}
-                iconClassName="bg-emerald-50 text-emerald-600"
-              />
+              {planId === null ? (
+                <QuickAction
+                  href="/pricing"
+                  label="Elegir un plan"
+                  icon={ArrowRight}
+                  iconClassName="bg-cyan-50 text-[#127D8B]"
+                />
+              ) : null}
 
-              <QuickAction
-                href="/dashboard/establishments/new?category=accommodations"
-                label="Nuevo alojamiento"
-                icon={BedDouble}
-                iconClassName="bg-violet-50 text-violet-600"
-              />
+              {allowedCategory === "businesses" ? (
+                <QuickAction
+                  href={
+                    hasReachedPlanLimit
+                      ? "/pricing"
+                      : "/dashboard/establishments/new?category=businesses"
+                  }
+                  label={
+                    hasReachedPlanLimit
+                      ? "Límite de negocios alcanzado"
+                      : "Nuevo comercio"
+                  }
+                  icon={Store}
+                  iconClassName="bg-emerald-50 text-emerald-600"
+                />
+              ) : null}
+
+              {allowedCategory === "accommodations" ? (
+                <QuickAction
+                  href={
+                    hasReachedPlanLimit
+                      ? "/pricing"
+                      : "/dashboard/establishments/new?category=accommodations"
+                  }
+                  label={
+                    hasReachedPlanLimit
+                      ? "Límite de alojamientos alcanzado"
+                      : "Nuevo alojamiento"
+                  }
+                  icon={BedDouble}
+                  iconClassName="bg-violet-50 text-violet-600"
+                />
+              ) : null}
+
+              {allowedCategory === "services" ? (
+                <QuickAction
+                  href="/pricing"
+                  label="Servicios: próximamente"
+                  icon={Store}
+                  iconClassName="bg-sky-50 text-sky-600"
+                />
+              ) : null}
 
               <QuickAction
                 href="/dashboard?section=promociones"

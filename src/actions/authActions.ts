@@ -12,7 +12,9 @@ function getFormValue(
   formData: FormData,
   fieldName: string,
 ): string {
-  return String(formData.get(fieldName) ?? "").trim();
+  return String(
+    formData.get(fieldName) ?? "",
+  ).trim();
 }
 
 function getRegisterErrorMessage(
@@ -44,15 +46,14 @@ function getRegisterErrorMessage(
 
 function getRegisterRedirect(
   error: string,
-  planId?: string,
-  billing?: string,
+  planId: string,
+  billing: string,
 ): string {
-  const params = new URLSearchParams({ error });
-
-  if (planId && billing) {
-    params.set("plan", planId);
-    params.set("billing", billing);
-  }
+  const params = new URLSearchParams({
+    error,
+    plan: planId,
+    billing,
+  });
 
   return `/register?${params.toString()}`;
 }
@@ -79,12 +80,27 @@ export async function register(
     formData.get("password") ?? "",
   );
 
-  const planValue = getFormValue(formData, "plan");
-  const billingValue = getFormValue(formData, "billing");
-  const selectedPlan = getPricingPlan(planValue);
-  const billingPeriod = isBillingPeriod(billingValue)
-    ? billingValue
-    : undefined;
+  const planValue = getFormValue(
+    formData,
+    "plan",
+  );
+
+  const billingValue = getFormValue(
+    formData,
+    "billing",
+  );
+
+  const selectedPlan =
+    getPricingPlan(planValue);
+
+  const billingPeriod =
+    isBillingPeriod(billingValue)
+      ? billingValue
+      : undefined;
+
+  if (!selectedPlan || !billingPeriod) {
+    redirect("/pricing#planes");
+  }
 
   if (
     !firstName ||
@@ -95,7 +111,7 @@ export async function register(
     redirect(
       getRegisterRedirect(
         "Todos los campos son obligatorios.",
-        selectedPlan?.id,
+        selectedPlan.id,
         billingPeriod,
       ),
     );
@@ -105,7 +121,7 @@ export async function register(
     redirect(
       getRegisterRedirect(
         "La contraseña debe tener al menos 8 caracteres.",
-        selectedPlan?.id,
+        selectedPlan.id,
         billingPeriod,
       ),
     );
@@ -121,8 +137,10 @@ export async function register(
         data: {
           first_name: firstName,
           last_name: lastName,
-          selected_plan_id: selectedPlan?.id ?? null,
-          billing_period: billingPeriod ?? null,
+          selected_plan_id:
+            selectedPlan.id,
+          billing_period:
+            billingPeriod,
         },
       },
     });
@@ -135,8 +153,10 @@ export async function register(
 
     redirect(
       getRegisterRedirect(
-        getRegisterErrorMessage(error.code),
-        selectedPlan?.id,
+        getRegisterErrorMessage(
+          error.code,
+        ),
+        selectedPlan.id,
         billingPeriod,
       ),
     );
@@ -170,15 +190,21 @@ export async function login(
     formData.get("password") ?? "",
   );
 
-  const redirectPath = getSafeRedirectPath(
-    getFormValue(formData, "next"),
-  );
+  const redirectPath =
+    getSafeRedirectPath(
+      getFormValue(
+        formData,
+        "next",
+      ),
+    );
 
   if (!email || !password) {
-    const params = new URLSearchParams({
-      error: "Ingresá tu correo y contraseña.",
-      next: redirectPath,
-    });
+    const params =
+      new URLSearchParams({
+        error:
+          "Ingresá tu correo y contraseña.",
+        next: redirectPath,
+      });
 
     redirect(
       `/login?${params.toString()}`,
@@ -188,10 +214,11 @@ export async function login(
   const supabase = await createClient();
 
   const { error } =
-    await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    await supabase.auth
+      .signInWithPassword({
+        email,
+        password,
+      });
 
   if (error) {
     console.error(
@@ -199,11 +226,12 @@ export async function login(
       error,
     );
 
-    const params = new URLSearchParams({
-      error:
-        "El correo o la contraseña no son correctos.",
-      next: redirectPath,
-    });
+    const params =
+      new URLSearchParams({
+        error:
+          "El correo o la contraseña no son correctos.",
+        next: redirectPath,
+      });
 
     redirect(
       `/login?${params.toString()}`,

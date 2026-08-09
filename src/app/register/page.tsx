@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   ArrowLeft,
   Compass,
@@ -39,12 +40,14 @@ export default async function RegisterPage({
   const billingPeriod = isBillingPeriod(billingParam)
     ? billingParam
     : undefined;
+
+  if (!selectedPlan || !billingPeriod) {
+    redirect("/pricing#planes");
+  }
   const selectedPrice =
-    selectedPlan && billingPeriod
-      ? billingPeriod === "annual"
-        ? selectedPlan.annualPrice
-        : selectedPlan.monthlyPrice
-      : undefined;
+    billingPeriod === "annual"
+      ? selectedPlan.annualPrice
+      : selectedPlan.monthlyPrice;
 
   return (
     <section className="bg-background px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
@@ -122,34 +125,44 @@ export default async function RegisterPage({
             </p>
           </div>
 
-          {selectedPlan && billingPeriod ? (
-            <div className="mt-6 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Plan seleccionado</p>
-                  <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-bold text-foreground">{selectedPlan.title}</p>
-                    <p className="font-bold text-foreground">
-                      {selectedPrice}
-                      <span className="ml-1 text-xs font-medium text-muted-foreground">
-                        /{billingPeriod === "annual" ? "año" : "mes"}
-                      </span>
-                    </p>
-                  </div>
-                  <p className="mt-1 text-sm text-muted-foreground">{selectedPlan.spaces}</p>
-                  <Link href="/pricing#planes" className="mt-2 inline-flex text-xs font-semibold text-primary hover:underline">
-                    Cambiar plan
-                  </Link>
+          <div className="mt-6 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <CheckCircle2
+                className="mt-0.5 size-5 shrink-0 text-primary"
+                aria-hidden
+              />
+
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
+                  Plan seleccionado
+                </p>
+
+                <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-bold text-foreground">
+                    {selectedPlan.title}
+                  </p>
+
+                  <p className="font-bold text-foreground">
+                    {selectedPrice}
+                    <span className="ml-1 text-xs font-medium text-muted-foreground">
+                      /{billingPeriod === "annual" ? "año" : "mes"}
+                    </span>
+                  </p>
                 </div>
+
+                <p className="mt-1 text-sm text-muted-foreground">
+                  {selectedPlan.spaces}
+                </p>
+
+                <Link
+                  href="/pricing#planes"
+                  className="mt-2 inline-flex text-xs font-semibold text-primary hover:underline"
+                >
+                  Cambiar plan
+                </Link>
               </div>
             </div>
-          ) : (
-            <div className="mt-6 rounded-2xl border border-border bg-muted/40 p-4 text-sm text-muted-foreground">
-              Todavía no elegiste un plan. Podés crear tu cuenta ahora y seleccionarlo después, o {" "}
-              <Link href="/pricing#planes" className="font-semibold text-primary hover:underline">ver los planes</Link>.
-            </div>
-          )}
+          </div>
 
           {error && (
             <div
@@ -164,12 +177,17 @@ export default async function RegisterPage({
             action={register}
             className="mt-8 space-y-5"
           >
-            {selectedPlan && billingPeriod && (
-              <>
-                <input type="hidden" name="plan" value={selectedPlan.id} />
-                <input type="hidden" name="billing" value={billingPeriod} />
-              </>
-            )}
+            <input
+              type="hidden"
+              name="plan"
+              value={selectedPlan.id}
+            />
+
+            <input
+              type="hidden"
+              name="billing"
+              value={billingPeriod}
+            />
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>

@@ -1,11 +1,20 @@
 import {
+  countOwnedEstablishmentsByCategory,
   deleteEstablishmentById,
+  findCategorySlugById,
   findEstablishmentForEdit,
   findEstablishmentsByUserId,
+  findUserSelectedPlanId,
   getEstablishmentDeletionManifest,
   insertEstablishmentDraft,
   saveEstablishmentDraft,
 } from "@/repositories/establishmentRepository";
+import {
+  canCreateEstablishment,
+  getAllowedCategory,
+  getPlanLimit,
+  type EstablishmentCategory,
+} from "@/lib/planPermissions";
 import type {
   CreateEstablishmentDraftData,
   UpdateEstablishmentDraftData,
@@ -29,8 +38,81 @@ export async function getManagedEstablishments(
 }
 
 export async function createEstablishmentDraft(
+  userId: string,
   input: CreateEstablishmentDraftData,
 ): Promise<string> {
+  const [planId, categorySlug] =
+    await Promise.all([
+      findUserSelectedPlanId(userId),
+      findCategorySlugById(input.categoryId),
+    ]);
+
+  if (!planId) {
+    throw new Error(
+      "PLAN_REQUIRED",
+    );
+  }
+
+  if (!categorySlug) {
+    throw new Error(
+      "INVALID_ESTABLISHMENT_CATEGORY",
+    );
+  }
+
+  const allowedCategory =
+    getAllowedCategory(planId);
+
+  if (!allowedCategory) {
+    throw new Error(
+      "PLAN_CATEGORY_NOT_AVAILABLE",
+    );
+  }
+
+  if (
+    categorySlug !== "accommodations" &&
+    categorySlug !== "businesses" &&
+    categorySlug !== "services"
+  ) {
+    throw new Error(
+      "INVALID_ESTABLISHMENT_CATEGORY",
+    );
+  }
+
+  const currentCount =
+    await countOwnedEstablishmentsByCategory(
+      userId,
+      categorySlug,
+    );
+
+  const canCreate =
+    canCreateEstablishment({
+      planId,
+      category:
+        categorySlug as EstablishmentCategory,
+      currentCount,
+    });
+
+  if (!canCreate) {
+    if (allowedCategory !== categorySlug) {
+      throw new Error(
+        "PLAN_CATEGORY_NOT_ALLOWED",
+      );
+    }
+
+    if (
+      currentCount >=
+      getPlanLimit(planId)
+    ) {
+      throw new Error(
+        "PLAN_LIMIT_REACHED",
+      );
+    }
+
+    throw new Error(
+      "PLAN_CREATION_NOT_ALLOWED",
+    );
+  }
+
   return insertEstablishmentDraft(
     input,
   );

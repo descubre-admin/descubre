@@ -2,188 +2,120 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 
-import {
-  buttonVariants,
-} from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-import { PricingSpacesPreview } from "./PricingSpacesPreview";
-
-type PricingPlanColor =
-  | "gray"
-  | "blue"
-  | "purple";
+import type { BillingPeriod, PricingPlanColor } from "@/lib/pricing";
 
 type PricingPlanCardProps = {
   planId: string;
   title: string;
   description: string;
-  price: string;
+  monthlyPrice: string;
+  annualPrice: string;
+  annualSavings: string;
   spaces: string;
-  spacesIncluded: number;
   icon: ReactNode;
   color: PricingPlanColor;
   features: string[];
+  billingPeriod: BillingPeriod;
   highlighted?: boolean;
 };
 
-const planStyles: Record<
-  PricingPlanColor,
-  {
-    card: string;
-    icon: string;
-    check: string;
-    button: string;
-  }
-> = {
+const planStyles: Record<PricingPlanColor, { card: string; icon: string; check: string; button: string }> = {
   gray: {
-    card:
-      "border-slate-200 bg-gradient-to-b from-white to-slate-50/70",
+    card: "border-slate-200 bg-gradient-to-b from-white to-slate-50/70",
     icon: "bg-slate-100 text-slate-700",
     check: "text-slate-700",
-    button:
-      "border-slate-300 bg-white text-slate-900 hover:bg-slate-100",
+    button: "border-slate-300 bg-white text-slate-900 hover:bg-slate-100",
   },
-
   blue: {
-    card:
-      "border-primary/70 bg-gradient-to-b from-primary/10 via-background to-background shadow-xl shadow-primary/10 ring-1 ring-primary/20",
+    card: "border-primary/70 bg-gradient-to-b from-primary/10 via-background to-background shadow-xl shadow-primary/10 ring-1 ring-primary/20",
     icon: "bg-primary/15 text-primary",
     check: "text-primary",
-    button:
-      "bg-primary text-primary-foreground hover:bg-primary/90",
+    button: "bg-primary text-primary-foreground hover:bg-primary/90",
   },
-
   purple: {
-    card:
-      "border-violet-300 bg-gradient-to-b from-violet-50 via-background to-background",
+    card: "border-violet-300 bg-gradient-to-b from-violet-50 via-background to-background",
     icon: "bg-violet-100 text-violet-700",
     check: "text-violet-600",
-    button:
-      "border-violet-300 bg-violet-600 text-white hover:bg-violet-700",
+    button: "border-violet-300 bg-violet-600 text-white hover:bg-violet-700",
+  },
+  green: {
+    card: "border-emerald-300 bg-gradient-to-b from-emerald-50 via-background to-background",
+    icon: "bg-emerald-100 text-emerald-700",
+    check: "text-emerald-600",
+    button: "border-emerald-300 bg-emerald-600 text-white hover:bg-emerald-700",
   },
 };
 
 export function PricingPlanCard({
-  planId,
-  title,
-  description,
-  price,
-  spaces,
-  spacesIncluded,
-  icon,
-  color,
-  features,
-  highlighted = false,
+  planId, title, description, monthlyPrice, annualPrice, annualSavings,
+  spaces, icon, color, features, billingPeriod, highlighted = false,
 }: PricingPlanCardProps) {
   const styles = planStyles[color];
+  const isAnnual = billingPeriod === "annual";
+  const price = isAnnual ? annualPrice : monthlyPrice;
 
   return (
-    <article
-      className={cn(
-        "relative flex min-w-0 w-full flex-col rounded-[1.75rem] border p-5 transition-all duration-300 before:pointer-events-none before:absolute before:inset-0 before:rounded-[1.75rem] before:ring-1 before:ring-inset before:ring-white/40 sm:p-7 lg:rounded-[2rem] lg:p-8 lg:before:rounded-[2rem] lg:hover:-translate-y-2 lg:hover:shadow-2xl",
-        styles.card,
-        highlighted &&
-          "mt-3 lg:mt-0 xl:scale-[1.03]",
-      )}
-    >
+    <article className={cn(
+      "relative flex min-w-0 w-full flex-col rounded-[1.75rem] border p-5 transition-all duration-300 sm:p-7 lg:rounded-[2rem] lg:p-7 lg:hover:-translate-y-2 lg:hover:shadow-2xl",
+      styles.card,
+      highlighted && "mt-3 lg:mt-0 xl:scale-[1.02]",
+    )}>
       {highlighted && (
-        <div className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground shadow-lg sm:px-5 sm:text-xs">
-          Más elegido
+        <div className="absolute -top-4 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-primary-foreground shadow-lg">
+          Más conveniente
         </div>
       )}
 
-      <div className="relative z-[1] flex min-w-0 items-center gap-4">
-        <div
-          className={cn(
-            "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl sm:h-14 sm:w-14",
-            styles.icon,
-          )}
-        >
-          {icon}
-        </div>
-
+      <div className="flex min-w-0 items-center gap-4">
+        <div className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl", styles.icon)}>{icon}</div>
         <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">
-            Plan
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-muted-foreground">Plan</p>
+          <h2 className="text-xl font-bold leading-tight text-foreground">{title}</h2>
+        </div>
+      </div>
+
+      <div className="mt-7">
+        <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
+          <span className="text-4xl font-black tracking-tight text-foreground xl:text-5xl">{price}</span>
+          <span className="mb-1 text-sm text-muted-foreground">/{isAnnual ? "año" : "mes"}</span>
+        </div>
+        {isAnnual && (
+          <p className="mt-2 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+            Ahorrás {annualSavings} al año
           </p>
-
-          <h2 className="truncate text-2xl font-bold text-foreground">
-            {title}
-          </h2>
-        </div>
+        )}
+        <p className="mt-4 text-sm leading-6 text-muted-foreground">{description}</p>
       </div>
 
-      <div className="relative z-[1] mt-7 min-w-0 sm:mt-8">
-        <div className="flex min-w-0 flex-wrap items-end gap-x-2 gap-y-1">
-          <span className="break-all text-4xl font-black tracking-tight text-foreground min-[380px]:text-5xl sm:text-6xl lg:text-5xl xl:text-6xl">
-            {price}
-          </span>
-
-          {price !== "$0" && (
-            <span className="mb-1 text-sm text-muted-foreground sm:mb-2">
-              / mes
-            </span>
-          )}
-        </div>
-
-        <p className="mt-4 min-h-0 text-sm leading-6 text-muted-foreground sm:min-h-12 sm:text-base sm:leading-7">
-          {description}
-        </p>
+      <div className="mt-6 rounded-2xl border border-border/70 bg-muted/40 px-4 py-4 text-center">
+        <p className="text-lg font-bold text-foreground">{spaces}</p>
+        <p className="mt-1 text-xs text-muted-foreground">incluido en el plan</p>
       </div>
 
-      <div className="relative z-[1] min-w-0">
-        <PricingSpacesPreview
-          spacesIncluded={spacesIncluded}
-        />
-      </div>
-
-      <ul className="relative z-[1] mt-7 flex-1 space-y-4 border-t border-border/60 pt-7 sm:mt-8 sm:pt-8">
+      <ul className="mt-7 flex-1 space-y-4 border-t border-border/60 pt-7">
         {features.map((feature) => (
-          <li
-            key={feature}
-            className="flex items-start gap-3"
-          >
-            <div
-              className={cn(
-                "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-background shadow-sm",
-                styles.check,
-              )}
-            >
-              <Check
-                className="h-4 w-4"
-                aria-hidden="true"
-              />
+          <li key={feature} className="flex items-start gap-3">
+            <div className={cn("mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-background shadow-sm", styles.check)}>
+              <Check className="h-4 w-4" aria-hidden="true" />
             </div>
-
-            <span className="min-w-0 text-sm leading-6 text-foreground/90 sm:text-base">
-              {feature}
-            </span>
+            <span className="text-sm leading-6 text-foreground/90">{feature}</span>
           </li>
         ))}
       </ul>
 
       <Link
-        href={`/register?plan=${planId}`}
+        href={`/register?plan=${planId}&billing=${billingPeriod}`}
         className={cn(
-          buttonVariants({
-            variant: highlighted
-              ? "default"
-              : "outline",
-            size: "lg",
-          }),
-          "relative z-[1] mt-8 h-12 w-full rounded-xl text-sm font-semibold shadow-md transition-all duration-200 active:scale-[0.98] sm:mt-10 sm:h-14 sm:rounded-2xl sm:text-base lg:hover:scale-[1.02] lg:hover:shadow-xl",
+          buttonVariants({ variant: highlighted ? "default" : "outline", size: "lg" }),
+          "mt-8 h-12 w-full rounded-xl text-sm font-semibold shadow-md transition-all duration-200 active:scale-[0.98] lg:hover:scale-[1.02] lg:hover:shadow-xl",
           styles.button,
         )}
       >
-        {price === "$0"
-          ? "Comenzar gratis"
-          : `Elegir ${title}`}
+        Elegir {title}
       </Link>
-
-      <p className="relative z-[1] mt-4 text-center text-xs text-muted-foreground">
-        {spaces}
-      </p>
+      <p className="mt-4 text-center text-xs text-muted-foreground">{isAnnual ? "Facturación anual" : "Facturación mensual"}</p>
     </article>
   );
 }

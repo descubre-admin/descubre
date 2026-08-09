@@ -2,6 +2,10 @@
 
 import { redirect } from "next/navigation";
 
+import {
+  getPricingPlan,
+  isBillingPeriod,
+} from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 
 function getFormValue(
@@ -38,6 +42,21 @@ function getRegisterErrorMessage(
   }
 }
 
+function getRegisterRedirect(
+  error: string,
+  planId?: string,
+  billing?: string,
+): string {
+  const params = new URLSearchParams({ error });
+
+  if (planId && billing) {
+    params.set("plan", planId);
+    params.set("billing", billing);
+  }
+
+  return `/register?${params.toString()}`;
+}
+
 export async function register(
   formData: FormData,
 ): Promise<never> {
@@ -60,6 +79,13 @@ export async function register(
     formData.get("password") ?? "",
   );
 
+  const planValue = getFormValue(formData, "plan");
+  const billingValue = getFormValue(formData, "billing");
+  const selectedPlan = getPricingPlan(planValue);
+  const billingPeriod = isBillingPeriod(billingValue)
+    ? billingValue
+    : undefined;
+
   if (
     !firstName ||
     !lastName ||
@@ -67,13 +93,21 @@ export async function register(
     !password
   ) {
     redirect(
-      "/register?error=Todos los campos son obligatorios.",
+      getRegisterRedirect(
+        "Todos los campos son obligatorios.",
+        selectedPlan?.id,
+        billingPeriod,
+      ),
     );
   }
 
   if (password.length < 8) {
     redirect(
-      "/register?error=La contraseña debe tener al menos 8 caracteres.",
+      getRegisterRedirect(
+        "La contraseña debe tener al menos 8 caracteres.",
+        selectedPlan?.id,
+        billingPeriod,
+      ),
     );
   }
 
@@ -87,6 +121,8 @@ export async function register(
         data: {
           first_name: firstName,
           last_name: lastName,
+          selected_plan_id: selectedPlan?.id ?? null,
+          billing_period: billingPeriod ?? null,
         },
       },
     });
@@ -97,14 +133,12 @@ export async function register(
       error,
     );
 
-    const params = new URLSearchParams({
-      error: getRegisterErrorMessage(
-        error.code,
-      ),
-    });
-
     redirect(
-      `/register?${params.toString()}`,
+      getRegisterRedirect(
+        getRegisterErrorMessage(error.code),
+        selectedPlan?.id,
+        billingPeriod,
+      ),
     );
   }
 

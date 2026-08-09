@@ -122,6 +122,13 @@ export function PublicPromotionsExplorer({
             promotion.categorySlug ===
             "businesses",
         ),
+
+      services:
+        filteredPromotions.filter(
+          (promotion) =>
+            promotion.categorySlug ===
+            "services",
+        ),
     };
   }, [filteredPromotions]);
 
@@ -152,7 +159,7 @@ export function PublicPromotionsExplorer({
 
             <p className="mt-1 text-sm leading-6 text-muted-foreground">
               Buscá por promoción,
-              negocio o categoría.
+              establecimiento o categoría.
             </p>
           </div>
         </div>
@@ -181,7 +188,7 @@ export function PublicPromotionsExplorer({
                     event.target.value,
                   );
                 }}
-                placeholder="Ejemplo: pizza, 2x1 o nombre del negocio"
+                placeholder="Ejemplo: 2x1, descuento o nombre del establecimiento"
                 className="min-w-0 flex-1 bg-transparent py-3 text-sm text-foreground outline-none placeholder:text-muted-foreground"
               />
 
@@ -289,6 +296,14 @@ export function PublicPromotionsExplorer({
           description="Descuentos y beneficios en comercios."
           promotions={
             promotionsByCategory.businesses
+          }
+        />
+
+        <PromotionCategoryCarousel
+          title="🔧 Servicios"
+          description="Beneficios y promociones de servicios locales."
+          promotions={
+            promotionsByCategory.services
           }
         />
 

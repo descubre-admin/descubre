@@ -3,6 +3,7 @@ import {
   findPublicEstablishmentByCityAndSlug,
   findPublicEstablishmentsByIds,
   findPublishedBusinesses,
+  findPublishedServices,
   type PublicEstablishment,
 } from "@/repositories/publicEstablishmentRepository";
 
@@ -42,6 +43,13 @@ export async function getPublishedBusinesses(): Promise<
 > {
   const businesses = await findPublishedBusinesses();
   return hydrateBusinessHours(businesses);
+}
+
+export async function getPublishedServices(): Promise<
+  PublicEstablishment[]
+> {
+  const services = await findPublishedServices();
+  return hydrateBusinessHours(services);
 }
 
 async function hydrateBusinessHours(

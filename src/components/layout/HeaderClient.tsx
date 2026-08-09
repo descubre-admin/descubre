@@ -10,6 +10,7 @@ import {
   Menu,
   Sparkles,
   UserPlus,
+  Wrench,
   X,
 } from "lucide-react";
 
@@ -59,6 +60,13 @@ export function HeaderClient({
           </NavLink>
 
           <NavLink
+            href="/services"
+            icon={Wrench}
+          >
+            Servicios
+          </NavLink>
+
+          <NavLink
             href="/reta/promotions"
             icon={Sparkles}
           >
@@ -96,7 +104,7 @@ export function HeaderClient({
               </Link>
 
               <Link
-                href="/register"
+                href="/pricing#planes"
                 className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#2CB7B2] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#249E9A] hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2CB7B2] focus-visible:ring-offset-2"
               >
                 <UserPlus
@@ -150,6 +158,14 @@ export function HeaderClient({
             </MobileNavLink>
 
             <MobileNavLink
+              href="/services"
+              icon={Wrench}
+              onClick={closeMenu}
+            >
+              Servicios
+            </MobileNavLink>
+
+            <MobileNavLink
               href="/reta/promotions"
               icon={Sparkles}
               onClick={closeMenu}
@@ -185,7 +201,7 @@ export function HeaderClient({
                 </MobileNavLink>
 
                 <Link
-                  href="/register"
+                  href="/pricing#planes"
                   onClick={closeMenu}
                   className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#2CB7B2] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#249E9A]"
                 >

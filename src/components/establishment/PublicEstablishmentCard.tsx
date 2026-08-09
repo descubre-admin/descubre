@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { getPublicEstablishmentPath } from "@/utils/publicEstablishmentPath";
+import { getPublicPathByCategory } from "@/utils/publicEstablishmentPath";
 import {
   ArrowRight,
   BedDouble,
@@ -26,6 +26,11 @@ export function PublicEstablishmentCard({
   establishment,
 }: PublicEstablishmentCardProps) {
   const accommodation = establishment.accommodation;
+  const publicPath = getPublicPathByCategory(
+    establishment.citySlug,
+    establishment.slug,
+    establishment.categorySlug,
+  );
 
   const coverImage =
     establishment.images.find((image) => image.isCover) ??
@@ -35,7 +40,7 @@ export function PublicEstablishmentCard({
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-border bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/25 hover:shadow-xl hover:shadow-primary/10">
       <Link
-        href={getPublicEstablishmentPath(establishment.citySlug, establishment.slug)}
+        href={publicPath}
         className="relative block aspect-[4/3] overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         aria-label={`Ver ${establishment.name}`}
       >
@@ -92,7 +97,7 @@ export function PublicEstablishmentCard({
       <div className="flex flex-1 flex-col p-6">
         <div>
           <Link
-            href={getPublicEstablishmentPath(establishment.citySlug, establishment.slug)}
+            href={publicPath}
             className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <h2 className="text-xl font-bold tracking-tight text-foreground transition group-hover:text-primary">
@@ -217,7 +222,7 @@ export function PublicEstablishmentCard({
             </div>
 
             <Link
-              href={getPublicEstablishmentPath(establishment.citySlug, establishment.slug)}
+              href={publicPath}
               className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               aria-label={`Ver detalles de ${establishment.name}`}
             >

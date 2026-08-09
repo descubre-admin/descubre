@@ -11,7 +11,7 @@ import { formatCurrency } from "@/utils/formatCurrency";
 
 type PublicPromotionListProps = {
   promotions: Promotion[];
-  contextLabel?: "alojamiento" | "negocio";
+  contextLabel?: "alojamiento" | "negocio" | "servicio";
 };
 
 function formatPromotionPeriod(promotion: Promotion): string | null {

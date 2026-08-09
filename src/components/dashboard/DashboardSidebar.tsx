@@ -13,6 +13,7 @@ import {
   Megaphone,
   Settings,
   Store,
+  Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -54,6 +55,17 @@ const navigation: NavigationEntry[] = [
         href: "/dashboard?section=comercios",
         icon: Store,
         section: "comercios",
+      },
+    ],
+  },
+  {
+    section: "SERVICIOS",
+    items: [
+      {
+        label: "Mis servicios",
+        href: "/dashboard?section=servicios",
+        icon: Wrench,
+        section: "servicios",
       },
     ],
   },

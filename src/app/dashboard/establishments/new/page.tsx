@@ -55,7 +55,8 @@ export default async function NewEstablishmentPage({
 
   const selectedCategory = categories.find(
     (category) =>
-      category.id === selectedCategoryId,
+      category.id === selectedCategoryId ||
+      category.slug === selectedCategoryId,
   );
 
   const isSelectedCategoryEnabled =
@@ -72,32 +73,34 @@ export default async function NewEstablishmentPage({
   const isBusiness =
     selectedCategory?.slug === "businesses";
 
+  const isService =
+    selectedCategory?.slug === "services";
+
   const publicationTypeLabel = isAccommodation
     ? "alojamiento"
     : isBusiness
       ? "comercio"
-      : "establecimiento";
-
-  const publicationTypeLabelCapitalized =
-    isAccommodation
-      ? "Alojamiento"
-      : isBusiness
-        ? "Comercio"
-        : "Establecimiento";
+      : isService
+        ? "servicio"
+        : "establecimiento";
 
   const publicationNamePlaceholder =
     isAccommodation
       ? "Ejemplo: Casa del Mar"
       : isBusiness
         ? "Ejemplo: Mercado del Centro"
-        : "Ejemplo: Mi establecimiento";
+        : isService
+          ? "Ejemplo: Electricidad Reta"
+          : "Ejemplo: Mi establecimiento";
 
   const publicationDescriptionPlaceholder =
     isAccommodation
       ? "Contá qué ofrece el alojamiento y por qué deberían elegirlo."
       : isBusiness
-        ? "Contá qué ofrece el comercio, qué productos o servicios brinda y por qué deberían visitarlo."
-        : "Contá qué ofrece el establecimiento y por qué deberían elegirlo.";
+        ? "Contá qué ofrece el comercio, qué productos brinda y por qué deberían visitarlo."
+        : isService
+          ? "Contá qué servicio brindás, en qué zona trabajás y cómo pueden contratarte."
+          : "Contá qué ofrece el establecimiento y por qué deberían elegirlo.";
 
   if (
     selectedCategory &&
@@ -303,7 +306,9 @@ export default async function NewEstablishmentPage({
 
           <FormSection
             title="Ubicación"
-            description="Indicá dónde se encuentra para que las personas puedan ubicarlo fácilmente."
+            description={isService
+              ? "La ubicación es opcional. Podés marcar una base o zona de referencia si atendés a domicilio."
+              : "Indicá dónde se encuentra para que las personas puedan ubicarlo fácilmente."}
             icon={MapPin}
           >
             <div className="grid gap-6 sm:grid-cols-2">

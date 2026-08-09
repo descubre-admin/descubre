@@ -4,7 +4,7 @@ import { Clock3, ImageIcon, MapPin } from "lucide-react";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import type { PublicEstablishment } from "@/repositories/publicEstablishmentRepository";
 import { getBusinessOpenStatus } from "@/utils/businessHours";
-import { getPublicBusinessPath } from "@/utils/publicEstablishmentPath";
+import { getPublicNonAccommodationPath } from "@/utils/publicEstablishmentPath";
 
 type PublicBusinessCardProps = {
   business: PublicEstablishment;
@@ -19,7 +19,11 @@ export function PublicBusinessCard({
     business.images.find((image) => image.isCover) ?? business.images[0];
 
   const openStatus = getBusinessOpenStatus(business.businessHours);
-  const businessPath = getPublicBusinessPath(business.citySlug, business.slug);
+  const businessPath = getPublicNonAccommodationPath(
+    business.citySlug,
+    business.slug,
+    business.categorySlug,
+  );
 
   return (
     <article className="group overflow-hidden rounded-[1.35rem] border border-border/70 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-[#0D2B45]/10">

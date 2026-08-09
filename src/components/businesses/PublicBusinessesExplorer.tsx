@@ -289,7 +289,7 @@ export function PublicBusinessesExplorer({
             </div>
 
             <Link
-              href="/register"
+              href="/pricing#planes"
               className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl bg-[#0D2B45] px-6 text-sm font-bold text-white transition hover:bg-[#153b5c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0D2B45] focus-visible:ring-offset-2"
             >
               Publicar mi negocio

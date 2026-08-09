@@ -201,6 +201,10 @@ export function PromotionForm({
     establishment.categorySlug ===
     "businesses";
 
+  const isService =
+    establishment.categorySlug ===
+    "services";
+
   const formCopy = isGastronomy
   ? {
       titleLabel: "Nombre del plato o menú",
@@ -251,7 +255,23 @@ export function PromotionForm({
         promotionalPriceLabel:
           "Tarifa promocional",
       }
-    : {
+    : isService
+      ? {
+          titleLabel: "Beneficio o promoción del servicio",
+          titlePlaceholder: "Ejemplo: 20% de descuento en la primera visita",
+          titleHelp: "Explicá de forma simple cuál es el beneficio que ofrecés.",
+
+          summaryLabel: "Descripción breve",
+          summaryPlaceholder: "Ejemplo: Descuento válido durante agosto en Reta.",
+          summaryHelp: "Este texto aparecerá directamente en la tarjeta.",
+
+          descriptionLabel: "Detalles de la promoción",
+          descriptionPlaceholder: "Contá qué incluye, condiciones, zona de atención y cómo solicitarlo.",
+
+          originalPriceLabel: "Precio habitual",
+          promotionalPriceLabel: "Precio promocional",
+        }
+      : {
         titleLabel:
           "Producto o servicio en promoción",
         titlePlaceholder:
@@ -312,7 +332,9 @@ export function PromotionForm({
                     ? "Presentá tu estadía"
                     : isBusiness
                       ? "Presentá tu promoción"
-                      : "Contá el beneficio con claridad"
+                      : isService
+                        ? "Presentá el beneficio de tu servicio"
+                        : "Contá el beneficio con claridad"
               }
               description={
                 isGastronomy

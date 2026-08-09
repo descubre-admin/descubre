@@ -188,16 +188,15 @@ export function FavoritesPageClient() {
         </h2>
 
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-          Guardá los alojamientos que más te gusten
-          para encontrarlos rápidamente desde esta
-          sección.
+          Guardá alojamientos, negocios o servicios que te interesen
+          para encontrarlos rápidamente desde esta sección.
         </p>
 
         <Link
-          href="/accommodations"
+          href="/"
           className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          Explorar alojamientos
+          Explorar Descubre
         </Link>
       </div>
     );

@@ -1,5 +1,5 @@
 export const BETA_ENABLED_ESTABLISHMENT_CATEGORY_SLUGS =
-  ["accommodations", "businesses"] as const;
+  ["accommodations", "businesses", "services"] as const;
 
 export type BetaEnabledEstablishmentCategorySlug =
   (typeof BETA_ENABLED_ESTABLISHMENT_CATEGORY_SLUGS)[number];

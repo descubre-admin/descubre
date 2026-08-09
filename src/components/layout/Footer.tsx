@@ -6,6 +6,7 @@ import {
   Home,
   LogIn,
   PlusCircle,
+  Wrench,
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
@@ -19,7 +20,7 @@ export function Footer() {
             <BrandLogo />
 
             <p className="mt-3 max-w-md break-words text-sm leading-5 text-white/65">
-              Alojamientos y negocios locales para disfrutar Balneario Reta de
+              Alojamientos, negocios y servicios locales para disfrutar Balneario Reta de
               una manera más simple.
             </p>
           </div>
@@ -44,6 +45,13 @@ export function Footer() {
             </FooterLink>
 
             <FooterLink
+              href="/services"
+              icon={Wrench}
+            >
+              Servicios
+            </FooterLink>
+
+            <FooterLink
               href="/favorites"
               icon={Heart}
             >
@@ -60,7 +68,7 @@ export function Footer() {
             </FooterLink>
 
             <FooterLink
-              href="/register"
+              href="/pricing#planes"
               icon={PlusCircle}
               accent
             >

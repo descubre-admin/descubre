@@ -197,7 +197,7 @@ export default async function LoginPage({
           <p className="mt-7 text-center text-sm text-muted-foreground">
             ¿Todavía no tenés cuenta?{" "}
             <Link
-              href="/register"
+              href="/pricing#planes"
               className="font-semibold text-primary transition hover:text-primary hover:underline"
             >
               Crear una cuenta

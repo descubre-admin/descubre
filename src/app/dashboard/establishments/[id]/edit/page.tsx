@@ -61,6 +61,9 @@ export default async function EditEstablishmentPage({
   const accommodation =
     establishment.accommodation;
 
+  const isService =
+    establishment.category.slug === "services";
+
   const amenities =
     await getActiveAmenitiesService(supabase);
 
@@ -96,8 +99,9 @@ export default async function EditEstablishmentPage({
           </h1>
 
           <p className="mt-3 text-base leading-7 text-muted-foreground">
-            Actualizá la información de tu
-            establecimiento y guardá los cambios.
+            {isService
+              ? "Actualizá la información de tu servicio y guardá los cambios."
+              : "Actualizá la información de tu establecimiento y guardá los cambios."}
           </p>
         </div>
 
@@ -200,7 +204,9 @@ export default async function EditEstablishmentPage({
 
           <FormSection
             title="Ubicación"
-            description="La dirección ayuda a que los visitantes sepan dónde encontrarte."
+            description={isService
+              ? "La dirección o ubicación es opcional si trabajás a domicilio o por zona."
+              : "La dirección ayuda a que los visitantes sepan dónde encontrarte."}
             icon={MapPin}
           >
             <div>

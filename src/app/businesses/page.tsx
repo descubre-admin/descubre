@@ -8,7 +8,7 @@ import { getPublishedBusinesses } from "@/services/publicEstablishmentService";
 export const metadata: Metadata = {
   title: "Negocios | Descubre",
   description:
-    "Descubrí comercios, gastronomía, servicios y propuestas locales disponibles en Descubre.",
+    "Descubrí comercios y propuestas locales disponibles en Descubre.",
 };
 
 export default async function BusinessesPage() {
@@ -43,7 +43,7 @@ export default async function BusinessesPage() {
               Todavía no hay negocios publicados
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-muted-foreground sm:text-base">
-              Cuando se publiquen nuevos comercios y servicios, vas a poder encontrarlos acá.
+              Cuando se publiquen nuevos comercios, vas a poder encontrarlos acá.
             </p>
             <Link
               href="/"

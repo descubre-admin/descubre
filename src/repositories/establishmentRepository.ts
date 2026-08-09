@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import type { PlanId } from "@/lib/planPermissions";
 
 import type {
   EstablishmentStatus,
@@ -211,6 +212,94 @@ export async function findEstablishmentsByUserId(
       };
     },
   );
+}
+
+
+type ProfilePlanRow = {
+  selected_plan_id: PlanId | null;
+};
+
+type CategorySlugRow = {
+  slug: string;
+};
+
+export async function findUserSelectedPlanId(
+  userId: string,
+): Promise<PlanId | null> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("selected_plan_id")
+    .eq("id", userId)
+    .maybeSingle<ProfilePlanRow>();
+
+  if (error) {
+    throw new Error(
+      `Could not load user plan: ${error.message}`,
+    );
+  }
+
+  return data?.selected_plan_id ?? null;
+}
+
+export async function findCategorySlugById(
+  categoryId: string,
+): Promise<string | null> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("categories")
+    .select("slug")
+    .eq("id", categoryId)
+    .maybeSingle<CategorySlugRow>();
+
+  if (error) {
+    throw new Error(
+      `Could not load category: ${error.message}`,
+    );
+  }
+
+  return data?.slug ?? null;
+}
+
+export async function countOwnedEstablishmentsByCategory(
+  userId: string,
+  categorySlug: string,
+): Promise<number> {
+  const supabase = await createClient();
+
+  const { count, error } = await supabase
+    .from("establishment_members")
+    .select(
+      `
+        establishment_id,
+        establishments!inner (
+          category_id,
+          categories!inner (
+            slug
+          )
+        )
+      `,
+      {
+        count: "exact",
+        head: true,
+      },
+    )
+    .eq("user_id", userId)
+    .eq("role", "owner")
+    .eq(
+      "establishments.categories.slug",
+      categorySlug,
+    );
+
+  if (error) {
+    throw new Error(
+      `Could not count owned establishments: ${error.message}`,
+    );
+  }
+
+  return count ?? 0;
 }
 
 export async function insertEstablishmentDraft(

@@ -14,6 +14,16 @@ type Profile = {
   first_name: string;
   last_name: string;
   role: "owner" | "admin";
+  selected_plan_id:
+    | "accommodation-individual"
+    | "accommodation-professional"
+    | "business"
+    | "services"
+    | null;
+  billing_period:
+    | "monthly"
+    | "annual"
+    | null;
 };
 
 type DashboardPageProps = {
@@ -44,7 +54,9 @@ export default async function DashboardPage({
   ] = await Promise.all([
     supabase
       .from("profiles")
-      .select("first_name, last_name, role")
+      .select(
+        "first_name, last_name, role, selected_plan_id, billing_period",
+      )
       .eq("id", user.id)
       .maybeSingle<Profile>(),
 
@@ -128,6 +140,8 @@ export default async function DashboardPage({
       }
       promotionsCount={promotions.length}
       establishments={establishments}
+      planId={profile?.selected_plan_id ?? null}
+      billingPeriod={profile?.billing_period ?? null}
     />
   );
 }

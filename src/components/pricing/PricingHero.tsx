@@ -50,7 +50,7 @@ export function PricingHero() {
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
-              href="/register?plan=free"
+              href="#planes"
               className={cn(
                 buttonVariants({
                   variant: "default",
@@ -59,7 +59,7 @@ export function PricingHero() {
                 "h-12 rounded-xl px-6 text-base font-semibold shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98]",
               )}
             >
-              Comenzar gratis
+              Ver precios
 
               <ArrowRight
                 className="ml-2 h-4 w-4"

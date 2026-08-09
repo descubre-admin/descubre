@@ -1,22 +1,27 @@
 import {
-  Leaf,
-  Rocket,
-  Sparkles,
+  BedDouble,
+  Building2,
+  Store,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 
-export type PricingPlanColor =
-  | "gray"
-  | "blue"
-  | "purple";
+export type PricingPlanColor = "gray" | "blue" | "purple" | "green";
+export type BillingPeriod = "monthly" | "annual";
+export type PricingPlanId =
+  | "accommodation-individual"
+  | "accommodation-professional"
+  | "business"
+  | "services";
 
 export type PricingPlan = {
-  id: string;
+  id: PricingPlanId;
   title: string;
   description: string;
-  price: string;
+  monthlyPrice: string;
+  annualPrice: string;
+  annualSavings: string;
   spaces: string;
-  spacesIncluded: number;
   color: PricingPlanColor;
   highlighted?: boolean;
   icon: LucideIcon;
@@ -25,58 +30,85 @@ export type PricingPlan = {
 
 export const pricingPlans: PricingPlan[] = [
   {
-    id: "free",
-    title: "Gratis",
-    description:
-      "Ideal para comenzar y publicar tu primer negocio o alojamiento.",
-    price: "$0",
-    spaces: "1 espacio",
-    spacesIncluded: 1,
+    id: "accommodation-individual",
+    title: "Alojamiento Individual",
+    description: "Ideal para propietarios que quieren publicar un único alojamiento en Descubre.",
+    monthlyPrice: "$7.000",
+    annualPrice: "$70.000",
+    annualSavings: "$14.000",
+    spaces: "1 alojamiento",
     color: "gray",
-    icon: Leaf,
+    icon: BedDouble,
     features: [
-      "1 espacio",
-      "Promociones ilimitadas",
-      "Perfil público",
-      "Estadísticas básicas",
+      "1 alojamiento publicado",
+      "Perfil público del alojamiento",
+      "Ubicación en el mapa",
+      "Promociones y disponibilidad",
     ],
   },
   {
-    id: "starter",
-    title: "Starter",
-    description:
-      "Pensado para pequeños emprendimientos que quieren seguir creciendo.",
-    price: "$8.000",
-    spaces: "Hasta 3 espacios",
-    spacesIncluded: 3,
+    id: "accommodation-professional",
+    title: "Alojamiento Profesional",
+    description: "Para propietarios o administradores que manejan varios alojamientos.",
+    monthlyPrice: "$12.000",
+    annualPrice: "$120.000",
+    annualSavings: "$24.000",
+    spaces: "Hasta 5 alojamientos",
     color: "blue",
     highlighted: true,
-    icon: Rocket,
+    icon: Building2,
     features: [
-      "Hasta 3 espacios",
-      "Promociones ilimitadas",
-      "Programar promociones",
-      "Estadísticas completas",
-      "Mayor visibilidad",
+      "Hasta 5 alojamientos",
+      "Administración desde una cuenta",
+      "Ubicación en el mapa",
+      "Promociones y disponibilidad",
     ],
   },
   {
-    id: "professional",
-    title: "Profesional",
-    description:
-      "Ideal para quienes administran varios espacios desde una sola cuenta.",
-    price: "$15.000",
-    spaces: "Hasta 10 espacios",
-    spacesIncluded: 10,
+    id: "business",
+    title: "Negocios",
+    description: "Para comercios que quieren ganar visibilidad y llegar a turistas y residentes.",
+    monthlyPrice: "$6.000",
+    annualPrice: "$60.000",
+    annualSavings: "$12.000",
+    spaces: "1 negocio",
     color: "purple",
-    icon: Sparkles,
+    icon: Store,
     features: [
-      "Hasta 10 espacios",
+      "1 negocio publicado",
+      "Perfil público del negocio",
+      "Ubicación y horarios",
       "Promociones ilimitadas",
-      "Programar promociones",
-      "Mayor visibilidad",
-      "Estadísticas avanzadas",
-      "Próximamente: campañas",
+    ],
+  },
+  {
+    id: "services",
+    title: "Servicios",
+    description: "Para profesionales y prestadores de servicios que quieren aparecer en Descubre.",
+    monthlyPrice: "$4.000",
+    annualPrice: "$40.000",
+    annualSavings: "$8.000",
+    spaces: "1 servicio",
+    color: "green",
+    icon: Wrench,
+    features: [
+      "1 servicio publicado",
+      "Perfil público del servicio",
+      "Datos de contacto",
+      "Presencia en Descubre",
     ],
   },
 ];
+
+
+export function getPricingPlan(
+  planId: string | undefined,
+): PricingPlan | undefined {
+  return pricingPlans.find((plan) => plan.id === planId);
+}
+
+export function isBillingPeriod(
+  value: string | undefined,
+): value is BillingPeriod {
+  return value === "monthly" || value === "annual";
+}

@@ -60,7 +60,7 @@ export async function generateMetadata({
   const { citySlug, slug } = await params;
   const business = await getPublicEstablishmentByCityAndSlug(citySlug, slug);
 
-  if (!business || business.categorySlug === "accommodations") {
+  if (!business || business.categorySlug !== "businesses") {
     return { title: "Negocio no encontrado" };
   }
 
@@ -92,7 +92,7 @@ export default async function BusinessPage({
 
   const business = await getPublicEstablishmentByCityAndSlug(citySlug, slug);
 
-  if (!business || business.categorySlug === "accommodations") {
+  if (!business || business.categorySlug !== "businesses") {
     notFound();
   }
 

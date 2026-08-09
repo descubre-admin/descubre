@@ -4,6 +4,7 @@ import {
   Compass,
   ShoppingBag,
   Sparkles,
+  Wrench,
   Utensils,
 } from "lucide-react";
 
@@ -16,9 +17,15 @@ const activeCategories = [
   },
   {
     label: "Negocios",
-    description: "Comercios, servicios y ofertas",
+    description: "Comercios y propuestas locales",
     href: "/businesses",
     icon: ShoppingBag,
+  },
+  {
+    label: "Servicios",
+    description: "Profesionales y soluciones locales",
+    href: "/services",
+    icon: Wrench,
   },
 ];
 
@@ -40,7 +47,7 @@ const upcomingCategories = [
 export function HeroCategories() {
   return (
     <div className="mt-8">
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-3">
         {activeCategories.map((category) => {
           const Icon = category.icon;
 

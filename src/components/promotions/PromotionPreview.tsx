@@ -198,6 +198,9 @@ function getDefaultTitle(
     case "businesses":
       return "Título de la promoción";
 
+    case "services":
+      return "Beneficio o promoción del servicio";
+
     default:
       return "Título de la promoción";
   }

@@ -4,6 +4,7 @@ import {
   ChevronRight,
   Clock3,
   Store,
+  Wrench,
   Tags,
   Utensils,
 } from "lucide-react";
@@ -19,6 +20,7 @@ const categoryIcons = {
   accommodations: BedDouble,
   gastronomy: Utensils,
   businesses: Store,
+  services: Wrench,
   promotions: Tags,
 };
 
@@ -57,7 +59,9 @@ export function CategoryChoiceCard({
               ? "Publicá una casa, departamento, cabaña u otro alojamiento."
               : category.slug === "businesses"
                 ? "Publicá tu comercio, sus datos y medios de contacto."
-                : `Creá una publicación en ${category.name.toLowerCase()}.`
+                : category.slug === "services"
+                  ? "Publicá tu servicio, zona de atención y medios de contacto."
+                  : `Creá una publicación en ${category.name.toLowerCase()}.`
             : "Esta categoría estará disponible en una próxima etapa de Descubre."}
         </p>
       </div>

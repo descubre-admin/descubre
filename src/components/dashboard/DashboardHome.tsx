@@ -9,6 +9,7 @@ import {
   Megaphone,
   Plus,
   Store,
+  Wrench,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -18,10 +19,12 @@ import {
   getPlanLimit,
 } from "@/lib/planPermissions";
 import type { ManagedEstablishment } from "@/types/managedEstablishment";
+import type { Subscription, SubscriptionStatus } from "@/types/subscription";
 
 type DashboardHomeProps = {
   firstName: string;
   businessesCount: number;
+  servicesCount: number;
   accommodationsCount: number;
   promotionsCount: number;
   establishments: ManagedEstablishment[];
@@ -35,6 +38,7 @@ type DashboardHomeProps = {
     | "monthly"
     | "annual"
     | null;
+  subscription: Subscription | null;
 };
 
 function getPlanLabel(
@@ -54,14 +58,52 @@ function getPlanLabel(
   }
 }
 
+
+function getSubscriptionStatusLabel(
+  status: SubscriptionStatus | null,
+): string {
+  switch (status) {
+    case "active":
+      return "Activa";
+    case "pending":
+      return "Pendiente";
+    case "past_due":
+      return "Pago pendiente";
+    case "paused":
+      return "Pausada";
+    case "canceled":
+      return "Cancelada";
+    case "expired":
+      return "Vencida";
+    default:
+      return "Pendiente de activación";
+  }
+}
+
+function formatSubscriptionDate(
+  value: string | null,
+): string | null {
+  if (!value) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(new Date(value));
+}
+
 export function DashboardHome({
   firstName,
   businessesCount,
+  servicesCount,
   accommodationsCount,
   promotionsCount,
   establishments,
   planId,
   billingPeriod,
+  subscription,
 }: DashboardHomeProps) {
   const recentEstablishments = getRecentEstablishments(
     establishments,
@@ -77,7 +119,7 @@ export function DashboardHome({
         : planId === "business"
           ? `${businessesCount} de 1 negocio utilizado`
           : planId === "services"
-            ? `${businessesCount} de 1 servicio utilizado`
+            ? `${servicesCount} de 1 servicio utilizado`
             : "Elegí un plan para comenzar";
 
   const billingLabel =
@@ -87,13 +129,25 @@ export function DashboardHome({
         ? "Facturación mensual"
         : null;
 
+  const subscriptionStatusLabel =
+    getSubscriptionStatusLabel(
+      subscription?.status ?? null,
+    );
+
+  const renewalDate =
+    formatSubscriptionDate(
+      subscription?.currentPeriodEnd ?? null,
+    );
+
   const allowedCategory = getAllowedCategory(planId);
   const currentPlanCount =
     allowedCategory === "accommodations"
       ? accommodationsCount
       : allowedCategory === "businesses"
         ? businessesCount
-        : 0;
+        : allowedCategory === "services"
+          ? servicesCount
+          : 0;
   const planLimit = getPlanLimit(planId);
   const hasReachedPlanLimit =
     planLimit > 0 && currentPlanCount >= planLimit;
@@ -131,11 +185,29 @@ export function DashboardHome({
                   {billingLabel}
                 </p>
               ) : null}
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-4">
+                <p className="text-sm text-slate-600">
+                  Estado de suscripción:{" "}
+                  <span className="font-semibold text-[#0D2B45]">
+                    {subscriptionStatusLabel}
+                  </span>
+                </p>
+
+                {renewalDate ? (
+                  <p className="text-sm text-slate-600">
+                    Próxima renovación:{" "}
+                    <span className="font-semibold text-[#0D2B45]">
+                      {renewalDate}
+                    </span>
+                  </p>
+                ) : null}
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <SummaryCard
             title="Comercios"
             count={businessesCount}
@@ -147,6 +219,19 @@ export function DashboardHome({
             href="/dashboard?section=comercios"
             icon={Store}
             iconClassName="bg-emerald-50 text-emerald-600"
+          />
+
+          <SummaryCard
+            title="Servicios"
+            count={servicesCount}
+            helper={
+              servicesCount === 1
+                ? "1 servicio registrado"
+                : `${servicesCount} servicios registrados`
+            }
+            href="/dashboard?section=servicios"
+            icon={Wrench}
+            iconClassName="bg-sky-50 text-sky-600"
           />
 
           <SummaryCard
@@ -234,9 +319,17 @@ export function DashboardHome({
 
               {allowedCategory === "services" ? (
                 <QuickAction
-                  href="/pricing"
-                  label="Servicios: próximamente"
-                  icon={Store}
+                  href={
+                    hasReachedPlanLimit
+                      ? "/pricing"
+                      : "/dashboard/establishments/new?category=services"
+                  }
+                  label={
+                    hasReachedPlanLimit
+                      ? "Límite de servicios alcanzado"
+                      : "Nuevo servicio"
+                  }
+                  icon={Wrench}
                   iconClassName="bg-sky-50 text-sky-600"
                 />
               ) : null}

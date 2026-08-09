@@ -32,7 +32,9 @@ export function DefaultPromotionCard({
   const establishmentUrl =
     isAccommodation
       ? `/${promotion.citySlug}/establishments/${promotion.businessSlug}`
-      : `/${promotion.citySlug}/businesses/${promotion.businessSlug}`;
+      : promotion.categorySlug === "services"
+        ? `/${promotion.citySlug}/services/${promotion.businessSlug}`
+        : `/${promotion.citySlug}/businesses/${promotion.businessSlug}`;
 
   const displayImageUrl =
     promotion.imageUrl ??

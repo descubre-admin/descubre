@@ -6,6 +6,7 @@ import {
   ShoppingBag,
   Sparkles,
   Utensils,
+  Wrench,
 } from "lucide-react";
 
 import { Container } from "@/components/layout/Container";
@@ -22,9 +23,16 @@ const categories = [
   },
   {
     title: "Comercios",
-    description: "Negocios, servicios y propuestas locales para resolver tu viaje.",
+    description: "Negocios y propuestas locales para comprar y resolver tu viaje.",
     href: "/businesses",
     icon: ShoppingBag,
+    available: true,
+  },
+  {
+    title: "Servicios",
+    description: "Profesionales y servicios locales para cuando los necesites.",
+    href: "/services",
+    icon: Wrench,
     available: true,
   },
   {
@@ -65,7 +73,7 @@ export function DiscoveryCategories() {
             <DiscoveryCategoryCard
               key={category.title}
               {...category}
-              featured={index < 2}
+              featured={index < 3}
             />
           ))}
         </div>

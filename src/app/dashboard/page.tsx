@@ -1,11 +1,13 @@
 import { redirect } from "next/navigation";
 
 import { BusinessesSection } from "@/components/dashboard/BusinessesSection";
+import { ServicesSection } from "@/components/dashboard/ServicesSection";
 import { DashboardHome } from "@/components/dashboard/DashboardHome";
 import { PromotionsSection } from "@/components/dashboard/PromotionsSection";
 import { createClient } from "@/lib/supabase/server";
 import { getManagedEstablishments } from "@/services/establishmentService";
 import { getManagedPromotions } from "@/services/promotionService";
+import { getLatestSubscription } from "@/services/subscriptionService";
 import { AccommodationsSection } from "@/components/dashboard/AccommodationsSection";
 import { AvailabilitySection } from "@/components/dashboard/AvailabilitySection";
 import { getAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
@@ -51,6 +53,7 @@ export default async function DashboardPage({
     { data: profile, error: profileError },
     establishments,
     promotions,
+    subscription,
   ] = await Promise.all([
     supabase
       .from("profiles")
@@ -62,6 +65,7 @@ export default async function DashboardPage({
 
     getManagedEstablishments(user.id),
     getManagedPromotions(user.id),
+    getLatestSubscription(user.id),
   ]);
 
   if (profileError) {
@@ -83,6 +87,11 @@ export default async function DashboardPage({
       establishment.categorySlug === "businesses",
   );
 
+  const services = establishments.filter(
+    (establishment) =>
+      establishment.categorySlug === "services",
+  );
+
   const accommodations = establishments.filter(
     (establishment) =>
       establishment.categorySlug ===
@@ -93,6 +102,14 @@ export default async function DashboardPage({
     return (
       <BusinessesSection
         businesses={businesses}
+      />
+    );
+  }
+
+  if (section === "servicios") {
+    return (
+      <ServicesSection
+        services={services}
       />
     );
   }
@@ -135,6 +152,7 @@ export default async function DashboardPage({
     <DashboardHome
       firstName={firstName}
       businessesCount={businesses.length}
+      servicesCount={services.length}
       accommodationsCount={
         accommodations.length
       }
@@ -142,6 +160,7 @@ export default async function DashboardPage({
       establishments={establishments}
       planId={profile?.selected_plan_id ?? null}
       billingPeriod={profile?.billing_period ?? null}
+      subscription={subscription}
     />
   );
 }

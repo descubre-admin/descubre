@@ -310,17 +310,25 @@ export default async function EstablishmentPage({
   );
 
   const isAccommodation =
-  establishment.categories.slug ===
-  "accommodations";
+    establishment.categories.slug ===
+    "accommodations";
+
+  const isService =
+    establishment.categories.slug ===
+    "services";
 
 const publicationChecklist = [
     {
       label: isAccommodation
         ? "Nombre del alojamiento"
-        : "Nombre del negocio",
+        : isService
+          ? "Nombre del servicio"
+          : "Nombre del negocio",
       description: isAccommodation
         ? "El nombre del alojamiento es obligatorio para publicar."
-        : "El nombre del negocio es obligatorio para publicar.",
+        : isService
+          ? "El nombre del servicio es obligatorio para publicar."
+          : "El nombre del negocio es obligatorio para publicar.",
       completed: hasRequiredBasicInformation,
       icon: ClipboardCheck,
       actionHref: `/dashboard/establishments/${establishment.id}/edit`,
@@ -687,7 +695,13 @@ const publicationChecklist = [
 
         {establishment.status === "published" && (
           <SharePublicationActions
-            publicPath={`/${establishment.cities.slug}/establishments/${establishment.slug}`}
+            publicPath={
+              isAccommodation
+                ? `/${establishment.cities.slug}/establishments/${establishment.slug}`
+                : isService
+                  ? `/${establishment.cities.slug}/services/${establishment.slug}`
+                  : `/${establishment.cities.slug}/businesses/${establishment.slug}`
+            }
             establishmentName={establishment.name}
           />
         )}

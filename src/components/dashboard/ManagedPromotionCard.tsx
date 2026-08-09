@@ -26,6 +26,7 @@ import type {
 import {
   getPublicBusinessPath,
   getPublicEstablishmentPath,
+  getPublicServicePath,
 } from "@/utils/publicEstablishmentPath";
 import { DeletePromotionDialog } from "@/components/promotions/DeletePromotionDialog";
 
@@ -89,16 +90,20 @@ export function ManagedPromotionCard({
     setIsDeleteDialogOpen,
   ] = useState(false);
   const publicPath =
-    promotion.establishmentCategorySlug ===
-    "businesses"
+    promotion.establishmentCategorySlug === "businesses"
       ? getPublicBusinessPath(
           promotion.citySlug,
           promotion.establishmentSlug,
         )
-      : getPublicEstablishmentPath(
-          promotion.citySlug,
-          promotion.establishmentSlug,
-        );
+      : promotion.establishmentCategorySlug === "services"
+        ? getPublicServicePath(
+            promotion.citySlug,
+            promotion.establishmentSlug,
+          )
+        : getPublicEstablishmentPath(
+            promotion.citySlug,
+            promotion.establishmentSlug,
+          );
 
   function changeStatus(
     nextStatus: PromotionStatus,

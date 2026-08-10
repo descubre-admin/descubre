@@ -12,6 +12,7 @@ import {
   LogOut,
   Megaphone,
   Settings,
+  ShieldCheck,
   Store,
   Wrench,
 } from "lucide-react";
@@ -22,6 +23,7 @@ import { cn } from "@/lib/utils";
 
 type DashboardSidebarProps = {
   userName?: string | null;
+  isAdmin?: boolean;
 };
 
 type NavigationItem = {
@@ -101,6 +103,7 @@ const navigation: NavigationEntry[] = [
 
 export function DashboardSidebar({
   userName,
+  isAdmin = false,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -191,6 +194,21 @@ export function DashboardSidebar({
           <p className="mb-3 truncate px-3 text-sm text-white/60">
             {userName}
           </p>
+        ) : null}
+
+        {isAdmin ? (
+          <Link
+            href="/dashboard/admin/accounts"
+            className={cn(
+              "mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition",
+              pathname.startsWith("/dashboard/admin")
+                ? "bg-[#127D8B] text-white shadow-sm"
+                : "text-white/75 hover:bg-white/10 hover:text-white",
+            )}
+          >
+            <ShieldCheck className="h-5 w-5 shrink-0" />
+            Aprobar cuentas
+          </Link>
         ) : null}
 
         <Link

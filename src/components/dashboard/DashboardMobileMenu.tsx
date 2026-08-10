@@ -7,10 +7,12 @@ import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 
 type DashboardMobileMenuProps = {
   userName?: string | null;
+  isAdmin?: boolean;
 };
 
 export function DashboardMobileMenu({
   userName,
+  isAdmin = false,
 }: DashboardMobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -75,7 +77,7 @@ export function DashboardMobileMenu({
               <X className="h-5 w-5" />
             </button>
 
-            <DashboardSidebar userName={userName} />
+            <DashboardSidebar userName={userName} isAdmin={isAdmin} />
           </div>
         </div>
       ) : null}

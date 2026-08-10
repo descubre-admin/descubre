@@ -486,6 +486,8 @@ try {
       string,
       string
     > = {
+      ACCOUNT_NOT_ACTIVE:
+        "Tu cuenta todavía debe ser aprobada antes de crear publicaciones.",
       PLAN_REQUIRED:
         "Necesitás elegir un plan para comenzar a publicar.",
       PLAN_CATEGORY_NOT_ALLOWED:

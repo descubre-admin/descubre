@@ -1,30 +1,75 @@
 import type { ReactNode } from "react";
 
+import { redirect } from "next/navigation";
+
+import { AccountApprovalGate } from "@/components/dashboard/AccountApprovalGate";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardMobileMenu } from "@/components/dashboard/DashboardMobileMenu";
+import { createClient } from "@/lib/supabase/server";
 
 type DashboardLayoutProps = {
   children: ReactNode;
 };
 
-export default function DashboardLayout({
+type DashboardProfile = {
+  first_name: string;
+  last_name: string;
+  role: "owner" | "admin";
+  account_status: "pending" | "active" | "suspended";
+};
+
+export default async function DashboardLayout({
   children,
 }: DashboardLayoutProps) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("first_name, last_name, role, account_status")
+    .eq("id", user.id)
+    .maybeSingle<DashboardProfile>();
+
+  const firstName =
+    profile?.first_name?.trim() ||
+    String(user.user_metadata?.first_name ?? "").trim() ||
+    "Usuario";
+
+  if (profile?.account_status !== "active") {
+    return (
+      <AccountApprovalGate
+        status={profile?.account_status === "suspended" ? "suspended" : "pending"}
+        firstName={firstName}
+        email={user.email ?? null}
+      />
+    );
+  }
+
+  const userName = [profile?.first_name, profile?.last_name]
+    .filter(Boolean)
+    .join(" ")
+    .trim() || null;
+  const isAdmin = profile?.role === "admin";
+
   return (
-  <div className="min-h-screen bg-slate-50">
-    <DashboardMobileMenu />
+    <div className="min-h-screen bg-slate-50">
+      <DashboardMobileMenu userName={userName} isAdmin={isAdmin} />
 
-    <div className="flex min-h-screen">
-    <div className="hidden shrink-0 lg:block">
-      <DashboardSidebar />
-    </div>
+      <div className="flex min-h-screen">
+        <div className="hidden shrink-0 lg:block">
+          <DashboardSidebar userName={userName} isAdmin={isAdmin} />
+        </div>
 
-    <main className="min-w-0 flex-1">
-      <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        {children}
+        <main className="min-w-0 flex-1">
+          <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+            {children}
+          </div>
+        </main>
       </div>
-    </main>
-  </div>
-  </div>
-);
+    </div>
+  );
 }

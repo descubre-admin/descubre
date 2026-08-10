@@ -17,6 +17,7 @@ type Profile = {
   first_name: string;
   last_name: string;
   role: "owner" | "admin";
+  account_status: "pending" | "active" | "suspended";
   selected_plan_id:
     | "accommodation-individual"
     | "accommodation-professional"
@@ -59,7 +60,7 @@ export default async function DashboardPage({
     supabase
       .from("profiles")
       .select(
-        "first_name, last_name, role, selected_plan_id, billing_period",
+        "first_name, last_name, role, account_status, selected_plan_id, billing_period",
       )
       .eq("id", user.id)
       .maybeSingle<Profile>(),

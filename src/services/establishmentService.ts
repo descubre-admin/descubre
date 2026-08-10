@@ -4,7 +4,7 @@ import {
   findCategorySlugById,
   findEstablishmentForEdit,
   findEstablishmentsByUserId,
-  findUserSelectedPlanId,
+  findUserEffectivePlanId,
   getEstablishmentDeletionManifest,
   insertEstablishmentDraft,
   saveEstablishmentDraft,
@@ -43,7 +43,7 @@ export async function createEstablishmentDraft(
 ): Promise<string> {
   const [planId, categorySlug] =
     await Promise.all([
-      findUserSelectedPlanId(userId),
+      findUserEffectivePlanId(userId),
       findCategorySlugById(input.categoryId),
     ]);
 

@@ -1,65 +1,30 @@
-export type PlanId =
-  | "accommodation-individual"
-  | "accommodation-professional"
-  | "business"
-  | "services";
+import {
+  getPricingPlan,
+  type EstablishmentCategory,
+  type PricingPlanId,
+} from "@/lib/pricing";
 
-export type EstablishmentCategory =
-  | "accommodations"
-  | "businesses"
-  | "services";
+export type PlanId = PricingPlanId;
+export type { EstablishmentCategory };
 
-type PlanRule = {
-  label: string;
-  allowedCategory: EstablishmentCategory;
-  maxEstablishments: number;
-};
+export function getPlanRule(planId: PlanId | null) {
+  if (!planId) return null;
 
-const PLAN_RULES: Record<PlanId, PlanRule> = {
-  "accommodation-individual": {
-    label: "Alojamiento Individual",
-    allowedCategory: "accommodations",
-    maxEstablishments: 1,
-  },
+  const plan = getPricingPlan(planId);
+  if (!plan) return null;
 
-  "accommodation-professional": {
-    label: "Alojamiento Profesional",
-    allowedCategory: "accommodations",
-    maxEstablishments: 5,
-  },
-
-  business: {
-    label: "Negocios",
-    allowedCategory: "businesses",
-    maxEstablishments: 1,
-  },
-
-  services: {
-    label: "Servicios",
-    allowedCategory: "services",
-    maxEstablishments: 1,
-  },
-};
-
-export function getPlanRule(
-  planId: PlanId | null,
-): PlanRule | null {
-  if (!planId) {
-    return null;
-  }
-
-  return PLAN_RULES[planId];
+  return {
+    label: plan.title,
+    allowedCategory: plan.allowedCategory,
+    maxEstablishments: plan.maxEstablishments,
+  };
 }
 
-export function getPlanLabel(
-  planId: PlanId | null,
-): string {
+export function getPlanLabel(planId: PlanId | null): string {
   return getPlanRule(planId)?.label ?? "Sin plan";
 }
 
-export function getPlanLimit(
-  planId: PlanId | null,
-): number {
+export function getPlanLimit(planId: PlanId | null): number {
   return getPlanRule(planId)?.maxEstablishments ?? 0;
 }
 
@@ -79,16 +44,11 @@ export function canCreateEstablishment({
   currentCount: number;
 }): boolean {
   const rule = getPlanRule(planId);
-
-  if (!rule) {
-    return false;
-  }
-
-  if (rule.allowedCategory !== category) {
-    return false;
-  }
-
-  return currentCount < rule.maxEstablishments;
+  return Boolean(
+    rule &&
+      rule.allowedCategory === category &&
+      currentCount < rule.maxEstablishments,
+  );
 }
 
 export function getPlanUsage({
@@ -104,17 +64,12 @@ export function getPlanUsage({
   reachedLimit: boolean;
 } {
   const limit = getPlanLimit(planId);
-
-  const remaining = Math.max(
-    limit - currentCount,
-    0,
-  );
+  const remaining = Math.max(limit - currentCount, 0);
 
   return {
     used: currentCount,
     limit,
     remaining,
-    reachedLimit:
-      limit > 0 && currentCount >= limit,
+    reachedLimit: limit > 0 && currentCount >= limit,
   };
 }

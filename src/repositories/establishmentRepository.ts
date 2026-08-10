@@ -223,11 +223,33 @@ type CategorySlugRow = {
   slug: string;
 };
 
-export async function findUserSelectedPlanId(
+export async function findUserEffectivePlanId(
   userId: string,
 ): Promise<PlanId | null> {
   const supabase = await createClient();
 
+  const { data: subscription, error: subscriptionError } =
+    await supabase
+      .from("subscriptions")
+      .select("plan_id")
+      .eq("user_id", userId)
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ plan_id: PlanId }>();
+
+  if (subscriptionError) {
+    throw new Error(
+      `Could not load active subscription: ${subscriptionError.message}`,
+    );
+  }
+
+  if (subscription?.plan_id) {
+    return subscription.plan_id;
+  }
+
+  // Transitional fallback for accounts created before payment activation.
+  // These fields are protected at database level from authenticated clients.
   const { data, error } = await supabase
     .from("profiles")
     .select("selected_plan_id")
@@ -236,7 +258,7 @@ export async function findUserSelectedPlanId(
 
   if (error) {
     throw new Error(
-      `Could not load user plan: ${error.message}`,
+      `Could not load legacy user plan: ${error.message}`,
     );
   }
 

@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getManagedEstablishments } from "@/services/establishmentService";
 import { getManagedPromotions } from "@/services/promotionService";
 import { getLatestSubscription } from "@/services/subscriptionService";
+import { resolvePlanEntitlement } from "@/services/planEntitlementService";
 import { AccommodationsSection } from "@/components/dashboard/AccommodationsSection";
 import { AvailabilitySection } from "@/components/dashboard/AvailabilitySection";
 import { getAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
@@ -74,6 +75,12 @@ export default async function DashboardPage({
       profileError,
     );
   }
+
+  const entitlement = resolvePlanEntitlement({
+    subscription,
+    legacyPlanId: profile?.selected_plan_id ?? null,
+    legacyBillingPeriod: profile?.billing_period ?? null,
+  });
 
   const firstName =
     profile?.first_name?.trim() ||
@@ -158,8 +165,8 @@ export default async function DashboardPage({
       }
       promotionsCount={promotions.length}
       establishments={establishments}
-      planId={profile?.selected_plan_id ?? null}
-      billingPeriod={profile?.billing_period ?? null}
+      planId={entitlement.planId}
+      billingPeriod={entitlement.billingPeriod}
       subscription={subscription}
     />
   );

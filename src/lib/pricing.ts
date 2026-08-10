@@ -14,6 +14,11 @@ export type PricingPlanId =
   | "business"
   | "services";
 
+export type EstablishmentCategory =
+  | "accommodations"
+  | "businesses"
+  | "services";
+
 export type PricingPlan = {
   id: PricingPlanId;
   title: string;
@@ -26,6 +31,8 @@ export type PricingPlan = {
   highlighted?: boolean;
   icon: LucideIcon;
   features: string[];
+  allowedCategory: EstablishmentCategory;
+  maxEstablishments: number;
 };
 
 export const pricingPlans: PricingPlan[] = [
@@ -39,6 +46,8 @@ export const pricingPlans: PricingPlan[] = [
     spaces: "1 alojamiento",
     color: "gray",
     icon: BedDouble,
+    allowedCategory: "accommodations",
+    maxEstablishments: 1,
     features: [
       "1 alojamiento publicado",
       "Perfil público del alojamiento",
@@ -57,6 +66,8 @@ export const pricingPlans: PricingPlan[] = [
     color: "blue",
     highlighted: true,
     icon: Building2,
+    allowedCategory: "accommodations",
+    maxEstablishments: 5,
     features: [
       "Hasta 5 alojamientos",
       "Administración desde una cuenta",
@@ -74,6 +85,8 @@ export const pricingPlans: PricingPlan[] = [
     spaces: "1 negocio",
     color: "purple",
     icon: Store,
+    allowedCategory: "businesses",
+    maxEstablishments: 1,
     features: [
       "1 negocio publicado",
       "Perfil público del negocio",
@@ -91,6 +104,8 @@ export const pricingPlans: PricingPlan[] = [
     spaces: "1 servicio",
     color: "green",
     icon: Wrench,
+    allowedCategory: "services",
+    maxEstablishments: 1,
     features: [
       "1 servicio publicado",
       "Perfil público del servicio",

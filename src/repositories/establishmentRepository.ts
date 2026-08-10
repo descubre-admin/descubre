@@ -223,6 +223,25 @@ type CategorySlugRow = {
   slug: string;
 };
 
+
+export async function findUserAccountStatus(
+  userId: string,
+): Promise<"pending" | "active" | "suspended" | null> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("account_status")
+    .eq("id", userId)
+    .maybeSingle<{ account_status: "pending" | "active" | "suspended" }>();
+
+  if (error) {
+    throw new Error(`Could not load account status: ${error.message}`);
+  }
+
+  return data?.account_status ?? null;
+}
+
 export async function findUserEffectivePlanId(
   userId: string,
 ): Promise<PlanId | null> {

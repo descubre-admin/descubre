@@ -28,6 +28,11 @@ export async function setEstablishmentPublicationStatusService(
             "Debés iniciar sesión nuevamente.",
           );
 
+        case "Could not update establishment publication status: ACCOUNT_NOT_ACTIVE":
+          throw new EstablishmentPublicationError(
+            "Tu cuenta debe estar aprobada antes de publicar.",
+          );
+
         case "Could not update establishment publication status: Establishment name is required":
           throw new EstablishmentPublicationError(
             "El establecimiento debe tener un nombre.",

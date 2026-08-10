@@ -4,6 +4,7 @@ import {
   findCategorySlugById,
   findEstablishmentForEdit,
   findEstablishmentsByUserId,
+  findUserAccountStatus,
   findUserEffectivePlanId,
   getEstablishmentDeletionManifest,
   insertEstablishmentDraft,
@@ -41,11 +42,16 @@ export async function createEstablishmentDraft(
   userId: string,
   input: CreateEstablishmentDraftData,
 ): Promise<string> {
-  const [planId, categorySlug] =
+  const [accountStatus, planId, categorySlug] =
     await Promise.all([
+      findUserAccountStatus(userId),
       findUserEffectivePlanId(userId),
       findCategorySlugById(input.categoryId),
     ]);
+
+  if (accountStatus !== "active") {
+    throw new Error("ACCOUNT_NOT_ACTIVE");
+  }
 
   if (!planId) {
     throw new Error(

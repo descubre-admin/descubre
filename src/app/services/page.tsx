@@ -6,13 +6,13 @@ import { PublicServicesExplorer } from "@/components/services/PublicServicesExpl
 import { getPublishedServices } from "@/services/publicEstablishmentService";
 
 export const metadata: Metadata = {
-  title: "Servicios | Descubre",
+  title: "Servicios en Reta",
   description:
     "Descubrí servicios profesionales y soluciones locales disponibles en Descubre.",
 };
 
 export default async function ServicesPage() {
-  const services = await getPublishedServices();
+  const services = await getPublishedServices("reta");
 
   if (services.length === 0) {
     return (

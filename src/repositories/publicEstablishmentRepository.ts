@@ -464,9 +464,9 @@ export async function findPublicEstablishmentsByIds(
   );
 }
 
-export async function findPublishedBusinesses(): Promise<
-  PublicEstablishment[]
-> {
+export async function findPublishedBusinesses(
+  citySlug: string,
+): Promise<PublicEstablishment[]> {
   const supabase = await createClient();
 
   const {
@@ -480,6 +480,7 @@ export async function findPublishedBusinesses(): Promise<
       "categories.slug",
       "businesses",
     )
+    .eq("cities.slug", citySlug)
     .order("name", {
       ascending: true,
     })
@@ -568,9 +569,9 @@ export async function findPublishedBusinesses(): Promise<
   );
 }
 
-export async function findPublishedServices(): Promise<
-  PublicEstablishment[]
-> {
+export async function findPublishedServices(
+  citySlug: string,
+): Promise<PublicEstablishment[]> {
   const supabase = await createClient();
 
   const {
@@ -584,6 +585,7 @@ export async function findPublishedServices(): Promise<
       "categories.slug",
       "services",
     )
+    .eq("cities.slug", citySlug)
     .order("name", {
       ascending: true,
     })

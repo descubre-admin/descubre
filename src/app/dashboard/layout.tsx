@@ -6,6 +6,11 @@ import { AccountApprovalGate } from "@/components/dashboard/AccountApprovalGate"
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
 import { DashboardMobileMenu } from "@/components/dashboard/DashboardMobileMenu";
 import { createClient } from "@/lib/supabase/server";
+import type { AccountStatus } from "@/lib/accountApproval";
+import type { BillingPeriod, PricingPlanId } from "@/lib/pricing";
+import { getAllowedCategory } from "@/lib/planPermissions";
+import { getLatestSubscription } from "@/services/subscriptionService";
+import { resolvePlanEntitlement } from "@/services/planEntitlementService";
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -15,7 +20,9 @@ type DashboardProfile = {
   first_name: string;
   last_name: string;
   role: "owner" | "admin";
-  account_status: "pending" | "active" | "suspended";
+  account_status: AccountStatus;
+  selected_plan_id: PricingPlanId | null;
+  billing_period: BillingPeriod | null;
 };
 
 export default async function DashboardLayout({
@@ -30,7 +37,7 @@ export default async function DashboardLayout({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("first_name, last_name, role, account_status")
+    .select("first_name, last_name, role, account_status, selected_plan_id, billing_period")
     .eq("id", user.id)
     .maybeSingle<DashboardProfile>();
 
@@ -54,14 +61,29 @@ export default async function DashboardLayout({
     .join(" ")
     .trim() || null;
   const isAdmin = profile?.role === "admin";
+  const subscription = await getLatestSubscription(user.id);
+  const entitlement = resolvePlanEntitlement({
+    subscription,
+    legacyPlanId: profile?.selected_plan_id ?? null,
+    legacyBillingPeriod: profile?.billing_period ?? null,
+  });
+  const allowedCategory = getAllowedCategory(entitlement.planId);
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <DashboardMobileMenu userName={userName} isAdmin={isAdmin} />
+      <DashboardMobileMenu
+        userName={userName}
+        isAdmin={isAdmin}
+        allowedCategory={allowedCategory}
+      />
 
       <div className="flex min-h-screen">
         <div className="hidden shrink-0 lg:block">
-          <DashboardSidebar userName={userName} isAdmin={isAdmin} />
+          <DashboardSidebar
+            userName={userName}
+            isAdmin={isAdmin}
+            allowedCategory={allowedCategory}
+          />
         </div>
 
         <main className="min-w-0 flex-1">

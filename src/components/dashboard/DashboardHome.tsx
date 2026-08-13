@@ -16,8 +16,14 @@ import type { LucideIcon } from "lucide-react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   getAllowedCategory,
-  getPlanLimit,
+  getPlanLabel,
+  getPlanUsage,
 } from "@/lib/planPermissions";
+import type {
+  BillingPeriod,
+  EstablishmentCategory,
+  PricingPlanId,
+} from "@/lib/pricing";
 import type { ManagedEstablishment } from "@/types/managedEstablishment";
 import type { Subscription, SubscriptionStatus } from "@/types/subscription";
 
@@ -28,36 +34,10 @@ type DashboardHomeProps = {
   accommodationsCount: number;
   promotionsCount: number;
   establishments: ManagedEstablishment[];
-  planId:
-    | "accommodation-individual"
-    | "accommodation-professional"
-    | "business"
-    | "services"
-    | null;
-  billingPeriod:
-    | "monthly"
-    | "annual"
-    | null;
+  planId: PricingPlanId | null;
+  billingPeriod: BillingPeriod | null;
   subscription: Subscription | null;
 };
-
-function getPlanLabel(
-  planId: DashboardHomeProps["planId"],
-): string {
-  switch (planId) {
-    case "accommodation-individual":
-      return "Alojamiento Individual";
-    case "accommodation-professional":
-      return "Alojamiento Profesional";
-    case "business":
-      return "Negocios";
-    case "services":
-      return "Servicios";
-    default:
-      return "Sin plan";
-  }
-}
-
 
 function getSubscriptionStatusLabel(
   status: SubscriptionStatus | null,
@@ -80,18 +60,54 @@ function getSubscriptionStatusLabel(
   }
 }
 
-function formatSubscriptionDate(
-  value: string | null,
-): string | null {
-  if (!value) {
-    return null;
-  }
+function formatSubscriptionDate(value: string | null): string | null {
+  if (!value) return null;
 
   return new Intl.DateTimeFormat("es-AR", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
   }).format(new Date(value));
+}
+
+function getCategoryCopy(category: EstablishmentCategory | null) {
+  switch (category) {
+    case "businesses":
+      return {
+        title: "Comercios",
+        singular: "comercio",
+        plural: "comercios",
+        section: "comercios",
+        newLabel: "Nuevo comercio",
+        limitLabel: "Límite de negocios alcanzado",
+        icon: Store,
+        iconClassName: "bg-emerald-50 text-emerald-600",
+      };
+    case "services":
+      return {
+        title: "Servicios",
+        singular: "servicio",
+        plural: "servicios",
+        section: "servicios",
+        newLabel: "Nuevo servicio",
+        limitLabel: "Límite de servicios alcanzado",
+        icon: Wrench,
+        iconClassName: "bg-sky-50 text-sky-600",
+      };
+    case "accommodations":
+      return {
+        title: "Alojamientos",
+        singular: "alojamiento",
+        plural: "alojamientos",
+        section: "alojamientos",
+        newLabel: "Nuevo alojamiento",
+        limitLabel: "Límite de alojamientos alcanzado",
+        icon: BedDouble,
+        iconClassName: "bg-violet-50 text-violet-600",
+      };
+    default:
+      return null;
+  }
 }
 
 export function DashboardHome({
@@ -105,41 +121,9 @@ export function DashboardHome({
   billingPeriod,
   subscription,
 }: DashboardHomeProps) {
-  const recentEstablishments = getRecentEstablishments(
-    establishments,
-  );
-
-  const planLabel = getPlanLabel(planId);
-
-  const usage =
-    planId === "accommodation-individual"
-      ? `${accommodationsCount} de 1 alojamiento utilizado`
-      : planId === "accommodation-professional"
-        ? `${accommodationsCount} de 5 alojamientos utilizados`
-        : planId === "business"
-          ? `${businessesCount} de 1 negocio utilizado`
-          : planId === "services"
-            ? `${servicesCount} de 1 servicio utilizado`
-            : "Elegí un plan para comenzar";
-
-  const billingLabel =
-    billingPeriod === "annual"
-      ? "Facturación anual"
-      : billingPeriod === "monthly"
-        ? "Facturación mensual"
-        : null;
-
-  const subscriptionStatusLabel =
-    getSubscriptionStatusLabel(
-      subscription?.status ?? null,
-    );
-
-  const renewalDate =
-    formatSubscriptionDate(
-      subscription?.currentPeriodEnd ?? null,
-    );
-
+  const recentEstablishments = getRecentEstablishments(establishments);
   const allowedCategory = getAllowedCategory(planId);
+  const categoryCopy = getCategoryCopy(allowedCategory);
   const currentPlanCount =
     allowedCategory === "accommodations"
       ? accommodationsCount
@@ -148,9 +132,24 @@ export function DashboardHome({
         : allowedCategory === "services"
           ? servicesCount
           : 0;
-  const planLimit = getPlanLimit(planId);
-  const hasReachedPlanLimit =
-    planLimit > 0 && currentPlanCount >= planLimit;
+  const usage = getPlanUsage({ planId, currentCount: currentPlanCount });
+  const hasReachedPlanLimit = usage.limit > 0 && usage.reachedLimit;
+  const usageText = categoryCopy
+    ? `${usage.used} de ${usage.limit} ${usage.limit === 1 ? categoryCopy.singular : categoryCopy.plural} ${usage.limit === 1 ? "utilizado" : "utilizados"}`
+    : "Elegí un plan para comenzar";
+  const billingLabel =
+    billingPeriod === "annual"
+      ? "Facturación anual"
+      : billingPeriod === "monthly"
+        ? "Facturación mensual"
+        : null;
+  const subscriptionStatusLabel = getSubscriptionStatusLabel(
+    subscription?.status ?? null,
+  );
+  const renewalDate = formatSubscriptionDate(
+    subscription?.currentPeriodEnd ?? null,
+  );
+  const categoryCount = currentPlanCount;
 
   return (
     <main className="min-h-screen bg-[#F6F8FA]">
@@ -159,7 +158,6 @@ export function DashboardHome({
           <h1 className="text-3xl font-bold tracking-tight text-[#0D2B45] sm:text-4xl">
             ¡Hola, {firstName}! 👋
           </h1>
-
           <p className="mt-2 text-base text-slate-600">
             Este es el resumen de tu actividad en Descubre.
           </p>
@@ -168,24 +166,14 @@ export function DashboardHome({
         <section className="mt-8">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium text-slate-500">
-                Plan actual
-              </p>
-
+              <p className="text-sm font-medium text-slate-500">Plan actual</p>
               <h2 className="text-xl font-bold text-[#0D2B45]">
-                {planLabel}
+                {getPlanLabel(planId)}
               </h2>
-
-              <p className="text-sm text-slate-600">
-                {usage}
-              </p>
-
+              <p className="text-sm text-slate-600">{usageText}</p>
               {billingLabel ? (
-                <p className="text-sm font-medium text-[#127D8B]">
-                  {billingLabel}
-                </p>
+                <p className="text-sm font-medium text-[#127D8B]">{billingLabel}</p>
               ) : null}
-
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-4">
                 <p className="text-sm text-slate-600">
                   Estado de suscripción:{" "}
@@ -193,13 +181,10 @@ export function DashboardHome({
                     {subscriptionStatusLabel}
                   </span>
                 </p>
-
                 {renewalDate ? (
                   <p className="text-sm text-slate-600">
                     Próxima renovación:{" "}
-                    <span className="font-semibold text-[#0D2B45]">
-                      {renewalDate}
-                    </span>
+                    <span className="font-semibold text-[#0D2B45]">{renewalDate}</span>
                   </p>
                 ) : null}
               </div>
@@ -207,67 +192,38 @@ export function DashboardHome({
           </div>
         </section>
 
-        <section className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <SummaryCard
-            title="Comercios"
-            count={businessesCount}
-            helper={
-              businessesCount === 1
-                ? "1 comercio registrado"
-                : `${businessesCount} comercios registrados`
-            }
-            href="/dashboard?section=comercios"
-            icon={Store}
-            iconClassName="bg-emerald-50 text-emerald-600"
-          />
+        <section className="mt-6 grid gap-4 sm:grid-cols-2">
+          {categoryCopy ? (
+            <SummaryCard
+              title={categoryCopy.title}
+              count={categoryCount}
+              helper={`${categoryCount} ${categoryCount === 1 ? categoryCopy.singular : categoryCopy.plural} ${categoryCount === 1 ? "registrado" : "registrados"}`}
+              href={`/dashboard?section=${categoryCopy.section}`}
+              icon={categoryCopy.icon}
+              iconClassName={categoryCopy.iconClassName}
+            />
+          ) : null}
 
-          <SummaryCard
-            title="Servicios"
-            count={servicesCount}
-            helper={
-              servicesCount === 1
-                ? "1 servicio registrado"
-                : `${servicesCount} servicios registrados`
-            }
-            href="/dashboard?section=servicios"
-            icon={Wrench}
-            iconClassName="bg-sky-50 text-sky-600"
-          />
-
-          <SummaryCard
-            title="Alojamientos"
-            count={accommodationsCount}
-            helper={
-              accommodationsCount === 1
-                ? "1 alojamiento registrado"
-                : `${accommodationsCount} alojamientos registrados`
-            }
-            href="/dashboard?section=alojamientos"
-            icon={BedDouble}
-            iconClassName="bg-violet-50 text-violet-600"
-          />
-
-          <SummaryCard
-            title="Promociones"
-            count={promotionsCount}
-            helper={
-              promotionsCount === 1
-                ? "1 promoción registrada"
-                : `${promotionsCount} promociones registradas`
-            }
-            href="/dashboard?section=promociones"
-            icon={Megaphone}
-            iconClassName="bg-orange-50 text-orange-500"
-          />
+          {planId ? (
+            <SummaryCard
+              title="Promociones"
+              count={promotionsCount}
+              helper={
+                promotionsCount === 1
+                  ? "1 promoción registrada"
+                  : `${promotionsCount} promociones registradas`
+              }
+              href="/dashboard?section=promociones"
+              icon={Megaphone}
+              iconClassName="bg-orange-50 text-orange-500"
+            />
+          ) : null}
         </section>
 
         <section className="mt-6 grid gap-6 xl:grid-cols-[1fr_1.35fr]">
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <div>
-              <h2 className="text-xl font-bold text-[#0D2B45]">
-                Acciones rápidas
-              </h2>
-
+              <h2 className="text-xl font-bold text-[#0D2B45]">Acciones rápidas</h2>
               <p className="mt-1 text-sm text-slate-600">
                 Accesos directos a las tareas más frecuentes.
               </p>
@@ -283,116 +239,74 @@ export function DashboardHome({
                 />
               ) : null}
 
-              {allowedCategory === "businesses" ? (
+              {categoryCopy && allowedCategory ? (
                 <QuickAction
                   href={
                     hasReachedPlanLimit
                       ? "/pricing"
-                      : "/dashboard/establishments/new?category=businesses"
+                      : `/dashboard/establishments/new?category=${allowedCategory}`
                   }
-                  label={
-                    hasReachedPlanLimit
-                      ? "Límite de negocios alcanzado"
-                      : "Nuevo comercio"
-                  }
-                  icon={Store}
-                  iconClassName="bg-emerald-50 text-emerald-600"
+                  label={hasReachedPlanLimit ? categoryCopy.limitLabel : categoryCopy.newLabel}
+                  icon={categoryCopy.icon}
+                  iconClassName={categoryCopy.iconClassName}
+                />
+              ) : null}
+
+              {planId ? (
+                <QuickAction
+                  href="/dashboard?section=promociones"
+                  label="Ver promociones"
+                  icon={Megaphone}
+                  iconClassName="bg-orange-50 text-orange-500"
                 />
               ) : null}
 
               {allowedCategory === "accommodations" ? (
                 <QuickAction
-                  href={
-                    hasReachedPlanLimit
-                      ? "/pricing"
-                      : "/dashboard/establishments/new?category=accommodations"
-                  }
-                  label={
-                    hasReachedPlanLimit
-                      ? "Límite de alojamientos alcanzado"
-                      : "Nuevo alojamiento"
-                  }
-                  icon={BedDouble}
-                  iconClassName="bg-violet-50 text-violet-600"
+                  href="/dashboard?section=disponibilidad"
+                  label="Ver disponibilidad"
+                  icon={CalendarDays}
+                  iconClassName="bg-blue-50 text-blue-600"
                 />
               ) : null}
-
-              {allowedCategory === "services" ? (
-                <QuickAction
-                  href={
-                    hasReachedPlanLimit
-                      ? "/pricing"
-                      : "/dashboard/establishments/new?category=services"
-                  }
-                  label={
-                    hasReachedPlanLimit
-                      ? "Límite de servicios alcanzado"
-                      : "Nuevo servicio"
-                  }
-                  icon={Wrench}
-                  iconClassName="bg-sky-50 text-sky-600"
-                />
-              ) : null}
-
-              <QuickAction
-                href="/dashboard?section=promociones"
-                label="Ver promociones"
-                icon={Megaphone}
-                iconClassName="bg-orange-50 text-orange-500"
-              />
-
-              <QuickAction
-                href="/dashboard?section=disponibilidad"
-                label="Ver disponibilidad"
-                icon={CalendarDays}
-                iconClassName="bg-blue-50 text-blue-600"
-              />
             </div>
           </div>
 
           <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h2 className="text-xl font-bold text-[#0D2B45]">
-                  Continuá donde lo dejaste
-                </h2>
-
+                <h2 className="text-xl font-bold text-[#0D2B45]">Continuá donde lo dejaste</h2>
                 <p className="mt-1 text-sm text-slate-600">
                   Retomá rápidamente tus publicaciones recientes o pendientes.
                 </p>
               </div>
 
-              <Link
-                href="/dashboard?section=alojamientos"
-                className="shrink-0 text-sm font-semibold text-[#127D8B] hover:text-[#0D2B45]"
-              >
-                Ver todos
-              </Link>
+              {categoryCopy ? (
+                <Link
+                  href={`/dashboard?section=${categoryCopy.section}`}
+                  className="shrink-0 text-sm font-semibold text-[#127D8B] hover:text-[#0D2B45]"
+                >
+                  Ver todos
+                </Link>
+              ) : null}
             </div>
 
             {recentEstablishments.length > 0 ? (
               <div className="mt-6 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
-                {recentEstablishments.map(
-                  (establishment) => (
-                    <ContinueCard
-                      key={establishment.id}
-                      establishment={establishment}
-                    />
-                  ),
-                )}
+                {recentEstablishments.map((establishment) => (
+                  <ContinueCard key={establishment.id} establishment={establishment} />
+                ))}
               </div>
             ) : (
               <div className="mt-6 flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-6 text-center">
                 <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-[#127D8B] shadow-sm">
                   <Plus className="size-5" aria-hidden />
                 </span>
-
-                <h3 className="mt-4 font-bold text-[#0D2B45]">
-                  Todavía no tenés publicaciones
-                </h3>
-
+                <h3 className="mt-4 font-bold text-[#0D2B45]">Todavía no tenés publicaciones</h3>
                 <p className="mt-2 max-w-sm text-sm leading-6 text-slate-600">
-                  Creá un comercio o alojamiento para comenzar a administrarlo desde acá.
+                  {categoryCopy
+                    ? `Creá tu primer ${categoryCopy.singular} para comenzar a administrarlo desde acá.`
+                    : "Elegí un plan para comenzar a publicar en Descubre."}
                 </p>
               </div>
             )}

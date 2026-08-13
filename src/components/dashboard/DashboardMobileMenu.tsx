@@ -4,15 +4,18 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import type { EstablishmentCategory } from "@/lib/pricing";
 
 type DashboardMobileMenuProps = {
   userName?: string | null;
   isAdmin?: boolean;
+  allowedCategory?: EstablishmentCategory | null;
 };
 
 export function DashboardMobileMenu({
   userName,
   isAdmin = false,
+  allowedCategory = null,
 }: DashboardMobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -77,7 +80,11 @@ export function DashboardMobileMenu({
               <X className="h-5 w-5" />
             </button>
 
-            <DashboardSidebar userName={userName} isAdmin={isAdmin} />
+            <DashboardSidebar
+              userName={userName}
+              isAdmin={isAdmin}
+              allowedCategory={allowedCategory}
+            />
           </div>
         </div>
       ) : null}

@@ -16,15 +16,18 @@ type AccommodationView = "list" | "map";
 type AccommodationExplorerProps = {
   accommodations: AccommodationListing[];
   initialView?: AccommodationView;
+  initialSearch?: string;
 };
 
 export function AccommodationExplorer({
   accommodations,
   initialView = "list",
+  initialSearch = "",
 }: AccommodationExplorerProps) {
-  const [query, setQuery] = useState("");
+  const normalizedInitialSearch = initialSearch.trim();
+  const [query, setQuery] = useState(normalizedInitialSearch);
   const [filters, setFilters] = useState(initialAccommodationFilters);
-  const [appliedQuery, setAppliedQuery] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState(normalizedInitialSearch);
   const [appliedFilters, setAppliedFilters] = useState(
     initialAccommodationFilters,
   );

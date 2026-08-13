@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   title: "Mapa de alojamientos en Reta",
   description:
     "Explorá en el mapa los alojamientos publicados en Balneario Reta.",
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 export const dynamic = "force-dynamic";

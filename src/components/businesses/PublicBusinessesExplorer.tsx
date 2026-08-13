@@ -5,7 +5,6 @@ import {
   BriefcaseBusiness,
   Check,
   Search,
-  Sparkles,
   Store,
   X,
 } from "lucide-react";
@@ -30,17 +29,7 @@ export function PublicBusinessesExplorer({
   businesses,
 }: PublicBusinessesExplorerProps) {
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("");
   const [openNowOnly, setOpenNowOnly] = useState(false);
-
-  const categories = useMemo(
-    () =>
-      Array.from(new Set(businesses.map((business) => business.categoryName))).sort(
-        (firstCategory, secondCategory) =>
-          firstCategory.localeCompare(secondCategory, "es"),
-      ),
-    [businesses],
-  );
 
   const filteredBusinesses = useMemo(() => {
     const normalizedSearch = normalizeSearchValue(search.trim());
@@ -58,24 +47,19 @@ export function PublicBusinessesExplorer({
           normalizeSearchValue(value).includes(normalizedSearch),
         );
 
-      const matchesCategory =
-        !selectedCategory || business.categoryName === selectedCategory;
-
       const matchesOpenNow =
         !openNowOnly || getBusinessOpenStatus(business.businessHours).isOpen;
 
-      return matchesSearch && matchesCategory && matchesOpenNow;
+      return matchesSearch && matchesOpenNow;
     });
-  }, [businesses, openNowOnly, search, selectedCategory]);
+  }, [businesses, openNowOnly, search]);
 
   const hasActiveFilters =
-    search.trim().length > 0 || selectedCategory.length > 0 || openNowOnly;
+    search.trim().length > 0 || openNowOnly;
 
-  const featuredBusinesses = useMemo(() => businesses.slice(0, 3), [businesses]);
 
   function clearFilters() {
     setSearch("");
-    setSelectedCategory("");
     setOpenNowOnly(false);
   }
 
@@ -122,34 +106,9 @@ export function PublicBusinessesExplorer({
       <section className="border-b border-border/70 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("")}
-                className={`min-h-11 shrink-0 rounded-2xl px-4 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                  selectedCategory === ""
-                    ? "bg-[#0D2B45] text-white shadow-sm"
-                    : "border border-border bg-[#fbf8f5] text-[#13283f] hover:border-primary/30 hover:bg-white"
-                }`}
-              >
-                Todos
-              </button>
-
-              {categories.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`min-h-11 shrink-0 rounded-2xl px-4 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-                    selectedCategory === category
-                      ? "bg-[#0D2B45] text-white shadow-sm"
-                      : "border border-border bg-[#fbf8f5] text-[#13283f] hover:border-primary/30 hover:bg-white"
-                  }`}
-                >
-                  {category}
-                </button>
-              ))}
-            </div>
+            <p className="text-sm font-medium text-muted-foreground">
+              Buscá por nombre, descripción o dirección.
+            </p>
 
             <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-full bg-[#fbf8f5] px-4 text-sm font-bold text-[#31445a] ring-1 ring-border/70 transition hover:bg-white">
               <span className={`size-2 rounded-full ${openNowOnly ? "bg-emerald-500" : "bg-slate-300"}`} />
@@ -187,40 +146,8 @@ export function PublicBusinessesExplorer({
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        {!hasActiveFilters && featuredBusinesses.length > 0 ? (
-          <section aria-labelledby="featured-businesses-title">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 text-[#13283f]">
-                  <Sparkles className="size-5 text-amber-500" aria-hidden />
-                  <h2
-                    id="featured-businesses-title"
-                    className="text-2xl font-black tracking-tight sm:text-3xl"
-                  >
-                    Destacados en Reta
-                  </h2>
-                </div>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  Algunas propuestas para empezar a descubrir.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {featuredBusinesses.map((business) => (
-                <PublicBusinessCard
-                  key={`featured-${business.id}`}
-                  business={business}
-                  featured
-                />
-              ))}
-            </div>
-          </section>
-        ) : null}
-
         <section
           aria-labelledby="all-businesses-title"
-          className={!hasActiveFilters && featuredBusinesses.length > 0 ? "mt-12" : ""}
         >
           <div className="flex flex-col gap-3 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>

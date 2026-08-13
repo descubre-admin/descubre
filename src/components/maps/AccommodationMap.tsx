@@ -212,7 +212,7 @@ function LeafletAccommodationMap({
       <div className="overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
         <MapState
           title="No pudimos cargar el mapa"
-          description="Verificá la conexión y la variable NEXT_PUBLIC_TOMTOM_API_KEY."
+          description="No pudimos mostrar las ubicaciones en este momento. Intentá nuevamente más tarde."
         />
       </div>
     );

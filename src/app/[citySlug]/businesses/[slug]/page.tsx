@@ -98,7 +98,7 @@ export default async function BusinessPage({
 
   const [promotions, allBusinesses] = await Promise.all([
     getPublicEstablishmentPromotions(business.id),
-    getPublishedBusinesses(),
+    getPublishedBusinesses(citySlug),
   ]);
 
   const relatedBusinesses = allBusinesses

@@ -16,13 +16,24 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+
 export const metadata: Metadata = {
+  ...(configuredSiteUrl
+    ? { metadataBase: new URL(configuredSiteUrl) }
+    : {}),
   title: {
     default: "Descubre Reta",
     template: "%s | Descubre",
   },
   description:
-    "Encontrá alojamientos en Balneario Reta y descubrí nuevas opciones para tu próxima estadía.",
+    "Encontrá alojamientos, negocios, servicios y promociones en Balneario Reta.",
+  applicationName: "Descubre Reta",
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: "Descubre Reta",
+  },
 };
 
 export default function RootLayout({

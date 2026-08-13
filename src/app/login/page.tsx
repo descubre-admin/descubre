@@ -186,6 +186,15 @@ export default async function LoginPage({
                   className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                 />
               </div>
+
+              <div className="mt-2 text-right">
+                <Link
+                  href="/forgot-password"
+                  className="text-xs font-semibold text-primary transition hover:underline"
+                >
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </div>
             </div>
 
             <AuthSubmitButton

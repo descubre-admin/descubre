@@ -1,20 +1,21 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { getSafeRedirectPath } from "@/lib/authRedirect";
 import {
   getPricingPlan,
   isBillingPeriod,
 } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/siteUrl";
 
 function getFormValue(
   formData: FormData,
   fieldName: string,
 ): string {
-  return String(
-    formData.get(fieldName) ?? "",
-  ).trim();
+  return String(formData.get(fieldName) ?? "").trim();
 }
 
 function getRegisterErrorMessage(
@@ -61,53 +62,26 @@ function getRegisterRedirect(
 export async function register(
   formData: FormData,
 ): Promise<never> {
-  const firstName = getFormValue(
-    formData,
-    "firstName",
+  const firstName = getFormValue(formData, "firstName");
+  const lastName = getFormValue(formData, "lastName");
+  const email = getFormValue(formData, "email").toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(
+    formData.get("confirmPassword") ?? "",
   );
+  const planValue = getFormValue(formData, "plan");
+  const billingValue = getFormValue(formData, "billing");
 
-  const lastName = getFormValue(
-    formData,
-    "lastName",
-  );
-
-  const email = getFormValue(
-    formData,
-    "email",
-  ).toLowerCase();
-
-  const password = String(
-    formData.get("password") ?? "",
-  );
-
-  const planValue = getFormValue(
-    formData,
-    "plan",
-  );
-
-  const billingValue = getFormValue(
-    formData,
-    "billing",
-  );
-
-  const selectedPlan =
-    getPricingPlan(planValue);
-
-  const billingPeriod =
-    isBillingPeriod(billingValue)
-      ? billingValue
-      : undefined;
+  const selectedPlan = getPricingPlan(planValue);
+  const billingPeriod = isBillingPeriod(billingValue)
+    ? billingValue
+    : undefined;
 
   if (!selectedPlan || !billingPeriod) {
     redirect("/pricing#planes");
   }
 
-  if (
-    !firstName ||
-    !lastName ||
-    !email ||
-    !password
-  ) {
+  if (!firstName || !lastName || !email || !password) {
     redirect(
       getRegisterRedirect(
         "Todos los campos son obligatorios.",
@@ -127,131 +101,262 @@ export async function register(
     );
   }
 
-  const supabase = await createClient();
-
-  const { error } =
-    await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          first_name: firstName,
-          last_name: lastName,
-          selected_plan_id:
-            selectedPlan.id,
-          billing_period:
-            billingPeriod,
-        },
-      },
-    });
-
-  if (error) {
-    console.error(
-      "Could not register user:",
-      error,
-    );
-
+  if (password !== confirmPassword) {
     redirect(
       getRegisterRedirect(
-        getRegisterErrorMessage(
-          error.code,
-        ),
+        "Las contraseñas no coinciden.",
         selectedPlan.id,
         billingPeriod,
       ),
     );
   }
 
-  redirect("/dashboard");
-}
+  const supabase = await createClient();
+  const origin = getSiteUrl().origin;
 
-function getSafeRedirectPath(
-  value: string,
-): string {
-  if (
-    !value.startsWith("/") ||
-    value.startsWith("//")
-  ) {
-    return "/dashboard";
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: `${origin}/auth/confirm?next=/dashboard`,
+      data: {
+        first_name: firstName,
+        last_name: lastName,
+        selected_plan_id: selectedPlan.id,
+        billing_period: billingPeriod,
+      },
+    },
+  });
+
+  if (error) {
+    console.error("Could not register user:", error);
+
+    redirect(
+      getRegisterRedirect(
+        getRegisterErrorMessage(error.code),
+        selectedPlan.id,
+        billingPeriod,
+      ),
+    );
   }
 
-  return value;
+  if (!data.session) {
+    const params = new URLSearchParams({
+      message:
+        "Te enviamos un correo para confirmar tu cuenta. Revisá tu bandeja de entrada y luego continuá con la verificación por WhatsApp.",
+    });
+    redirect(`/login?${params.toString()}`);
+  }
+
+  redirect("/dashboard");
 }
 
 export async function login(
   formData: FormData,
 ): Promise<never> {
-  const email = getFormValue(
-    formData,
-    "email",
-  ).toLowerCase();
-
-  const password = String(
-    formData.get("password") ?? "",
+  const email = getFormValue(formData, "email").toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const redirectPath = getSafeRedirectPath(
+    getFormValue(formData, "next"),
   );
 
-  const redirectPath =
-    getSafeRedirectPath(
-      getFormValue(
-        formData,
-        "next",
-      ),
-    );
-
   if (!email || !password) {
-    const params =
-      new URLSearchParams({
-        error:
-          "Ingresá tu correo y contraseña.",
-        next: redirectPath,
-      });
+    const params = new URLSearchParams({
+      error: "Ingresá tu correo y contraseña.",
+      next: redirectPath,
+    });
 
-    redirect(
-      `/login?${params.toString()}`,
-    );
+    redirect(`/login?${params.toString()}`);
   }
 
   const supabase = await createClient();
-
-  const { error } =
-    await supabase.auth
-      .signInWithPassword({
-        email,
-        password,
-      });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
   if (error) {
-    console.error(
-      "Could not sign in user:",
-      error,
-    );
+    console.error("Could not sign in user:", error);
 
-    const params =
-      new URLSearchParams({
-        error:
-          "El correo o la contraseña no son correctos.",
-        next: redirectPath,
-      });
+    const params = new URLSearchParams({
+      error: "El correo o la contraseña no son correctos.",
+      next: redirectPath,
+    });
 
-    redirect(
-      `/login?${params.toString()}`,
-    );
+    redirect(`/login?${params.toString()}`);
   }
 
   redirect(redirectPath);
 }
 
-export async function logout(): Promise<never> {
-  const supabase = await createClient();
+export async function requestPasswordReset(
+  formData: FormData,
+): Promise<never> {
+  const email = getFormValue(formData, "email").toLowerCase();
 
-  const { error } =
-    await supabase.auth.signOut();
+  if (!email) {
+    redirect(
+      "/forgot-password?error=Ingresá tu correo electrónico.",
+    );
+  }
+
+  const supabase = await createClient();
+  const origin = getSiteUrl().origin;
+  const { error } = await supabase.auth.resetPasswordForEmail(
+    email,
+    {
+      redirectTo: `${origin}/auth/confirm?next=/update-password`,
+    },
+  );
 
   if (error) {
-    console.error(
-      "Could not sign out user:",
-      error,
+    console.error("Could not request password reset:", error);
+  }
+
+  const params = new URLSearchParams({
+    message:
+      "Si existe una cuenta con ese correo, te enviamos un enlace para cambiar la contraseña.",
+  });
+  redirect(`/login?${params.toString()}`);
+}
+
+export async function updatePassword(
+  formData: FormData,
+): Promise<never> {
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(
+    formData.get("confirmPassword") ?? "",
+  );
+
+  if (password.length < 8) {
+    redirect(
+      "/update-password?error=La contraseña debe tener al menos 8 caracteres.",
     );
+  }
+
+  if (password !== confirmPassword) {
+    redirect(
+      "/update-password?error=Las contraseñas no coinciden.",
+    );
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect(
+      "/login?error=El enlace de recuperación venció o ya fue utilizado.",
+    );
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error) {
+    console.error("Could not update password:", error);
+    redirect(
+      "/update-password?error=No pudimos cambiar la contraseña. Solicitá un nuevo enlace e intentá otra vez.",
+    );
+  }
+
+  redirect(
+    "/dashboard?section=configuracion&message=Contraseña actualizada correctamente.",
+  );
+}
+
+export async function updateProfile(
+  formData: FormData,
+): Promise<never> {
+  const firstName = getFormValue(formData, "firstName");
+  const lastName = getFormValue(formData, "lastName");
+
+  if (firstName.length < 2 || lastName.length < 2) {
+    redirect(
+      "/dashboard?section=configuracion&error=Ingresá un nombre y apellido válidos.",
+    );
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      first_name: firstName,
+      last_name: lastName,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", user.id);
+
+  if (error) {
+    console.error("Could not update profile:", error);
+    redirect(
+      "/dashboard?section=configuracion&error=No pudimos actualizar tus datos.",
+    );
+  }
+
+  revalidatePath("/dashboard");
+  redirect(
+    "/dashboard?section=configuracion&message=Datos actualizados correctamente.",
+  );
+}
+
+export async function changePasswordFromDashboard(
+  formData: FormData,
+): Promise<never> {
+  const password = String(formData.get("password") ?? "");
+  const confirmPassword = String(
+    formData.get("confirmPassword") ?? "",
+  );
+
+  if (password.length < 8) {
+    redirect(
+      "/dashboard?section=configuracion&error=La contraseña debe tener al menos 8 caracteres.",
+    );
+  }
+
+  if (password !== confirmPassword) {
+    redirect(
+      "/dashboard?section=configuracion&error=Las contraseñas no coinciden.",
+    );
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { error } = await supabase.auth.updateUser({ password });
+
+  if (error) {
+    console.error("Could not change password:", error);
+    redirect(
+      "/dashboard?section=configuracion&error=No pudimos cambiar la contraseña.",
+    );
+  }
+
+  redirect(
+    "/dashboard?section=configuracion&message=Contraseña actualizada correctamente.",
+  );
+}
+
+export async function logout(): Promise<never> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    console.error("Could not sign out user:", error);
   }
 
   redirect("/");

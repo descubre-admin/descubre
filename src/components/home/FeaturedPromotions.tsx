@@ -80,8 +80,8 @@ export function FeaturedPromotions({
 
             <p className="mt-5 text-base leading-8 text-muted-foreground">
               Descuentos, beneficios y
-              promociones exclusivas de
-              los comercios de
+              promociones publicadas por
+              alojamientos, negocios y servicios de
               Balneario Reta.
             </p>
           </div>

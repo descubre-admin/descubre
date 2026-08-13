@@ -1,10 +1,10 @@
 "use client";
 
-import { CirclePause, LoaderCircle, Send } from "lucide-react";
+import { CirclePause, LoaderCircle, RotateCcw, Send } from "lucide-react";
 import { useFormStatus } from "react-dom";
 
 type PublicationStatusButtonProps = {
-  mode: "publish" | "unpublish";
+  mode: "publish" | "unpublish" | "restore";
   disabled?: boolean;
 };
 
@@ -15,6 +15,7 @@ export function PublicationStatusButton({
   const { pending } = useFormStatus();
 
   const isPublish = mode === "publish";
+  const isRestore = mode === "restore";
   const isDisabled = disabled || pending;
 
   return (
@@ -35,6 +36,8 @@ export function PublicationStatusButton({
         />
       ) : isPublish ? (
         <Send className="size-4" aria-hidden />
+      ) : isRestore ? (
+        <RotateCcw className="size-4" aria-hidden />
       ) : (
         <CirclePause className="size-4" aria-hidden />
       )}
@@ -42,10 +45,14 @@ export function PublicationStatusButton({
       {pending
         ? isPublish
           ? "Publicando..."
-          : "Despublicando..."
+          : isRestore
+            ? "Volviendo a borrador..."
+            : "Despublicando..."
         : isPublish
           ? "Publicar establecimiento"
-          : "Despublicar"}
+          : isRestore
+            ? "Volver a borrador"
+            : "Despublicar"}
     </button>
   );
 }

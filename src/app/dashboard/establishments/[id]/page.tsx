@@ -413,7 +413,10 @@ const publicationChecklist = [
     establishment.status === "draft";
 
   const canUnpublish =
-    establishment.status === "published";
+    establishment.status === "published" ||
+    establishment.status === "suspended";
+  const isRestoringSuspended =
+    establishment.status === "suspended";
 
   return (
     <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
@@ -772,7 +775,7 @@ const publicationChecklist = [
                   value="draft"
                 />
 
-                <PublicationStatusButton mode="unpublish" />
+                <PublicationStatusButton mode={isRestoringSuspended ? "restore" : "unpublish"} />
               </form>
             )}
           </div>
@@ -796,10 +799,9 @@ const publicationChecklist = [
 
           {canUnpublish && (
             <p className="mt-4 border-t border-current/10 pt-4 text-xs opacity-80">
-              Al despublicar, el establecimiento
-              dejará de estar visible para los
-              visitantes, pero conservarás toda
-              su información.
+              {isRestoringSuspended
+                ? "Al volver a borrador podrás revisar la información y publicarla nuevamente cuando corresponda."
+                : "Al despublicar, el establecimiento dejará de estar visible para los visitantes, pero conservarás toda su información."}
             </p>
           )}
         </div>

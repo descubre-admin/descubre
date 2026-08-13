@@ -97,7 +97,7 @@ export default async function ServicePage({
 
   const [promotions, allServices] = await Promise.all([
     getPublicEstablishmentPromotions(service.id),
-    getPublishedServices(),
+    getPublishedServices(citySlug),
   ]);
 
   const relatedServices = allServices

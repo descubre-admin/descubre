@@ -12,7 +12,7 @@ import { getPublicPromotions } from "@/services/promotionService";
 export const metadata: Metadata = {
   title: "Descubrí Balneario Reta",
   description:
-    "Encontrá alojamientos, comercios, gastronomía, promociones y experiencias para disfrutar Balneario Reta.",
+    "Encontrá alojamientos, negocios, servicios y promociones para disfrutar Balneario Reta.",
 };
 
 export default async function HomePage() {
@@ -34,19 +34,19 @@ export default async function HomePage() {
     <main className="min-h-screen bg-background">
       <Hero />
 
-        {/* <DiscoveryCategories /> */}
+      <DiscoveryCategories />
+
+      <FeaturedAccommodations
+        accommodations={
+          featuredAccommodations
+        }
+      />
 
       <FeaturedPromotions
         promotions={
           featuredPromotions
         }
         citySlug="reta"
-      />
-
-      <FeaturedAccommodations
-        accommodations={
-          featuredAccommodations
-        }
       />
 
       <DiscoverReta />

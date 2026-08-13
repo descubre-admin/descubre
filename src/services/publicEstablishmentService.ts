@@ -38,17 +38,17 @@ export async function getPublicEstablishmentsByIds(
   return hydrateBusinessHours(establishments);
 }
 
-export async function getPublishedBusinesses(): Promise<
-  PublicEstablishment[]
-> {
-  const businesses = await findPublishedBusinesses();
+export async function getPublishedBusinesses(
+  citySlug: string,
+): Promise<PublicEstablishment[]> {
+  const businesses = await findPublishedBusinesses(citySlug);
   return hydrateBusinessHours(businesses);
 }
 
-export async function getPublishedServices(): Promise<
-  PublicEstablishment[]
-> {
-  const services = await findPublishedServices();
+export async function getPublishedServices(
+  citySlug: string,
+): Promise<PublicEstablishment[]> {
+  const services = await findPublishedServices(citySlug);
   return hydrateBusinessHours(services);
 }
 

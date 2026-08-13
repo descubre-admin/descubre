@@ -12,7 +12,7 @@ import {
   LogOut,
   Megaphone,
   Settings,
-  ShieldCheck,
+  LayoutDashboard,
   Store,
   Wrench,
 } from "lucide-react";
@@ -229,7 +229,7 @@ export function DashboardSidebar({
 
         {isAdmin ? (
           <Link
-            href="/dashboard/admin/accounts"
+            href="/dashboard/admin"
             className={cn(
               "mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition",
               pathname.startsWith("/dashboard/admin")
@@ -237,8 +237,8 @@ export function DashboardSidebar({
                 : "text-white/75 hover:bg-white/10 hover:text-white",
             )}
           >
-            <ShieldCheck className="h-5 w-5 shrink-0" />
-            Aprobar cuentas
+            <LayoutDashboard className="h-5 w-5 shrink-0" />
+            Administración
           </Link>
         ) : null}
 

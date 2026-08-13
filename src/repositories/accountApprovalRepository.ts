@@ -57,3 +57,25 @@ export async function updateAccountApprovalStatus({
     throw new Error(`Could not review account approval: ${error.message}`);
   }
 }
+
+
+export async function updateAccountPlanSelection({
+  userId,
+  planId,
+  billingPeriod,
+}: {
+  userId: string;
+  planId: string;
+  billingPeriod: "monthly" | "annual";
+}): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_update_account_plan", {
+    target_user_id: userId,
+    target_plan_id: planId,
+    target_billing_period: billingPeriod,
+  });
+
+  if (error) {
+    throw new Error(`Could not update account plan: ${error.message}`);
+  }
+}

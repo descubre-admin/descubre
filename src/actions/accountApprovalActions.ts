@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { reviewAccountApproval } from "@/services/accountApprovalService";
+import { reviewAccountApproval, updateAccountPlan } from "@/services/accountApprovalService";
 import { getFormString } from "@/utils/formData";
 
 export async function reviewAccountApprovalAction(formData: FormData): Promise<void> {
@@ -29,4 +29,27 @@ export async function reviewAccountApprovalAction(formData: FormData): Promise<v
       status === "active" ? "Cuenta aprobada correctamente." : "Cuenta suspendida correctamente.",
     )}`,
   );
+}
+
+
+export async function updateAdminAccountPlanAction(formData: FormData): Promise<void> {
+  const userId = getFormString(formData, "userId");
+  const planId = getFormString(formData, "planId");
+  const billingPeriod = getFormString(formData, "billingPeriod");
+
+  if (!userId || !planId || (billingPeriod !== "monthly" && billingPeriod !== "annual")) {
+    redirect("/dashboard/admin/accounts?error=Datos de plan inválidos");
+  }
+
+  try {
+    await updateAccountPlan({ userId, planId, billingPeriod });
+  } catch (error) {
+    console.error("Could not update account plan:", error);
+    redirect("/dashboard/admin/accounts?error=No pudimos actualizar el plan");
+  }
+
+  revalidatePath("/dashboard/admin");
+  revalidatePath("/dashboard/admin/accounts");
+  revalidatePath("/dashboard");
+  redirect("/dashboard/admin/accounts?message=Plan actualizado correctamente.");
 }

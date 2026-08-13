@@ -1,6 +1,7 @@
 import {
   findAccountApprovalRequests,
   updateAccountApprovalStatus,
+  updateAccountPlanSelection,
 } from "@/repositories/accountApprovalRepository";
 import type { AccountApprovalRequest } from "@/types/accountApproval";
 
@@ -14,4 +15,13 @@ export async function reviewAccountApproval(input: {
   notes: string | null;
 }): Promise<void> {
   await updateAccountApprovalStatus(input);
+}
+
+
+export async function updateAccountPlan(input: {
+  userId: string;
+  planId: string;
+  billingPeriod: "monthly" | "annual";
+}): Promise<void> {
+  await updateAccountPlanSelection(input);
 }

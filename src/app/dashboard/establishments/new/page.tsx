@@ -17,6 +17,10 @@ import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard"
 import { isEstablishmentCategoryEnabledInBeta } from "@/constants/betaFeatures";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveAmenitiesService } from "@/services/amenityService";
+import { getLatestSubscription } from "@/services/subscriptionService";
+import { resolvePlanEntitlement } from "@/services/planEntitlementService";
+import { getAllowedCategory } from "@/lib/planPermissions";
+import type { BillingPeriod, PricingPlanId } from "@/lib/pricing";
 import { getEstablishmentFormOptions } from "@/services/catalogService";
 
 type NewEstablishmentPageProps = {
@@ -47,17 +51,62 @@ export default async function NewEstablishmentPage({
     redirect("/login");
   }
 
+  const [{ data: profile }, subscription] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("role, selected_plan_id, billing_period")
+      .eq("id", user.id)
+      .maybeSingle<{
+        role: "owner" | "admin";
+        selected_plan_id: PricingPlanId | null;
+        billing_period: BillingPeriod | null;
+      }>(),
+    getLatestSubscription(user.id),
+  ]);
+
+  const entitlement = resolvePlanEntitlement({
+    subscription,
+    legacyPlanId: profile?.selected_plan_id ?? null,
+    legacyBillingPeriod: profile?.billing_period ?? null,
+  });
+  const allowedCategory = getAllowedCategory(entitlement.planId);
+  const isAdmin = profile?.role === "admin";
+
+  if (!isAdmin && !allowedCategory) {
+    redirect("/pricing#planes");
+  }
+
+  if (!isAdmin && !selectedCategoryId && allowedCategory) {
+    redirect(`/dashboard/establishments/new?category=${allowedCategory}`);
+  }
+
   const { cities, categories } =
     await getEstablishmentFormOptions();
 
   const amenities =
     await getActiveAmenitiesService(supabase);
 
-  const selectedCategory = categories.find(
+  const visibleCategories = isAdmin
+    ? categories
+    : categories.filter((category) => category.slug === allowedCategory);
+
+  const selectedCategory = visibleCategories.find(
     (category) =>
       category.id === selectedCategoryId ||
       category.slug === selectedCategoryId,
   );
+
+  if (!isAdmin && selectedCategoryId && !selectedCategory && allowedCategory) {
+    const fallbackCategory = visibleCategories[0];
+
+    if (!fallbackCategory) {
+      redirect("/dashboard?error=No encontramos una categoría habilitada para tu plan.");
+    }
+
+    redirect(
+      `/dashboard/establishments/new?category=${fallbackCategory.slug}&error=${encodeURIComponent("Tu plan no permite crear esa categoría.")}`,
+    );
+  }
 
   const isSelectedCategoryEnabled =
     selectedCategory
@@ -152,7 +201,7 @@ export default async function NewEstablishmentPage({
         )}
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
-          {categories.map((category) => (
+          {visibleCategories.map((category) => (
             <CategoryChoiceCard
               key={category.id}
               category={category}
@@ -172,7 +221,7 @@ export default async function NewEstablishmentPage({
         <div className="sticky top-0 z-20 -mx-4 border-b border-border/80 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
             <Link
-              href="/dashboard/establishments/new"
+              href={isAdmin ? "/dashboard/establishments/new" : "/dashboard"}
               className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
               <ArrowLeft

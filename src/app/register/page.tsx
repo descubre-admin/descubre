@@ -308,6 +308,33 @@ export default async function RegisterPage({
               </p>
             </div>
 
+            <div>
+              <label
+                htmlFor="confirmPassword"
+                className="text-sm font-medium text-foreground/80"
+              >
+                Confirmar contraseña
+              </label>
+
+              <div className="relative mt-2">
+                <LockKeyhole
+                  className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground/70"
+                  aria-hidden
+                />
+
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  minLength={8}
+                  autoComplete="new-password"
+                  placeholder="Repetí tu contraseña"
+                  required
+                  className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
+                />
+              </div>
+            </div>
+
             <AuthSubmitButton
               idleLabel="Crear cuenta"
               pendingLabel="Creando cuenta..."

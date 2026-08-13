@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   Check,
   Search,
-  Sparkles,
   Wrench,
   X,
 } from "lucide-react";
@@ -57,10 +56,6 @@ export function PublicServicesExplorer({
   const hasActiveFilters =
     search.trim().length > 0 || openNowOnly;
 
-  const featuredServices = useMemo(
-    () => services.slice(0, 3),
-    [services],
-  );
 
   function clearFilters() {
     setSearch("");
@@ -145,31 +140,7 @@ export function PublicServicesExplorer({
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
-        {!hasActiveFilters && featuredServices.length > 0 ? (
-          <section aria-labelledby="featured-services-title">
-            <div className="flex items-center gap-2 text-[#13283f]">
-              <Sparkles className="size-5 text-amber-500" aria-hidden />
-              <h2
-                id="featured-services-title"
-                className="text-2xl font-black tracking-tight sm:text-3xl"
-              >
-                Servicios destacados
-              </h2>
-            </div>
-
-            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {featuredServices.map((service) => (
-                <PublicBusinessCard
-                  key={`featured-${service.id}`}
-                  business={service}
-                  featured
-                />
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <section className={!hasActiveFilters && featuredServices.length > 0 ? "mt-12" : ""}>
+        <section>
           <div className="flex flex-col gap-3 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2 className="text-2xl font-black tracking-tight text-[#13283f] sm:text-3xl">

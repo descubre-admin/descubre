@@ -6,13 +6,13 @@ import { PublicBusinessesExplorer } from "@/components/businesses/PublicBusiness
 import { getPublishedBusinesses } from "@/services/publicEstablishmentService";
 
 export const metadata: Metadata = {
-  title: "Negocios | Descubre",
+  title: "Negocios en Reta",
   description:
     "Descubrí comercios y propuestas locales disponibles en Descubre.",
 };
 
 export default async function BusinessesPage() {
-  const businesses = await getPublishedBusinesses();
+  const businesses = await getPublishedBusinesses("reta");
 
   if (businesses.length === 0) {
     return (

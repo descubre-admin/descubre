@@ -11,7 +11,20 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function AccommodationsPage() {
+type AccommodationsPageProps = {
+  searchParams: Promise<{
+    search?: string | string[];
+  }>;
+};
+
+export default async function AccommodationsPage({
+  searchParams,
+}: AccommodationsPageProps) {
+  const params = await searchParams;
+  const initialSearch = Array.isArray(params.search)
+    ? params.search[0] ?? ""
+    : params.search ?? "";
+
   const accommodations =
     await getPublishedAccommodations("reta");
 
@@ -19,6 +32,7 @@ export default async function AccommodationsPage() {
     <main className="min-h-screen bg-background">
       <AccommodationExplorer
         accommodations={accommodations}
+        initialSearch={initialSearch}
       />
     </main>
   );

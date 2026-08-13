@@ -30,9 +30,9 @@ export function HeroContent() {
           Casas, cabañas y departamentos para disfrutar tu estadía de una manera simple.
         </p>
 
-        {/* <div className="mt-7 max-w-3xl">
+        <div className="mt-7 max-w-3xl">
           <HeroSearch />
-        </div> */}
+        </div>
 
         <Link
           href="/businesses"

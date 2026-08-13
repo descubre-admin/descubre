@@ -110,7 +110,7 @@ export const pricingPlans: PricingPlan[] = [
       "1 servicio publicado",
       "Perfil público del servicio",
       "Datos de contacto",
-      "Presencia en Descubre",
+      "Promociones ilimitadas",
     ],
   },
 ];

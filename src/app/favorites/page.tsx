@@ -6,7 +6,11 @@ import { FavoritesPageClient } from "@/components/favorites/FavoritesPageClient"
 export const metadata: Metadata = {
   title: "Mis favoritos",
   description:
-    "Consultá los alojamientos que guardaste como favoritos en Descubre.",
+    "Consultá los alojamientos, negocios y servicios que guardaste como favoritos en Descubre.",
+  robots: {
+    index: false,
+    follow: true,
+  },
 };
 
 export default function FavoritesPage() {
@@ -30,9 +34,8 @@ export default function FavoritesPage() {
           </h1>
 
           <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
-            Encontrá rápidamente los alojamientos que
-            guardaste para comparar y consultar más
-            adelante.
+            Encontrá rápidamente los alojamientos, negocios y servicios que
+            guardaste para comparar y consultar más adelante.
           </p>
         </div>
       </section>

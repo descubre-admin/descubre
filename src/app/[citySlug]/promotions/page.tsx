@@ -23,7 +23,7 @@ export async function generateMetadata({
 
   if (!city) {
     return {
-      title: "Ciudad no encontrada | Descubre",
+      title: "Ciudad no encontrada",
       robots: {
         index: false,
         follow: false,
@@ -32,10 +32,10 @@ export async function generateMetadata({
   }
 
   const title =
-    `Promociones en ${city.name} | Descubre`;
+    `Promociones en ${city.name}`;
 
   const description =
-    `Descubrí promociones, descuentos y beneficios de los comercios de ${city.name}.`;
+    `Descubrí promociones, descuentos y beneficios de alojamientos, negocios y servicios de ${city.name}.`;
 
   return {
     title,
@@ -119,14 +119,14 @@ export default async function PromotionsPage({
             </h2>
 
             <p className="mt-3 max-w-lg text-sm leading-7 text-muted-foreground">
-              Cuando los comercios de{" "}
+              Cuando los alojamientos, negocios o servicios de{" "}
               {cityName} publiquen nuevos
               beneficios, los vas a
               encontrar en esta sección.
             </p>
 
             <Link
-              href={`/${citySlug}/businesses`}
+              href="/businesses"
               className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               Ver negocios

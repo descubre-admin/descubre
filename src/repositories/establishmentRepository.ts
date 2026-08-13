@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import type { PlanId } from "@/lib/planPermissions";
+import type { AccountStatus } from "@/lib/accountApproval";
 
 import type {
   EstablishmentStatus,
@@ -226,14 +227,14 @@ type CategorySlugRow = {
 
 export async function findUserAccountStatus(
   userId: string,
-): Promise<"pending" | "active" | "suspended" | null> {
+): Promise<AccountStatus | null> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("profiles")
     .select("account_status")
     .eq("id", userId)
-    .maybeSingle<{ account_status: "pending" | "active" | "suspended" }>();
+    .maybeSingle<{ account_status: AccountStatus }>();
 
   if (error) {
     throw new Error(`Could not load account status: ${error.message}`);

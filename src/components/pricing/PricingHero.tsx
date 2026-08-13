@@ -82,8 +82,8 @@ export function PricingHero() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground">
-            <TrustItem text="Sin permanencia" />
-            <TrustItem text="Cambiá de plan cuando quieras" />
+            <TrustItem text="Planes simples" />
+            <TrustItem text="Publicación administrable" />
             <TrustItem text="Pensado para Reta" />
           </div>
 

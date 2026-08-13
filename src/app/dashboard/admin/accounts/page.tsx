@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { CheckCircle2, ShieldCheck, UserX } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 
-import { reviewAccountApprovalAction } from "@/actions/accountApprovalActions";
+import { AccountReviewForm } from "@/components/dashboard/AccountReviewForm";
 import { getPricingPlan } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
 import { getAccountApprovalRequests } from "@/services/accountApprovalService";
@@ -79,29 +79,17 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
                       <div><dt className="text-slate-500">Plan</dt><dd className="font-semibold text-[#0D2B45]">{plan?.title ?? "Sin plan"}</dd></div>
                       <div><dt className="text-slate-500">Facturación</dt><dd className="font-semibold text-[#0D2B45]">{account.billingPeriod === "annual" ? "Anual" : account.billingPeriod === "monthly" ? "Mensual" : "—"}</dd></div>
                       <div><dt className="text-slate-500">Registro</dt><dd className="font-semibold text-[#0D2B45]">{new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" }).format(new Date(account.createdAt))}</dd></div>
+                      {account.verifiedAt ? (
+                        <div><dt className="text-slate-500">Verificada</dt><dd className="font-semibold text-[#0D2B45]">{new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" }).format(new Date(account.verifiedAt))}</dd></div>
+                      ) : null}
                     </dl>
                   </div>
 
-                  <form action={reviewAccountApprovalAction} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                    <input type="hidden" name="userId" value={account.userId} />
-                    <label htmlFor={`notes-${account.userId}`} className="text-sm font-semibold text-[#0D2B45]">Notas internas de verificación</label>
-                    <textarea
-                      id={`notes-${account.userId}`}
-                      name="notes"
-                      defaultValue={account.verificationNotes ?? ""}
-                      rows={4}
-                      placeholder="Ej.: Hablé por WhatsApp, identidad confirmada y datos del alojamiento revisados."
-                      className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-[#127D8B] focus:ring-2 focus:ring-[#127D8B]/20"
-                    />
-                    <div className="mt-4 flex flex-wrap gap-3">
-                      <button name="status" value="active" type="submit" className="inline-flex items-center gap-2 rounded-xl bg-[#127D8B] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0F6975]">
-                        <CheckCircle2 className="h-4 w-4" /> Aprobar cuenta
-                      </button>
-                      <button name="status" value="suspended" type="submit" className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50">
-                        <UserX className="h-4 w-4" /> Suspender
-                      </button>
-                    </div>
-                  </form>
+                  <AccountReviewForm
+                    userId={account.userId}
+                    userName={`${account.firstName} ${account.lastName}`.trim() || account.email}
+                    verificationNotes={account.verificationNotes}
+                  />
                 </div>
               </article>
             );

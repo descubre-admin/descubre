@@ -20,10 +20,12 @@ import type { LucideIcon } from "lucide-react";
 
 import { logout } from "@/actions/authActions";
 import { cn } from "@/lib/utils";
+import type { EstablishmentCategory } from "@/lib/pricing";
 
 type DashboardSidebarProps = {
   userName?: string | null;
   isAdmin?: boolean;
+  allowedCategory?: EstablishmentCategory | null;
 };
 
 type NavigationItem = {
@@ -104,6 +106,7 @@ const navigation: NavigationEntry[] = [
 export function DashboardSidebar({
   userName,
   isAdmin = false,
+  allowedCategory = null,
 }: DashboardSidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -127,6 +130,30 @@ export function DashboardSidebar({
       pathname === itemPath ||
       pathname.startsWith(`${itemPath}/`)
     );
+  }
+
+  function canShowNavigationSection(section: string): boolean {
+    if (isAdmin) {
+      return true;
+    }
+
+    if (section === "COMERCIOS") {
+      return allowedCategory === "businesses";
+    }
+
+    if (section === "SERVICIOS") {
+      return allowedCategory === "services";
+    }
+
+    if (section === "ALOJAMIENTOS") {
+      return allowedCategory === "accommodations";
+    }
+
+    if (section === "PROMOCIONES") {
+      return allowedCategory !== null;
+    }
+
+    return true;
   }
 
   function renderNavigationItem(
@@ -171,6 +198,10 @@ export function DashboardSidebar({
         {navigation.map((entry) => {
           if (!("items" in entry)) {
             return renderNavigationItem(entry);
+          }
+
+          if (!canShowNavigationSection(entry.section)) {
+            return null;
           }
 
           return (

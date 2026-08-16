@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   Store,
   Wrench,
+  Lightbulb,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -87,6 +88,17 @@ const navigation: NavigationEntry[] = [
         href: "/dashboard?section=disponibilidad",
         icon: CalendarDays,
         section: "disponibilidad",
+      },
+    ],
+  },
+  {
+    section: "COMUNIDAD",
+    items: [
+      {
+        label: "Ideas y novedades",
+        href: "/dashboard/community",
+        icon: Lightbulb,
+        section: "comunidad",
       },
     ],
   },

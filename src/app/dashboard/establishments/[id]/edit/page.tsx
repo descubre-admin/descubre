@@ -11,6 +11,7 @@ import {
 } from "next/navigation";
 
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
+import { ServiceFields } from "@/components/dashboard/ServiceFields";
 import { EstablishmentLocationPicker } from "@/components/maps/EstablishmentLocationPicker";
 import { FormSection } from "@/components/dashboard/FormSection";
 import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
@@ -66,6 +67,10 @@ export default async function EditEstablishmentPage({
 
   const amenities =
     await getActiveAmenitiesService(supabase);
+
+  const serviceDetails = isService
+    ? (await supabase.from("service_details").select("service_category, coverage_area, service_mode, price_label, years_experience, specialties, features, emergency_service, available_today").eq("establishment_id", id).maybeSingle()).data
+    : null;
 
   return (
     <UnsavedChangesGuard formId="edit-establishment-form">
@@ -317,6 +322,20 @@ export default async function EditEstablishmentPage({
               </div>
             </div>
           </FormSection>
+
+          {isService && (
+            <ServiceFields value={serviceDetails ? {
+              serviceCategory: serviceDetails.service_category,
+              coverageArea: serviceDetails.coverage_area,
+              serviceMode: serviceDetails.service_mode,
+              priceLabel: serviceDetails.price_label,
+              yearsExperience: serviceDetails.years_experience,
+              specialties: serviceDetails.specialties ?? [],
+              features: serviceDetails.features ?? [],
+              emergencyService: serviceDetails.emergency_service,
+              availableToday: serviceDetails.available_today,
+            } : {}} />
+          )}
 
           {establishment.category.slug ===
             "accommodations" && (

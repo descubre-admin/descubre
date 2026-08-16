@@ -29,6 +29,10 @@ export function PublicServicesExplorer({
 }: PublicServicesExplorerProps) {
   const [search, setSearch] = useState("");
   const [openNowOnly, setOpenNowOnly] = useState(false);
+  const [category, setCategory] = useState("");
+  const [homeOnly, setHomeOnly] = useState(false);
+  const [urgentOnly, setUrgentOnly] = useState(false);
+  const categories = useMemo(() => Array.from(new Set(services.map((s) => s.serviceDetails?.serviceCategory).filter((v): v is string => Boolean(v)))).sort(), [services]);
 
   const filteredServices = useMemo(() => {
     const normalizedSearch = normalizeSearchValue(search.trim());
@@ -41,6 +45,9 @@ export function PublicServicesExplorer({
           service.description ?? "",
           service.cityName,
           service.address ?? "",
+          service.serviceDetails?.serviceCategory ?? "",
+          service.serviceDetails?.coverageArea ?? "",
+          ...(service.serviceDetails?.specialties ?? []),
         ].some((value) =>
           normalizeSearchValue(value).includes(normalizedSearch),
         );
@@ -49,17 +56,23 @@ export function PublicServicesExplorer({
         !openNowOnly ||
         getBusinessOpenStatus(service.businessHours).isOpen;
 
-      return matchesSearch && matchesOpenNow;
+      const matchesCategory = !category || service.serviceDetails?.serviceCategory === category;
+      const matchesHome = !homeOnly || ["at_home", "both"].includes(service.serviceDetails?.serviceMode ?? "");
+      const matchesUrgent = !urgentOnly || service.serviceDetails?.emergencyService;
+      return matchesSearch && matchesOpenNow && matchesCategory && matchesHome && matchesUrgent;
     });
-  }, [openNowOnly, search, services]);
+  }, [category, homeOnly, openNowOnly, search, services, urgentOnly]);
 
   const hasActiveFilters =
-    search.trim().length > 0 || openNowOnly;
+    search.trim().length > 0 || openNowOnly || Boolean(category) || homeOnly || urgentOnly;
 
 
   function clearFilters() {
     setSearch("");
     setOpenNowOnly(false);
+    setCategory("");
+    setHomeOnly(false);
+    setUrgentOnly(false);
   }
 
   return (
@@ -105,6 +118,12 @@ export function PublicServicesExplorer({
 
       <section className="border-b border-border/70 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div className="flex flex-wrap gap-2">
+            {categories.length > 0 && <select value={category} onChange={(e) => setCategory(e.target.value)} className="min-h-11 rounded-full border border-border bg-white px-4 text-sm font-bold"><option value="">Todos los rubros</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select>}
+            <button type="button" onClick={() => setHomeOnly((v) => !v)} className={`min-h-11 rounded-full px-4 text-sm font-bold ring-1 ring-border/70 ${homeOnly ? "bg-primary text-white" : "bg-white text-[#31445a]"}`}>A domicilio</button>
+            <button type="button" onClick={() => setUrgentOnly((v) => !v)} className={`min-h-11 rounded-full px-4 text-sm font-bold ring-1 ring-border/70 ${urgentOnly ? "bg-primary text-white" : "bg-white text-[#31445a]"}`}>Urgencias</button>
+          </div>
+
           <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-full bg-[#fbf8f5] px-4 text-sm font-bold text-[#31445a] ring-1 ring-border/70 transition hover:bg-white">
             <span
               className={`size-2 rounded-full ${openNowOnly ? "bg-emerald-500" : "bg-slate-300"}`}

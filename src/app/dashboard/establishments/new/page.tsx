@@ -8,6 +8,7 @@ import {
 import { redirect } from "next/navigation";
 
 import { AccommodationFields } from "@/components/dashboard/AccommodationFields";
+import { ServiceFields } from "@/components/dashboard/ServiceFields";
 import { EstablishmentLocationPicker } from "@/components/maps/EstablishmentLocationPicker";
 import { CategoryChoiceCard } from "@/components/dashboard/CategoryChoiceCard";
 import { CreateEstablishmentForm } from "@/components/dashboard/CreateEstablishmentForm";
@@ -495,6 +496,8 @@ export default async function NewEstablishmentPage({
               </div>
             </div>
           </FormSection>
+
+          {isService && <ServiceFields />}
 
           {selectedCategory.slug ===
             "accommodations" && (

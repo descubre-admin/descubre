@@ -89,6 +89,10 @@ export type PublicEstablishmentHost = {
   lastName: string;
 };
 
+export type PublicServiceDetails = {
+  serviceCategory: string | null; coverageArea: string | null; serviceMode: string; priceLabel: string | null; yearsExperience: number | null; specialties: string[]; features: string[]; emergencyService: boolean; availableToday: boolean;
+};
+
 export type PublicEstablishment = {
   id: string;
   slug: string;
@@ -107,6 +111,7 @@ export type PublicEstablishment = {
   images: PublicEstablishmentImage[];
   businessHours: BusinessHourPeriod[];
   host: PublicEstablishmentHost | null;
+  serviceDetails?: PublicServiceDetails | null;
 };
 
 const PUBLIC_ESTABLISHMENT_SELECT = `

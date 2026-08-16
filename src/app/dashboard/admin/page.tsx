@@ -8,6 +8,7 @@ import {
   ShieldCheck,
   Users,
   WalletCards,
+  Lightbulb,
 } from "lucide-react";
 
 import { getPricingPlan } from "@/lib/pricing";
@@ -86,6 +87,13 @@ export default async function AdminDashboardPage() {
             </div>
           </article>
         ))}
+      </section>
+
+      <section className="rounded-3xl border border-[#B9E6E3] bg-[#F0FBFA] p-6 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3"><div className="rounded-xl bg-white p-2.5 text-[#127D8B]"><Lightbulb className="h-5 w-5" /></div><div><p className="text-sm font-semibold text-[#127D8B]">Comunidad</p><h2 className="text-xl font-bold text-[#0D2B45]">Ideas, roadmap y novedades</h2><p className="mt-1 text-sm text-slate-600">Moderá propuestas de clientes, definí prioridades y publicá novedades de Descubre.</p></div></div>
+          <Link href="/dashboard/admin/community" className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#127D8B] px-4 py-2.5 text-sm font-bold text-white">Administrar comunidad <ArrowRight className="h-4 w-4" /></Link>
+        </div>
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.35fr_0.85fr]">

@@ -481,6 +481,25 @@ try {
     };
   }
 
+  if (categorySlug === "services") {
+    const lines = (name: string) => getFormString(formData, name).split("\n").map((v) => v.trim()).filter(Boolean).slice(0, 20);
+    const yearsExperience = getOptionalFormNumber(formData, "yearsExperience");
+    const { error: serviceDetailsError } = await supabase.from("service_details").upsert({
+      establishment_id: establishmentId,
+      service_category: getFormString(formData, "serviceCategory") || null,
+      coverage_area: getFormString(formData, "coverageArea") || null,
+      service_mode: getFormString(formData, "serviceMode") || "at_home",
+      price_label: getFormString(formData, "priceLabel") || null,
+      years_experience: yearsExperience !== null && Number.isInteger(yearsExperience) ? yearsExperience : null,
+      specialties: lines("specialties"),
+      features: lines("serviceFeatures"),
+      emergency_service: getFormCheckbox(formData, "emergencyService"),
+      available_today: getFormCheckbox(formData, "availableToday"),
+      updated_at: new Date().toISOString(),
+    });
+    if (serviceDetailsError) return { error: "Guardamos los datos generales, pero no pudimos actualizar los detalles del servicio." };
+  }
+
   redirect(
     `/dashboard/establishments/${establishmentId}?message=Los cambios se guardaron correctamente.`,
   );

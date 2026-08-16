@@ -9,6 +9,9 @@ import {
   MessageCircle,
   Navigation,
   Wrench,
+  BadgeCheck,
+  BriefcaseBusiness,
+  House,
 } from "lucide-react";
 
 import { BusinessLocationMap } from "@/components/businesses/BusinessLocationMap";
@@ -244,6 +247,15 @@ export default async function ServicePage({
                 </div>
               </div>
 
+              {service.serviceDetails ? (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {service.serviceDetails.serviceCategory && <span className="rounded-full bg-secondary px-3 py-1.5 text-sm font-bold text-primary">{service.serviceDetails.serviceCategory}</span>}
+                  {service.serviceDetails.availableToday && <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-sm font-bold text-emerald-700">Disponible hoy</span>}
+                  {service.serviceDetails.emergencyService && <span className="rounded-full bg-amber-50 px-3 py-1.5 text-sm font-bold text-amber-700">Urgencias</span>}
+                  {["at_home", "both"].includes(service.serviceDetails.serviceMode) && <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-3 py-1.5 text-sm font-bold text-sky-700"><House className="size-4"/> A domicilio</span>}
+                </div>
+              ) : null}
+
               <div className="mt-5 max-w-3xl text-base leading-8 text-muted-foreground">
                 {service.description?.trim() ? (
                   <p className="whitespace-pre-line">{service.description}</p>
@@ -255,6 +267,15 @@ export default async function ServicePage({
                 )}
               </div>
             </section>
+
+            {service.serviceDetails && (service.serviceDetails.specialties.length > 0 || service.serviceDetails.features.length > 0) ? (
+              <section className="max-w-3xl rounded-3xl border border-border bg-white p-6 shadow-sm">
+                <div className="flex items-center gap-3"><span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-primary"><BriefcaseBusiness className="size-5" /></span><div><h2 className="text-xl font-bold">Qué servicios ofrece</h2>{service.serviceDetails.coverageArea && <p className="mt-1 text-sm text-muted-foreground">Zona de atención: {service.serviceDetails.coverageArea}</p>}</div></div>
+                {service.serviceDetails.specialties.length > 0 && <div className="mt-5 grid gap-2 sm:grid-cols-2">{service.serviceDetails.specialties.map((item) => <div key={item} className="flex items-center gap-2 rounded-xl bg-muted/60 px-4 py-3 text-sm font-semibold"><BadgeCheck className="size-4 text-primary"/>{item}</div>)}</div>}
+                {service.serviceDetails.features.length > 0 && <div className="mt-5 flex flex-wrap gap-2">{service.serviceDetails.features.map((item) => <span key={item} className="rounded-full border border-border px-3 py-1.5 text-sm font-semibold">{item}</span>)}</div>}
+                <div className="mt-5 flex flex-wrap gap-4 text-sm text-muted-foreground">{service.serviceDetails.priceLabel && <span className="font-bold text-foreground">{service.serviceDetails.priceLabel}</span>}{service.serviceDetails.yearsExperience !== null && <span>{service.serviceDetails.yearsExperience} años de experiencia</span>}</div>
+              </section>
+            ) : null}
 
             {service.latitude !== null && service.longitude !== null ? (
               <section className="max-w-3xl">

@@ -374,6 +374,7 @@ export async function findPublicPromotions(
     .order("created_at", {
       ascending: false,
     })
+    .limit(limit)
     .overrideTypes<
       PublicPromotionRow[],
       {

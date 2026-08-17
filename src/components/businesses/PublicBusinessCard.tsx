@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Clock3, ImageIcon, MapPin } from "lucide-react";
 
@@ -34,12 +35,13 @@ export function PublicBusinessCard({
           className="block size-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         >
           {coverImage ? (
-            <img
+            <Image
               src={coverImage.publicUrl}
               alt={coverImage.altText ?? business.name}
-              loading="lazy"
-              decoding="async"
-              className="size-full object-cover transition duration-500 group-hover:scale-105"
+              fill
+              sizes={featured ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
+              unoptimized
+              className="object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (
             <div className="flex size-full flex-col items-center justify-center bg-gradient-to-br from-secondary via-white to-muted text-muted-foreground/70">

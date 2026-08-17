@@ -525,7 +525,14 @@ try {
       available_today: getFormCheckbox(formData, "availableToday"),
       updated_at: new Date().toISOString(),
     });
-    if (serviceDetailsError) console.error("Could not save service details:", serviceDetailsError);
+    if (serviceDetailsError) {
+      console.error("Could not save service details:", serviceDetailsError);
+      redirect(
+        `/dashboard/establishments/${establishmentId}/edit?error=${encodeURIComponent(
+          "El servicio fue creado como borrador, pero no pudimos guardar sus detalles específicos. Revisalos y guardá nuevamente.",
+        )}`,
+      );
+    }
   }
 
   redirect(

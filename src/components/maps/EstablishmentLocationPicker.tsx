@@ -148,7 +148,7 @@ export function EstablishmentLocationPicker({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [initialLatitude, initialLongitude]);
+  }, [initialLatitude, initialLongitude, kind]);
 
   function clearLocation(): void {
     markerRef.current?.remove();

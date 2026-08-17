@@ -189,11 +189,21 @@ export function PublicEstablishmentGallery({
       }
 
       if (event.key === "ArrowLeft") {
-        showPreviousImage();
+        setSelectedImageIndex((currentIndex) => {
+          if (currentIndex === null) return null;
+          return currentIndex === 0
+            ? orderedImages.length - 1
+            : currentIndex - 1;
+        });
       }
 
       if (event.key === "ArrowRight") {
-        showNextImage();
+        setSelectedImageIndex((currentIndex) => {
+          if (currentIndex === null) return null;
+          return currentIndex === orderedImages.length - 1
+            ? 0
+            : currentIndex + 1;
+        });
       }
     }
 
@@ -212,7 +222,7 @@ export function PublicEstablishmentGallery({
         handleKeyDown,
       );
     };
-  }, [selectedImageIndex]);
+  }, [orderedImages.length, selectedImageIndex]);
 
   if (orderedImages.length === 0) {
     return (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lightbulb, MessageCircle, Newspaper, Plus, Sparkles, Trophy } from "lucide-react";
+import { Lightbulb, Newspaper, Plus, Sparkles, Trophy } from "lucide-react";
 import { createCommunityIdeaAction } from "@/actions/communityActions";
 import { CommunityIdeaCard } from "@/components/community/CommunityIdeaCard";
 import { COMMUNITY_CATEGORIES, COMMUNITY_STATUS, formatCommunityDate } from "@/lib/community";

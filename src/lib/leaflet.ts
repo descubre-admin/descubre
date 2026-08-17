@@ -36,7 +36,7 @@ export type LeafletPopupOptions = {
 export type LeafletMarkerInstance = {
   addTo: (map: LeafletMapInstance) => LeafletMarkerInstance;
   bindPopup: (
-    content: HTMLElement,
+    content: string | HTMLElement,
     options?: LeafletPopupOptions,
   ) => LeafletMarkerInstance;
   openPopup: () => LeafletMarkerInstance;
@@ -70,7 +70,7 @@ export type LeafletNamespace = {
     html: string;
     iconSize: [number, number];
     iconAnchor: [number, number];
-    popupAnchor: [number, number];
+    popupAnchor?: [number, number];
   }) => unknown;
 };
 

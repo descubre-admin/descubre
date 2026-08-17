@@ -10,7 +10,6 @@ import {
   useState,
 } from "react";
 
-import { PublicPromotionCard } from "@/components/promotions/PublicPromotionCard";
 import type { PublicPromotionListing } from "@/types/promotion";
 import { PromotionCategoryCarousel } from "@/components/promotions/PromotionCategoryCarousel";
 

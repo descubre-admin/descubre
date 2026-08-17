@@ -335,7 +335,7 @@ export async function findPublicEstablishmentByCityAndSlug(
     establishment,
     images ?? [],
   );
-  const host = hostRows?.[0];
+  const host = Array.isArray(hostRows) ? hostRows[0] : undefined;
 
   return {
     ...mappedEstablishment,

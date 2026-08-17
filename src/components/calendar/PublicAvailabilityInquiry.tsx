@@ -208,6 +208,7 @@ export function PublicAvailabilityInquiry({
 
     return `https://wa.me/${phoneNumber}?text=${message}`;
   }, [
+    canConsult,
     establishmentName,
     guests,
     numberOfNights,

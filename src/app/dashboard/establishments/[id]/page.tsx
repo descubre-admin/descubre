@@ -14,7 +14,6 @@ import {
   ClipboardCheck,
   Image,
   Images,
-  MapPinned,
   Pencil,
   PawPrint,
   Users,

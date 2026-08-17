@@ -234,7 +234,13 @@ function revalidatePromotionPaths(establishmentId: string): void {
 
 function buildPromotionPayload(formData: FormData) {
   const status = getPromotionStatus(formData);
-  const startsAt = getOptionalIsoDate(formData, "startsAt", "La fecha de inicio");
+  const submittedStartsAt = getOptionalIsoDate(
+    formData,
+    "startsAt",
+    "La fecha de inicio",
+  );
+  const startsAt =
+    status === "scheduled" ? submittedStartsAt : undefined;
   const endsAt = getOptionalIsoDate(formData, "endsAt", "La fecha de finalización");
   const originalPrice = getOptionalNumber(formData, "originalPrice", "El precio habitual");
   const promotionalPrice = getOptionalNumber(

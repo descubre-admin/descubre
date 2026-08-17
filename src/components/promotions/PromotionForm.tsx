@@ -505,21 +505,25 @@ export function PromotionForm({
             />
 
             <div className="mt-6 grid gap-6 sm:grid-cols-2">
-              <Field
-                label={publicationMode === "scheduled" ? "Publicar el" : "Inicio de vigencia"}
-                htmlFor="startsAt"
-                required={publicationMode === "scheduled"}
-              >
-                <input
-                  id="startsAt"
-                  name="startsAt"
-                  type="datetime-local"
-                  required={publicationMode === "scheduled"}
-                  value={startsAt}
-                  onChange={(event) => setStartsAt(event.target.value)}
-                  className={inputClassName}
-                />
-              </Field>
+              {publicationMode === "scheduled" ? (
+                <Field
+                  label="Publicar el"
+                  htmlFor="startsAt"
+                  required
+                >
+                  <input
+                    id="startsAt"
+                    name="startsAt"
+                    type="datetime-local"
+                    required
+                    value={startsAt}
+                    onChange={(event) => setStartsAt(event.target.value)}
+                    className={inputClassName}
+                  />
+                </Field>
+              ) : (
+                <input type="hidden" name="startsAt" value="" />
+              )}
 
               <Field label="Finalización" htmlFor="endsAt">
                 <input
@@ -564,7 +568,12 @@ export function PromotionForm({
                       type="radio"
                       className="sr-only"
                       checked={selected}
-                      onChange={() => setPublicationMode(option.value)}
+                      onChange={() => {
+                        setPublicationMode(option.value);
+                        if (option.value !== "scheduled") {
+                          setStartsAt("");
+                        }
+                      }}
                     />
                     <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${selected ? "bg-primary text-white" : "bg-background text-primary"}`}>
                       <Icon className="size-5" aria-hidden="true" />

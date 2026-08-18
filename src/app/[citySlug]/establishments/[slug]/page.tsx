@@ -34,6 +34,7 @@ import { PublicPromotionList } from "@/components/promotions/PublicPromotionList
 import { getPublicAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
 import { getPublicEstablishmentByCityAndSlug } from "@/services/publicEstablishmentService";
 import { getPublicEstablishmentPromotions } from "@/services/promotionService";
+import { normalizeWhatsappNumber } from "@/lib/whatsapp";
 
 type PublicEstablishmentPageProps = {
   params: Promise<{
@@ -725,7 +726,7 @@ function buildWhatsappHref(
   whatsapp: string,
   establishmentName: string,
 ): string | null {
-  const phoneNumber = whatsapp.replace(/\D/g, "");
+  const phoneNumber = normalizeWhatsappNumber(whatsapp);
 
   if (!phoneNumber) {
     return null;

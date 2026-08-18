@@ -12,6 +12,7 @@ import {
 
 import { AvailabilityCalendar } from "@/components/calendar/AvailabilityCalendar";
 import type { AccommodationBlockedPeriod } from "@/types/accommodationBlockedPeriod";
+import { normalizeWhatsappNumber } from "@/lib/whatsapp";
 
 type CalendarBlockedPeriod = Pick<
   AccommodationBlockedPeriod,
@@ -117,11 +118,6 @@ function selectionContainsBlockedDate(
   return false;
 }
 
-function normalizeWhatsapp(
-  whatsapp: string,
-): string {
-  return whatsapp.replace(/\D/g, "");
-}
 
 export function PublicAvailabilityInquiry({
   establishmentName,
@@ -174,7 +170,7 @@ export function PublicAvailabilityInquiry({
     }
 
     const phoneNumber =
-      normalizeWhatsapp(whatsapp);
+      normalizeWhatsappNumber(whatsapp);
 
     if (!phoneNumber) {
       return null;
@@ -442,7 +438,7 @@ export function PublicAvailabilityInquiry({
               aria-hidden
             />
 
-            Consultar fechas por WhatsApp
+            Enviar consulta por WhatsApp
           </a>
         ) : (
           <button

@@ -50,7 +50,7 @@ export function DashboardMobileMenu({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0D2B45] shadow-sm transition hover:bg-slate-50"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0D2B45] shadow-sm transition hover:bg-slate-50"
           aria-label="Abrir menú del dashboard"
           aria-expanded={isOpen}
         >
@@ -68,13 +68,13 @@ export function DashboardMobileMenu({
           />
 
           <div
-            className="relative h-full w-72 max-w-[85vw] shadow-2xl"
+            className="relative h-dvh w-72 max-w-[85vw] shadow-2xl"
             onClickCapture={handleNavigationClick}
           >
             <button
               type="button"
               onClick={closeMenu}
-              className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#127D8B] text-white shadow-sm transition hover:bg-[#0F6975]"
+              className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#127D8B] text-white shadow-sm transition hover:bg-[#0F6975]"
               aria-label="Cerrar menú del dashboard"
             >
               <X className="h-5 w-5" />

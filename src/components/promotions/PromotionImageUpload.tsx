@@ -327,7 +327,7 @@ export function PromotionImageUpload({
                     clearSelection
                   }
                   aria-label="Quitar imagen seleccionada"
-                  className="absolute right-3 top-3 inline-flex size-9 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm transition hover:bg-background"
+                  className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm transition hover:bg-background"
                 >
                   <X
                     className="size-4"

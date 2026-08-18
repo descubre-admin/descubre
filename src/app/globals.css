@@ -169,6 +169,19 @@
   select {
     -webkit-tap-highlight-color: transparent;
   }
+
+  /*
+   * iOS Safari hace zoom automático al enfocar controles con tipografía
+   * menor a 16 px. En mobile mantenemos 16 px sin alterar los tamaños
+   * definidos para tablet/desktop.
+   */
+  @media (max-width: 639px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+  }
 }
 
 /* Mapas de alojamientos */

@@ -115,7 +115,7 @@ export function DeletePromotionDialog({
             onClick={onCancel}
             disabled={isPending}
             aria-label="Cerrar"
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex size-11 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X
               className="size-5"

@@ -82,9 +82,11 @@ export function Footer() {
             © {new Date().getFullYear()} Descubre Reta.
           </p>
 
-          <p className="min-w-0 break-words">
-            Descubrí más. Buscá menos.
-          </p>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <Link href="/privacidad" className="hover:text-white">Privacidad</Link>
+            <Link href="/terminos" className="hover:text-white">Términos</Link>
+            <Link href="/contacto" className="hover:text-white">Contacto</Link>
+          </div>
         </div>
       </div>
     </footer>

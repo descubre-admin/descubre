@@ -335,6 +335,34 @@ export default async function RegisterPage({
               </div>
             </div>
 
+            <label className="flex items-start gap-3 rounded-xl border border-border bg-secondary/30 p-4 text-sm leading-6 text-muted-foreground">
+              <input
+                name="legalAccepted"
+                type="checkbox"
+                value="yes"
+                required
+                className="mt-1 size-4 shrink-0 accent-primary"
+              />
+              <span>
+                Acepto los{" "}
+                <Link
+                  href="/terminos"
+                  target="_blank"
+                  className="font-semibold text-primary hover:underline"
+                >
+                  Términos y Condiciones
+                </Link>{" "}
+                y declaro haber leído la{" "}
+                <Link
+                  href="/privacidad"
+                  target="_blank"
+                  className="font-semibold text-primary hover:underline"
+                >
+                  Política de Privacidad
+                </Link>.
+              </span>
+            </label>
+
             <AuthSubmitButton
               idleLabel="Crear cuenta"
               pendingLabel="Creando cuenta..."

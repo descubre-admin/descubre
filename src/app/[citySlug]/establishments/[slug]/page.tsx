@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import { PublicAvailabilityInquiry } from "@/components/calendar/PublicAvailabilityInquiry";
+import { MobileAccommodationInquiryCta } from "@/components/accommodation/MobileAccommodationInquiryCta";
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PublicPromotionList } from "@/components/promotions/PublicPromotionList";
@@ -437,35 +438,12 @@ export default async function PublicEstablishmentPage({
       </div>
 
       {accommodation && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(13,43,69,0.10)] backdrop-blur lg:hidden">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-            <div className="min-w-0">
-              {formattedPrice ? (
-                <p className="truncate text-lg font-black text-primary">
-                  {formattedPrice}
-                  <span className="ml-1 text-xs font-medium text-muted-foreground">
-                    / noche
-                  </span>
-                </p>
-              ) : (
-                <p className="text-sm font-bold text-foreground">
-                  Precio a consultar
-                </p>
-              )}
-              <p className="text-xs text-muted-foreground">
-                {accommodation.isAvailable ? "Disponible" : "Consultar fechas"}
-              </p>
-            </div>
-
-            <a
-              href="#availability"
-              className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl bg-primary px-6 text-sm font-bold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              Consultar
-            </a>
-          </div>
-        </div>
+        <MobileAccommodationInquiryCta
+          formattedPrice={formattedPrice}
+          isAvailable={accommodation.isAvailable}
+        />
       )}
+
     </main>
   );
 }

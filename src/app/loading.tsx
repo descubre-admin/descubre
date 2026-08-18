@@ -1,10 +1,24 @@
 export default function Loading() {
   return (
-    <div className="mx-auto flex min-h-[50vh] max-w-7xl items-center justify-center px-4 py-16">
-      <div className="flex items-center gap-3 text-sm font-medium text-muted-foreground" role="status" aria-live="polite">
-        <span className="size-5 animate-spin rounded-full border-2 border-border border-t-primary" />
-        Cargando contenido…
+    <main
+      className="flex min-h-[55vh] items-center justify-center bg-background px-4"
+      aria-live="polite"
+      aria-busy="true"
+    >
+      <div className="flex flex-col items-center text-center">
+        <div className="descubre-loader" aria-hidden="true">
+          <span className="descubre-loader-ring" />
+          <span className="descubre-loader-dot" />
+        </div>
+
+        <p className="mt-5 text-lg font-black tracking-tight text-foreground">
+          Descubre
+        </p>
+
+        <p className="mt-1 text-sm text-muted-foreground">
+          Preparando lo mejor de Reta…
+        </p>
       </div>
-    </div>
+    </main>
   );
 }

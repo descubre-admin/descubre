@@ -134,7 +134,7 @@ function FooterLink({
   return (
     <Link
       href={href}
-      className={`inline-flex max-w-full min-w-0 items-start gap-2 rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2CB7B2] ${
+      className={`inline-flex min-h-11 max-w-full min-w-0 items-center gap-2 rounded-md py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2CB7B2] ${
         accent
           ? "font-semibold text-[#2CB7B2] hover:text-white"
           : "text-white/65 hover:text-white"

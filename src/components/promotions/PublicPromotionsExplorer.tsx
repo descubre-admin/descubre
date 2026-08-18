@@ -198,7 +198,7 @@ export function PublicPromotionsExplorer({
                     setQuery("");
                   }}
                   aria-label="Limpiar búsqueda"
-                  className="flex size-8 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
+                  className="flex size-11 items-center justify-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
                 >
                   <X
                     className="size-4"

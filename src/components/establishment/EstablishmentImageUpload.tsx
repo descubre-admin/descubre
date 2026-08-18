@@ -548,7 +548,7 @@ export function EstablishmentImageUpload({
                         )
                       }
                       aria-label={`Quitar ${image.file.name}`}
-                      className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-background/90 shadow-sm transition hover:bg-background"
+                      className="absolute right-2 top-2 inline-flex h-11 w-11 items-center justify-center rounded-full bg-background/90 shadow-sm transition hover:bg-background"
                     >
                       <X className="h-4 w-4" />
                     </button>

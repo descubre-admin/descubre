@@ -77,7 +77,7 @@ export function AccommodationSearchHero({
                 type="button"
                 onClick={onClear}
                 aria-label="Limpiar búsqueda"
-                className="absolute right-3 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15"
+                className="absolute right-2 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15"
               >
                 <X
                   aria-hidden="true"

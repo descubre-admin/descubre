@@ -177,7 +177,7 @@ export function ActiveAccommodationFilters({
       <button
         type="button"
         onClick={onClear}
-        className="ml-1 rounded-md px-2 py-1 text-sm font-semibold text-primary transition hover:bg-secondary hover:underline focus:outline-none focus:ring-4 focus:ring-primary/15"
+        className="ml-1 inline-flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-semibold text-primary transition hover:bg-secondary hover:underline focus:outline-none focus:ring-4 focus:ring-primary/15"
       >
         Limpiar todos
       </button>

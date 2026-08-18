@@ -71,6 +71,7 @@ export async function register(
   );
   const planValue = getFormValue(formData, "plan");
   const billingValue = getFormValue(formData, "billing");
+  const legalAccepted = getFormValue(formData, "legalAccepted") === "yes";
 
   const selectedPlan = getPricingPlan(planValue);
   const billingPeriod = isBillingPeriod(billingValue)
@@ -85,6 +86,16 @@ export async function register(
     redirect(
       getRegisterRedirect(
         "Todos los campos son obligatorios.",
+        selectedPlan.id,
+        billingPeriod,
+      ),
+    );
+  }
+
+  if (!legalAccepted) {
+    redirect(
+      getRegisterRedirect(
+        "Para crear tu cuenta tenés que aceptar los Términos y declarar que leíste la Política de Privacidad.",
         selectedPlan.id,
         billingPeriod,
       ),
@@ -124,6 +135,10 @@ export async function register(
         last_name: lastName,
         selected_plan_id: selectedPlan.id,
         billing_period: billingPeriod,
+        terms_accepted_at: new Date().toISOString(),
+        terms_version: "2026-08-17",
+        privacy_acknowledged_at: new Date().toISOString(),
+        privacy_version: "2026-08-17",
       },
     },
   });

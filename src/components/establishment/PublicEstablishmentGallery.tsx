@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   ChevronLeft,
   ChevronRight,
@@ -356,14 +357,16 @@ export function PublicEstablishmentGallery({
         </section>
       )}
 
-      {selectedImage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Galería de ${establishmentName}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D2B45]/95 px-4 py-6"
-          onClick={closeGallery}
-        >
+      {selectedImage &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Galería de ${establishmentName}`}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0D2B45]/95 px-4 py-6"
+            onClick={closeGallery}
+          >
           <button
             type="button"
             onClick={(event) => {
@@ -438,8 +441,9 @@ export function PublicEstablishmentGallery({
               {orderedImages.length}
             </p>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

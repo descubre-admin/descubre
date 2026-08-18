@@ -296,3 +296,53 @@
     animation: none;
   }
 }
+
+/* Pantalla de carga global de Descubre. */
+@keyframes descubre-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes descubre-loader-pulse {
+  0%,
+  100% {
+    transform: scale(0.86);
+    opacity: 0.65;
+  }
+
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.descubre-loader {
+  position: relative;
+  width: 54px;
+  height: 54px;
+}
+
+.descubre-loader-ring {
+  position: absolute;
+  inset: 0;
+  border: 4px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  border-top-color: var(--primary);
+  border-radius: 9999px;
+  animation: descubre-loader-spin 780ms linear infinite;
+}
+
+.descubre-loader-dot {
+  position: absolute;
+  inset: 17px;
+  border-radius: 9999px;
+  background: var(--accent);
+  animation: descubre-loader-pulse 900ms ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .descubre-loader-ring,
+  .descubre-loader-dot {
+    animation: none;
+  }
+}

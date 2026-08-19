@@ -22,6 +22,7 @@ import type {
 } from "@/types/establishmentDraft";
 import type { EstablishmentEditData } from "@/types/establishmentEdit";
 import type { ManagedEstablishment } from "@/types/managedEstablishment";
+import { getUserCategoryPermissions } from "@/services/categoryPermissionService";
 
 type EstablishmentDeletionManifest = {
   establishmentId: string;
@@ -42,11 +43,12 @@ export async function createEstablishmentDraft(
   userId: string,
   input: CreateEstablishmentDraftData,
 ): Promise<string> {
-  const [accountStatus, planId, categorySlug] =
+  const [accountStatus, planId, categorySlug, additionalPermissions] =
     await Promise.all([
       findUserAccountStatus(userId),
       findUserEffectivePlanId(userId),
       findCategorySlugById(input.categoryId),
+      getUserCategoryPermissions(userId),
     ]);
 
   if (accountStatus !== "active") {
@@ -90,33 +92,37 @@ export async function createEstablishmentDraft(
       categorySlug,
     );
 
-  const canCreate =
-    canCreateEstablishment({
-      planId,
-      category:
-        categorySlug as EstablishmentCategory,
-      currentCount,
-    });
+  const category = categorySlug as EstablishmentCategory;
+  const additionalPermission = additionalPermissions.find(
+    (permission) => permission.category === category,
+  );
+  const canCreateWithPlan = canCreateEstablishment({
+    planId,
+    category,
+    currentCount,
+  });
+  const canCreateWithAdditionalPermission = Boolean(
+    additionalPermission && currentCount < additionalPermission.maxEstablishments,
+  );
 
-  if (!canCreate) {
-    if (allowedCategory !== categorySlug) {
-      throw new Error(
-        "PLAN_CATEGORY_NOT_ALLOWED",
-      );
+  if (!canCreateWithPlan && !canCreateWithAdditionalPermission) {
+    const categoryIsAllowed =
+      allowedCategory === category || Boolean(additionalPermission);
+
+    if (!categoryIsAllowed) {
+      throw new Error("PLAN_CATEGORY_NOT_ALLOWED");
     }
 
-    if (
-      currentCount >=
-      getPlanLimit(planId)
-    ) {
-      throw new Error(
-        "PLAN_LIMIT_REACHED",
-      );
+    const limit =
+      allowedCategory === category
+        ? getPlanLimit(planId)
+        : additionalPermission?.maxEstablishments ?? 0;
+
+    if (currentCount >= limit) {
+      throw new Error("PLAN_LIMIT_REACHED");
     }
 
-    throw new Error(
-      "PLAN_CREATION_NOT_ALLOWED",
-    );
+    throw new Error("PLAN_CREATION_NOT_ALLOWED");
   }
 
   return insertEstablishmentDraft(

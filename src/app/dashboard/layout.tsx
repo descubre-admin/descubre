@@ -11,6 +11,7 @@ import type { BillingPeriod, PricingPlanId } from "@/lib/pricing";
 import { getAllowedCategory } from "@/lib/planPermissions";
 import { getLatestSubscription } from "@/services/subscriptionService";
 import { resolvePlanEntitlement } from "@/services/planEntitlementService";
+import { getUserCategoryPermissions } from "@/services/categoryPermissionService";
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -68,13 +69,18 @@ export default async function DashboardLayout({
     legacyBillingPeriod: profile?.billing_period ?? null,
   });
   const allowedCategory = getAllowedCategory(entitlement.planId);
+  const additionalPermissions = isAdmin ? [] : await getUserCategoryPermissions(user.id);
+  const allowedCategories = Array.from(new Set([
+    ...(allowedCategory ? [allowedCategory] : []),
+    ...additionalPermissions.map((permission) => permission.category),
+  ]));
 
   return (
     <div className="min-h-screen bg-slate-50">
       <DashboardMobileMenu
         userName={userName}
         isAdmin={isAdmin}
-        allowedCategory={allowedCategory}
+        allowedCategories={allowedCategories}
       />
 
       <div className="flex min-h-screen">
@@ -82,7 +88,7 @@ export default async function DashboardLayout({
           <DashboardSidebar
             userName={userName}
             isAdmin={isAdmin}
-            allowedCategory={allowedCategory}
+            allowedCategories={allowedCategories}
           />
         </div>
 

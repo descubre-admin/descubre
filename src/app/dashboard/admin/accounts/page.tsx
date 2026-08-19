@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { ArrowLeft, Search, ShieldCheck, Users } from "lucide-react";
 
 import { AdminPlanForm } from "@/components/dashboard/AdminPlanForm";
+import { AdminCategoryPermissionsForm } from "@/components/dashboard/AdminCategoryPermissionsForm";
+import { getAllowedCategory } from "@/lib/planPermissions";
 import { AccountReviewForm } from "@/components/dashboard/AccountReviewForm";
 import { getPricingPlan } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
@@ -170,6 +172,11 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
                     userId={account.userId}
                     currentPlanId={account.planId}
                     currentBillingPeriod={account.billingPeriod}
+                  />
+                  <AdminCategoryPermissionsForm
+                    userId={account.userId}
+                    currentCategories={account.additionalCategories}
+                    primaryCategory={getAllowedCategory(account.planId)}
                   />
                   <AccountReviewForm
                     userId={account.userId}

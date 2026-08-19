@@ -341,7 +341,7 @@ export function PublicEstablishmentGallery({
             onClick={() =>
               openGallery(coverImage.id)
             }
-            className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-sm font-bold text-foreground shadow-lg backdrop-blur transition hover:bg-white hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-sm font-bold text-foreground shadow-lg backdrop-blur transition hover:bg-white hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             aria-label={`Ver todas las fotos de ${establishmentName}`}
           >
             <Images

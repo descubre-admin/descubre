@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { BusinessLocationMap } from "@/components/businesses/BusinessLocationMap";
+import { PublicBusinessCatalog } from "@/components/businesses/PublicBusinessCatalog";
 import { PublicBusinessCard } from "@/components/businesses/PublicBusinessCard";
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
@@ -21,6 +22,8 @@ import {
   getPublishedBusinesses,
 } from "@/services/publicEstablishmentService";
 import { getPublicEstablishmentPromotions } from "@/services/promotionService";
+import { getPublicBusinessCatalog } from "@/services/businessCatalogService";
+import { getBusinessWhatsappSettings } from "@/services/businessWhatsappSettingsService";
 import {
   formatBusinessHoursDay,
   getBusinessDayLabel,
@@ -85,9 +88,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function BusinessPage({
-  params,
-}: BusinessPageProps) {
+export default async function BusinessPage({ params }: BusinessPageProps) {
   const { citySlug, slug } = await params;
 
   const business = await getPublicEstablishmentByCityAndSlug(citySlug, slug);
@@ -96,9 +97,11 @@ export default async function BusinessPage({
     notFound();
   }
 
-  const [promotions, allBusinesses] = await Promise.all([
+  const [promotions, allBusinesses, catalogItems, whatsappSettings] = await Promise.all([
     getPublicEstablishmentPromotions(business.id),
     getPublishedBusinesses(citySlug),
+    getPublicBusinessCatalog(business.id),
+    getBusinessWhatsappSettings(business.id),
   ]);
 
   const relatedBusinesses = allBusinesses
@@ -110,6 +113,7 @@ export default async function BusinessPage({
     )
     .slice(0, 3);
 
+  const whatsappNumber = business.whatsapp?.trim() ? normalizeWhatsapp(business.whatsapp) || null : null;
   const whatsappUrl = createWhatsappUrl(business.whatsapp, business.name);
   const instagramUrl = business.instagramUrl?.trim() || null;
 
@@ -125,6 +129,7 @@ export default async function BusinessPage({
   )}`;
 
   const openStatus = getBusinessOpenStatus(business.businessHours);
+  const locationLabel = business.address?.trim() || business.cityName;
 
   return (
     <main className="min-h-screen bg-background">
@@ -132,119 +137,120 @@ export default async function BusinessPage({
         <nav aria-label="Navegación" className="mb-5">
           <Link
             href="/businesses"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-white hover:text-primary hover:shadow-sm"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-semibold text-muted-foreground shadow-sm backdrop-blur transition hover:bg-white hover:text-primary"
           >
             <ArrowLeft className="size-4" aria-hidden />
             Volver a negocios
           </Link>
         </nav>
 
-        <PublicEstablishmentGallery
-          establishmentName={business.name}
-          images={business.images}
-        />
+        <div className="relative">
+          <PublicEstablishmentGallery
+            establishmentName={business.name}
+            images={business.images}
+          />
 
-        <section className="border-b border-border/70 py-7 sm:py-9">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-secondary px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-primary">
-                  {business.categoryName}
-                </span>
-
-                {business.businessHours.length > 0 ? (
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-extrabold ${
-                      openStatus.isOpen
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-amber-50 text-amber-700"
-                    }`}
-                  >
-                    {openStatus.label}
+          <section className="relative z-10 mx-3 -mt-10 rounded-[1.75rem] border border-border/70 bg-white/95 p-5 shadow-xl shadow-black/5 backdrop-blur sm:mx-6 sm:-mt-14 sm:p-7 lg:mx-10 lg:-mt-16 lg:p-8">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-primary">
+                    {business.categoryName}
                   </span>
-                ) : null}
-              </div>
 
-              <div className="mt-4 flex items-start gap-3">
-                <div className="min-w-0">
-                  <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl lg:text-5xl">
-                    {business.name}
-                  </h1>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground sm:text-base">
-                    <span className="inline-flex items-center gap-2">
-                      <MapPin className="size-4 text-primary" aria-hidden />
-                      {business.address?.trim() || business.cityName}
+                  {business.businessHours.length > 0 ? (
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
+                        openStatus.isOpen
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      <span
+                        className={`size-2 rounded-full ${
+                          openStatus.isOpen ? "bg-emerald-500" : "bg-amber-500"
+                        }`}
+                      />
+                      {openStatus.label}
                     </span>
-
-                    {business.address?.trim() ? (
-                      <span>{business.cityName}</span>
-                    ) : null}
-                  </div>
+                  ) : null}
                 </div>
 
-                <FavoriteButton
-                  establishmentId={business.id}
-                  establishmentName={business.name}
-                  className="mt-1 shrink-0"
-                />
+                <div className="mt-4 flex items-start gap-3">
+                  <div className="min-w-0 flex-1">
+                    <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+                      {business.name}
+                    </h1>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground sm:text-base">
+                      <span className="inline-flex items-center gap-2">
+                        <MapPin className="size-4 shrink-0 text-primary" aria-hidden />
+                        {locationLabel}
+                      </span>
+                      {business.address?.trim() ? <span>{business.cityName}</span> : null}
+                    </div>
+                  </div>
+
+                  <FavoriteButton
+                    establishmentId={business.id}
+                    establishmentName={business.name}
+                    className="shrink-0"
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="flex flex-wrap gap-2">
-              {whatsappUrl ? (
+              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                {whatsappUrl ? (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-white shadow-sm transition hover:bg-primary/90"
+                  >
+                    <MessageCircle className="size-5" aria-hidden />
+                    Consultar por WhatsApp
+                  </a>
+                ) : null}
+
                 <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary/90"
-                >
-                  <MessageCircle className="size-5" aria-hidden />
-                  WhatsApp
-                </a>
-              ) : null}
-
-              <a
-                href={mapsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 font-semibold text-foreground transition hover:bg-muted"
-              >
-                <Navigation className="size-5" aria-hidden />
-                Cómo llegar
-              </a>
-
-              {instagramUrl ? (
-                <a
-                  href={instagramUrl}
+                  href={mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 font-semibold text-foreground transition hover:bg-muted"
                 >
-                  <ExternalLink className="size-5" aria-hidden />
-                  Instagram
+                  <Navigation className="size-5 text-primary" aria-hidden />
+                  Cómo llegar
                 </a>
-              ) : null}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <PublicPromotionList promotions={promotions} contextLabel="negocio" />
+        <div className="mt-7">
+          <PublicPromotionList promotions={promotions} contextLabel="negocio" />
+        </div>
 
-        <div className="grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-          <div className="min-w-0 space-y-10">
-            <section>
+        <div className="grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+          <div className="min-w-0 space-y-8">
+            <PublicBusinessCatalog
+              items={catalogItems}
+              businessName={business.name}
+              whatsappNumber={whatsappNumber}
+              whatsappSettings={whatsappSettings}
+            />
+
+            <section className="rounded-[1.75rem] border border-border/70 bg-white p-6 shadow-sm sm:p-8">
               <div className="flex items-center gap-3">
                 <span className="flex size-11 items-center justify-center rounded-2xl bg-secondary text-primary">
                   <Store className="size-5" aria-hidden />
                 </span>
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                  <p className="text-xs font-black uppercase tracking-[0.14em] text-primary">
+                    Conocé el lugar
+                  </p>
+                  <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
                     Sobre {business.name}
                   </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Conocé la propuesta del lugar.
-                  </p>
                 </div>
               </div>
 
@@ -253,34 +259,23 @@ export default async function BusinessPage({
                   <p className="whitespace-pre-line">{business.description}</p>
                 ) : (
                   <p>
-                    Este negocio todavía no agregó una descripción detallada.
-                    Podés consultar directamente por WhatsApp para conocer más.
+                    Este negocio todavía no agregó una descripción detallada. Podés
+                    consultar directamente por WhatsApp para conocer más.
                   </p>
                 )}
               </div>
             </section>
 
             {business.latitude !== null && business.longitude !== null ? (
-              <section className="max-w-3xl">
-                <div className="mb-4">
-                  <h2 className="text-2xl font-bold tracking-tight text-foreground">
-                    Ubicación
-                  </h2>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    Mirá dónde está {business.name} y abrí las indicaciones cuando quieras.
-                  </p>
-                </div>
-
-                <BusinessLocationMap
-                  latitude={business.latitude}
-                  longitude={business.longitude}
-                  name={business.name}
-                />
-
-                <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-                    <span>{business.address?.trim() || business.cityName}</span>
+              <section className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-white p-5 shadow-sm sm:p-6">
+                <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-[0.14em] text-primary">
+                      Dónde estamos
+                    </p>
+                    <h2 className="mt-1 text-2xl font-bold tracking-tight text-foreground">
+                      Ubicación
+                    </h2>
                   </div>
 
                   <a
@@ -289,26 +284,44 @@ export default async function BusinessPage({
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline"
                   >
-                    Cómo llegar
+                    Abrir en Google Maps
                     <ExternalLink className="size-4" aria-hidden />
                   </a>
+                </div>
+
+                <BusinessLocationMap
+                  latitude={business.latitude}
+                  longitude={business.longitude}
+                  name={business.name}
+                />
+
+                <div className="mt-4 flex items-start gap-2 rounded-xl bg-muted/55 px-4 py-3 text-sm text-muted-foreground">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+                  <span>{locationLabel}</span>
                 </div>
               </section>
             ) : null}
           </div>
 
-          <aside className="lg:sticky lg:top-24">
-            {business.businessHours.length > 0 ? (
-              <section className="overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
-                <div className="border-b border-border px-5 py-5">
-                  <div className="flex items-center gap-3">
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-primary">
-                      <Clock className="size-5" aria-hidden />
-                    </span>
-                    <div>
-                      <h2 className="font-bold text-foreground">Horarios</h2>
+          <aside className="space-y-5 lg:sticky lg:top-24">
+            <section className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-white shadow-sm">
+              <div className="border-b border-border/70 bg-secondary/30 px-5 py-5">
+                <p className="text-xs font-black uppercase tracking-[0.14em] text-primary">
+                  Todo a mano
+                </p>
+                <h2 className="mt-1 text-lg font-bold text-foreground">
+                  Información rápida
+                </h2>
+              </div>
+
+              <div className="divide-y divide-border/70 px-5">
+                {business.businessHours.length > 0 ? (
+                  <div className="flex gap-3 py-4">
+                    <Clock className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-foreground">Estado de hoy</p>
                       <p
-                        className={`text-sm font-bold ${
+                        className={`mt-1 text-sm font-bold ${
                           openStatus.isOpen ? "text-emerald-700" : "text-muted-foreground"
                         }`}
                       >
@@ -316,9 +329,78 @@ export default async function BusinessPage({
                       </p>
                     </div>
                   </div>
+                ) : null}
+
+                <div className="flex gap-3 py-4">
+                  <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground">Ubicación</p>
+                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                      {locationLabel}
+                    </p>
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex text-sm font-bold text-primary hover:underline"
+                    >
+                      Ver en el mapa
+                    </a>
+                  </div>
                 </div>
 
-                <div className="divide-y divide-border px-5">
+                {whatsappUrl ? (
+                  <div className="flex gap-3 py-4">
+                    <MessageCircle className="mt-0.5 size-5 shrink-0 text-emerald-600" aria-hidden />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-foreground">WhatsApp</p>
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex text-sm font-bold text-primary hover:underline"
+                      >
+                        Consultar ahora
+                      </a>
+                    </div>
+                  </div>
+                ) : null}
+
+                {instagramUrl ? (
+                  <div className="flex gap-3 py-4">
+                    <ExternalLink className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-foreground">Instagram</p>
+                      <a
+                        href={instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                      >
+                        Visitar perfil
+                        <ExternalLink className="size-3.5" aria-hidden />
+                      </a>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            </section>
+
+            {business.businessHours.length > 0 ? (
+              <section className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-white shadow-sm">
+                <div className="border-b border-border/70 px-5 py-5">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-primary">
+                      <Clock className="size-5" aria-hidden />
+                    </span>
+                    <div>
+                      <h2 className="font-bold text-foreground">Horarios</h2>
+                      <p className="text-sm text-muted-foreground">Semana completa</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="divide-y divide-border/70 px-5">
                   {[1, 2, 3, 4, 5, 6, 0].map((day) => (
                     <div
                       key={day}
@@ -335,7 +417,7 @@ export default async function BusinessPage({
                 </div>
               </section>
             ) : (
-              <section className="rounded-3xl border border-border bg-white p-5">
+              <section className="rounded-[1.75rem] border border-border/70 bg-white p-5 shadow-sm">
                 <Clock className="size-5 text-primary" aria-hidden />
                 <h2 className="mt-3 font-bold text-foreground">Horarios</h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
@@ -344,7 +426,7 @@ export default async function BusinessPage({
               </section>
             )}
 
-            <p className="mt-4 px-1 text-xs leading-5 text-muted-foreground">
+            <p className="px-1 text-xs leading-5 text-muted-foreground">
               Los horarios, precios y disponibilidad pueden cambiar. Confirmá los
               detalles directamente con el negocio.
             </p>
@@ -356,7 +438,7 @@ export default async function BusinessPage({
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">
-                  SeguÍ explorando
+                  Seguí explorando
                 </p>
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                   Otros lugares que te pueden interesar

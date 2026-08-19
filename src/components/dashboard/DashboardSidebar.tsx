@@ -26,7 +26,7 @@ import type { EstablishmentCategory } from "@/lib/pricing";
 type DashboardSidebarProps = {
   userName?: string | null;
   isAdmin?: boolean;
-  allowedCategory?: EstablishmentCategory | null;
+  allowedCategories?: EstablishmentCategory[];
 };
 
 type NavigationItem = {
@@ -118,7 +118,7 @@ const navigation: NavigationEntry[] = [
 export function DashboardSidebar({
   userName,
   isAdmin = false,
-  allowedCategory = null,
+  allowedCategories = [],
 }: DashboardSidebarProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -150,19 +150,19 @@ export function DashboardSidebar({
     }
 
     if (section === "COMERCIOS") {
-      return allowedCategory === "businesses";
+      return allowedCategories.includes("businesses");
     }
 
     if (section === "SERVICIOS") {
-      return allowedCategory === "services";
+      return allowedCategories.includes("services");
     }
 
     if (section === "ALOJAMIENTOS") {
-      return allowedCategory === "accommodations";
+      return allowedCategories.includes("accommodations");
     }
 
     if (section === "PROMOCIONES") {
-      return allowedCategory !== null;
+      return allowedCategories.length > 0;
     }
 
     return true;

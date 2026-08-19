@@ -23,6 +23,7 @@ import { resolvePlanEntitlement } from "@/services/planEntitlementService";
 import { getAllowedCategory } from "@/lib/planPermissions";
 import type { BillingPeriod, PricingPlanId } from "@/lib/pricing";
 import { getEstablishmentFormOptions } from "@/services/catalogService";
+import { getUserCategoryPermissions } from "@/services/categoryPermissionService";
 
 type NewEstablishmentPageProps = {
   searchParams: Promise<{
@@ -72,13 +73,18 @@ export default async function NewEstablishmentPage({
   });
   const allowedCategory = getAllowedCategory(entitlement.planId);
   const isAdmin = profile?.role === "admin";
+  const additionalPermissions = isAdmin ? [] : await getUserCategoryPermissions(user.id);
+  const allowedCategories = Array.from(new Set([
+    ...(allowedCategory ? [allowedCategory] : []),
+    ...additionalPermissions.map((permission) => permission.category),
+  ]));
 
-  if (!isAdmin && !allowedCategory) {
+  if (!isAdmin && allowedCategories.length === 0) {
     redirect("/pricing#planes");
   }
 
-  if (!isAdmin && !selectedCategoryId && allowedCategory) {
-    redirect(`/dashboard/establishments/new?category=${allowedCategory}`);
+  if (!isAdmin && !selectedCategoryId && allowedCategories.length === 1) {
+    redirect(`/dashboard/establishments/new?category=${allowedCategories[0]}`);
   }
 
   const { cities, categories } =
@@ -89,7 +95,9 @@ export default async function NewEstablishmentPage({
 
   const visibleCategories = isAdmin
     ? categories
-    : categories.filter((category) => category.slug === allowedCategory);
+    : categories.filter((category) =>
+        allowedCategories.includes(category.slug as (typeof allowedCategories)[number]),
+      );
 
   const selectedCategory = visibleCategories.find(
     (category) =>
@@ -97,7 +105,7 @@ export default async function NewEstablishmentPage({
       category.slug === selectedCategoryId,
   );
 
-  if (!isAdmin && selectedCategoryId && !selectedCategory && allowedCategory) {
+  if (!isAdmin && selectedCategoryId && !selectedCategory && allowedCategories.length > 0) {
     const fallbackCategory = visibleCategories[0];
 
     if (!fallbackCategory) {
@@ -105,7 +113,7 @@ export default async function NewEstablishmentPage({
     }
 
     redirect(
-      `/dashboard/establishments/new?category=${fallbackCategory.slug}&error=${encodeURIComponent("Tu plan no permite crear esa categoría.")}`,
+      `/dashboard/establishments/new?category=${fallbackCategory.slug}&error=${encodeURIComponent("Tu cuenta no tiene permiso para crear esa categoría.")}`,
     );
   }
 
@@ -222,7 +230,7 @@ export default async function NewEstablishmentPage({
         <div className="sticky top-0 z-20 -mx-4 border-b border-border/80 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="mx-auto flex max-w-4xl items-center justify-between gap-4">
             <Link
-              href={isAdmin ? "/dashboard/establishments/new" : "/dashboard"}
+              href={isAdmin || allowedCategories.length > 1 ? "/dashboard/establishments/new" : "/dashboard"}
               className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
             >
               <ArrowLeft

@@ -9,13 +9,13 @@ import type { EstablishmentCategory } from "@/lib/pricing";
 type DashboardMobileMenuProps = {
   userName?: string | null;
   isAdmin?: boolean;
-  allowedCategory?: EstablishmentCategory | null;
+  allowedCategories?: EstablishmentCategory[];
 };
 
 export function DashboardMobileMenu({
   userName,
   isAdmin = false,
-  allowedCategory = null,
+  allowedCategories = [],
 }: DashboardMobileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -83,7 +83,7 @@ export function DashboardMobileMenu({
             <DashboardSidebar
               userName={userName}
               isAdmin={isAdmin}
-              allowedCategory={allowedCategory}
+              allowedCategories={allowedCategories}
             />
           </div>
         </div>

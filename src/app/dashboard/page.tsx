@@ -16,6 +16,7 @@ import type { BillingPeriod, PricingPlanId } from "@/lib/pricing";
 import { AccommodationsSection } from "@/components/dashboard/AccommodationsSection";
 import { AvailabilitySection } from "@/components/dashboard/AvailabilitySection";
 import { getAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
+import { getUserCategoryPermissions } from "@/services/categoryPermissionService";
 
 type Profile = {
   first_name: string;
@@ -90,17 +91,22 @@ export default async function DashboardPage({
 
   const allowedCategory = getAllowedCategory(entitlement.planId);
   const isAdmin = profile?.role === "admin";
+  const additionalPermissions = isAdmin ? [] : await getUserCategoryPermissions(user.id);
+  const allowedCategories = new Set([
+    ...(allowedCategory ? [allowedCategory] : []),
+    ...additionalPermissions.map((permission) => permission.category),
+  ]);
 
   if (!isAdmin) {
     const allowedSections = new Set([
       "inicio",
       "configuracion",
-      allowedCategory ? "promociones" : null,
-      allowedCategory === "businesses" ? "comercios" : null,
-      allowedCategory === "services" ? "servicios" : null,
-      allowedCategory === "accommodations" ? "alojamientos" : null,
-      allowedCategory === "accommodations" ? "disponibilidad" : null,
-      allowedCategory === "accommodations" ? "calendario" : null,
+      allowedCategories.size > 0 ? "promociones" : null,
+      allowedCategories.has("businesses") ? "comercios" : null,
+      allowedCategories.has("services") ? "servicios" : null,
+      allowedCategories.has("accommodations") ? "alojamientos" : null,
+      allowedCategories.has("accommodations") ? "disponibilidad" : null,
+      allowedCategories.has("accommodations") ? "calendario" : null,
     ].filter(Boolean));
 
     if (!allowedSections.has(section)) {

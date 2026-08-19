@@ -34,6 +34,7 @@ export async function findAccountApprovalRequests(): Promise<AccountApprovalRequ
     verificationNotes: row.verification_notes,
     verifiedAt: row.verified_at,
     createdAt: row.created_at,
+    additionalCategories: [],
   }));
 }
 

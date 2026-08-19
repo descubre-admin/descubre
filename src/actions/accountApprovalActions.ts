@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { reviewAccountApproval, updateAccountPlan } from "@/services/accountApprovalService";
+import { setUserCategoryPermissions } from "@/services/categoryPermissionService";
+import type { EstablishmentCategory } from "@/lib/pricing";
 import { getFormString } from "@/utils/formData";
 
 export async function reviewAccountApprovalAction(formData: FormData): Promise<void> {
@@ -52,4 +54,29 @@ export async function updateAdminAccountPlanAction(formData: FormData): Promise<
   revalidatePath("/dashboard/admin/accounts");
   revalidatePath("/dashboard");
   redirect("/dashboard/admin/accounts?message=Plan actualizado correctamente.");
+}
+
+
+export async function updateAdminCategoryPermissionsAction(formData: FormData): Promise<void> {
+  const userId = getFormString(formData, "userId");
+  const allowed = new Set<EstablishmentCategory>(["accommodations", "businesses", "services"]);
+  const categories = formData
+    .getAll("additionalCategories")
+    .map((value) => String(value))
+    .filter((value): value is EstablishmentCategory => allowed.has(value as EstablishmentCategory));
+
+  if (!userId) {
+    redirect("/dashboard/admin/accounts?error=Datos de permisos inválidos");
+  }
+
+  try {
+    await setUserCategoryPermissions({ userId, categories });
+  } catch (error) {
+    console.error("Could not update category permissions:", error);
+    redirect("/dashboard/admin/accounts?error=No pudimos actualizar los permisos");
+  }
+
+  revalidatePath("/dashboard/admin/accounts");
+  revalidatePath("/dashboard");
+  redirect("/dashboard/admin/accounts?message=Permisos adicionales actualizados.");
 }

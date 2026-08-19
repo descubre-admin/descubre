@@ -4,9 +4,16 @@ import {
   updateAccountPlanSelection,
 } from "@/repositories/accountApprovalRepository";
 import type { AccountApprovalRequest } from "@/types/accountApproval";
+import { getCategoryPermissionsForUsers } from "@/services/categoryPermissionService";
 
 export async function getAccountApprovalRequests(): Promise<AccountApprovalRequest[]> {
-  return findAccountApprovalRequests();
+  const accounts = await findAccountApprovalRequests();
+  const permissions = await getCategoryPermissionsForUsers(accounts.map((account) => account.userId));
+
+  return accounts.map((account) => ({
+    ...account,
+    additionalCategories: (permissions.get(account.userId) ?? []).map((permission) => permission.category),
+  }));
 }
 
 export async function reviewAccountApproval(input: {

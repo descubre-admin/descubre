@@ -16,6 +16,7 @@ import {
   Images,
   Pencil,
   PawPrint,
+  Store,
   Users,
   Waves,
   X,
@@ -499,6 +500,16 @@ const publicationChecklist = [
             >
               <Clock className="size-4" />
               Administrar horarios
+            </Link>
+          )}
+
+          {establishment.categories.slug === "businesses" && (
+            <Link
+              href={`/dashboard/establishments/${establishment.id}/catalog`}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-primary/25 bg-secondary/45 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-secondary"
+            >
+              <Store className="size-4" />
+              Productos y servicios
             </Link>
           )}
 

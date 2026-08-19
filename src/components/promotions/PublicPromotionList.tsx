@@ -41,6 +41,13 @@ export function PublicPromotionList({
 }: PublicPromotionListProps) {
   if (promotions.length === 0) return null;
 
+  const title =
+    contextLabel === "negocio"
+      ? "Promociones vigentes"
+      : contextLabel === "servicio"
+        ? "Beneficios disponibles"
+        : "Ofertas para tu estadía";
+
   return (
     <section
       className="border-b border-border/70 py-8 sm:py-10"
@@ -52,7 +59,7 @@ export function PublicPromotionList({
             id="public-promotions-title"
             className="text-xl font-bold tracking-tight text-foreground sm:text-2xl"
           >
-            Ofertas para tu estadía
+            {title}
           </h2>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
             Aprovechá estos beneficios disponibles en este {contextLabel}.

@@ -341,7 +341,7 @@ export function PublicEstablishmentGallery({
             onClick={() =>
               openGallery(coverImage.id)
             }
-            className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-sm font-bold text-foreground shadow-lg backdrop-blur transition hover:bg-white hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="absolute right-4 top-4 inline-flex items-center gap-2 rounded-xl bg-card/95 px-4 py-2.5 text-sm font-bold text-foreground shadow-lg backdrop-blur transition hover:bg-card hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             aria-label={`Ver todas las fotos de ${establishmentName}`}
           >
             <Images
@@ -373,7 +373,7 @@ export function PublicEstablishmentGallery({
               event.stopPropagation();
               closeGallery();
             }}
-            className="absolute right-4 top-4 z-20 flex size-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute right-4 top-4 z-20 flex size-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-card/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             aria-label="Cerrar galería"
           >
             <X
@@ -390,7 +390,7 @@ export function PublicEstablishmentGallery({
                   event.stopPropagation();
                   showPreviousImage();
                 }}
-                className="absolute left-3 z-20 flex size-12 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-6"
+                className="absolute left-3 z-20 flex size-12 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-card/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-6"
                 aria-label="Ver imagen anterior"
               >
                 <ChevronLeft
@@ -405,7 +405,7 @@ export function PublicEstablishmentGallery({
                   event.stopPropagation();
                   showNextImage();
                 }}
-                className="absolute right-3 z-20 flex size-12 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6"
+                className="absolute right-3 z-20 flex size-12 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-card/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-6"
                 aria-label="Ver imagen siguiente"
               >
                 <ChevronRight

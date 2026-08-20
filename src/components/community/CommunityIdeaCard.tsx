@@ -12,7 +12,7 @@ export function CommunityIdeaCard({ idea }: { idea: CommunityIdea }) {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <form action={toggleCommunityVoteAction} className="shrink-0">
           <input type="hidden" name="ideaId" value={idea.id} />
-          <button type="submit" className={`flex min-w-20 flex-row items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition sm:flex-col sm:gap-1 ${idea.hasVoted ? "border-[#127D8B] bg-[#EAF7F7] text-[#127D8B]" : "border-slate-200 bg-slate-50 text-slate-600 hover:border-[#2CB7B2]"}`} aria-label={idea.hasVoted ? "Quitar voto" : "Votar idea"}>
+          <button type="submit" className={`flex min-w-20 flex-row items-center justify-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold transition sm:flex-col sm:gap-1 ${idea.hasVoted ? "border-[#127D8B] bg-[#EAF7F7] text-[#127D8B]" : "border-border bg-muted text-muted-foreground hover:border-[#2CB7B2] hover:text-foreground"}`} aria-label={idea.hasVoted ? "Quitar voto" : "Votar idea"}>
             <ThumbsUp className="h-4 w-4" />
             <span>{idea.voteCount}</span>
           </button>

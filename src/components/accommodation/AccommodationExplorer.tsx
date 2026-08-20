@@ -208,7 +208,7 @@ export function AccommodationExplorer({
           <button
             type="button"
             onClick={clearAllFilters}
-            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-white px-5 text-sm font-semibold text-foreground transition hover:bg-background focus:outline-none focus:ring-4 focus:ring-primary/15"
+            className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground transition hover:bg-muted focus:outline-none focus:ring-4 focus:ring-primary/15"
           >
             Limpiar búsqueda y filtros
           </button>

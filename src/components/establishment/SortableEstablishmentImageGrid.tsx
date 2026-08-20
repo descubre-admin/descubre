@@ -279,7 +279,7 @@ function SortableImageCard({
           type="button"
           disabled={disabled}
           aria-label="Arrastrar para cambiar el orden"
-          className="absolute right-3 top-3 inline-flex size-10 cursor-grab items-center justify-center rounded-full bg-white/95 text-foreground shadow-md transition hover:bg-white active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
+          className="absolute right-3 top-3 inline-flex size-10 cursor-grab items-center justify-center rounded-full bg-card/95 text-foreground shadow-md transition hover:bg-card active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50"
           {...attributes}
           {...listeners}
         >

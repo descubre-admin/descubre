@@ -172,7 +172,7 @@ export function PublicPromotionsExplorer({
               Buscar promociones
             </label>
 
-            <div className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-background px-4 transition focus-within:border-primary focus-within:bg-white focus-within:ring-4 focus-within:ring-primary/15">
+            <div className="flex min-h-12 items-center gap-3 rounded-xl border border-border bg-background px-4 transition focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15">
               <Search
                 className="size-5 shrink-0 text-muted-foreground"
                 aria-hidden
@@ -225,7 +225,7 @@ export function PublicPromotionsExplorer({
                   event.target.value,
                 );
               }}
-              className="min-h-12 w-full rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/15"
+              className="min-h-12 w-full rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
             >
               <option value="all">
                 Todas las categorías

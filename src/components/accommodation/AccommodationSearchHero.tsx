@@ -69,7 +69,7 @@ export function AccommodationSearchHero({
               }
               placeholder="Buscar por nombre..."
               autoComplete="off"
-              className="min-h-14 w-full rounded-2xl border border-border bg-background py-3 pl-12 pr-12 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/15"
+              className="min-h-14 w-full rounded-2xl border border-border bg-background py-3 pl-12 pr-12 text-base text-foreground outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/15"
             />
 
             {query && (

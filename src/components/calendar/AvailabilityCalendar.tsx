@@ -267,7 +267,7 @@ export function AvailabilityCalendar({
               ? "No hay meses anteriores disponibles"
               : "Mostrar mes anterior"
           }
-          className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-white text-foreground/80 transition hover:bg-background hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-white disabled:hover:text-foreground/80"
+          className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-card text-foreground/80 transition hover:bg-muted hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-card disabled:hover:text-foreground/80"
         >
           <ChevronLeft
             aria-hidden
@@ -283,7 +283,7 @@ export function AvailabilityCalendar({
           type="button"
           onClick={showNextMonth}
           aria-label="Mostrar mes siguiente"
-          className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-white text-foreground/80 transition hover:bg-background hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15"
+          className="inline-flex size-10 items-center justify-center rounded-xl border border-border bg-card text-foreground/80 transition hover:bg-muted hover:text-foreground focus:outline-none focus:ring-4 focus:ring-primary/15"
         >
           <ChevronRight
             aria-hidden

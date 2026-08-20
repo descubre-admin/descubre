@@ -1,4 +1,7 @@
-const CACHE_NAME = "descubre-reta-v1";
+const CACHE_NAME = "descubre-reta-v2";
+const IS_LOCALHOST =
+  self.location.hostname === "localhost" ||
+  self.location.hostname === "127.0.0.1";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -26,6 +29,13 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+
+  // En desarrollo no cacheamos: así HMR y los cambios locales siguen frescos,
+  // pero el service worker permanece registrado para poder probar la PWA.
+  if (IS_LOCALHOST) {
+    event.respondWith(fetch(request));
+    return;
+  }
 
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(() => caches.match("/")));

@@ -65,7 +65,7 @@ export function AccountReviewForm({
           name="status"
           value="suspended"
           type="submit"
-          className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-card px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-50"
         >
           <UserX className="h-4 w-4" />
           Suspender

@@ -14,12 +14,12 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 export function Footer() {
   return (
     <footer id="site-footer" className="bg-[#0D2B45] text-white">
-      <div className="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-        <div className="grid min-w-0 gap-7 md:grid-cols-[1.4fr_1fr_1fr]">
-          <div className="min-w-0">
-            <BrandLogo />
+      <div className="mx-auto w-full max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <div className="grid min-w-0 grid-cols-2 gap-x-5 gap-y-4 md:grid-cols-[1.35fr_1fr_1fr]">
+          <div className="col-span-2 min-w-0 md:col-span-1">
+            <BrandLogo inverse markClassName="size-9" textClassName="scale-95 origin-left" />
 
-            <p className="mt-3 max-w-md break-words text-sm leading-5 text-white/65">
+            <p className="mt-2 max-w-sm break-words text-xs leading-5 text-white/65">
               Alojamientos, negocios y servicios locales para disfrutar Balneario Reta de
               una manera más simple.
             </p>
@@ -77,7 +77,7 @@ export function Footer() {
           </FooterColumn>
         </div>
 
-        <div className="mt-7 flex min-w-0 flex-col gap-2 border-t border-white/10 pt-4 text-sm text-white/45 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+        <div className="mt-5 flex min-w-0 flex-col gap-2 border-t border-white/10 pt-3 text-xs text-white/45 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <p className="min-w-0 break-words">
             © {new Date().getFullYear()} Descubre Reta.
           </p>
@@ -108,7 +108,7 @@ function FooterColumn({
         {title}
       </h3>
 
-      <nav className="mt-3 flex min-w-0 flex-col items-start gap-2">
+      <nav className="mt-2 flex min-w-0 flex-col items-start gap-1">
         {children}
       </nav>
     </div>
@@ -134,7 +134,7 @@ function FooterLink({
   return (
     <Link
       href={href}
-      className={`inline-flex min-h-11 max-w-full min-w-0 items-center gap-2 rounded-md py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2CB7B2] ${
+      className={`inline-flex min-h-9 max-w-full min-w-0 items-center gap-2 rounded-md py-1.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2CB7B2] ${
         accent
           ? "font-semibold text-[#2CB7B2] hover:text-white"
           : "text-white/65 hover:text-white"

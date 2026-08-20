@@ -133,7 +133,7 @@ export default async function ServicePage({
         <nav aria-label="Navegación" className="mb-5">
           <Link
             href="/services"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-white hover:text-primary hover:shadow-sm"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition hover:bg-card hover:text-primary hover:shadow-sm"
           >
             <ArrowLeft className="size-4" aria-hidden />
             Volver a servicios

@@ -22,6 +22,7 @@ import type { LucideIcon } from "lucide-react";
 import { logout } from "@/actions/authActions";
 import { cn } from "@/lib/utils";
 import type { EstablishmentCategory } from "@/lib/pricing";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 type DashboardSidebarProps = {
   userName?: string | null;
@@ -233,6 +234,9 @@ export function DashboardSidebar({
       </nav>
 
       <div className="border-t border-white/10 pt-4">
+        <div className="mb-3 rounded-xl bg-white/5 text-white [&_button]:text-white [&_button:hover]:bg-white/10">
+          <ThemeToggle />
+        </div>
         {userName ? (
           <p className="mb-3 truncate px-3 text-sm text-white/60">
             {userName}

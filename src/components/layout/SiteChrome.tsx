@@ -29,7 +29,7 @@ export function SiteChrome({
     <>
       {header}
 
-      <div className="flex-1 pb-[92px] lg:pb-0">
+      <div className="flex-1 pb-[92px] xl:pb-0">
         {children}
       </div>
 

@@ -77,7 +77,7 @@ function DiscoveryCategoryCard({
   return (
     <Link
       href={href}
-      className="group flex min-h-56 flex-col rounded-3xl border border-border bg-background p-6 transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:bg-white hover:shadow-xl hover:shadow-[#0D2B45]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
+      className="group flex min-h-56 flex-col rounded-3xl border border-border bg-background p-6 transition duration-200 hover:-translate-y-1 hover:border-primary/30 hover:bg-card hover:shadow-xl hover:shadow-[#0D2B45]/8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4"
     >
       <div className="flex items-start justify-between gap-4">
         <span className="flex size-12 items-center justify-center rounded-2xl bg-secondary text-primary transition duration-200 group-hover:bg-primary group-hover:text-primary-foreground">

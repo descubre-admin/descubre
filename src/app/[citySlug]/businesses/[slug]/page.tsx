@@ -137,7 +137,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         <nav aria-label="Navegación" className="mb-5">
           <Link
             href="/businesses"
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-semibold text-muted-foreground shadow-sm backdrop-blur transition hover:bg-white hover:text-primary"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-sm font-semibold text-muted-foreground shadow-sm backdrop-blur transition hover:bg-card hover:text-primary"
           >
             <ArrowLeft className="size-4" aria-hidden />
             Volver a negocios

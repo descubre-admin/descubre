@@ -40,7 +40,7 @@ const statusStyles: Record<
   draft: {
     label: "Borrador",
     badgeClassName:
-      "border-slate-200 bg-white/95 text-slate-700",
+      "border-slate-200 bg-card/95 text-slate-700",
   },
   scheduled: {
     label: "Programada",
@@ -191,7 +191,7 @@ export function ManagedPromotionCard({
             className="size-full object-cover transition duration-500 group-hover:scale-[1.025]"
           />
         ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
+          <div className="flex size-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 dark:from-muted dark:to-card dark:text-muted-foreground">
             <ImageIcon
               className="size-9"
               aria-hidden
@@ -218,7 +218,7 @@ export function ManagedPromotionCard({
             href={publicPath}
             aria-label="Ver publicación"
             title="Ver publicación"
-            className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full border border-white/70 bg-white/95 text-[#0D2B45] shadow-sm backdrop-blur transition hover:bg-white hover:text-[#127D8B]"
+            className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full border border-white/70 bg-card/95 text-[#0D2B45] shadow-sm backdrop-blur transition hover:bg-card hover:text-[#127D8B]"
           >
             <Eye
               className="size-4"
@@ -275,7 +275,7 @@ export function ManagedPromotionCard({
         <div className="mt-auto flex items-center gap-1 border-t border-slate-100 pt-4">
           <Link
             href={`/dashboard/establishments/${promotion.establishmentId}/promotions/${promotion.id}/edit`}
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#0D2B45] transition hover:bg-slate-50 hover:text-[#127D8B]"
+            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl px-3 text-sm font-semibold text-[#0D2B45] transition hover:bg-muted hover:text-[#127D8B]"
           >
             <Pencil
               className="size-4"
@@ -322,7 +322,7 @@ export function ManagedPromotionCard({
             <button
               type="button"
               onClick={sharePromotion}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-[#127D8B] transition hover:bg-teal-50"
+              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-[#127D8B] transition hover:bg-secondary"
               aria-label="Compartir promoción"
               title="Compartir"
             >

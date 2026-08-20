@@ -44,7 +44,7 @@ export function PublicBusinessCard({
               className="object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (
-            <div className="flex size-full flex-col items-center justify-center bg-gradient-to-br from-secondary via-white to-muted text-muted-foreground/70">
+            <div className="flex size-full flex-col items-center justify-center bg-gradient-to-br from-secondary via-white to-muted text-muted-foreground/70 dark:via-card">
               <ImageIcon className="size-8" aria-hidden />
               <span className="mt-2 text-xs font-semibold">Sin imágenes</span>
             </div>

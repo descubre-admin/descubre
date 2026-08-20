@@ -26,6 +26,13 @@ export type LeafletMapInstance = {
   ) => void;
 };
 
+
+export type LeafletTileLayerInstance = {
+  addTo: (map: LeafletMapInstance) => LeafletTileLayerInstance;
+  setUrl: (url: string) => LeafletTileLayerInstance;
+  remove: () => void;
+};
+
 export type LeafletPopupOptions = {
   className?: string;
   maxWidth?: number;
@@ -55,7 +62,7 @@ export type LeafletNamespace = {
       attribution: string;
       maxZoom: number;
     },
-  ) => { addTo: (map: LeafletMapInstance) => void };
+  ) => LeafletTileLayerInstance;
   marker: (
     latLng: [number, number],
     options?: { icon?: unknown; draggable?: boolean },

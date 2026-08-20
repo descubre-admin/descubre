@@ -119,7 +119,7 @@ export function AvailabilitySection({
                     <Link
                       key={period.id}
                       href={`/dashboard/establishments/${establishment.id}/calendar`}
-                      className="group grid gap-4 px-5 py-4 transition hover:bg-slate-50 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] sm:items-center sm:px-6"
+                      className="group grid gap-4 px-5 py-4 transition hover:bg-muted sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] sm:items-center sm:px-6"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <EstablishmentThumbnail establishment={establishment} />
@@ -251,7 +251,7 @@ function AccommodationAvailabilityCard({
 
       <Link
         href={`/dashboard/establishments/${establishment.id}/calendar`}
-        className="mt-5 flex h-11 items-center justify-between rounded-xl border border-slate-200 px-4 text-sm font-semibold text-[#0D2B45] transition hover:border-[#127D8B]/40 hover:bg-slate-50 hover:text-[#127D8B]"
+        className="mt-5 flex h-11 items-center justify-between rounded-xl border border-slate-200 px-4 text-sm font-semibold text-[#0D2B45] transition hover:border-[#127D8B]/40 hover:bg-muted hover:text-[#127D8B]"
       >
         <span className="flex items-center gap-2">
           <CalendarDays className="size-4" aria-hidden />

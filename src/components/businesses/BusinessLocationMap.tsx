@@ -8,7 +8,11 @@ import {
   type LeafletMapInstance,
   type LeafletMarkerInstance,
 } from "@/lib/leaflet";
-import { getTomTomApiKey, getTomTomRasterTileUrl } from "@/lib/tomtom";
+import {
+  getTomTomApiKey,
+  getTomTomRasterTileUrl,
+  syncTomTomTileLayerWithTheme,
+} from "@/lib/tomtom";
 
 type BusinessLocationMapProps = {
   latitude: number;
@@ -28,6 +32,7 @@ export function BusinessLocationMap({
 
   useEffect(() => {
     let cancelled = false;
+    let stopThemeSync: (() => void) | null = null;
 
     async function initializeMap() {
       if (!containerRef.current || mapRef.current) return;
@@ -46,12 +51,14 @@ export function BusinessLocationMap({
           .map(containerRef.current, { scrollWheelZoom: false })
           .setView(position, 16);
 
-        leaflet
+        const tileLayer = leaflet
           .tileLayer(getTomTomRasterTileUrl(apiKey), {
             attribution: "&copy; TomTom",
             maxZoom: 22,
           })
           .addTo(map);
+
+        stopThemeSync = syncTomTomTileLayerWithTheme(tileLayer, apiKey);
 
         const businessIcon = leaflet.divIcon({
           className: "",
@@ -98,6 +105,7 @@ export function BusinessLocationMap({
       cancelled = true;
       markerRef.current?.remove();
       markerRef.current = null;
+      stopThemeSync?.();
       mapRef.current?.off();
       mapRef.current?.remove();
       mapRef.current = null;

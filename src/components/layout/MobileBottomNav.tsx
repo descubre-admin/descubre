@@ -1,0 +1,149 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import {
+  BedDouble,
+  BriefcaseBusiness,
+  Heart,
+  Home,
+  MapPin,
+  Menu,
+  Search,
+  Sparkles,
+  Store,
+  UserRound,
+  Wrench,
+  X,
+} from "lucide-react";
+
+import { cn } from "@/lib/utils";
+
+const menuItems = [
+  { href: "/accommodations", label: "Alojamientos", icon: BedDouble },
+  { href: "/businesses", label: "Negocios", icon: BriefcaseBusiness },
+  { href: "/services", label: "Servicios", icon: Wrench },
+  { href: "/reta/promotions", label: "Promociones", icon: Sparkles },
+  { href: "/accommodations/map", label: "Cerca mío", icon: MapPin },
+  { href: "/pricing#planes", label: "Publicá en Descubre", icon: Store },
+];
+
+export function MobileBottomNav() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  const baseItem =
+    "relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-semibold transition-colors";
+
+  return (
+    <>
+      {open && (
+        <button
+          type="button"
+          aria-label="Cerrar menú"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-40 bg-[#07131f]/60 backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+
+      {open && (
+        <div className="fixed inset-x-0 bottom-[86px] z-50 flex flex-col items-center gap-2.5 px-6 lg:hidden">
+          {menuItems.map(({ href, label, icon: Icon }, index) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className="flex min-h-12 w-full max-w-[280px] items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] animate-[menuRise_.28s_ease-out_both]"
+              style={{ animationDelay: `${index * 35}ms` }}
+            >
+              <Icon className="h-5 w-5 shrink-0 text-[#168E8A]" aria-hidden />
+              <span className="flex-1 text-center pr-5">{label}</span>
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <nav
+        aria-label="Navegación móvil"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0D2B45]/10 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_32px_rgba(13,43,69,0.10)] backdrop-blur-xl lg:hidden"
+      >
+        <div className="mx-auto grid min-h-[74px] max-w-lg grid-cols-5 px-1">
+          <Link
+            href="/"
+            className={cn(
+              baseItem,
+              pathname === "/" ? "text-[#168E8A]" : "text-[#0D2B45]/75",
+            )}
+          >
+            <Home className="h-[22px] w-[22px]" aria-hidden />
+            <span>Inicio</span>
+          </Link>
+
+          <Link
+            href="/accommodations"
+            className={cn(
+              baseItem,
+              pathname.startsWith("/accommodations") &&
+                !pathname.startsWith("/accommodations/map")
+                ? "text-[#168E8A]"
+                : "text-[#0D2B45]/75",
+            )}
+          >
+            <Search className="h-[22px] w-[22px]" aria-hidden />
+            <span>Buscar</span>
+          </Link>
+
+          <div className="relative flex items-center justify-center">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-label={open ? "Cerrar menú" : "Abrir menú"}
+              onClick={() => setOpen((value) => !value)}
+              className="absolute -top-5 flex size-[58px] items-center justify-center rounded-full border-4 border-white bg-[#168E8A] text-white shadow-lg transition-transform active:scale-95"
+            >
+              {open ? (
+                <X className="h-7 w-7" aria-hidden />
+              ) : (
+                <Menu className="h-7 w-7" aria-hidden />
+              )}
+            </button>
+            <span className="mt-9 text-[10px] font-semibold text-[#0D2B45]/75">
+              Menú
+            </span>
+          </div>
+
+          <Link
+            href="/favorites"
+            className={cn(
+              baseItem,
+              pathname.startsWith("/favorites")
+                ? "text-[#168E8A]"
+                : "text-[#0D2B45]/75",
+            )}
+          >
+            <Heart className="h-[22px] w-[22px]" aria-hidden />
+            <span>Favoritos</span>
+          </Link>
+
+          <Link
+            href="/me"
+            className={cn(
+              baseItem,
+              pathname.startsWith("/me")
+                ? "text-[#168E8A]"
+                : "text-[#0D2B45]/75",
+            )}
+          >
+            <UserRound className="h-[22px] w-[22px]" aria-hidden />
+            <span>Yo</span>
+          </Link>
+        </div>
+      </nav>
+    </>
+  );
+}

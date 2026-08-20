@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
 
 type SiteChromeProps = {
   children: ReactNode;
@@ -28,11 +29,12 @@ export function SiteChrome({
     <>
       {header}
 
-      <div className="flex-1">
+      <div className="flex-1 pb-[92px] lg:pb-0">
         {children}
       </div>
 
       {footer}
+      <MobileBottomNav />
     </>
   );
 }

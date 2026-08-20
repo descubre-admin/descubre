@@ -6,6 +6,7 @@ import { FeaturedAccommodations } from "@/components/home/FeaturedAccommodations
 import { FeaturedBusinesses } from "@/components/home/FeaturedBusinesses";
 import { FeaturedPromotions } from "@/components/home/FeaturedPromotions";
 import { Hero } from "@/components/home/Hero";
+import { InstallAppBanner } from "@/components/home/InstallAppBanner";
 import { BusinessCTA } from "@/components/shared/BusinessCTA";
 import { getFeaturedAccommodations } from "@/services/homeService";
 import { getPublicPromotions } from "@/services/promotionService";
@@ -42,6 +43,8 @@ export default async function HomePage() {
       <Hero />
 
       <DiscoveryCategories />
+
+      <InstallAppBanner />
 
       <FeaturedAccommodations
         accommodations={

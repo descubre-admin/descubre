@@ -15,7 +15,9 @@ import {
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { DashboardTransitionLink } from "@/components/layout/DashboardTransitionLink";
 import { FavoritesNavLink } from "@/components/favorites/FavoritesNavLink";
+import { PwaInstallButton } from "@/components/shared/PwaInstallButton";
 import { cn } from "@/lib/utils";
 
 type HeaderClientProps = {
@@ -79,17 +81,11 @@ export function HeaderClient({
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <PwaInstallButton compact />
           {isAuthenticated ? (
-            <Link
-              href="/dashboard"
+            <DashboardTransitionLink
               className="inline-flex h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-[#0D2B45] transition-colors hover:bg-[#2CB7B2]/10 hover:text-[#168E8A]"
-            >
-              <LayoutDashboard
-                className="h-4 w-4 text-[#2CB7B2]"
-                aria-hidden
-              />
-              Mi panel
-            </Link>
+            />
           ) : (
             <>
               <Link
@@ -121,7 +117,7 @@ export function HeaderClient({
         <button
           type="button"
           onClick={() => setIsMenuOpen((current) => !current)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[#0D2B45] transition-colors hover:bg-[#2CB7B2]/10 lg:hidden"
+          className="hidden"
           aria-label={
             isMenuOpen
               ? "Cerrar menú"
@@ -139,7 +135,7 @@ export function HeaderClient({
 
       {/* Mobile menu */}
       {isMenuOpen && (
-        <div className="border-t border-[#0D2B45]/10 bg-white lg:hidden">
+        <div className="hidden">
           <nav className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
             <MobileNavLink
               href="/accommodations"
@@ -182,14 +178,13 @@ export function HeaderClient({
 
             <div className="my-2 border-t border-[#0D2B45]/10" />
 
+            <PwaInstallButton onAfterClick={closeMenu} />
+
             {isAuthenticated ? (
-              <MobileNavLink
-                href="/dashboard"
-                icon={LayoutDashboard}
-                onClick={closeMenu}
-              >
-                Mi panel
-              </MobileNavLink>
+              <DashboardTransitionLink
+                onBeforeNavigate={closeMenu}
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold text-[#0D2B45] transition-colors hover:bg-[#2CB7B2]/10 hover:text-[#168E8A]"
+              />
             ) : (
               <>
                 <MobileNavLink

@@ -1,9 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import {
+  BedDouble,
+  CalendarDays,
+  Home,
+  LayoutDashboard,
+  Lightbulb,
+  LogOut,
+  Megaphone,
+  Menu,
+  PlusCircle,
+  Settings,
+  Store,
+  Wrench,
+  X,
+} from "lucide-react";
 
-import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import { logout } from "@/actions/authActions";
+import { cn } from "@/lib/utils";
 import type { EstablishmentCategory } from "@/lib/pricing";
 
 type DashboardMobileMenuProps = {
@@ -17,77 +34,194 @@ export function DashboardMobileMenu({
   isAdmin = false,
   allowedCategories = [],
 }: DashboardMobileMenuProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const [open, setOpen] = useState(false);
 
-  function closeMenu(): void {
-    setIsOpen(false);
-  }
+  const currentSection = searchParams.get("section") ?? "inicio";
+  const canUsePromotions = isAdmin || allowedCategories.length > 0;
 
-  function handleNavigationClick(
-    event: React.MouseEvent<HTMLDivElement>,
-  ): void {
-    const target = event.target as HTMLElement;
-    const link = target.closest("a");
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname, currentSection]);
 
-    if (link) {
-      closeMenu();
-    }
-  }
+  const managementItems = [
+    ...(isAdmin || allowedCategories.includes("accommodations")
+      ? [
+          {
+            href: "/dashboard?section=alojamientos",
+            label: "Mis alojamientos",
+            icon: BedDouble,
+          },
+          {
+            href: "/dashboard?section=disponibilidad",
+            label: "Disponibilidad",
+            icon: CalendarDays,
+          },
+        ]
+      : []),
+    ...(isAdmin || allowedCategories.includes("businesses")
+      ? [
+          {
+            href: "/dashboard?section=comercios",
+            label: "Mis comercios",
+            icon: Store,
+          },
+        ]
+      : []),
+    ...(isAdmin || allowedCategories.includes("services")
+      ? [
+          {
+            href: "/dashboard?section=servicios",
+            label: "Mis servicios",
+            icon: Wrench,
+          },
+        ]
+      : []),
+    {
+      href: "/dashboard/community",
+      label: "Ideas y novedades",
+      icon: Lightbulb,
+    },
+    ...(isAdmin
+      ? [
+          {
+            href: "/dashboard/admin",
+            label: "Administración",
+            icon: LayoutDashboard,
+          },
+        ]
+      : []),
+  ];
+
+  const baseItem =
+    "relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-semibold transition-colors";
+
+  const isHome = pathname === "/dashboard" && currentSection === "inicio";
+  const isPromotions =
+    pathname === "/dashboard" && currentSection === "promociones";
+  const isSettings =
+    pathname === "/dashboard" && currentSection === "configuracion";
+  const isPublishing = pathname.startsWith("/dashboard/establishments/new");
 
   return (
     <>
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
-        <div>
-          <p className="text-lg font-bold tracking-tight text-[#0D2B45]">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:hidden">
+        <Link href="/" className="min-w-0">
+          <p className="truncate text-lg font-bold tracking-tight text-[#0D2B45]">
             Descubre
           </p>
-
-          <p className="text-xs text-slate-500">
-            Panel de gestión
+          <p className="truncate text-xs text-slate-500">
+            Panel de gestión{userName ? ` · ${userName}` : ""}
           </p>
-        </div>
+        </Link>
 
-        <button
-          type="button"
-          onClick={() => setIsOpen(true)}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0D2B45] shadow-sm transition hover:bg-slate-50"
-          aria-label="Abrir menú del dashboard"
-          aria-expanded={isOpen}
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        <span className="rounded-full bg-[#168E8A]/10 px-3 py-1.5 text-xs font-semibold text-[#168E8A]">
+          Gestión
+        </span>
       </header>
 
-      {isOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            aria-label="Cerrar menú"
-            onClick={closeMenu}
-            className="absolute inset-0 bg-[#0D2B45]/60 backdrop-blur-sm"
-          />
+      {open ? (
+        <button
+          type="button"
+          aria-label="Cerrar menú del panel"
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-40 bg-[#07131f]/60 backdrop-blur-[1px] lg:hidden"
+        />
+      ) : null}
 
-          <div
-            className="relative h-dvh w-72 max-w-[85vw] shadow-2xl"
-            onClickCapture={handleNavigationClick}
-          >
-            <button
-              type="button"
-              onClick={closeMenu}
-              className="absolute right-3 top-3 z-10 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#127D8B] text-white shadow-sm transition hover:bg-[#0F6975]"
-              aria-label="Cerrar menú del dashboard"
+      {open ? (
+        <div className="fixed inset-x-0 bottom-[88px] z-50 flex max-h-[calc(100dvh-120px)] flex-col items-center gap-2.5 overflow-y-auto px-6 py-2 lg:hidden">
+          {managementItems.map(({ href, label, icon: Icon }, index) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setOpen(false)}
+              className="flex min-h-12 w-full max-w-[290px] shrink-0 items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] animate-[menuRise_.28s_ease-out_both]"
+              style={{ animationDelay: `${index * 35}ms` }}
             >
-              <X className="h-5 w-5" />
-            </button>
+              <Icon className="h-5 w-5 shrink-0 text-[#168E8A]" aria-hidden />
+              <span className="flex-1 text-center pr-5">{label}</span>
+            </Link>
+          ))}
 
-            <DashboardSidebar
-              userName={userName}
-              isAdmin={isAdmin}
-              allowedCategories={allowedCategories}
-            />
-          </div>
+          <form action={logout} className="w-full max-w-[290px] shrink-0">
+            <button
+              type="submit"
+              className="flex min-h-12 w-full items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] animate-[menuRise_.28s_ease-out_both]"
+              style={{ animationDelay: `${managementItems.length * 35}ms` }}
+            >
+              <LogOut className="h-5 w-5 shrink-0 text-[#168E8A]" aria-hidden />
+              <span className="flex-1 text-center pr-5">Cerrar sesión</span>
+            </button>
+          </form>
         </div>
       ) : null}
+
+      <nav
+        aria-label="Navegación móvil del panel"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0D2B45]/10 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_32px_rgba(13,43,69,0.10)] backdrop-blur-xl lg:hidden"
+      >
+        <div className="mx-auto grid min-h-[74px] max-w-lg grid-cols-5 px-1">
+          <Link
+            href="/dashboard"
+            className={cn(baseItem, isHome ? "text-[#168E8A]" : "text-[#0D2B45]/75")}
+          >
+            <Home className="h-[22px] w-[22px]" aria-hidden />
+            <span>Inicio</span>
+          </Link>
+
+          <Link
+            href="/dashboard/establishments/new"
+            className={cn(baseItem, isPublishing ? "text-[#168E8A]" : "text-[#0D2B45]/75")}
+          >
+            <PlusCircle className="h-[22px] w-[22px]" aria-hidden />
+            <span>Publicar</span>
+          </Link>
+
+          <div className="relative flex items-center justify-center">
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-label={open ? "Cerrar menú del panel" : "Abrir menú del panel"}
+              onClick={() => setOpen((value) => !value)}
+              className="absolute -top-5 flex size-[58px] items-center justify-center rounded-full border-4 border-white bg-[#0D2B45] text-white shadow-lg transition-transform active:scale-95"
+            >
+              {open ? (
+                <X className="h-7 w-7" aria-hidden />
+              ) : (
+                <Menu className="h-7 w-7" aria-hidden />
+              )}
+            </button>
+            <span className="mt-9 text-[10px] font-semibold text-[#0D2B45]/75">
+              Menú
+            </span>
+          </div>
+
+          {canUsePromotions ? (
+            <Link
+              href="/dashboard?section=promociones"
+              className={cn(baseItem, isPromotions ? "text-[#168E8A]" : "text-[#0D2B45]/75")}
+            >
+              <Megaphone className="h-[22px] w-[22px]" aria-hidden />
+              <span>Promos</span>
+            </Link>
+          ) : (
+            <Link href="/dashboard/community" className={cn(baseItem, pathname.startsWith("/dashboard/community") ? "text-[#168E8A]" : "text-[#0D2B45]/75")}>
+              <Lightbulb className="h-[22px] w-[22px]" aria-hidden />
+              <span>Comunidad</span>
+            </Link>
+          )}
+
+          <Link
+            href="/dashboard?section=configuracion"
+            className={cn(baseItem, isSettings ? "text-[#168E8A]" : "text-[#0D2B45]/75")}
+          >
+            <Settings className="h-[22px] w-[22px]" aria-hidden />
+            <span>Cuenta</span>
+          </Link>
+        </div>
+      </nav>
     </>
   );
 }

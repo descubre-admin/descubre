@@ -39,7 +39,7 @@ export default async function CommunityPage({ searchParams }: Props) {
     <section className="grid gap-6 xl:grid-cols-[1.4fr_0.7fr]">
       <div className="space-y-4">
         <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm">
-          {[{key:"popular",label:"Más votadas",icon:Trophy},{key:"new",label:"Nuevas",icon:Sparkles},{key:"roadmap",label:"Roadmap",icon:Lightbulb}].map(({key,label,icon:Icon}) => <Link key={key} href={`/dashboard/community?view=${key}`} className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${view===key ? "bg-[#127D8B] text-white" : "text-slate-600 hover:bg-slate-50"}`}><Icon className="h-4 w-4" />{label}</Link>)}
+          {[{key:"popular",label:"Más votadas",icon:Trophy},{key:"new",label:"Nuevas",icon:Sparkles},{key:"roadmap",label:"Roadmap",icon:Lightbulb}].map(({key,label,icon:Icon}) => <Link key={key} href={`/dashboard/community?view=${key}`} className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${view===key ? "bg-[#127D8B] text-white" : "text-slate-600 hover:bg-muted"}`}><Icon className="h-4 w-4" />{label}</Link>)}
         </div>
         {visibleIdeas.length ? visibleIdeas.map((idea) => <CommunityIdeaCard key={idea.id} idea={idea} />) : <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">Todavía no hay ideas en esta sección.</div>}
       </div>
@@ -51,7 +51,7 @@ export default async function CommunityPage({ searchParams }: Props) {
             <label className="block text-sm font-semibold text-slate-700">Título<input name="title" required minLength={5} maxLength={140} placeholder="Ej: Estadísticas de visitas" className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-[#2CB7B2]" /></label>
             <label className="block text-sm font-semibold text-slate-700">Categoría<select name="category" className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-[#2CB7B2]">{COMMUNITY_CATEGORIES.map((item)=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
             <label className="block text-sm font-semibold text-slate-700">¿Qué necesitás?<textarea name="description" required minLength={10} maxLength={4000} rows={5} placeholder="Contanos qué función te gustaría y para qué la usarías..." className="mt-1.5 w-full resize-y rounded-xl border border-slate-200 px-3 py-2.5 font-normal outline-none focus:border-[#2CB7B2]" /></label>
-            <button className="w-full rounded-xl bg-[#127D8B] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0F6975]">Publicar idea</button>
+            <button type="submit" className="w-full rounded-xl bg-[#127D8B] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#0F6975]">Publicar idea</button>
           </form>
         </section>
 

@@ -23,10 +23,10 @@ type PricingPlanCardProps = {
 
 const planStyles: Record<PricingPlanColor, { card: string; icon: string; check: string; button: string }> = {
   gray: {
-    card: "border-slate-200 bg-gradient-to-b from-white to-slate-50/70",
-    icon: "bg-slate-100 text-slate-700",
-    check: "text-slate-700",
-    button: "border-slate-300 bg-white text-slate-900 hover:bg-slate-100",
+    card: "border-slate-200 bg-gradient-to-b from-white to-slate-50/70 dark:border-border dark:from-card dark:to-muted/35",
+    icon: "bg-slate-100 text-slate-700 dark:bg-muted dark:text-foreground",
+    check: "text-slate-700 dark:text-foreground",
+    button: "border-slate-300 bg-white text-slate-900 hover:bg-slate-100 dark:border-border dark:bg-muted dark:text-foreground dark:hover:bg-muted/80",
   },
   blue: {
     card: "border-primary/70 bg-gradient-to-b from-primary/10 via-background to-background shadow-xl shadow-primary/10 ring-1 ring-primary/20",
@@ -35,16 +35,16 @@ const planStyles: Record<PricingPlanColor, { card: string; icon: string; check: 
     button: "bg-primary text-primary-foreground hover:bg-primary/90",
   },
   purple: {
-    card: "border-violet-300 bg-gradient-to-b from-violet-50 via-background to-background",
-    icon: "bg-violet-100 text-violet-700",
-    check: "text-violet-600",
-    button: "border-violet-300 bg-violet-600 text-white hover:bg-violet-700",
+    card: "border-violet-300 bg-gradient-to-b from-violet-50 via-background to-background dark:border-violet-400/30 dark:from-violet-950/35 dark:via-card dark:to-card",
+    icon: "bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300",
+    check: "text-violet-600 dark:text-violet-300",
+    button: "border-violet-300 bg-violet-600 text-white hover:bg-violet-700 dark:border-violet-400/40 dark:bg-violet-500 dark:text-slate-950 dark:hover:bg-violet-400",
   },
   green: {
-    card: "border-emerald-300 bg-gradient-to-b from-emerald-50 via-background to-background",
-    icon: "bg-emerald-100 text-emerald-700",
-    check: "text-emerald-600",
-    button: "border-emerald-300 bg-emerald-600 text-white hover:bg-emerald-700",
+    card: "border-emerald-300 bg-gradient-to-b from-emerald-50 via-background to-background dark:border-emerald-400/30 dark:from-emerald-950/30 dark:via-card dark:to-card",
+    icon: "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
+    check: "text-emerald-600 dark:text-emerald-300",
+    button: "border-emerald-300 bg-emerald-600 text-white hover:bg-emerald-700 dark:border-emerald-400/40 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400",
   },
 };
 
@@ -82,7 +82,7 @@ export function PricingPlanCard({
           <span className="mb-1 text-sm text-muted-foreground">/{isAnnual ? "año" : "mes"}</span>
         </div>
         {isAnnual && (
-          <p className="mt-2 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
+          <p className="mt-2 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
             Ahorrás {annualSavings} al año
           </p>
         )}

@@ -9,7 +9,11 @@ import {
   type LeafletMapInstance,
   type LeafletMarkerInstance,
 } from "@/lib/leaflet";
-import { getTomTomApiKey, getTomTomRasterTileUrl } from "@/lib/tomtom";
+import {
+  getTomTomApiKey,
+  getTomTomRasterTileUrl,
+  syncTomTomTileLayerWithTheme,
+} from "@/lib/tomtom";
 
 const RETA_CENTER: [number, number] = [-38.8945, -60.3478];
 const RETA_ZOOM = 15;
@@ -34,6 +38,7 @@ export function EstablishmentLocationPicker({
 
   useEffect(() => {
     let cancelled = false;
+    let stopThemeSync: (() => void) | null = null;
 
     async function initializeMap() {
       if (!containerRef.current || mapRef.current) {
@@ -64,12 +69,14 @@ export function EstablishmentLocationPicker({
           .map(containerRef.current, { scrollWheelZoom: false })
           .setView(center, RETA_ZOOM);
 
-        leaflet
+        const tileLayer = leaflet
           .tileLayer(getTomTomRasterTileUrl(tomTomApiKey), {
             attribution: "&copy; TomTom",
             maxZoom: 22,
           })
           .addTo(map);
+
+        stopThemeSync = syncTomTomTileLayerWithTheme(tileLayer, tomTomApiKey);
 
         const setMarker = (nextLatitude: number, nextLongitude: number) => {
           setLatitude(nextLatitude);
@@ -144,6 +151,7 @@ export function EstablishmentLocationPicker({
       cancelled = true;
       markerRef.current?.remove();
       markerRef.current = null;
+      stopThemeSync?.();
       mapRef.current?.off();
       mapRef.current?.remove();
       mapRef.current = null;
@@ -175,7 +183,7 @@ export function EstablishmentLocationPicker({
           <button
             type="button"
             onClick={clearLocation}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-white px-3 text-sm font-semibold text-foreground transition hover:bg-background"
+            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
           >
             <Trash2 className="size-4" aria-hidden />
             Quitar ubicación

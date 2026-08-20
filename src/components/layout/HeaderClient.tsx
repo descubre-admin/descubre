@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   BedDouble,
   BriefcaseBusiness,
-  LayoutDashboard,
   LogIn,
   Menu,
   Sparkles,
@@ -18,6 +17,7 @@ import { BrandLogo } from "@/components/brand/BrandLogo";
 import { DashboardTransitionLink } from "@/components/layout/DashboardTransitionLink";
 import { FavoritesNavLink } from "@/components/favorites/FavoritesNavLink";
 import { PwaInstallButton } from "@/components/shared/PwaInstallButton";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { cn } from "@/lib/utils";
 
 type HeaderClientProps = {
@@ -35,7 +35,7 @@ export function HeaderClient({
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#0D2B45]/10 bg-white/95 shadow-sm shadow-[#0D2B45]/5 backdrop-blur-xl">
-      <div className="mx-auto flex h-[72px] w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
           onClick={closeMenu}
@@ -46,7 +46,7 @@ export function HeaderClient({
         </Link>
 
         {/* Desktop */}
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-0.5 xl:flex">
           <NavLink
             href="/accommodations"
             icon={BedDouble}
@@ -80,7 +80,8 @@ export function HeaderClient({
           </div>
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-1.5 xl:flex">
+          <ThemeToggle compact />
           <PwaInstallButton compact />
           {isAuthenticated ? (
             <DashboardTransitionLink
@@ -178,6 +179,7 @@ export function HeaderClient({
 
             <div className="my-2 border-t border-[#0D2B45]/10" />
 
+            <ThemeToggle />
             <PwaInstallButton onAfterClick={closeMenu} />
 
             {isAuthenticated ? (

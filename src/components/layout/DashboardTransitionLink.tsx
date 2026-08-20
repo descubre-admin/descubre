@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LayoutDashboard } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { cn } from "@/lib/utils";
 
 type Props = {
   className?: string;

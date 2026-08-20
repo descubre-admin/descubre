@@ -68,7 +68,7 @@ export function DefaultPromotionCard({
               className="object-cover transition duration-500 group-hover:scale-[1.035]"
             />
           ) : (
-            <div className="flex size-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400">
+            <div className="flex size-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200 text-slate-400 dark:from-muted dark:to-card dark:text-muted-foreground">
               <ImageIcon
                 className="size-7"
                 aria-hidden

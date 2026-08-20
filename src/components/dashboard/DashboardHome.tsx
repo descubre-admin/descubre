@@ -380,7 +380,7 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="flex min-h-16 items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-[#0D2B45] transition hover:border-[#127D8B]/40 hover:bg-slate-50"
+      className="flex min-h-16 items-center gap-3 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-semibold text-[#0D2B45] transition hover:border-[#127D8B]/40 hover:bg-muted"
     >
       <span
         className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${iconClassName}`}

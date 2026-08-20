@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   BedDouble,
   CalendarDays,
@@ -22,6 +22,7 @@ import {
 import { logout } from "@/actions/authActions";
 import { cn } from "@/lib/utils";
 import type { EstablishmentCategory } from "@/lib/pricing";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 
 type DashboardMobileMenuProps = {
   userName?: string | null;
@@ -41,9 +42,6 @@ export function DashboardMobileMenu({
   const currentSection = searchParams.get("section") ?? "inicio";
   const canUsePromotions = isAdmin || allowedCategories.length > 0;
 
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname, currentSection]);
 
   const managementItems = [
     ...(isAdmin || allowedCategories.includes("accommodations")
@@ -106,19 +104,22 @@ export function DashboardMobileMenu({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur dark:border-border dark:bg-card/95 lg:hidden">
         <Link href="/" className="min-w-0">
-          <p className="truncate text-lg font-bold tracking-tight text-[#0D2B45]">
+          <p className="truncate text-lg font-bold tracking-tight text-[#0D2B45] dark:text-foreground">
             Descubre
           </p>
-          <p className="truncate text-xs text-slate-500">
+          <p className="truncate text-xs text-slate-500 dark:text-muted-foreground">
             Panel de gestión{userName ? ` · ${userName}` : ""}
           </p>
         </Link>
 
-        <span className="rounded-full bg-[#168E8A]/10 px-3 py-1.5 text-xs font-semibold text-[#168E8A]">
-          Gestión
-        </span>
+        <div className="flex items-center gap-2">
+          <ThemeToggle compact />
+          <span className="rounded-full bg-[#168E8A]/10 px-3 py-1.5 text-xs font-semibold text-[#168E8A]">
+            Gestión
+          </span>
+        </div>
       </header>
 
       {open ? (
@@ -137,7 +138,7 @@ export function DashboardMobileMenu({
               key={href}
               href={href}
               onClick={() => setOpen(false)}
-              className="flex min-h-12 w-full max-w-[290px] shrink-0 items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] animate-[menuRise_.28s_ease-out_both]"
+              className="flex min-h-12 w-full max-w-[290px] shrink-0 items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] dark:bg-card dark:text-foreground dark:ring-1 dark:ring-border/70 animate-[menuRise_.28s_ease-out_both]"
               style={{ animationDelay: `${index * 35}ms` }}
             >
               <Icon className="h-5 w-5 shrink-0 text-[#168E8A]" aria-hidden />
@@ -148,7 +149,7 @@ export function DashboardMobileMenu({
           <form action={logout} className="w-full max-w-[290px] shrink-0">
             <button
               type="submit"
-              className="flex min-h-12 w-full items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] animate-[menuRise_.28s_ease-out_both]"
+              className="flex min-h-12 w-full items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] dark:bg-card dark:text-foreground dark:ring-1 dark:ring-border/70 animate-[menuRise_.28s_ease-out_both]"
               style={{ animationDelay: `${managementItems.length * 35}ms` }}
             >
               <LogOut className="h-5 w-5 shrink-0 text-[#168E8A]" aria-hidden />
@@ -160,12 +161,12 @@ export function DashboardMobileMenu({
 
       <nav
         aria-label="Navegación móvil del panel"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0D2B45]/10 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_32px_rgba(13,43,69,0.10)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0D2B45]/10 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_32px_rgba(13,43,69,0.10)] backdrop-blur-xl dark:border-border dark:bg-card/95 lg:hidden"
       >
         <div className="mx-auto grid min-h-[74px] max-w-lg grid-cols-5 px-1">
           <Link
             href="/dashboard"
-            className={cn(baseItem, isHome ? "text-[#168E8A]" : "text-[#0D2B45]/75")}
+            className={cn(baseItem, isHome ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
           >
             <Home className="h-[22px] w-[22px]" aria-hidden />
             <span>Inicio</span>
@@ -173,7 +174,7 @@ export function DashboardMobileMenu({
 
           <Link
             href="/dashboard/establishments/new"
-            className={cn(baseItem, isPublishing ? "text-[#168E8A]" : "text-[#0D2B45]/75")}
+            className={cn(baseItem, isPublishing ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
           >
             <PlusCircle className="h-[22px] w-[22px]" aria-hidden />
             <span>Publicar</span>
@@ -185,7 +186,7 @@ export function DashboardMobileMenu({
               aria-expanded={open}
               aria-label={open ? "Cerrar menú del panel" : "Abrir menú del panel"}
               onClick={() => setOpen((value) => !value)}
-              className="absolute -top-5 flex size-[58px] items-center justify-center rounded-full border-4 border-white bg-[#0D2B45] text-white shadow-lg transition-transform active:scale-95"
+              className="absolute -top-5 flex size-[58px] items-center justify-center rounded-full border-4 border-white bg-[#0D2B45] text-white shadow-lg transition-transform active:scale-95 dark:border-card dark:bg-primary dark:text-primary-foreground"
             >
               {open ? (
                 <X className="h-7 w-7" aria-hidden />
@@ -193,7 +194,7 @@ export function DashboardMobileMenu({
                 <Menu className="h-7 w-7" aria-hidden />
               )}
             </button>
-            <span className="mt-9 text-[10px] font-semibold text-[#0D2B45]/75">
+            <span className="mt-9 text-[10px] font-semibold text-[#0D2B45]/75 dark:text-muted-foreground">
               Menú
             </span>
           </div>
@@ -201,13 +202,13 @@ export function DashboardMobileMenu({
           {canUsePromotions ? (
             <Link
               href="/dashboard?section=promociones"
-              className={cn(baseItem, isPromotions ? "text-[#168E8A]" : "text-[#0D2B45]/75")}
+              className={cn(baseItem, isPromotions ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
             >
               <Megaphone className="h-[22px] w-[22px]" aria-hidden />
               <span>Promos</span>
             </Link>
           ) : (
-            <Link href="/dashboard/community" className={cn(baseItem, pathname.startsWith("/dashboard/community") ? "text-[#168E8A]" : "text-[#0D2B45]/75")}>
+            <Link href="/dashboard/community" className={cn(baseItem, pathname.startsWith("/dashboard/community") ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}>
               <Lightbulb className="h-[22px] w-[22px]" aria-hidden />
               <span>Comunidad</span>
             </Link>
@@ -215,7 +216,7 @@ export function DashboardMobileMenu({
 
           <Link
             href="/dashboard?section=configuracion"
-            className={cn(baseItem, isSettings ? "text-[#168E8A]" : "text-[#0D2B45]/75")}
+            className={cn(baseItem, isSettings ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
           >
             <Settings className="h-[22px] w-[22px]" aria-hidden />
             <span>Cuenta</span>

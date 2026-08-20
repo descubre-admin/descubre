@@ -11,7 +11,11 @@ import {
   type LeafletMapInstance,
   type LeafletMarkerInstance,
 } from "@/lib/leaflet";
-import { getTomTomApiKey, getTomTomRasterTileUrl } from "@/lib/tomtom";
+import {
+  getTomTomApiKey,
+  getTomTomRasterTileUrl,
+  syncTomTomTileLayerWithTheme,
+} from "@/lib/tomtom";
 import type { AccommodationListing } from "@/types/accommodationListing";
 import { formatCurrency } from "@/utils/formatCurrency";
 
@@ -90,6 +94,7 @@ function LeafletAccommodationMap({
 
   useEffect(() => {
     let cancelled = false;
+    let stopThemeSync: (() => void) | null = null;
 
     async function initializeMap() {
       if (!containerRef.current || mapRef.current) {
@@ -113,12 +118,14 @@ function LeafletAccommodationMap({
           .map(containerRef.current, { scrollWheelZoom: true })
           .setView(RETA_CENTER, 14);
 
-        leaflet
+        const tileLayer = leaflet
           .tileLayer(getTomTomRasterTileUrl(tomTomApiKey), {
             attribution: "&copy; TomTom",
             maxZoom: 22,
           })
           .addTo(map);
+
+        stopThemeSync = syncTomTomTileLayerWithTheme(tileLayer, tomTomApiKey);
 
         const bounds: Array<[number, number]> = [];
         const nextPopupPortals: PopupPortal[] = [];
@@ -201,6 +208,7 @@ function LeafletAccommodationMap({
       }
 
       markersRef.current = [];
+      stopThemeSync?.();
       mapRef.current?.off();
       mapRef.current?.remove();
       mapRef.current = null;

@@ -144,7 +144,7 @@ export function AccommodationFilters({
               }}
               placeholder="Buscar por nombre o descripción"
               aria-label="Buscar alojamientos"
-              className="min-h-11 w-full rounded-xl border border-border bg-background pl-10 pr-10 text-sm font-semibold text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/15"
+              className="min-h-11 w-full rounded-xl border border-border bg-background pl-10 pr-10 text-sm font-semibold text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/15"
             />
 
             {query !== "" && (
@@ -353,7 +353,7 @@ function PriceFilter({
             onChange(event.target.value);
           }}
           placeholder="Sin límite"
-          className="min-h-12 w-full rounded-xl border border-border bg-background pl-8 pr-3.5 text-sm font-semibold text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/15"
+          className="min-h-12 w-full rounded-xl border border-border bg-background pl-8 pr-3.5 text-sm font-semibold text-foreground outline-none transition placeholder:font-normal placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/15"
         />
       </div>
     </div>
@@ -399,7 +399,7 @@ function FilterSelect({
         onChange={(event) => {
           onChange(event.target.value);
         }}
-        className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/15"
+        className="mt-2 min-h-12 w-full rounded-xl border border-border bg-background px-3.5 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
       >
         {options.map((option) => (
           <option
@@ -513,7 +513,7 @@ function AmenitiesFilter({
           />
         </summary>
 
-        <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-border bg-white p-3 shadow-xl">
+        <div className="absolute right-0 z-30 mt-2 w-72 rounded-2xl border border-border bg-card p-3 shadow-xl">
           <p className="px-2 pb-2 text-xs font-bold uppercase tracking-wide text-muted-foreground">
             Seleccioná amenities
           </p>

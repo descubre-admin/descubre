@@ -86,7 +86,7 @@ export async function BusinessCTA({
               <div className="mt-8">
                 <Link
                   href={resolvedButtonHref}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#2CB7B2] px-6 font-semibold text-[#0D2B45] shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2B45]"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#2CB7B2] px-6 font-semibold text-[#0D2B45] shadow-lg shadow-black/15 transition hover:-translate-y-0.5 hover:bg-[#66D7D2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#0D2B45]"
                 >
                   {resolvedButtonLabel}
 

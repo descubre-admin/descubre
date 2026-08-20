@@ -108,7 +108,7 @@ export function PublicServicesExplorer({
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="¿Qué servicio necesitás?"
                   autoComplete="off"
-                  className="min-h-14 w-full rounded-2xl border border-border bg-[#f8fafb] py-4 pl-14 pr-5 text-base font-medium text-[#13283f] outline-none transition placeholder:text-slate-400 focus:border-primary/40 focus:bg-white focus:ring-4 focus:ring-primary/10"
+                  className="min-h-14 w-full rounded-2xl border border-border bg-[#f8fafb] py-4 pl-14 pr-5 text-base font-medium text-[#13283f] outline-none transition placeholder:text-slate-400 focus:border-primary/40 focus:ring-4 focus:ring-primary/10"
                 />
               </div>
             </div>
@@ -120,11 +120,11 @@ export function PublicServicesExplorer({
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="flex flex-wrap gap-2">
             {categories.length > 0 && <select value={category} onChange={(e) => setCategory(e.target.value)} className="min-h-11 rounded-full border border-border bg-white px-4 text-sm font-bold"><option value="">Todos los rubros</option>{categories.map((item) => <option key={item} value={item}>{item}</option>)}</select>}
-            <button type="button" onClick={() => setHomeOnly((v) => !v)} className={`min-h-11 rounded-full px-4 text-sm font-bold ring-1 ring-border/70 ${homeOnly ? "bg-primary text-white" : "bg-white text-[#31445a]"}`}>A domicilio</button>
-            <button type="button" onClick={() => setUrgentOnly((v) => !v)} className={`min-h-11 rounded-full px-4 text-sm font-bold ring-1 ring-border/70 ${urgentOnly ? "bg-primary text-white" : "bg-white text-[#31445a]"}`}>Urgencias</button>
+            <button type="button" onClick={() => setHomeOnly((v) => !v)} className={`min-h-11 rounded-full px-4 text-sm font-bold ring-1 ring-border/70 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${homeOnly ? "bg-primary text-primary-foreground" : "bg-card text-foreground/80 hover:bg-muted"}`}>A domicilio</button>
+            <button type="button" onClick={() => setUrgentOnly((v) => !v)} className={`min-h-11 rounded-full px-4 text-sm font-bold ring-1 ring-border/70 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${urgentOnly ? "bg-primary text-primary-foreground" : "bg-card text-foreground/80 hover:bg-muted"}`}>Urgencias</button>
           </div>
 
-          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-full bg-[#fbf8f5] px-4 text-sm font-bold text-[#31445a] ring-1 ring-border/70 transition hover:bg-white">
+          <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-full bg-card px-4 text-sm font-bold text-foreground/80 ring-1 ring-border/70 transition hover:bg-muted focus-within:ring-2 focus-within:ring-primary/30">
             <span
               className={`size-2 rounded-full ${openNowOnly ? "bg-emerald-500" : "bg-slate-300"}`}
             />
@@ -134,7 +134,7 @@ export function PublicServicesExplorer({
               aria-hidden
             >
               <span
-                className={`absolute top-1 size-4 rounded-full bg-white shadow-sm transition ${openNowOnly ? "left-6" : "left-1"}`}
+                className={`absolute top-1 size-4 rounded-full bg-white theme-preserve-white shadow-sm transition ${openNowOnly ? "left-6" : "left-1"}`}
               />
             </span>
             <input

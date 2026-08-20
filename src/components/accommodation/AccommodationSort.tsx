@@ -60,7 +60,7 @@ export function AccommodationSort({
                 .value as AccommodationSortValue,
             );
           }}
-          className="min-h-11 rounded-xl border border-border bg-background px-3.5 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:bg-white focus:ring-4 focus:ring-primary/15"
+          className="min-h-11 rounded-xl border border-border bg-background px-3.5 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
         >
           <option value="recommended">
             Recomendados

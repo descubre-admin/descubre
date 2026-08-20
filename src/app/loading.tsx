@@ -1,7 +1,7 @@
 export default function Loading() {
   return (
     <main
-      className="flex min-h-[55vh] items-center justify-center bg-background px-4"
+      className="flex min-h-[calc(100dvh-72px-92px)] items-center justify-center bg-background px-4 xl:min-h-[calc(100dvh-72px)]"
       aria-live="polite"
       aria-busy="true"
     >

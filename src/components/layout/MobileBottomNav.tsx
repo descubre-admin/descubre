@@ -82,11 +82,10 @@ export function MobileBottomNav() {
           </Link>
 
           <Link
-            href="/accommodations"
+            href="/search"
             className={cn(
               baseItem,
-              pathname.startsWith("/accommodations") &&
-                !pathname.startsWith("/accommodations/map")
+              pathname.startsWith("/search")
                 ? "text-[#168E8A]"
                 : "text-[#0D2B45]/75 dark:text-muted-foreground",
             )}

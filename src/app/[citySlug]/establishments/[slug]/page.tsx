@@ -30,6 +30,7 @@ import {
 import { PublicAvailabilityInquiry } from "@/components/calendar/PublicAvailabilityInquiry";
 import { MobileAccommodationInquiryCta } from "@/components/accommodation/MobileAccommodationInquiryCta";
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
+import { BusinessLocationMap } from "@/components/businesses/BusinessLocationMap";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PublicPromotionList } from "@/components/promotions/PublicPromotionList";
 import { getPublicAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
@@ -200,7 +201,7 @@ export default async function PublicEstablishmentPage({
         </div>
 
         {accommodation && (
-          <div className="mt-7 flex flex-wrap gap-x-1 gap-y-4 border-y border-border/70 py-5 sm:gap-x-0">
+          <div className="mt-7 grid grid-cols-2 gap-x-2 gap-y-4 border-y border-border/70 py-5 sm:flex sm:flex-wrap sm:gap-x-0">
             <CompactFeature
               icon={<Users className="size-5" />}
               value={`${accommodation.capacity}`}
@@ -263,14 +264,19 @@ export default async function PublicEstablishmentPage({
               </section>
             )}
 
-            {accommodation && accommodation.amenities.length > 0 && (
+            {establishment.latitude !== null && establishment.longitude !== null && (
               <section className="border-b border-border/70 py-8 sm:py-10">
-                <SectionHeading
-                  title="Lo que ofrece"
-                  description="Servicios y comodidades incluidos en el alojamiento."
-                />
+                <SectionHeading title="Ubicación" description="Mirá dónde está ubicado este alojamiento." />
+                <div className="mt-6">
+                  <BusinessLocationMap latitude={establishment.latitude} longitude={establishment.longitude} name={establishment.name} />
+                </div>
+              </section>
+            )}
 
-                <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {accommodation && accommodation.amenities.length > 0 && (
+              <section className="border-b border-border/70 py-7 sm:py-9">
+                <SectionHeading title="Lo que ofrece" description="Comodidades y servicios disponibles en este alojamiento." />
+                <div className="mt-4 flex flex-wrap gap-2 sm:gap-2.5">
                   {accommodation.amenities.map((amenity) => (
                     <AmenityItem
                       key={amenity.id}
@@ -305,6 +311,43 @@ export default async function PublicEstablishmentPage({
                 </div>
               </section>
             )}
+
+            <section className="border-b border-border/70 py-8 lg:hidden">
+              <SectionHeading
+                title="Anfitrión"
+                description="Conocé quién está detrás de este alojamiento."
+              />
+
+              <div className="mt-5 rounded-3xl border border-border/80 bg-white p-5 shadow-lg shadow-slate-900/5 dark:bg-card">
+                <div className="flex items-center gap-4">
+                  <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-black text-primary">
+                    {establishment.host
+                      ? getInitials(
+                          establishment.host.firstName,
+                          establishment.host.lastName,
+                        )
+                      : <UserRound className="size-6" aria-hidden />}
+                  </div>
+
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-foreground">
+                      {establishment.host
+                        ? formatHostName(
+                            establishment.host.firstName,
+                            establishment.host.lastName,
+                          )
+                        : `Anfitrión de ${establishment.name}`}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-primary">
+                      Anfitrión en Descubre
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                      Contacto directo con el responsable del alojamiento.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
 
             <section className="py-8 sm:py-10">
               <SectionHeading
@@ -471,7 +514,7 @@ function CompactFeature({
   label,
 }: CompactFeatureProps) {
   return (
-    <div className="flex min-w-[145px] flex-1 items-center gap-3 border-border/70 px-3 first:pl-0 sm:border-r sm:px-5 sm:last:border-r-0">
+    <div className="flex min-w-0 items-center gap-2.5 border-border/70 px-1 sm:min-w-[145px] sm:flex-1 sm:gap-3 sm:border-r sm:px-5 sm:first:pl-0 sm:last:border-r-0">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
         {icon}
       </span>
@@ -495,11 +538,11 @@ function AmenityItem({
   iconName,
 }: AmenityItemProps) {
   return (
-    <div className="flex min-h-16 items-center gap-3 rounded-2xl border border-border/70 bg-white px-4 py-3 transition hover:border-primary/25 hover:bg-secondary/25">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+    <div className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border/70 bg-white px-3 py-2 transition hover:border-primary/25 hover:bg-secondary/25 dark:bg-card">
+      <span className="flex size-6 shrink-0 items-center justify-center text-primary [&>svg]:size-4">
         {getAmenityIcon(slug, iconName)}
       </span>
-      <span className="text-sm font-semibold text-foreground">{name}</span>
+      <span className="text-xs font-semibold text-foreground sm:text-sm">{name}</span>
     </div>
   );
 }

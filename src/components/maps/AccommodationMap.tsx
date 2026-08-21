@@ -6,20 +6,18 @@ import { BedDouble, MapPin, Users } from "lucide-react";
 
 import { AccommodationCard } from "@/components/accommodation/AccommodationCard";
 import {
-  createAccommodationMarkerIcon,
-  loadLeaflet,
-  type LeafletMapInstance,
-  type LeafletMarkerInstance,
-} from "@/lib/leaflet";
-import {
-  getTomTomApiKey,
-  getTomTomRasterTileUrl,
-  syncTomTomTileLayerWithTheme,
-} from "@/lib/tomtom";
+  DESCUBRE_GOOGLE_MAP_ID,
+  loadGoogleMaps,
+  syncGoogleMapWithTheme,
+  type GoogleInfoWindowInstance,
+  type GoogleMapInstance,
+  type GoogleAdvancedMarkerInstance,
+  type GoogleMapsListener,
+} from "@/lib/googleMaps";
 import type { AccommodationListing } from "@/types/accommodationListing";
 import { formatCurrency } from "@/utils/formatCurrency";
 
-const RETA_CENTER: [number, number] = [-38.8945, -60.3478];
+const RETA_CENTER = { lat: -38.8945, lng: -60.3478 };
 
 type AccommodationMapProps = {
   accommodations: AccommodationListing[];
@@ -55,7 +53,7 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
 
   return (
     <div>
-      <LeafletAccommodationMap accommodations={mappedAccommodations} />
+      <GoogleAccommodationMap accommodations={mappedAccommodations} />
 
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-2">
@@ -67,7 +65,7 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
 
         <span className="inline-flex items-center gap-2">
           <Users className="size-4 text-primary" aria-hidden />
-          Tocá un precio para ver los detalles
+          Tocá un marcador para ver los detalles
         </span>
 
         <span className="inline-flex items-center gap-2">
@@ -79,16 +77,16 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
   );
 }
 
-type LeafletAccommodationMapProps = {
+type GoogleAccommodationMapProps = {
   accommodations: AccommodationListing[];
 };
 
-function LeafletAccommodationMap({
-  accommodations,
-}: LeafletAccommodationMapProps) {
+function GoogleAccommodationMap({ accommodations }: GoogleAccommodationMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<LeafletMapInstance | null>(null);
-  const markersRef = useRef<LeafletMarkerInstance[]>([]);
+  const mapRef = useRef<GoogleMapInstance | null>(null);
+  const markersRef = useRef<GoogleAdvancedMarkerInstance[]>([]);
+  const infoWindowsRef = useRef<GoogleInfoWindowInstance[]>([]);
+  const listenersRef = useRef<GoogleMapsListener[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [popupPortals, setPopupPortals] = useState<PopupPortal[]>([]);
 
@@ -97,53 +95,43 @@ function LeafletAccommodationMap({
     let stopThemeSync: (() => void) | null = null;
 
     async function initializeMap() {
-      if (!containerRef.current || mapRef.current) {
-        return;
-      }
+      if (!containerRef.current || mapRef.current) return;
 
       try {
-        const tomTomApiKey = getTomTomApiKey();
+        const googleMaps = await loadGoogleMaps();
+        if (cancelled || !containerRef.current) return;
 
-        if (!tomTomApiKey) {
-          throw new Error("Missing NEXT_PUBLIC_TOMTOM_API_KEY.");
-        }
+        const map = new googleMaps.Map(containerRef.current, {
+          center: RETA_CENTER,
+          zoom: 14,
+          mapTypeId: googleMaps.MapTypeId.ROADMAP,
+          streetViewControl: false,
+          mapTypeControl: false,
+          fullscreenControl: true,
+          zoomControl: true,
+          scrollwheel: true,
+          gestureHandling: "cooperative",
+          clickableIcons: false,
+          mapId: DESCUBRE_GOOGLE_MAP_ID,
+        });
 
-        const leaflet = await loadLeaflet();
+        stopThemeSync = syncGoogleMapWithTheme(map);
 
-        if (cancelled || !containerRef.current) {
-          return;
-        }
-
-        const map = leaflet
-          .map(containerRef.current, { scrollWheelZoom: true })
-          .setView(RETA_CENTER, 14);
-
-        const tileLayer = leaflet
-          .tileLayer(getTomTomRasterTileUrl(tomTomApiKey), {
-            attribution: "&copy; TomTom",
-            maxZoom: 22,
-          })
-          .addTo(map);
-
-        stopThemeSync = syncTomTomTileLayerWithTheme(tileLayer, tomTomApiKey);
-
-        const bounds: Array<[number, number]> = [];
+        const bounds = new googleMaps.LatLngBounds();
         const nextPopupPortals: PopupPortal[] = [];
+        let locatedCount = 0;
 
         for (const accommodation of accommodations) {
-          if (
-            accommodation.latitude === null ||
-            accommodation.longitude === null
-          ) {
+          if (accommodation.latitude === null || accommodation.longitude === null) {
             continue;
           }
 
-          const position: [number, number] = [
-            accommodation.latitude,
-            accommodation.longitude,
-          ];
-
-          bounds.push(position);
+          const position = {
+            lat: accommodation.latitude,
+            lng: accommodation.longitude,
+          };
+          bounds.extend(position);
+          locatedCount += 1;
 
           const priceLabel =
             accommodation.pricePerNight === null
@@ -162,39 +150,66 @@ function LeafletAccommodationMap({
             accommodation,
           });
 
-          const marker = leaflet.marker(position, {
-            icon: createAccommodationMarkerIcon(leaflet, priceLabel),
+          const markerContent = document.createElement("div");
+          markerContent.className =
+            "rounded-full border border-white/80 bg-[#0D2B45] px-2.5 py-1 text-[11px] font-bold text-white shadow-md";
+          markerContent.textContent = priceLabel;
+
+          const marker = new googleMaps.AdvancedMarkerElement({
+            position,
+            map,
+            title: accommodation.name,
+            content: markerContent,
+            gmpClickable: true,
           });
 
-          marker
-            .bindPopup(popupContainer, {
-              className: "descubre-leaflet-popup",
-              maxWidth: 310,
-              minWidth: 286,
-              offset: [0, -8],
-            })
-            .addTo(map);
+          const infoWindow = new googleMaps.InfoWindow({
+            content: popupContainer,
+            maxWidth: 310,
+          });
+
+          const handleMarkerClick = () => {
+            for (const openInfoWindow of infoWindowsRef.current) {
+              openInfoWindow.close();
+            }
+            infoWindow.open({ map, anchor: marker });
+          };
+
+          marker.addEventListener("gmp-click", handleMarkerClick);
+          listenersRef.current.push({
+            remove: () =>
+              marker.removeEventListener("gmp-click", handleMarkerClick),
+          });
 
           markersRef.current.push(marker);
+          infoWindowsRef.current.push(infoWindow);
         }
 
-        if (bounds.length === 1) {
-          map.setView(bounds[0], 16);
-        } else if (bounds.length > 1) {
-          map.fitBounds(bounds, { padding: [48, 48] });
+        if (locatedCount === 1) {
+          const only = accommodations.find(
+            (item) => item.latitude !== null && item.longitude !== null,
+          );
+
+          if (
+            only &&
+            only.latitude !== null &&
+            only.longitude !== null
+          ) {
+            map.setCenter({
+              lat: only.latitude,
+              lng: only.longitude,
+            });
+            map.setZoom(16);
+          }
+        } else if (locatedCount > 1) {
+          map.fitBounds(bounds, 48);
         }
 
         mapRef.current = map;
-
-        if (!cancelled) {
-          setPopupPortals(nextPopupPortals);
-        }
+        if (!cancelled) setPopupPortals(nextPopupPortals);
       } catch (error) {
-        console.error("Could not initialize accommodation map:", error);
-
-        if (!cancelled) {
-          setLoadError(true);
-        }
+        console.error("Could not initialize Google accommodation map:", error);
+        if (!cancelled) setLoadError(true);
       }
     }
 
@@ -202,15 +217,13 @@ function LeafletAccommodationMap({
 
     return () => {
       cancelled = true;
-
-      for (const marker of markersRef.current) {
-        marker.remove();
-      }
-
+      for (const listener of listenersRef.current) listener.remove();
+      listenersRef.current = [];
+      for (const infoWindow of infoWindowsRef.current) infoWindow.close();
+      infoWindowsRef.current = [];
+      for (const marker of markersRef.current) marker.map = null;
       markersRef.current = [];
       stopThemeSync?.();
-      mapRef.current?.off();
-      mapRef.current?.remove();
       mapRef.current = null;
     };
   }, [accommodations]);

@@ -4,18 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { LocateFixed, MapPin, Trash2 } from "lucide-react";
 
 import {
-  createAccommodationMarkerIcon,
-  loadLeaflet,
-  type LeafletMapInstance,
-  type LeafletMarkerInstance,
-} from "@/lib/leaflet";
-import {
-  getTomTomApiKey,
-  getTomTomRasterTileUrl,
-  syncTomTomTileLayerWithTheme,
-} from "@/lib/tomtom";
+  DESCUBRE_GOOGLE_MAP_ID,
+  loadGoogleMaps,
+  syncGoogleMapWithTheme,
+  type GoogleMapInstance,
+  type GoogleAdvancedMarkerInstance,
+  type GoogleMapsListener,
+} from "@/lib/googleMaps";
 
-const RETA_CENTER: [number, number] = [-38.8945, -60.3478];
+const RETA_CENTER = { lat: -38.8945, lng: -60.3478 };
 const RETA_ZOOM = 15;
 
 type EstablishmentLocationPickerProps = {
@@ -30,8 +27,9 @@ export function EstablishmentLocationPicker({
   kind = "business",
 }: EstablishmentLocationPickerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<LeafletMapInstance | null>(null);
-  const markerRef = useRef<LeafletMarkerInstance | null>(null);
+  const mapRef = useRef<GoogleMapInstance | null>(null);
+  const markerRef = useRef<GoogleAdvancedMarkerInstance | null>(null);
+  const listenersRef = useRef<GoogleMapsListener[]>([]);
   const [latitude, setLatitude] = useState<number | null>(initialLatitude);
   const [longitude, setLongitude] = useState<number | null>(initialLongitude);
   const [loadError, setLoadError] = useState(false);
@@ -41,107 +39,73 @@ export function EstablishmentLocationPicker({
     let stopThemeSync: (() => void) | null = null;
 
     async function initializeMap() {
-      if (!containerRef.current || mapRef.current) {
-        return;
-      }
+      if (!containerRef.current || mapRef.current) return;
 
       try {
-        const tomTomApiKey = getTomTomApiKey();
+        const googleMaps = await loadGoogleMaps();
+        if (cancelled || !containerRef.current) return;
 
-        if (!tomTomApiKey) {
-          throw new Error("Missing NEXT_PUBLIC_TOMTOM_API_KEY.");
-        }
-
-        const leaflet = await loadLeaflet();
-
-        if (cancelled || !containerRef.current) {
-          return;
-        }
-
-        const hasLocation =
-          initialLatitude !== null &&
-          initialLongitude !== null;
-        const center: [number, number] = hasLocation
-          ? [initialLatitude, initialLongitude]
+        const hasLocation = initialLatitude !== null && initialLongitude !== null;
+        const center = hasLocation
+          ? { lat: initialLatitude, lng: initialLongitude }
           : RETA_CENTER;
 
-        const map = leaflet
-          .map(containerRef.current, { scrollWheelZoom: false })
-          .setView(center, RETA_ZOOM);
+        const map = new googleMaps.Map(containerRef.current, {
+          center,
+          zoom: RETA_ZOOM,
+          mapTypeId: googleMaps.MapTypeId.ROADMAP,
+          streetViewControl: false,
+          mapTypeControl: false,
+          fullscreenControl: true,
+          zoomControl: true,
+          scrollwheel: true,
+          gestureHandling: "cooperative",
+          clickableIcons: false,
+          mapId: DESCUBRE_GOOGLE_MAP_ID,
+        });
 
-        const tileLayer = leaflet
-          .tileLayer(getTomTomRasterTileUrl(tomTomApiKey), {
-            attribution: "&copy; TomTom",
-            maxZoom: 22,
-          })
-          .addTo(map);
-
-        stopThemeSync = syncTomTomTileLayerWithTheme(tileLayer, tomTomApiKey);
+        stopThemeSync = syncGoogleMapWithTheme(map);
 
         const setMarker = (nextLatitude: number, nextLongitude: number) => {
+          const position = { lat: nextLatitude, lng: nextLongitude };
           setLatitude(nextLatitude);
           setLongitude(nextLongitude);
 
           if (markerRef.current) {
-            markerRef.current.setLatLng([nextLatitude, nextLongitude]);
+            markerRef.current.position = position;
             return;
           }
 
-          const markerIcon =
-            kind === "accommodation"
-              ? createAccommodationMarkerIcon(leaflet)
-              : leaflet.divIcon({
-                  className: "",
-                  html: `
-                    <div style="
-                      width:44px;
-                      height:44px;
-                      border-radius:9999px;
-                      background:#0D2B45;
-                      color:white;
-                      display:flex;
-                      align-items:center;
-                      justify-content:center;
-                      border:3px solid white;
-                      box-shadow:0 8px 20px rgba(13,43,69,.28);
-                      font-size:20px;
-                      line-height:1;
-                    " aria-hidden="true">🏪</div>
-                  `,
-                  iconSize: [44, 44],
-                  iconAnchor: [22, 22],
-                });
-
-          const marker = leaflet.marker(
-            [nextLatitude, nextLongitude],
-            {
-              draggable: true,
-              icon: markerIcon,
-            },
-          );
-
-          marker.on("dragend", (event) => {
-            const position = event.target.getLatLng();
-            setLatitude(position.lat);
-            setLongitude(position.lng);
+          const marker = new googleMaps.AdvancedMarkerElement({
+            position,
+            map,
+            gmpDraggable: true,
+            title: "Ubicación seleccionada",
           });
 
-          marker.addTo(map);
+          const dragListener = marker.addListener("dragend", (event) => {
+            if (!event.latLng) return;
+            setLatitude(event.latLng.lat());
+            setLongitude(event.latLng.lng());
+          });
+
+          listenersRef.current.push(dragListener);
           markerRef.current = marker;
         };
 
-        if (hasLocation) {
-          setMarker(initialLatitude, initialLongitude);
-        }
+        if (hasLocation) setMarker(initialLatitude, initialLongitude);
 
-        map.on("click", (event) => {
-          setMarker(event.latlng.lat, event.latlng.lng);
-        });
+        listenersRef.current.push(
+          map.addListener("click", (event) => {
+            if (!event.latLng) return;
+            setMarker(event.latLng.lat(), event.latLng.lng());
+          }),
+        );
 
         mapRef.current = map;
       } catch (error) {
-        console.error("Could not initialize location picker:", error);
-        setLoadError(true);
+        console.error("Could not initialize Google Maps location picker:", error);
+        if (!cancelled) setLoadError(true);
       }
     }
 
@@ -149,21 +113,22 @@ export function EstablishmentLocationPicker({
 
     return () => {
       cancelled = true;
-      markerRef.current?.remove();
+      for (const listener of listenersRef.current) listener.remove();
+      listenersRef.current = [];
+      if (markerRef.current) markerRef.current.map = null;
       markerRef.current = null;
       stopThemeSync?.();
-      mapRef.current?.off();
-      mapRef.current?.remove();
       mapRef.current = null;
     };
   }, [initialLatitude, initialLongitude, kind]);
 
   function clearLocation(): void {
-    markerRef.current?.remove();
+    if (markerRef.current) markerRef.current.map = null;
     markerRef.current = null;
     setLatitude(null);
     setLongitude(null);
-    mapRef.current?.setView(RETA_CENTER, RETA_ZOOM);
+    mapRef.current?.setCenter(RETA_CENTER);
+    mapRef.current?.setZoom(RETA_ZOOM);
   }
 
   return (
@@ -196,7 +161,7 @@ export function EstablishmentLocationPicker({
 
       {loadError ? (
         <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          No pudimos cargar TomTom Maps. Revisá NEXT_PUBLIC_TOMTOM_API_KEY y volvé a intentar.
+          No pudimos cargar Google Maps. Revisá NEXT_PUBLIC_GOOGLE_MAPS_API_KEY y volvé a intentar.
         </div>
       ) : (
         <div
@@ -212,9 +177,7 @@ export function EstablishmentLocationPicker({
           Centro inicial: Balneario Reta
         </span>
         {latitude !== null && longitude !== null && (
-          <span>
-            Coordenadas: {latitude.toFixed(6)}, {longitude.toFixed(6)}
-          </span>
+          <span>Coordenadas: {latitude.toFixed(6)}, {longitude.toFixed(6)}</span>
         )}
       </div>
     </div>

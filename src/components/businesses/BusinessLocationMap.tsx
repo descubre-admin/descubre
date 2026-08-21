@@ -4,15 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { MapPin } from "lucide-react";
 
 import {
-  loadLeaflet,
-  type LeafletMapInstance,
-  type LeafletMarkerInstance,
-} from "@/lib/leaflet";
-import {
-  getTomTomApiKey,
-  getTomTomRasterTileUrl,
-  syncTomTomTileLayerWithTheme,
-} from "@/lib/tomtom";
+  DESCUBRE_GOOGLE_MAP_ID,
+  loadGoogleMaps,
+  syncGoogleMapWithTheme,
+  type GoogleInfoWindowInstance,
+  type GoogleMapInstance,
+  type GoogleAdvancedMarkerInstance,
+  type GoogleMapsListener,
+} from "@/lib/googleMaps";
 
 type BusinessLocationMapProps = {
   latitude: number;
@@ -26,8 +25,10 @@ export function BusinessLocationMap({
   name,
 }: BusinessLocationMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<LeafletMapInstance | null>(null);
-  const markerRef = useRef<LeafletMarkerInstance | null>(null);
+  const mapRef = useRef<GoogleMapInstance | null>(null);
+  const markerRef = useRef<GoogleAdvancedMarkerInstance | null>(null);
+  const infoWindowRef = useRef<GoogleInfoWindowInstance | null>(null);
+  const listenersRef = useRef<GoogleMapsListener[]>([]);
   const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
@@ -38,63 +39,52 @@ export function BusinessLocationMap({
       if (!containerRef.current || mapRef.current) return;
 
       try {
-        const apiKey = getTomTomApiKey();
-        if (!apiKey) {
-          throw new Error("Missing NEXT_PUBLIC_TOMTOM_API_KEY.");
-        }
-
-        const leaflet = await loadLeaflet();
+        const googleMaps = await loadGoogleMaps();
         if (cancelled || !containerRef.current) return;
 
-        const position: [number, number] = [latitude, longitude];
-        const map = leaflet
-          .map(containerRef.current, { scrollWheelZoom: false })
-          .setView(position, 16);
-
-        const tileLayer = leaflet
-          .tileLayer(getTomTomRasterTileUrl(apiKey), {
-            attribution: "&copy; TomTom",
-            maxZoom: 22,
-          })
-          .addTo(map);
-
-        stopThemeSync = syncTomTomTileLayerWithTheme(tileLayer, apiKey);
-
-        const businessIcon = leaflet.divIcon({
-          className: "",
-          html: `
-            <div style="
-              width:44px;
-              height:44px;
-              border-radius:9999px;
-              background:#0D2B45;
-              color:white;
-              display:flex;
-              align-items:center;
-              justify-content:center;
-              border:3px solid white;
-              box-shadow:0 8px 20px rgba(13,43,69,.28);
-              font-size:20px;
-              line-height:1;
-            " aria-hidden="true">🏪</div>
-          `,
-          iconSize: [44, 44],
-          iconAnchor: [22, 22],
+        const position = { lat: latitude, lng: longitude };
+        const map = new googleMaps.Map(containerRef.current, {
+          center: position,
+          zoom: 16,
+          mapTypeId: googleMaps.MapTypeId.ROADMAP,
+          streetViewControl: false,
+          mapTypeControl: false,
+          fullscreenControl: true,
+          zoomControl: true,
+          scrollwheel: true,
+          gestureHandling: "cooperative",
+          clickableIcons: false,
+          mapId: DESCUBRE_GOOGLE_MAP_ID,
         });
 
-        const marker = leaflet
-          .marker(position, { icon: businessIcon })
-          .addTo(map);
+        stopThemeSync = syncGoogleMapWithTheme(map);
 
-        marker.bindPopup(
-          `<strong>${name}</strong>`,
-          { offset: [0, -8] },
-        );
+        const marker = new googleMaps.AdvancedMarkerElement({
+          position,
+          map,
+          title: name,
+        });
+
+        const content = document.createElement("div");
+        content.className = "px-1 py-0.5 text-sm font-semibold";
+        content.textContent = name;
+
+        const infoWindow = new googleMaps.InfoWindow({ content });
+        const handleMarkerClick = () => {
+          infoWindow.open({ map, anchor: marker });
+        };
+
+        marker.addEventListener("gmp-click", handleMarkerClick);
+        listenersRef.current.push({
+          remove: () =>
+            marker.removeEventListener("gmp-click", handleMarkerClick),
+        });
 
         mapRef.current = map;
         markerRef.current = marker;
+        infoWindowRef.current = infoWindow;
       } catch (error) {
-        console.error("Could not initialize business map:", error);
+        console.error("Could not initialize Google business map:", error);
         if (!cancelled) setLoadError(true);
       }
     }
@@ -103,11 +93,13 @@ export function BusinessLocationMap({
 
     return () => {
       cancelled = true;
-      markerRef.current?.remove();
+      for (const listener of listenersRef.current) listener.remove();
+      listenersRef.current = [];
+      infoWindowRef.current?.close();
+      infoWindowRef.current = null;
+      if (markerRef.current) markerRef.current.map = null;
       markerRef.current = null;
       stopThemeSync?.();
-      mapRef.current?.off();
-      mapRef.current?.remove();
       mapRef.current = null;
     };
   }, [latitude, longitude, name]);

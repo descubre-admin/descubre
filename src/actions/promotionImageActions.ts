@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
@@ -118,6 +118,8 @@ function revalidatePromotionPaths(
       `/${citySlug}/promotions`,
     );
   }
+
+  updateTag("public-content");
 }
 
 async function loadPromotionContext(

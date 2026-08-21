@@ -1,5 +1,6 @@
 "use server";
 
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
@@ -499,6 +500,8 @@ try {
     });
     if (serviceDetailsError) return { error: "Guardamos los datos generales, pero no pudimos actualizar los detalles del servicio." };
   }
+
+  updateTag("public-content");
 
   redirect(
     `/dashboard/establishments/${establishmentId}?message=Los cambios se guardaron correctamente.`,

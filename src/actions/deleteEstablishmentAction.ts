@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 import { deleteStorageFiles } from "@/lib/supabase/storage";
@@ -62,6 +62,7 @@ export async function deleteEstablishmentAction(
     revalidatePath(
       "/dashboard",
     );
+    updateTag("public-content");
 
     return {
       success: true,

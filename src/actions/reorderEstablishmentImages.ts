@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 import { createClient } from "@/lib/supabase/server";
 
@@ -52,4 +52,6 @@ export async function reorderEstablishmentImages({
   revalidatePath(
     `/dashboard/establishments/${establishmentId}/photos`,
   );
+
+  updateTag("public-content");
 }

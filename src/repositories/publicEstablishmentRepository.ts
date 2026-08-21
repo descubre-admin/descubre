@@ -55,24 +55,12 @@ type EstablishmentImageRow = {
 };
 
 type PublicAccommodationAmenityRow = {
-  amenities:
-    | {
-        id: string;
-        name: string;
-        slug: string;
-        icon_name: string | null;
-        category: string | null;
-        display_order: number;
-      }
-    | {
-        id: string;
-        name: string;
-        slug: string;
-        icon_name: string | null;
-        category: string | null;
-        display_order: number;
-      }[]
-    | null;
+  id: string;
+  name: string;
+  slug: string;
+  icon_name: string | null;
+  category: string | null;
+  display_order: number;
 };
 
 export type PublicEstablishmentImage = {
@@ -306,18 +294,9 @@ export async function findPublicEstablishmentByCityAndSlug(
     data: amenityRows,
     error: amenitiesError,
   } = await supabase
-    .from("accommodation_amenities")
-    .select(`
-      amenities!inner (
-        id,
-        name,
-        slug,
-        icon_name,
-        category,
-        display_order
-      )
-    `)
-    .eq("accommodation_id", establishment.id)
+    .rpc("get_public_accommodation_amenities", {
+      target_establishment_id: establishment.id,
+    })
     .overrideTypes<
       PublicAccommodationAmenityRow[],
       { merge: false }
@@ -329,30 +308,27 @@ export async function findPublicEstablishmentByCityAndSlug(
     );
   }
 
-  const publicAmenities: PublicAmenity[] = (amenityRows ?? [])
-    .flatMap((row) => {
-      const amenity = Array.isArray(row.amenities)
-        ? row.amenities[0]
-        : row.amenities;
+  const normalizedAmenityRows: PublicAccommodationAmenityRow[] =
+    Array.isArray(amenityRows)
+      ? amenityRows
+      : [];
 
-      if (!amenity) {
-        return [];
-      }
-
-      return [
-        {
-          id: amenity.id,
-          name: amenity.name,
-          slug: amenity.slug,
-          iconName: amenity.icon_name,
-          category: amenity.category,
-          displayOrder: amenity.display_order,
-        },
-      ];
-    })
+  const publicAmenities: PublicAmenity[] = normalizedAmenityRows
+    .map((amenity: PublicAccommodationAmenityRow) => ({
+      id: amenity.id,
+      name: amenity.name,
+      slug: amenity.slug,
+      iconName: amenity.icon_name,
+      category: amenity.category,
+      displayOrder: amenity.display_order,
+    }))
     .sort(
-      (firstAmenity, secondAmenity) =>
-        firstAmenity.displayOrder - secondAmenity.displayOrder,
+      (
+        firstAmenity: PublicAmenity,
+        secondAmenity: PublicAmenity,
+      ) =>
+        firstAmenity.displayOrder -
+        secondAmenity.displayOrder,
     );
 
   const {

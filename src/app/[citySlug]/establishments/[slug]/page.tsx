@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -288,8 +289,8 @@ export default async function PublicEstablishmentPage({
                 </div>
 
                 {accommodation.amenities.length > 6 ? (
-                  <details className="group mt-4">
-                    <summary className="inline-flex min-h-10 cursor-pointer list-none items-center justify-center rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
+                  <details className="group mt-4 open:flex open:flex-col">
+                    <summary className="inline-flex min-h-10 w-fit cursor-pointer list-none items-center justify-center rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 group-open:order-2 group-open:mt-4 [&::-webkit-details-marker]:hidden">
                       <span className="group-open:hidden">
                         Ver todos los amenities ({accommodation.amenities.length})
                       </span>
@@ -298,7 +299,7 @@ export default async function PublicEstablishmentPage({
                       </span>
                     </summary>
 
-                    <div className="mt-4 flex flex-wrap gap-2 sm:gap-2.5">
+                    <div className="mt-4 flex flex-wrap gap-2 sm:gap-2.5 group-open:order-1 group-open:mt-0">
                       {accommodation.amenities.slice(6).map((amenity) => (
                         <AmenityItem
                           key={amenity.id}
@@ -344,15 +345,17 @@ export default async function PublicEstablishmentPage({
 
               <div className="mt-5 rounded-3xl border border-border/80 bg-white p-5 shadow-lg shadow-slate-900/5 dark:bg-card">
                 <div className="flex items-center gap-4">
-                  <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-lg font-black text-primary">
+                  <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-lg font-black text-primary">
                     {establishment.host?.avatarUrl ? (
-                      <img
+                      <Image
                         src={establishment.host.avatarUrl}
                         alt={`Foto de ${formatHostName(
                           establishment.host.firstName,
                           establishment.host.lastName,
                         )}`}
-                        className="size-full object-cover"
+                        fill
+                        sizes="56px"
+                        className="object-cover"
                       />
                     ) : establishment.host ? (
                       getInitials(
@@ -484,16 +487,18 @@ export default async function PublicEstablishmentPage({
               </h2>
 
               <div className="mt-4 flex items-center gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-lg font-black text-primary">
+                <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-lg font-black text-primary">
                   {establishment.host?.avatarUrl ? (
-                    <img
-                      src={establishment.host.avatarUrl}
-                      alt={`Foto de ${formatHostName(
-                        establishment.host.firstName,
-                        establishment.host.lastName,
-                      )}`}
-                      className="size-full object-cover"
-                    />
+                    <Image
+                        src={establishment.host.avatarUrl}
+                        alt={`Foto de ${formatHostName(
+                          establishment.host.firstName,
+                          establishment.host.lastName,
+                        )}`}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
+                      />
                   ) : establishment.host ? (
                     getInitials(
                       establishment.host.firstName,

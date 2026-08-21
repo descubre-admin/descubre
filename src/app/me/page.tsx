@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Heart, Info, LogIn, MessageCircle, Store, UserRound } from "lucide-react";
 import { DashboardTransitionLink } from "@/components/layout/DashboardTransitionLink";
@@ -8,14 +9,44 @@ import { createClient } from "@/lib/supabase/server";
 export default async function MePage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  const firstName = String(user?.user_metadata?.first_name ?? "").trim();
+
+  const { data: profile } = user
+    ? await supabase
+        .from("profiles")
+        .select("first_name, avatar_path")
+        .eq("id", user.id)
+        .maybeSingle<{
+          first_name: string;
+          avatar_path: string | null;
+        }>()
+    : { data: null };
+
+  const firstName =
+    profile?.first_name?.trim() ||
+    String(user?.user_metadata?.first_name ?? "").trim();
+
+  const avatarUrl = profile?.avatar_path
+    ? supabase.storage
+        .from("profile-images")
+        .getPublicUrl(profile.avatar_path).data.publicUrl
+    : null;
 
   return (
     <main className="mx-auto min-h-[70vh] w-full max-w-2xl px-4 pb-28 pt-8 sm:px-6 lg:pb-10">
       <section className="rounded-3xl border border-[#0D2B45]/10 bg-white p-5 shadow-sm dark:bg-card">
         <div className="flex items-center gap-4">
-          <div className="flex size-14 items-center justify-center rounded-full bg-[#2CB7B2]/12 text-[#168E8A]">
-            <UserRound className="h-7 w-7" />
+          <div className="relative flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#2CB7B2]/12 text-[#168E8A]">
+            {avatarUrl ? (
+              <Image
+                src={avatarUrl}
+                alt={firstName ? `Foto de ${firstName}` : "Foto de perfil"}
+                fill
+                sizes="56px"
+                className="object-cover"
+              />
+            ) : (
+              <UserRound className="h-7 w-7" />
+            )}
           </div>
           <div>
             <p className="text-xl font-bold text-[#0D2B45] dark:text-foreground">{user ? `Hola${firstName ? `, ${firstName}` : ""}` : "Tu espacio en Descubre"}</p>

@@ -189,9 +189,10 @@ export async function loadGoogleMaps(): Promise<
 }
 
 export function syncGoogleMapWithTheme(
-  _map: GoogleMapInstance,
+  map: GoogleMapInstance,
 ): () => void {
-  // Google Maps uses the single light Cloud Map Style associated
-  // with DESCUBRE_GOOGLE_MAP_ID in every part of Descubre.
+  // Keep the function signature used by map components while forcing
+  // the Cloud Map Style to remain the single light style everywhere.
+  void map;
   return () => undefined;
 }

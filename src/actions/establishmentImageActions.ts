@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 import {
   ESTABLISHMENT_IMAGE_BUCKET,
+  MAX_IMAGES_PER_ESTABLISHMENT,
+  MAX_IMAGES_PER_UPLOAD,
 } from "@/constants/establishmentImages";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -12,8 +14,6 @@ import {
   uploadEstablishmentImageService,
 } from "@/services/establishmentImageService";
 
-const MAX_IMAGES_PER_UPLOAD = 10;
-const MAX_IMAGES_PER_ESTABLISHMENT = 15;
 
 function getString(
   formData: FormData,
@@ -353,189 +353,54 @@ export async function deleteEstablishmentImage(
     formData,
     "establishmentId",
   );
+  const imageId = getString(formData, "imageId");
 
-  const imageId = getString(
-    formData,
-    "imageId",
-  );
-
-  if (!establishmentId) {
-    redirect("/dashboard");
-  }
+  if (!establishmentId) redirect("/dashboard");
 
   if (!imageId) {
     redirect(
       getPhotosUrl(establishmentId, {
-        error:
-          "No pudimos identificar la imagen.",
+        error: "No pudimos identificar la imagen.",
       }),
     );
   }
 
   const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { data: deletedStoragePath, error: deleteError } =
+    await supabase.rpc("delete_establishment_image", {
+      target_establishment_id: establishmentId,
+      target_image_id: imageId,
+    });
 
-  if (!user) {
-    redirect("/login");
-  }
-
-  const {
-    data: image,
-    error: imageError,
-  } = await supabase
-    .from("establishment_images")
-    .select(`
-      id,
-      storage_path,
-      is_cover
-    `)
-    .eq("id", imageId)
-    .eq(
-      "establishment_id",
-      establishmentId,
-    )
-    .single<{
-      id: string;
-      storage_path: string;
-      is_cover: boolean;
-    }>();
-
-  if (imageError || !image) {
-    console.error(
-      "Could not find image:",
-      imageError,
-    );
-
+  if (deleteError || !deletedStoragePath) {
+    console.error("Could not delete establishment image:", deleteError);
     redirect(
       getPhotosUrl(establishmentId, {
-        error:
-          "La imagen no existe o no tenés permiso para eliminarla.",
+        error: "No pudimos eliminar la imagen. Intentá nuevamente.",
       }),
     );
   }
 
-  /*
-   * Primero eliminamos el archivo de Storage.
-   *
-   * De esta manera, si Storage falla, conservamos
-   * la fila de la base de datos y evitamos dejar
-   * un archivo huérfano ocupando espacio.
-   */
-  const {
-    error: storageError,
-  } = await supabase.storage
+  const { error: storageError } = await supabase.storage
     .from(ESTABLISHMENT_IMAGE_BUCKET)
-    .remove([
-      image.storage_path,
-    ]);
+    .remove([String(deletedStoragePath)]);
 
   if (storageError) {
     console.error(
-      "Could not remove storage file:",
+      "Image row deleted but storage cleanup failed:",
       storageError,
     );
-
-    redirect(
-      getPhotosUrl(establishmentId, {
-        error:
-          "No pudimos eliminar el archivo de la imagen. Intentá nuevamente.",
-      }),
-    );
   }
 
-  /*
-   * Solo después de eliminar correctamente el
-   * archivo eliminamos la fila de la base.
-   */
-  const {
-    error: deleteRowError,
-  } = await supabase
-    .from("establishment_images")
-    .delete()
-    .eq("id", image.id)
-    .eq(
-      "establishment_id",
-      establishmentId,
-    );
-
-  if (deleteRowError) {
-    console.error(
-      "Storage file was removed but image row could not be deleted:",
-      deleteRowError,
-    );
-
-    redirect(
-      getPhotosUrl(establishmentId, {
-        error:
-          "El archivo se eliminó, pero no pudimos actualizar la publicación. Intentá nuevamente.",
-      }),
-    );
-  }
-
-  /*
-   * Si eliminamos la portada, elegimos otra
-   * imagen automáticamente.
-   */
-  if (image.is_cover) {
-    const {
-      data: nextImage,
-      error: nextImageError,
-    } = await supabase
-      .from("establishment_images")
-      .select("id")
-      .eq(
-        "establishment_id",
-        establishmentId,
-      )
-      .order("display_order", {
-        ascending: true,
-      })
-      .limit(1)
-      .maybeSingle<{
-        id: string;
-      }>();
-
-    if (nextImageError) {
-      console.error(
-        "Could not find replacement cover image:",
-        nextImageError,
-      );
-    }
-
-    if (nextImage) {
-      const {
-        error: coverError,
-      } = await supabase.rpc(
-        "set_establishment_cover_image",
-        {
-          target_establishment_id:
-            establishmentId,
-
-          target_image_id:
-            nextImage.id,
-        },
-      );
-
-      if (coverError) {
-        console.error(
-          "Could not choose replacement cover:",
-          coverError,
-        );
-      }
-    }
-  }
-
-  revalidateEstablishmentImagePaths(
-    establishmentId,
-  );
-
+  revalidateEstablishmentImagePaths(establishmentId);
   redirect(
     getPhotosUrl(establishmentId, {
-      message:
-        "La imagen se eliminó correctamente.",
+      message: storageError
+        ? "La imagen se quitó de la publicación. La limpieza del archivo quedó pendiente."
+        : "La imagen se eliminó correctamente.",
     }),
   );
 }

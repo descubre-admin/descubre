@@ -68,9 +68,28 @@ export default async function EditEstablishmentPage({
   const amenities =
     await getActiveAmenitiesService(supabase);
 
-  const serviceDetails = isService
-    ? (await supabase.from("service_details").select("service_category, coverage_area, service_mode, price_label, years_experience, specialties, features, emergency_service, available_today").eq("establishment_id", id).maybeSingle()).data
-    : null;
+  let serviceDetails = null;
+
+  if (isService) {
+    const { data, error: serviceDetailsError } = await supabase
+      .from("service_details")
+      .select(
+        "service_category, coverage_area, service_mode, price_label, years_experience, specialties, features, emergency_service, available_today",
+      )
+      .eq("establishment_id", id)
+      .maybeSingle();
+
+    if (serviceDetailsError) {
+      console.error("Could not load service details:", serviceDetailsError);
+      redirect(
+        `/dashboard/establishments/${id}?error=${encodeURIComponent(
+          "No pudimos cargar los datos específicos del servicio. No se modificó ninguna información.",
+        )}`,
+      );
+    }
+
+    serviceDetails = data;
+  }
 
   return (
     <UnsavedChangesGuard formId="edit-establishment-form">

@@ -19,6 +19,8 @@ import { useFormStatus } from "react-dom";
 import {
   ALLOWED_ESTABLISHMENT_IMAGE_TYPES,
   MAX_ESTABLISHMENT_IMAGE_SIZE,
+  MAX_IMAGES_PER_ESTABLISHMENT,
+  MAX_IMAGES_PER_UPLOAD,
 } from "@/constants/establishmentImages";
 
 type EstablishmentImageUploadProps = {
@@ -35,8 +37,6 @@ type SelectedImage = {
   previewUrl: string;
 };
 
-const MAX_IMAGES_PER_UPLOAD = 10;
-const MAX_IMAGES_PER_ESTABLISHMENT = 15;
 
 function formatFileSize(
   size: number,
@@ -506,12 +506,17 @@ export function EstablishmentImageUpload({
       ) : (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-4">
-            <p className="text-sm font-medium">
-              {selectedImages.length}{" "}
-              {selectedImages.length === 1
-                ? "imagen seleccionada"
-                : "imágenes seleccionadas"}
-            </p>
+            <div>
+              <p className="text-sm font-medium">
+                {selectedImages.length}{" "}
+                {selectedImages.length === 1
+                  ? "imagen seleccionada"
+                  : "imágenes seleccionadas"}
+              </p>
+              <p className="mt-1 text-xs font-medium text-amber-700">
+                Todavía no están guardadas. Tocá “Subir” antes de salir de esta página.
+              </p>
+            </div>
 
             <button
               type="button"

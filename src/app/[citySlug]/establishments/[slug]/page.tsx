@@ -288,8 +288,8 @@ export default async function PublicEstablishmentPage({
                 </div>
 
                 {accommodation.amenities.length > 6 ? (
-                  <details className="group mt-4">
-                    <summary className="inline-flex min-h-10 cursor-pointer list-none items-center justify-center rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
+                  <details className="group mt-4 open:flex open:flex-col">
+                    <summary className="inline-flex min-h-10 w-fit cursor-pointer list-none items-center justify-center rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 group-open:order-2 group-open:mt-4 [&::-webkit-details-marker]:hidden">
                       <span className="group-open:hidden">
                         Ver todos los amenities ({accommodation.amenities.length})
                       </span>
@@ -298,7 +298,7 @@ export default async function PublicEstablishmentPage({
                       </span>
                     </summary>
 
-                    <div className="mt-4 flex flex-wrap gap-2 sm:gap-2.5">
+                    <div className="mt-4 flex flex-wrap gap-2 sm:gap-2.5 group-open:order-1 group-open:mt-0">
                       {accommodation.amenities.slice(6).map((amenity) => (
                         <AmenityItem
                           key={amenity.id}

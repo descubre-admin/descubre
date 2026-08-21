@@ -72,6 +72,7 @@ export function MobileBottomNav() {
         <div className="mx-auto grid min-h-[74px] max-w-lg grid-cols-5 px-1">
           <Link
             href="/"
+            onClick={() => setOpen(false)}
             className={cn(
               baseItem,
               pathname === "/" ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground",
@@ -83,6 +84,7 @@ export function MobileBottomNav() {
 
           <Link
             href="/search"
+            onClick={() => setOpen(false)}
             className={cn(
               baseItem,
               pathname.startsWith("/search")
@@ -115,6 +117,7 @@ export function MobileBottomNav() {
 
           <Link
             href="/favorites"
+            onClick={() => setOpen(false)}
             className={cn(
               baseItem,
               pathname.startsWith("/favorites")
@@ -128,6 +131,7 @@ export function MobileBottomNav() {
 
           <Link
             href="/me"
+            onClick={() => setOpen(false)}
             className={cn(
               baseItem,
               pathname.startsWith("/me")

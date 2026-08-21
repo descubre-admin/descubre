@@ -5,12 +5,16 @@ import { DiscoveryCategories } from "@/components/home/DiscoveryCategories";
 import { FeaturedAccommodations } from "@/components/home/FeaturedAccommodations";
 import { FeaturedBusinesses } from "@/components/home/FeaturedBusinesses";
 import { FeaturedPromotions } from "@/components/home/FeaturedPromotions";
+import { FeaturedServices } from "@/components/home/FeaturedServices";
 import { Hero } from "@/components/home/Hero";
 import { InstallAppBanner } from "@/components/home/InstallAppBanner";
 import { BusinessCTA } from "@/components/shared/BusinessCTA";
 import { getFeaturedAccommodations } from "@/services/homeService";
 import { getPublicPromotions } from "@/services/promotionService";
-import { getPublishedBusinesses } from "@/services/publicEstablishmentService";
+import {
+  getPublishedBusinesses,
+  getPublishedServices,
+} from "@/services/publicEstablishmentService";
 
 export const metadata: Metadata = {
   title: "Descubrí Balneario Reta",
@@ -23,6 +27,7 @@ export default async function HomePage() {
     featuredAccommodations,
     publicPromotions,
     publishedBusinesses,
+    publishedServices,
   ] = await Promise.all([
     getFeaturedAccommodations(
       "reta",
@@ -30,6 +35,7 @@ export default async function HomePage() {
     ),
     getPublicPromotions("reta", 6),
     getPublishedBusinesses("reta"),
+    getPublishedServices("reta"),
   ]);
 
   const featuredPromotions =
@@ -37,6 +43,9 @@ export default async function HomePage() {
 
   const featuredBusinesses =
     publishedBusinesses.slice(0, 3);
+
+  const featuredServices =
+    publishedServices.slice(0, 3);
 
   return (
     <main className="min-h-screen bg-background">
@@ -54,6 +63,10 @@ export default async function HomePage() {
 
       <FeaturedBusinesses
         businesses={featuredBusinesses}
+      />
+
+      <FeaturedServices
+        services={featuredServices}
       />
 
       <FeaturedPromotions

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import {
   KeyRound,
   Mail,
@@ -82,12 +83,14 @@ export function AccountSettingsSection({
                 action={updateProfilePhoto}
                 className="mt-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center"
               >
-                <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cyan-100 text-[#127D8B]">
+                <div className="relative flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cyan-100 text-[#127D8B]">
                   {avatarUrl ? (
-                    <img
+                    <Image
                       src={avatarUrl}
                       alt="Foto de perfil"
-                      className="size-full object-cover"
+                      fill
+                      sizes="80px"
+                      className="object-cover"
                     />
                   ) : (
                     <UserRound className="size-8" aria-hidden />

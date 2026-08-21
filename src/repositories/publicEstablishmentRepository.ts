@@ -308,8 +308,13 @@ export async function findPublicEstablishmentByCityAndSlug(
     );
   }
 
-  const publicAmenities: PublicAmenity[] = (amenityRows ?? [])
-    .map((amenity) => ({
+  const normalizedAmenityRows: PublicAccommodationAmenityRow[] =
+    Array.isArray(amenityRows)
+      ? amenityRows
+      : [];
+
+  const publicAmenities: PublicAmenity[] = normalizedAmenityRows
+    .map((amenity: PublicAccommodationAmenityRow) => ({
       id: amenity.id,
       name: amenity.name,
       slug: amenity.slug,
@@ -318,8 +323,12 @@ export async function findPublicEstablishmentByCityAndSlug(
       displayOrder: amenity.display_order,
     }))
     .sort(
-      (firstAmenity, secondAmenity) =>
-        firstAmenity.displayOrder - secondAmenity.displayOrder,
+      (
+        firstAmenity: PublicAmenity,
+        secondAmenity: PublicAmenity,
+      ) =>
+        firstAmenity.displayOrder -
+        secondAmenity.displayOrder,
     );
 
   const {

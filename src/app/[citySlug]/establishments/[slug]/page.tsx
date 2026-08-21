@@ -277,7 +277,7 @@ export default async function PublicEstablishmentPage({
               <section className="border-b border-border/70 py-7 sm:py-9">
                 <SectionHeading title="Lo que ofrece" description="Comodidades y servicios disponibles en este alojamiento." />
                 <div className="mt-4 flex flex-wrap gap-2 sm:gap-2.5">
-                  {accommodation.amenities.map((amenity) => (
+                  {accommodation.amenities.slice(0, 6).map((amenity) => (
                     <AmenityItem
                       key={amenity.id}
                       name={amenity.name}
@@ -286,6 +286,30 @@ export default async function PublicEstablishmentPage({
                     />
                   ))}
                 </div>
+
+                {accommodation.amenities.length > 6 ? (
+                  <details className="group mt-4">
+                    <summary className="inline-flex min-h-10 cursor-pointer list-none items-center justify-center rounded-xl border border-border bg-card px-4 text-sm font-semibold text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 [&::-webkit-details-marker]:hidden">
+                      <span className="group-open:hidden">
+                        Ver todos los amenities ({accommodation.amenities.length})
+                      </span>
+                      <span className="hidden group-open:inline">
+                        Ver menos
+                      </span>
+                    </summary>
+
+                    <div className="mt-4 flex flex-wrap gap-2 sm:gap-2.5">
+                      {accommodation.amenities.slice(6).map((amenity) => (
+                        <AmenityItem
+                          key={amenity.id}
+                          name={amenity.name}
+                          slug={amenity.slug}
+                          iconName={amenity.iconName}
+                        />
+                      ))}
+                    </div>
+                  </details>
+                ) : null}
               </section>
             )}
 
@@ -320,13 +344,24 @@ export default async function PublicEstablishmentPage({
 
               <div className="mt-5 rounded-3xl border border-border/80 bg-white p-5 shadow-lg shadow-slate-900/5 dark:bg-card">
                 <div className="flex items-center gap-4">
-                  <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-black text-primary">
-                    {establishment.host
-                      ? getInitials(
+                  <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-lg font-black text-primary">
+                    {establishment.host?.avatarUrl ? (
+                      <img
+                        src={establishment.host.avatarUrl}
+                        alt={`Foto de ${formatHostName(
                           establishment.host.firstName,
                           establishment.host.lastName,
-                        )
-                      : <UserRound className="size-6" aria-hidden />}
+                        )}`}
+                        className="size-full object-cover"
+                      />
+                    ) : establishment.host ? (
+                      getInitials(
+                        establishment.host.firstName,
+                        establishment.host.lastName,
+                      )
+                    ) : (
+                      <UserRound className="size-6" aria-hidden />
+                    )}
                   </div>
 
                   <div className="min-w-0">
@@ -449,13 +484,24 @@ export default async function PublicEstablishmentPage({
               </h2>
 
               <div className="mt-4 flex items-center gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-black text-primary">
-                  {establishment.host
-                    ? getInitials(
+                <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-lg font-black text-primary">
+                  {establishment.host?.avatarUrl ? (
+                    <img
+                      src={establishment.host.avatarUrl}
+                      alt={`Foto de ${formatHostName(
                         establishment.host.firstName,
                         establishment.host.lastName,
-                      )
-                    : <UserRound className="size-6" aria-hidden />}
+                      )}`}
+                      className="size-full object-cover"
+                    />
+                  ) : establishment.host ? (
+                    getInitials(
+                      establishment.host.firstName,
+                      establishment.host.lastName,
+                    )
+                  ) : (
+                    <UserRound className="size-6" aria-hidden />
+                  )}
                 </div>
 
                 <div className="min-w-0">

@@ -8,6 +8,7 @@ import {
 import {
   changePasswordFromDashboard,
   updateProfile,
+  updateProfilePhoto,
 } from "@/actions/authActions";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import { getPlanLabel } from "@/lib/planPermissions";
@@ -22,6 +23,7 @@ type AccountSettingsSectionProps = {
   email: string;
   planId: PricingPlanId | null;
   billingPeriod: BillingPeriod | null;
+  avatarUrl?: string | null;
   message?: string;
   error?: string;
 };
@@ -35,6 +37,7 @@ export function AccountSettingsSection({
   email,
   planId,
   billingPeriod,
+  avatarUrl,
   message,
   error,
 }: AccountSettingsSectionProps) {
@@ -74,6 +77,50 @@ export function AccountSettingsSection({
                   <p className="text-sm text-slate-500">El correo no se modifica desde esta pantalla.</p>
                 </div>
               </div>
+
+              <form
+                action={updateProfilePhoto}
+                className="mt-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center"
+              >
+                <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-cyan-100 text-[#127D8B]">
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt="Foto de perfil"
+                      className="size-full object-cover"
+                    />
+                  ) : (
+                    <UserRound className="size-8" aria-hidden />
+                  )}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <label
+                    htmlFor="profileImage"
+                    className="text-sm font-semibold text-[#0D2B45]"
+                  >
+                    Foto de perfil
+                  </label>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                    Se mostrará en la tarjeta de anfitrión. JPG, PNG o WebP, hasta 5 MB.
+                  </p>
+                  <input
+                    id="profileImage"
+                    name="profileImage"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    required
+                    className="mt-3 block w-full text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#0D2B45] file:px-3 file:py-2 file:font-semibold file:text-white"
+                  />
+                </div>
+
+                <div className="sm:w-fit">
+                  <AuthSubmitButton
+                    idleLabel="Guardar foto"
+                    pendingLabel="Subiendo..."
+                  />
+                </div>
+              </form>
 
               <form action={updateProfile} className="mt-6 grid gap-5 sm:grid-cols-2">
                 <div>

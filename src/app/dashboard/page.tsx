@@ -25,6 +25,7 @@ type Profile = {
   account_status: AccountStatus;
   selected_plan_id: PricingPlanId | null;
   billing_period: BillingPeriod | null;
+  avatar_path: string | null;
 };
 
 type DashboardPageProps = {
@@ -59,7 +60,7 @@ export default async function DashboardPage({
     supabase
       .from("profiles")
       .select(
-        "first_name, last_name, role, account_status, selected_plan_id, billing_period",
+        "first_name, last_name, role, account_status, selected_plan_id, billing_period, avatar_path",
       )
       .eq("id", user.id)
       .maybeSingle<Profile>(),
@@ -88,6 +89,12 @@ export default async function DashboardPage({
       user.user_metadata?.first_name ?? "",
     ).trim() ||
     "Usuario";
+
+  const avatarUrl = profile?.avatar_path
+    ? supabase.storage
+        .from("profile-images")
+        .getPublicUrl(profile.avatar_path).data.publicUrl
+    : null;
 
   const allowedCategory = getAllowedCategory(entitlement.planId);
   const isAdmin = profile?.role === "admin";
@@ -179,6 +186,7 @@ export default async function DashboardPage({
         email={user.email ?? ""}
         planId={entitlement.planId}
         billingPeriod={entitlement.billingPeriod}
+        avatarUrl={avatarUrl}
         message={message}
         error={error}
       />

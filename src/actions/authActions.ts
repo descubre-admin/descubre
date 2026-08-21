@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSafeRedirectPath } from "@/lib/authRedirect";
@@ -320,6 +320,123 @@ export async function updateProfile(
   revalidatePath("/dashboard");
   redirect(
     "/dashboard?section=configuracion&message=Datos actualizados correctamente.",
+  );
+}
+
+
+
+const PROFILE_IMAGE_BUCKET = "profile-images";
+const MAX_PROFILE_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_PROFILE_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+export async function updateProfilePhoto(
+  formData: FormData,
+): Promise<never> {
+  const image = formData.get("profileImage");
+
+  if (!(image instanceof File) || image.size === 0) {
+    redirect(
+      "/dashboard?section=configuracion&error=Seleccioná una imagen para tu perfil.",
+    );
+  }
+
+  if (!ALLOWED_PROFILE_IMAGE_TYPES.has(image.type)) {
+    redirect(
+      "/dashboard?section=configuracion&error=Usá una imagen JPG, PNG o WebP.",
+    );
+  }
+
+  if (image.size > MAX_PROFILE_IMAGE_SIZE) {
+    redirect(
+      "/dashboard?section=configuracion&error=La foto de perfil no puede superar los 5 MB.",
+    );
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { data: profile, error: profileReadError } = await supabase
+    .from("profiles")
+    .select("avatar_path")
+    .eq("id", user.id)
+    .maybeSingle<{ avatar_path: string | null }>();
+
+  if (profileReadError) {
+    console.error("Could not load current profile image:", profileReadError);
+    redirect(
+      "/dashboard?section=configuracion&error=No pudimos leer tu foto de perfil actual.",
+    );
+  }
+
+  const extension =
+    image.type === "image/png"
+      ? "png"
+      : image.type === "image/webp"
+        ? "webp"
+        : "jpg";
+
+  const storagePath = `${user.id}/${crypto.randomUUID()}.${extension}`;
+
+  const { error: uploadError } = await supabase.storage
+    .from(PROFILE_IMAGE_BUCKET)
+    .upload(storagePath, image, {
+      upsert: false,
+      contentType: image.type,
+      cacheControl: "31536000",
+    });
+
+  if (uploadError) {
+    console.error("Could not upload profile image:", uploadError);
+    redirect(
+      "/dashboard?section=configuracion&error=No pudimos subir la foto de perfil.",
+    );
+  }
+
+  const { error: profileError } = await supabase
+    .from("profiles")
+    .update({
+      avatar_path: storagePath,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", user.id);
+
+  if (profileError) {
+    console.error("Could not save profile image:", profileError);
+
+    await supabase.storage
+      .from(PROFILE_IMAGE_BUCKET)
+      .remove([storagePath]);
+
+    redirect(
+      "/dashboard?section=configuracion&error=No pudimos guardar la foto en tu perfil.",
+    );
+  }
+
+  if (profile?.avatar_path) {
+    const { error: removeOldError } = await supabase.storage
+      .from(PROFILE_IMAGE_BUCKET)
+      .remove([profile.avatar_path]);
+
+    if (removeOldError) {
+      console.error("Could not remove previous profile image:", removeOldError);
+    }
+  }
+
+  revalidatePath("/dashboard");
+  updateTag("public-content");
+
+  redirect(
+    "/dashboard?section=configuracion&message=Foto de perfil actualizada correctamente.",
   );
 }
 

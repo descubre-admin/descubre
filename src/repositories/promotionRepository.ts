@@ -1,4 +1,5 @@
 import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CreatePromotionInput,
@@ -346,7 +347,7 @@ export async function findPublicPromotions(
   citySlug?: string,
   limit = 100,
 ): Promise<PublicPromotionListing[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   let query = supabase
     .from("promotions")

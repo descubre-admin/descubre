@@ -1,5 +1,5 @@
 import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import type { BusinessHourPeriod } from "@/types/businessHours";
 
 type AccommodationRow = {
@@ -193,7 +193,7 @@ function mapAccommodation(
 
 function mapImages(
   supabase: Awaited<
-    ReturnType<typeof createClient>
+    ReturnType<typeof createPublicClient>
   >,
   images: EstablishmentImageRow[],
 ): PublicEstablishmentImage[] {
@@ -215,7 +215,7 @@ function mapImages(
 
 function mapPublicEstablishment(
   supabase: Awaited<
-    ReturnType<typeof createClient>
+    ReturnType<typeof createPublicClient>
   >,
   establishment: PublicEstablishmentRow,
   images: EstablishmentImageRow[],
@@ -253,7 +253,7 @@ export async function findPublicEstablishmentByCityAndSlug(
   citySlug: string,
   slug: string,
 ): Promise<PublicEstablishment | null> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const {
     data: establishment,
@@ -359,7 +359,7 @@ export async function findPublicEstablishmentsByIds(
     return [];
   }
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const {
     data: establishments,
@@ -472,7 +472,7 @@ export async function findPublicEstablishmentsByIds(
 export async function findPublishedBusinesses(
   citySlug: string,
 ): Promise<PublicEstablishment[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const {
     data: establishments,
@@ -577,7 +577,7 @@ export async function findPublishedBusinesses(
 export async function findPublishedServices(
   citySlug: string,
 ): Promise<PublicEstablishment[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const {
     data: establishments,

@@ -1,5 +1,6 @@
+import { unstable_cache } from "next/cache";
 import { findBusinessHoursByEstablishmentIds } from "@/repositories/businessHoursRepository";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 import {
   findPublicEstablishmentByCityAndSlug,
   findPublicEstablishmentsByIds,
@@ -38,18 +39,40 @@ export async function getPublicEstablishmentsByIds(
   return hydrateBusinessHours(establishments);
 }
 
+const getCachedPublishedBusinesses = unstable_cache(
+  async (citySlug: string): Promise<PublicEstablishment[]> => {
+    const businesses = await findPublishedBusinesses(citySlug);
+    return hydrateBusinessHours(businesses);
+  },
+  ["public-published-businesses"],
+  {
+    revalidate: 300,
+    tags: ["public-content"],
+  },
+);
+
+const getCachedPublishedServices = unstable_cache(
+  async (citySlug: string): Promise<PublicEstablishment[]> => {
+    const services = await findPublishedServices(citySlug);
+    return hydrateServiceDetails(await hydrateBusinessHours(services));
+  },
+  ["public-published-services"],
+  {
+    revalidate: 300,
+    tags: ["public-content"],
+  },
+);
+
 export async function getPublishedBusinesses(
   citySlug: string,
 ): Promise<PublicEstablishment[]> {
-  const businesses = await findPublishedBusinesses(citySlug);
-  return hydrateBusinessHours(businesses);
+  return getCachedPublishedBusinesses(citySlug);
 }
 
 export async function getPublishedServices(
   citySlug: string,
 ): Promise<PublicEstablishment[]> {
-  const services = await findPublishedServices(citySlug);
-  return hydrateServiceDetails(await hydrateBusinessHours(services));
+  return getCachedPublishedServices(citySlug);
 }
 
 async function hydrateBusinessHours(
@@ -71,7 +94,7 @@ async function hydrateBusinessHours(
 async function hydrateServiceDetails(establishments: PublicEstablishment[]): Promise<PublicEstablishment[]> {
   const ids = establishments.filter((item) => item.categorySlug === "services").map((item) => item.id);
   if (!ids.length) return establishments;
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase.from("service_details").select("establishment_id, service_category, coverage_area, service_mode, price_label, years_experience, specialties, features, emergency_service, available_today").in("establishment_id", ids);
   if (error) { console.error("Could not load service details:", error); return establishments; }
   const byId = new Map((data ?? []).map((row) => [row.establishment_id, row]));

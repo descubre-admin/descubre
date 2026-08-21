@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import {
@@ -69,6 +69,8 @@ function revalidateEstablishmentImagePaths(
   revalidatePath(
     `/dashboard/establishments/${establishmentId}/photos`,
   );
+
+  updateTag("public-content");
 }
 
 export async function uploadEstablishmentImage(

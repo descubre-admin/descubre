@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import {
   createPromotion,
   deletePromotion,
@@ -44,14 +45,24 @@ export async function getPromotion(
   );
 }
 
+const getCachedPublicPromotions = unstable_cache(
+  async (
+    citySlug: string | undefined,
+    limit: number,
+  ): Promise<PublicPromotionListing[]> =>
+    findPublicPromotions(citySlug, limit),
+  ["public-promotions"],
+  {
+    revalidate: 120,
+    tags: ["public-content"],
+  },
+);
+
 export async function getPublicPromotions(
   citySlug?: string,
   limit = 100,
 ): Promise<PublicPromotionListing[]> {
-  return findPublicPromotions(
-    citySlug,
-    limit,
-  );
+  return getCachedPublicPromotions(citySlug, limit);
 }
 
 export async function createPromotionService(

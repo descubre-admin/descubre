@@ -1,3 +1,4 @@
+import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
 import type {
   BusinessHourPeriod,
@@ -58,7 +59,7 @@ export async function findBusinessHoursByEstablishmentIds(
     return [];
   }
 
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("business_hour_periods")
     .select(`

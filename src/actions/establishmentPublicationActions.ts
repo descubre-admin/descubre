@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import {
@@ -141,6 +141,7 @@ export async function setEstablishmentPublicationStatusAction(
    * o despublicar modifica el contenido visible.
    */
   revalidatePath("/", "layout");
+  updateTag("public-content");
 
   const successMessage =
     targetStatus === "published"

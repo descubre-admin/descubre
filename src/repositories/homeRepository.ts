@@ -1,5 +1,5 @@
 import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 
 import type { FeaturedAccommodation } from "@/types/featuredAccommodation";
 
@@ -36,7 +36,7 @@ export async function findFeaturedAccommodations(
   citySlug: string,
   limit = 6,
 ): Promise<FeaturedAccommodation[]> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   const {
     data: establishments,

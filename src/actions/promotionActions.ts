@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import {
@@ -230,6 +230,7 @@ function revalidatePromotionPaths(establishmentId: string): void {
   revalidatePath(`/dashboard/establishments/${establishmentId}`);
   revalidatePath("/dashboard");
   revalidatePath("/");
+  updateTag("public-content");
 }
 
 function buildPromotionPayload(formData: FormData) {

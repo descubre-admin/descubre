@@ -54,6 +54,27 @@ type EstablishmentImageRow = {
   is_cover: boolean;
 };
 
+type PublicAccommodationAmenityRow = {
+  amenities:
+    | {
+        id: string;
+        name: string;
+        slug: string;
+        icon_name: string | null;
+        category: string | null;
+        display_order: number;
+      }
+    | {
+        id: string;
+        name: string;
+        slug: string;
+        icon_name: string | null;
+        category: string | null;
+        display_order: number;
+      }[]
+    | null;
+};
+
 export type PublicEstablishmentImage = {
   id: string;
   publicUrl: string;
@@ -87,6 +108,7 @@ export type PublicAccommodationDetails = {
 export type PublicEstablishmentHost = {
   firstName: string;
   lastName: string;
+  avatarUrl: string | null;
 };
 
 export type PublicServiceDetails = {
@@ -281,6 +303,59 @@ export async function findPublicEstablishmentByCityAndSlug(
   }
 
   const {
+    data: amenityRows,
+    error: amenitiesError,
+  } = await supabase
+    .from("accommodation_amenities")
+    .select(`
+      amenities!inner (
+        id,
+        name,
+        slug,
+        icon_name,
+        category,
+        display_order
+      )
+    `)
+    .eq("accommodation_id", establishment.id)
+    .overrideTypes<
+      PublicAccommodationAmenityRow[],
+      { merge: false }
+    >();
+
+  if (amenitiesError) {
+    console.error(
+      `Could not load public accommodation amenities: ${amenitiesError.message}`,
+    );
+  }
+
+  const publicAmenities: PublicAmenity[] = (amenityRows ?? [])
+    .flatMap((row) => {
+      const amenity = Array.isArray(row.amenities)
+        ? row.amenities[0]
+        : row.amenities;
+
+      if (!amenity) {
+        return [];
+      }
+
+      return [
+        {
+          id: amenity.id,
+          name: amenity.name,
+          slug: amenity.slug,
+          iconName: amenity.icon_name,
+          category: amenity.category,
+          displayOrder: amenity.display_order,
+        },
+      ];
+    })
+    .sort(
+      (firstAmenity, secondAmenity) =>
+        firstAmenity.displayOrder - secondAmenity.displayOrder,
+    );
+
+  const {
     data: images,
     error: imagesError,
   } = await supabase
@@ -320,7 +395,7 @@ export async function findPublicEstablishmentByCityAndSlug(
         target_establishment_id: establishment.id,
       })
       .overrideTypes<
-        { first_name: string; last_name: string }[],
+        { first_name: string; last_name: string; avatar_path: string | null }[],
         { merge: false }
       >();
 
@@ -335,6 +410,11 @@ export async function findPublicEstablishmentByCityAndSlug(
     establishment,
     images ?? [],
   );
+
+  if (mappedEstablishment.accommodation) {
+    mappedEstablishment.accommodation.amenities = publicAmenities;
+  }
+
   const host = Array.isArray(hostRows) ? hostRows[0] : undefined;
 
   return {
@@ -343,6 +423,11 @@ export async function findPublicEstablishmentByCityAndSlug(
       ? {
           firstName: host.first_name,
           lastName: host.last_name,
+          avatarUrl: host.avatar_path
+            ? supabase.storage
+                .from("profile-images")
+                .getPublicUrl(host.avatar_path).data.publicUrl
+            : null,
         }
       : null,
   };

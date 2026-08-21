@@ -94,26 +94,10 @@ declare global {
   }
 }
 
-export const DESCUBRE_GOOGLE_MAP_ID = "DEMO_MAP_ID";
+export const DESCUBRE_GOOGLE_MAP_ID =
+  process.env.NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID?.trim() || "DEMO_MAP_ID";
 
 const GOOGLE_MAPS_SCRIPT_ID = "descubre-google-maps-script";
-
-const DARK_MAP_STYLES = [
-  { elementType: "geometry", stylers: [{ color: "#172230" }] },
-  { elementType: "labels.text.stroke", stylers: [{ color: "#172230" }] },
-  { elementType: "labels.text.fill", stylers: [{ color: "#8fa3b8" }] },
-  { featureType: "administrative.locality", elementType: "labels.text.fill", stylers: [{ color: "#d5e3ef" }] },
-  { featureType: "poi", elementType: "labels.text.fill", stylers: [{ color: "#8fa3b8" }] },
-  { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#1f352f" }] },
-  { featureType: "poi.park", elementType: "labels.text.fill", stylers: [{ color: "#83a69a" }] },
-  { featureType: "road", elementType: "geometry", stylers: [{ color: "#26394c" }] },
-  { featureType: "road", elementType: "geometry.stroke", stylers: [{ color: "#1a2938" }] },
-  { featureType: "road", elementType: "labels.text.fill", stylers: [{ color: "#b1c1cf" }] },
-  { featureType: "road.highway", elementType: "geometry", stylers: [{ color: "#34516a" }] },
-  { featureType: "transit", elementType: "labels.text.fill", stylers: [{ color: "#8fa3b8" }] },
-  { featureType: "water", elementType: "geometry", stylers: [{ color: "#0d2b45" }] },
-  { featureType: "water", elementType: "labels.text.fill", stylers: [{ color: "#78a9c7" }] },
-];
 
 export function getGoogleMapsApiKey(): string | null {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim();
@@ -204,21 +188,10 @@ export async function loadGoogleMaps(): Promise<
   };
 }
 
-export function syncGoogleMapWithTheme(map: GoogleMapInstance): () => void {
-  if (typeof document === "undefined") return () => undefined;
-
-  const update = () => {
-    const isDark = document.documentElement.classList.contains("dark");
-    map.setOptions({ styles: isDark ? DARK_MAP_STYLES : null });
-  };
-
-  update();
-
-  const observer = new MutationObserver(update);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class"],
-  });
-
-  return () => observer.disconnect();
+export function syncGoogleMapWithTheme(
+  _map: GoogleMapInstance,
+): () => void {
+  // Google Maps uses the single light Cloud Map Style associated
+  // with DESCUBRE_GOOGLE_MAP_ID in every part of Descubre.
+  return () => undefined;
 }

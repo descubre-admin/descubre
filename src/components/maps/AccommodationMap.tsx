@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BedDouble, MapPin, Users } from "lucide-react";
+import { BedDouble, MapPin, Users, X } from "lucide-react";
 
 import { AccommodationCard } from "@/components/accommodation/AccommodationCard";
 import {
@@ -27,6 +27,7 @@ type PopupPortal = {
   id: string;
   container: HTMLDivElement;
   accommodation: AccommodationListing;
+  close: () => void;
 };
 
 export function AccommodationMap({ accommodations }: AccommodationMapProps) {
@@ -144,12 +145,6 @@ function GoogleAccommodationMap({ accommodations }: GoogleAccommodationMapProps)
           const popupContainer = document.createElement("div");
           popupContainer.className = "descubre-map-card-popup";
 
-          nextPopupPortals.push({
-            id: accommodation.id,
-            container: popupContainer,
-            accommodation,
-          });
-
           const markerContent = document.createElement("div");
           markerContent.className =
             "rounded-full border border-white/80 bg-[#0D2B45] px-2.5 py-1 text-[11px] font-bold text-white shadow-md";
@@ -166,6 +161,14 @@ function GoogleAccommodationMap({ accommodations }: GoogleAccommodationMapProps)
           const infoWindow = new googleMaps.InfoWindow({
             content: popupContainer,
             maxWidth: 310,
+            headerDisabled: true,
+          });
+
+          nextPopupPortals.push({
+            id: accommodation.id,
+            container: popupContainer,
+            accommodation,
+            close: () => infoWindow.close(),
           });
 
           const handleMarkerClick = () => {
@@ -249,9 +252,19 @@ function GoogleAccommodationMap({ accommodations }: GoogleAccommodationMapProps)
         />
       </div>
 
-      {popupPortals.map(({ id, container, accommodation }) =>
+      {popupPortals.map(({ id, container, accommodation, close }) =>
         createPortal(
-          <AccommodationCard accommodation={accommodation} variant="map" />,
+          <div className="relative pt-8">
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Cerrar ficha del alojamiento"
+              className="absolute right-1 top-1 z-20 inline-flex size-7 items-center justify-center rounded-full border border-border bg-white text-foreground shadow-sm transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+            <AccommodationCard accommodation={accommodation} variant="map" />
+          </div>,
           container,
           id,
         ),

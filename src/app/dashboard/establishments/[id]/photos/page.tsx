@@ -71,6 +71,7 @@ export default async function EstablishmentPhotosPage({
   }
 
   let images: EstablishmentImage[] = [];
+  let imagesLoadError: string | null = null;
 
   try {
     images =
@@ -82,6 +83,8 @@ export default async function EstablishmentPhotosPage({
       "Could not load establishment images:",
       imagesError,
     );
+    imagesLoadError =
+      "No pudimos cargar las imágenes guardadas. Recargá la página antes de modificar las fotos.";
   }
 
   return (
@@ -134,15 +137,17 @@ export default async function EstablishmentPhotosPage({
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[360px_1fr]">
         <aside>
-          <EstablishmentImageUpload
-            action={uploadEstablishmentImage}
-            establishmentId={
-              establishment.id
-            }
-            currentImageCount={
-              images.length
-            }
-          />
+          {imagesLoadError ? (
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-700">
+              {imagesLoadError}
+            </div>
+          ) : (
+            <EstablishmentImageUpload
+              action={uploadEstablishmentImage}
+              establishmentId={establishment.id}
+              currentImageCount={images.length}
+            />
+          )}
         </aside>
 
         <div>
@@ -160,7 +165,14 @@ export default async function EstablishmentPhotosPage({
             </div>
           </div>
 
-          {images.length === 0 ? (
+          {imagesLoadError ? (
+            <div role="alert" className="mt-6 rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
+              <h3 className="font-semibold text-red-800">No pudimos mostrar tus imágenes</h3>
+              <p className="mt-2 text-sm text-red-700">
+                Esto no significa que se hayan borrado. Recargá la página y volvé a intentar.
+              </p>
+            </div>
+          ) : images.length === 0 ? (
             <div className="mt-6 flex min-h-72 flex-col items-center justify-center rounded-2xl border border-dashed bg-background p-8 text-center">
               <div className="flex size-14 items-center justify-center rounded-full bg-white text-muted-foreground shadow-sm">
                 <Images

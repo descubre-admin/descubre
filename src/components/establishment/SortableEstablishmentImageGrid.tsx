@@ -33,6 +33,7 @@ import {
 
 import {
   deleteEstablishmentImage,
+  setCoverImage,
 } from "@/actions/establishmentImageActions";
 import { reorderEstablishmentImages } from "@/actions/reorderEstablishmentImages";
 import type { EstablishmentImage } from "@/types/establishmentImage";
@@ -113,7 +114,6 @@ export function SortableEstablishmentImageGrid({
     ).map((image, index) => ({
       ...image,
       displayOrder: index,
-      isCover: index === 0,
     }));
 
     setImages(reorderedImages);
@@ -152,7 +152,7 @@ export function SortableEstablishmentImageGrid({
 
           <p className="mt-1 text-sm text-muted-foreground">
             Arrastrá las fotos para cambiar su orden.
-            La primera imagen será siempre la portada.
+            La portada se elige de forma independiente.
           </p>
         </div>
 
@@ -307,7 +307,22 @@ function SortableImageCard({
           Posición {image.displayOrder + 1}
         </p>
 
-        <div className="mt-4">
+        <div className="mt-4 space-y-2">
+          {!image.isCover && (
+            <form action={setCoverImage}>
+              <input type="hidden" name="establishmentId" value={establishmentId} />
+              <input type="hidden" name="imageId" value={image.id} />
+              <button
+                type="submit"
+                disabled={disabled}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-primary/30 px-3 py-2 text-sm font-medium text-primary transition hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Star className="size-4" />
+                Elegir como portada
+              </button>
+            </form>
+          )}
+
           <form
             action={deleteEstablishmentImage}
             onSubmit={handleDeleteSubmit}

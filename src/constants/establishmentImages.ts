@@ -21,3 +21,6 @@ export const ESTABLISHMENT_IMAGE_EXTENSIONS: Record<
   "image/png": "png",
   "image/webp": "webp",
 };
+
+export const MAX_IMAGES_PER_UPLOAD = 10;
+export const MAX_IMAGES_PER_ESTABLISHMENT = 15;

@@ -25,7 +25,6 @@ const menuItems = [
   { href: "/businesses", label: "Negocios", icon: BriefcaseBusiness },
   { href: "/services", label: "Servicios", icon: Wrench },
   { href: "/reta/promotions", label: "Promociones", icon: Sparkles },
-  { href: "/accommodations/map", label: "Cerca mío", icon: MapPin },
   { href: "/pricing#planes", label: "Publicá en Descubre", icon: Store },
 ];
 

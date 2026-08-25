@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { DiscoverReta } from "@/components/home/DiscoverReta";
-import { DiscoveryCategories } from "@/components/home/DiscoveryCategories";
 import { FeaturedAccommodations } from "@/components/home/FeaturedAccommodations";
 import { FeaturedBusinesses } from "@/components/home/FeaturedBusinesses";
 import { FeaturedPromotions } from "@/components/home/FeaturedPromotions";
@@ -50,8 +49,6 @@ export default async function HomePage() {
   return (
     <main className="min-h-screen bg-background">
       <Hero />
-
-      <DiscoveryCategories />
 
       <InstallAppBanner />
 

@@ -15,7 +15,7 @@ export async function getCategoryPermissionsForUsers(userIds: string[]) {
 
 export async function setUserCategoryPermissions(input: {
   userId: string;
-  categories: EstablishmentCategory[];
+  permissions: { category: EstablishmentCategory; maxEstablishments: number }[];
 }) {
   return updateUserCategoryPermissions(input);
 }

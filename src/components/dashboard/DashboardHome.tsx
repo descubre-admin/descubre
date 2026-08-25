@@ -37,6 +37,8 @@ type DashboardHomeProps = {
   planId: PricingPlanId | null;
   billingPeriod: BillingPeriod | null;
   subscription: Subscription | null;
+  primaryCategoryLimit: number;
+  categoryLimits: Record<EstablishmentCategory, number>;
 };
 
 function getSubscriptionStatusLabel(
@@ -120,6 +122,8 @@ export function DashboardHome({
   planId,
   billingPeriod,
   subscription,
+  primaryCategoryLimit,
+  categoryLimits,
 }: DashboardHomeProps) {
   const recentEstablishments = getRecentEstablishments(establishments);
   const allowedCategory = getAllowedCategory(planId);
@@ -132,7 +136,14 @@ export function DashboardHome({
         : allowedCategory === "services"
           ? servicesCount
           : 0;
-  const usage = getPlanUsage({ planId, currentCount: currentPlanCount });
+  const baseUsage = getPlanUsage({ planId, currentCount: currentPlanCount });
+  const effectiveLimit = Math.max(baseUsage.limit, primaryCategoryLimit);
+  const usage = {
+    ...baseUsage,
+    limit: effectiveLimit,
+    remaining: Math.max(effectiveLimit - currentPlanCount, 0),
+    reachedLimit: effectiveLimit > 0 && currentPlanCount >= effectiveLimit,
+  };
   const hasReachedPlanLimit = usage.limit > 0 && usage.reachedLimit;
   const usageText = categoryCopy
     ? `${usage.used} de ${usage.limit} ${usage.limit === 1 ? categoryCopy.singular : categoryCopy.plural} ${usage.limit === 1 ? "utilizado" : "utilizados"}`
@@ -150,6 +161,32 @@ export function DashboardHome({
     subscription?.currentPeriodEnd ?? null,
   );
   const categoryCount = currentPlanCount;
+  const accountCapacities = [
+    {
+      category: "accommodations" as const,
+      label: "Alojamientos",
+      singular: "alojamiento",
+      used: accommodationsCount,
+      limit: categoryLimits.accommodations,
+      icon: BedDouble,
+    },
+    {
+      category: "businesses" as const,
+      label: "Comercios",
+      singular: "comercio",
+      used: businessesCount,
+      limit: categoryLimits.businesses,
+      icon: Store,
+    },
+    {
+      category: "services" as const,
+      label: "Servicios",
+      singular: "servicio",
+      used: servicesCount,
+      limit: categoryLimits.services,
+      icon: Wrench,
+    },
+  ].filter((item) => item.limit > 0);
 
   return (
     <main className="min-h-screen bg-[#F6F8FA]">
@@ -170,11 +207,52 @@ export function DashboardHome({
               <h2 className="text-xl font-bold text-[#0D2B45]">
                 {getPlanLabel(planId)}
               </h2>
-              <p className="text-sm text-slate-600">{usageText}</p>
+              {accountCapacities.length === 0 ? (
+                <p className="text-sm text-slate-600">{usageText}</p>
+              ) : null}
               {billingLabel ? (
                 <p className="text-sm font-medium text-[#127D8B]">{billingLabel}</p>
               ) : null}
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-4">
+
+              {accountCapacities.length > 0 ? (
+                <div className="mt-4">
+                  <p className="text-sm font-semibold text-[#0D2B45]">
+                    Lo que podés publicar con tu cuenta
+                  </p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                    {accountCapacities.map((item) => {
+                      const Icon = item.icon;
+                      const remaining = Math.max(item.limit - item.used, 0);
+
+                      return (
+                        <div
+                          key={item.category}
+                          className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3"
+                        >
+                          <div className="flex items-center gap-2">
+                            <span className="flex size-9 items-center justify-center rounded-xl bg-white text-[#127D8B] shadow-sm">
+                              <Icon className="size-4" aria-hidden />
+                            </span>
+                            <div>
+                              <p className="text-sm font-semibold text-[#0D2B45]">{item.label}</p>
+                              <p className="text-xs text-slate-500">
+                                {item.used} de {item.limit} utilizados
+                              </p>
+                            </div>
+                          </div>
+                          <p className="mt-2 text-xs font-medium text-[#127D8B]">
+                            {remaining > 0
+                              ? `Podés crear ${remaining} ${remaining === 1 ? item.singular : item.label.toLowerCase()} más`
+                              : "Cupo completo"}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-4">
                 <p className="text-sm text-slate-600">
                   Estado de suscripción:{" "}
                   <span className="font-semibold text-[#0D2B45]">

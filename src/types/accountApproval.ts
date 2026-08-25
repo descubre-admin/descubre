@@ -1,5 +1,6 @@
 import type { AccountStatus } from "@/lib/accountApproval";
-import type { BillingPeriod, EstablishmentCategory, PricingPlanId } from "@/lib/pricing";
+import type { BillingPeriod, PricingPlanId } from "@/lib/pricing";
+import type { AccountCategoryPermission } from "@/types/categoryPermission";
 
 export type AccountApprovalRequest = {
   userId: string;
@@ -12,5 +13,5 @@ export type AccountApprovalRequest = {
   verificationNotes: string | null;
   verifiedAt: string | null;
   createdAt: string;
-  additionalCategories: EstablishmentCategory[];
+  categoryPermissions: AccountCategoryPermission[];
 };

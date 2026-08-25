@@ -10,7 +10,7 @@ import { getManagedEstablishments } from "@/services/establishmentService";
 import { getManagedPromotions } from "@/services/promotionService";
 import { getLatestSubscription } from "@/services/subscriptionService";
 import { resolvePlanEntitlement } from "@/services/planEntitlementService";
-import { getAllowedCategory } from "@/lib/planPermissions";
+import { getAllowedCategory, getPlanLimit } from "@/lib/planPermissions";
 import type { AccountStatus } from "@/lib/accountApproval";
 import type { BillingPeriod, PricingPlanId } from "@/lib/pricing";
 import { AccommodationsSection } from "@/components/dashboard/AccommodationsSection";
@@ -103,6 +103,13 @@ export default async function DashboardPage({
     ...(allowedCategory ? [allowedCategory] : []),
     ...additionalPermissions.map((permission) => permission.category),
   ]);
+  const primaryCategoryPermission = allowedCategory
+    ? additionalPermissions.find((permission) => permission.category === allowedCategory)
+    : undefined;
+  const primaryCategoryLimit = Math.max(
+    getPlanLimit(entitlement.planId),
+    primaryCategoryPermission?.maxEstablishments ?? 0,
+  );
 
   if (!isAdmin) {
     const allowedSections = new Set([
@@ -206,6 +213,24 @@ export default async function DashboardPage({
       planId={entitlement.planId}
       billingPeriod={entitlement.billingPeriod}
       subscription={subscription}
+      primaryCategoryLimit={primaryCategoryLimit}
+      categoryLimits={{
+        accommodations: allowedCategories.has("accommodations")
+          ? allowedCategory === "accommodations"
+            ? primaryCategoryLimit
+            : additionalPermissions.find((permission) => permission.category === "accommodations")?.maxEstablishments ?? 0
+          : 0,
+        businesses: allowedCategories.has("businesses")
+          ? allowedCategory === "businesses"
+            ? primaryCategoryLimit
+            : additionalPermissions.find((permission) => permission.category === "businesses")?.maxEstablishments ?? 0
+          : 0,
+        services: allowedCategories.has("services")
+          ? allowedCategory === "services"
+            ? primaryCategoryLimit
+            : additionalPermissions.find((permission) => permission.category === "services")?.maxEstablishments ?? 0
+          : 0,
+      }}
     />
   );
 }

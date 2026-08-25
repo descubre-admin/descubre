@@ -59,15 +59,18 @@ export async function findCategoryPermissionsForUsers(
 
 export async function updateUserCategoryPermissions({
   userId,
-  categories,
+  permissions,
 }: {
   userId: string;
-  categories: EstablishmentCategory[];
+  permissions: { category: EstablishmentCategory; maxEstablishments: number }[];
 }): Promise<void> {
   const supabase = await createClient();
-  const { error } = await supabase.rpc("admin_set_account_category_permissions", {
+  const { error } = await supabase.rpc("admin_set_account_category_limits", {
     target_user_id: userId,
-    target_categories: categories,
+    target_permissions: permissions.map((permission) => ({
+      category: permission.category,
+      max_establishments: permission.maxEstablishments,
+    })),
   });
 
   if (error) {

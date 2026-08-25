@@ -25,8 +25,12 @@ export function ActiveAccommodationFilters({
   onClear,
 }: ActiveAccommodationFiltersProps) {
   const hasActiveFilters =
-    values.minimumGuests > 0 ||
+    values.adults > 0 ||
+    values.children > 0 ||
+    values.babies > 0 ||
+    values.pets > 0 ||
     values.minimumBedrooms > 0 ||
+    values.minimumPrice !== "" ||
     values.maximumPrice !== "" ||
     values.hasGarage ||
     values.allowsPets ||
@@ -68,20 +72,18 @@ export function ActiveAccommodationFilters({
         Filtros activos:
       </p>
 
-      {values.minimumGuests > 0 && (
+      {(values.adults > 0 || values.children > 0 || values.babies > 0 || values.pets > 0) && (
         <FilterChip
-          label={`${values.minimumGuests}+ huéspedes`}
-          icon={
-            <Users
-              aria-hidden
-              className="size-3.5"
-            />
-          }
+          label={formatGuestSummary(values)}
+          icon={<Users aria-hidden className="size-3.5" />}
           onRemove={() => {
-            clearFilter(
-              "minimumGuests",
-              0,
-            );
+            onChange({
+              ...values,
+              adults: 0,
+              children: 0,
+              babies: 0,
+              pets: 0,
+            });
           }}
         />
       )}
@@ -102,16 +104,11 @@ export function ActiveAccommodationFilters({
         />
       )}
 
-      {values.maximumPrice !== "" && (
+      {(values.minimumPrice !== "" || values.maximumPrice !== "") && (
         <FilterChip
-          label={`Hasta ${formatPrice(
-            values.maximumPrice,
-          )}`}
+          label={formatPriceRange(values.minimumPrice, values.maximumPrice)}
           onRemove={() => {
-            clearFilter(
-              "maximumPrice",
-              "",
-            );
+            onChange({ ...values, minimumPrice: "", maximumPrice: "" });
           }}
         />
       )}
@@ -215,6 +212,23 @@ function FilterChip({
       </button>
     </span>
   );
+}
+
+function formatGuestSummary(values: AccommodationFilterValues): string {
+  const totalGuests = values.adults + values.children;
+  const parts = [
+    totalGuests > 0 ? `${totalGuests} ${totalGuests === 1 ? "huésped" : "huéspedes"}` : "",
+    values.babies > 0 ? `${values.babies} ${values.babies === 1 ? "bebé" : "bebés"}` : "",
+    values.pets > 0 ? `${values.pets} ${values.pets === 1 ? "mascota" : "mascotas"}` : "",
+  ].filter(Boolean);
+
+  return parts.join(", ");
+}
+
+function formatPriceRange(minimum: string, maximum: string): string {
+  if (minimum && maximum) return `${formatPrice(minimum)} – ${formatPrice(maximum)}`;
+  if (minimum) return `Desde ${formatPrice(minimum)}`;
+  return `Hasta ${formatPrice(maximum)}`;
 }
 
 function formatPrice(

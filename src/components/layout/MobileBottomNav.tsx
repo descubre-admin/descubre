@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   BedDouble,
   BriefcaseBusiness,
@@ -32,10 +32,26 @@ const menuItems = [
 export function MobileBottomNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [isAccommodationOverlayOpen, setIsAccommodationOverlayOpen] = useState(false);
 
+  useEffect(() => {
+    function handleOverlayState(event: Event): void {
+      const customEvent = event as CustomEvent<{ open?: boolean }>;
+      const nextOpen = Boolean(customEvent.detail?.open);
+      setIsAccommodationOverlayOpen(nextOpen);
+      if (nextOpen) setOpen(false);
+    }
+
+    window.addEventListener("descubre:accommodation-overlay-state", handleOverlayState);
+    return () => window.removeEventListener("descubre:accommodation-overlay-state", handleOverlayState);
+  }, []);
 
   const baseItem =
     "relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-semibold transition-colors";
+
+  if (isAccommodationOverlayOpen && pathname === "/accommodations") {
+    return null;
+  }
 
   return (
     <>

@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   BedDouble,
   BriefcaseBusiness,
   LogIn,
   Menu,
+  Search,
+  SlidersHorizontal,
   Sparkles,
   UserPlus,
   Wrench,
@@ -28,22 +31,84 @@ export function HeaderClient({
   isAuthenticated,
 }: HeaderClientProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAccommodationOverlayOpen, setIsAccommodationOverlayOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    function handleOverlayState(event: Event): void {
+      const customEvent = event as CustomEvent<{ open?: boolean }>;
+      setIsAccommodationOverlayOpen(Boolean(customEvent.detail?.open));
+    }
+
+    window.addEventListener("descubre:accommodation-overlay-state", handleOverlayState);
+    return () => window.removeEventListener("descubre:accommodation-overlay-state", handleOverlayState);
+  }, []);
+  const isAccommodationsPage = pathname === "/accommodations";
+
+  function openAccommodationMobileFilter(view: "search" | "filters"): void {
+    window.dispatchEvent(
+      new CustomEvent("descubre:accommodation-filter", { detail: { view } }),
+    );
+  }
 
   function closeMenu(): void {
     setIsMenuOpen(false);
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#0D2B45]/10 bg-white/95 shadow-sm shadow-[#0D2B45]/5 backdrop-blur-xl">
+    <header className={cn("sticky top-0 z-50 border-b border-[#0D2B45]/10 bg-white/95 shadow-sm shadow-[#0D2B45]/5 backdrop-blur-xl", isAccommodationOverlayOpen && "hidden lg:block")}>
       <div className="mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <Link
-          href="/"
-          onClick={closeMenu}
-          className="shrink-0"
-          aria-label="Ir al inicio"
-        >
-          <BrandLogo />
-        </Link>
+        {isAccommodationsPage ? (
+          <>
+            <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
+              <Link
+                href="/"
+                onClick={closeMenu}
+                className="shrink-0"
+                aria-label="Ir al inicio"
+              >
+                <BrandLogo compact markClassName="size-9" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => openAccommodationMobileFilter("search")}
+                className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#0D2B45]/10 bg-white px-3 text-left shadow-sm"
+                aria-label="Buscar alojamientos"
+              >
+                <Search className="size-4 shrink-0 text-[#2CB7B2]" aria-hidden />
+                <span className="truncate text-sm font-bold text-[#0D2B45]">Buscar alojamiento</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openAccommodationMobileFilter("filters")}
+                className="flex size-11 shrink-0 items-center justify-center rounded-full border border-[#0D2B45]/10 bg-white text-[#0D2B45] shadow-sm"
+                aria-label="Abrir filtros"
+              >
+                <SlidersHorizontal className="size-5" aria-hidden />
+              </button>
+            </div>
+
+            <Link
+              href="/"
+              onClick={closeMenu}
+              className="hidden shrink-0 lg:block"
+              aria-label="Ir al inicio"
+            >
+              <BrandLogo />
+            </Link>
+          </>
+        ) : (
+          <Link
+            href="/"
+            onClick={closeMenu}
+            className="shrink-0"
+            aria-label="Ir al inicio"
+          >
+            <BrandLogo />
+          </Link>
+        )}
 
         {/* Desktop */}
         <nav className="hidden items-center gap-0.5 xl:flex">

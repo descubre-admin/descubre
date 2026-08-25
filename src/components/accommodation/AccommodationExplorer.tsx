@@ -48,10 +48,9 @@ export function AccommodationExplorer({
         return false;
       }
 
-      if (
-        appliedFilters.minimumGuests > 0 &&
-        accommodation.capacity < appliedFilters.minimumGuests
-      ) {
+      const requestedGuests = appliedFilters.adults + appliedFilters.children;
+
+      if (requestedGuests > 0 && accommodation.capacity < requestedGuests) {
         return false;
       }
 
@@ -62,18 +61,23 @@ export function AccommodationExplorer({
         return false;
       }
 
-      if (appliedFilters.maximumPrice) {
-        const maximumPrice = Number(appliedFilters.maximumPrice);
-
+      if (appliedFilters.minimumPrice || appliedFilters.maximumPrice) {
         if (accommodation.pricePerNight === null) {
           return false;
         }
 
-        if (
-          Number.isFinite(maximumPrice) &&
-          accommodation.pricePerNight > maximumPrice
-        ) {
-          return false;
+        if (appliedFilters.minimumPrice) {
+          const minimumPrice = Number(appliedFilters.minimumPrice);
+          if (Number.isFinite(minimumPrice) && accommodation.pricePerNight < minimumPrice) {
+            return false;
+          }
+        }
+
+        if (appliedFilters.maximumPrice) {
+          const maximumPrice = Number(appliedFilters.maximumPrice);
+          if (Number.isFinite(maximumPrice) && accommodation.pricePerNight > maximumPrice) {
+            return false;
+          }
         }
       }
 
@@ -81,7 +85,7 @@ export function AccommodationExplorer({
         return false;
       }
 
-      if (appliedFilters.allowsPets && !accommodation.allowsPets) {
+      if ((appliedFilters.allowsPets || appliedFilters.pets > 0) && !accommodation.allowsPets) {
         return false;
       }
 
@@ -103,10 +107,49 @@ export function AccommodationExplorer({
     });
   }, [accommodations, appliedFilters, appliedQuery]);
 
+  const previewResultCount = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase("es");
+
+    return accommodations.filter((accommodation) => {
+      const searchableText = [accommodation.name, accommodation.description ?? ""]
+        .join(" ")
+        .toLocaleLowerCase("es");
+
+      if (normalizedQuery && !searchableText.includes(normalizedQuery)) return false;
+
+      const requestedGuests = filters.adults + filters.children;
+      if (requestedGuests > 0 && accommodation.capacity < requestedGuests) return false;
+      if (filters.minimumBedrooms > 0 && accommodation.bedrooms < filters.minimumBedrooms) return false;
+
+      if (filters.minimumPrice || filters.maximumPrice) {
+        if (accommodation.pricePerNight === null) return false;
+        if (filters.minimumPrice) {
+          const minimumPrice = Number(filters.minimumPrice);
+          if (Number.isFinite(minimumPrice) && accommodation.pricePerNight < minimumPrice) return false;
+        }
+        if (filters.maximumPrice) {
+          const maximumPrice = Number(filters.maximumPrice);
+          if (Number.isFinite(maximumPrice) && accommodation.pricePerNight > maximumPrice) return false;
+        }
+      }
+
+      if (filters.hasGarage && !accommodation.hasGarage) return false;
+      if ((filters.allowsPets || filters.pets > 0) && !accommodation.allowsPets) return false;
+
+      if (filters.amenitySlugs.length > 0) {
+        const accommodationAmenitySlugs = new Set(accommodation.amenities.map((amenity) => amenity.slug));
+        if (!filters.amenitySlugs.every((slug) => accommodationAmenitySlugs.has(slug))) return false;
+      }
+
+      return true;
+    }).length;
+  }, [accommodations, filters, query]);
+
   const activeFilterCount = [
-    filters.minimumGuests > 0,
+    filters.checkIn !== "" || filters.checkOut !== "",
+    filters.adults > 0 || filters.children > 0 || filters.babies > 0 || filters.pets > 0,
     filters.minimumBedrooms > 0,
-    filters.maximumPrice !== "",
+    filters.minimumPrice !== "" || filters.maximumPrice !== "",
     filters.hasGarage,
     filters.allowsPets,
     filters.amenitySlugs.length > 0,
@@ -130,17 +173,22 @@ export function AccommodationExplorer({
 
   return (
     <>
-      <section className="mx-auto mt-8 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <AccommodationFilters
-          values={filters}
-          query={query}
-          activeFilterCount={activeFilterCount}
-          onQueryChange={setQuery}
-          onChange={setFilters}
-          onClear={clearFilters}
-          onSearch={applyFilters}
-        />
+      <div className="lg:static lg:mt-8 lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:backdrop-blur-none">
+        <div className="mx-auto max-w-7xl lg:px-8">
+          <AccommodationFilters
+            values={filters}
+            query={query}
+            activeFilterCount={activeFilterCount}
+            previewResultCount={previewResultCount}
+            onQueryChange={setQuery}
+            onChange={setFilters}
+            onClear={clearFilters}
+            onSearch={applyFilters}
+          />
+        </div>
+      </div>
 
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-bold text-foreground">

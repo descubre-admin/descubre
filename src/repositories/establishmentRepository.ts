@@ -47,6 +47,7 @@ type EstablishmentEditRow = {
   address: string | null;
   whatsapp: string | null;
   instagram_url: string | null;
+  establishment_rubric_links: { rubric_id: string }[];
   latitude: number | null;
   longitude: number | null;
   categories: {
@@ -530,6 +531,7 @@ export async function findEstablishmentForEdit(
       address,
       whatsapp,
       instagram_url,
+      establishment_rubric_links ( rubric_id ),
       latitude,
       longitude,
       categories!inner (
@@ -577,6 +579,7 @@ export async function findEstablishmentForEdit(
     whatsapp: data.whatsapp,
     instagramUrl:
       data.instagram_url,
+    rubricIds: data.establishment_rubric_links.map((item) => item.rubric_id),
     latitude: data.latitude,
     longitude: data.longitude,
     category: {
@@ -614,6 +617,21 @@ export async function findEstablishmentForEdit(
         }
       : null,
   };
+}
+
+export async function replaceEstablishmentRubrics(
+  establishmentId: string,
+  rubricIds: string[],
+): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("replace_establishment_rubrics", {
+    target_establishment_id: establishmentId,
+    target_rubric_ids: rubricIds,
+  });
+
+  if (error) {
+    throw new Error(`Could not replace establishment rubrics: ${error.message}`);
+  }
 }
 
 export type EstablishmentPublicationStatus =

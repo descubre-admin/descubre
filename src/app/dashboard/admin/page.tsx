@@ -9,6 +9,7 @@ import {
   Users,
   WalletCards,
   Lightbulb,
+  Tags,
 } from "lucide-react";
 
 import { getPricingPlan } from "@/lib/pricing";
@@ -87,6 +88,30 @@ export default async function AdminDashboardPage() {
             </div>
           </article>
         ))}
+      </section>
+
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <div className="rounded-xl bg-[#EAF7F7] p-2.5 text-[#127D8B]">
+              <Tags className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-[#127D8B]">Contenido</p>
+              <h2 className="text-xl font-bold text-[#0D2B45]">Rubros de publicaciones</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Creá y administrá los rubros disponibles para alojamientos, comercios y servicios.
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/dashboard/admin/rubrics"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D2B45] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#123A5C]"
+          >
+            Administrar rubros
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </section>
 
       <section className="rounded-3xl border border-[#B9E6E3] bg-[#F0FBFA] p-6 shadow-sm">

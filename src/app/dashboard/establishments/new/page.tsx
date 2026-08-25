@@ -13,6 +13,7 @@ import { EstablishmentLocationPicker } from "@/components/maps/EstablishmentLoca
 import { CategoryChoiceCard } from "@/components/dashboard/CategoryChoiceCard";
 import { CreateEstablishmentForm } from "@/components/dashboard/CreateEstablishmentForm";
 import { FormSection } from "@/components/dashboard/FormSection";
+import { RubricSelector } from "@/components/dashboard/RubricSelector";
 import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
 import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard";
 import { isEstablishmentCategoryEnabledInBeta } from "@/constants/betaFeatures";
@@ -24,6 +25,7 @@ import { getAllowedCategory } from "@/lib/planPermissions";
 import type { BillingPeriod, PricingPlanId } from "@/lib/pricing";
 import { getEstablishmentFormOptions } from "@/services/catalogService";
 import { getUserCategoryPermissions } from "@/services/categoryPermissionService";
+import { getActiveRubricsByCategory } from "@/services/rubricService";
 
 type NewEstablishmentPageProps = {
   searchParams: Promise<{
@@ -133,6 +135,10 @@ export default async function NewEstablishmentPage({
 
   const isService =
     selectedCategory?.slug === "services";
+
+  const rubrics = selectedCategory
+    ? await getActiveRubricsByCategory(supabase, selectedCategory.slug)
+    : [];
 
   const publicationTypeLabel = isAccommodation
     ? "alojamiento"
@@ -361,6 +367,11 @@ export default async function NewEstablishmentPage({
               </p>
             </div>
           </FormSection>
+
+          <RubricSelector
+            rubrics={rubrics}
+            publicationTypeLabel={publicationTypeLabel}
+          />
 
           <FormSection
             title="Ubicación"

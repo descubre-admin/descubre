@@ -194,7 +194,7 @@ export function EstablishmentImageUpload({
       file.size >
       MAX_ESTABLISHMENT_IMAGE_SIZE
     ) {
-      return `${file.name}: no puede superar los 5 MB.`;
+      return `${file.name}: no puede superar los 15 MB.`;
     }
 
     if (file.size === 0) {
@@ -452,7 +452,7 @@ export function EstablishmentImageUpload({
         <p className="mt-1 text-xs text-muted-foreground">
           Formatos admitidos: JPG,
           PNG y WebP. Tamaño máximo por
-          archivo: 5 MB.
+          archivo: 15 MB.
         </p>
       </div>
 

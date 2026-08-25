@@ -264,24 +264,41 @@ export function PublicEstablishmentGallery({
       ) : (
         <section
           aria-label={`Galería de imágenes de ${establishmentName}`}
-          className="relative grid h-[320px] gap-2 overflow-hidden rounded-[1.75rem] bg-muted shadow-sm sm:h-[440px] lg:h-[500px] lg:grid-cols-2"
+          className="relative overflow-hidden rounded-[1.75rem] bg-muted shadow-sm"
         >
-          <button
-            type="button"
-            onClick={() =>
-              openGallery(coverImage.id)
-            }
-            className="min-h-0 overflow-hidden"
-            aria-label="Abrir imagen principal"
-          >
-            <img
-              src={coverImage.publicUrl}
-              alt={getImageAlt(coverImage, 1)}
-              className="size-full object-cover transition duration-300 hover:scale-[1.02]"
-            />
-          </button>
+          <div className="flex h-[390px] snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:h-[480px] lg:hidden">
+            {orderedImages.map((image, index) => (
+              <button
+                key={image.id}
+                type="button"
+                onClick={() => openGallery(image.id)}
+                className="h-full min-w-full snap-center overflow-hidden"
+                aria-label={`Abrir imagen ${index + 1}`}
+              >
+                <img
+                  src={image.publicUrl}
+                  alt={getImageAlt(image, index + 1)}
+                  className="size-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
 
-          <div className="hidden min-h-0 grid-cols-2 grid-rows-2 gap-2 lg:grid">
+          <div className="hidden h-[520px] grid-cols-2 gap-2 lg:grid">
+            <button
+              type="button"
+              onClick={() => openGallery(coverImage.id)}
+              className="min-h-0 overflow-hidden"
+              aria-label="Abrir imagen principal"
+            >
+              <img
+                src={coverImage.publicUrl}
+                alt={getImageAlt(coverImage, 1)}
+                className="size-full object-cover transition duration-300 hover:scale-[1.02]"
+              />
+            </button>
+
+            <div className="min-h-0 grid grid-cols-2 grid-rows-2 gap-2">
             {secondaryImages.map(
               (image, index) => {
                 const isLastVisibleImage =
@@ -334,6 +351,7 @@ export function PublicEstablishmentGallery({
                 />
               </div>
             ))}
+            </div>
           </div>
 
           <button

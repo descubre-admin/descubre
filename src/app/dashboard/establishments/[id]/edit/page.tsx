@@ -243,6 +243,7 @@ export default async function EditEstablishmentPage({
                   ? "comercio"
                   : "servicio"
             }
+            categorySlug={establishment.category.slug}
           />
 
           <FormSection

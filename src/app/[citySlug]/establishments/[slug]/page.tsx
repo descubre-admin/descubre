@@ -31,6 +31,7 @@ import {
 import { PublicAvailabilityInquiry } from "@/components/calendar/PublicAvailabilityInquiry";
 import { MobileAccommodationInquiryCta } from "@/components/accommodation/MobileAccommodationInquiryCta";
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
+import { PublicRubricBadges } from "@/components/establishment/PublicRubricBadges";
 import { BusinessLocationMap } from "@/components/businesses/BusinessLocationMap";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PublicPromotionList } from "@/components/promotions/PublicPromotionList";
@@ -168,6 +169,10 @@ export default async function PublicEstablishmentPage({
             <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
               {establishment.name}
             </h1>
+
+            <div className="mt-3">
+              <PublicRubricBadges rubrics={establishment.rubrics} />
+            </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground sm:text-base">
               <span className="inline-flex items-center gap-1.5 font-medium text-foreground/80">

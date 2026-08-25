@@ -15,6 +15,7 @@ import { PublicBusinessCatalog } from "@/components/businesses/PublicBusinessCat
 import { PublicBusinessCard } from "@/components/businesses/PublicBusinessCard";
 import { PublicBusinessShareButton } from "@/components/businesses/PublicBusinessShareButton";
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
+import { PublicRubricBadges } from "@/components/establishment/PublicRubricBadges";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PublicPromotionList } from "@/components/promotions/PublicPromotionList";
 import {
@@ -183,6 +184,10 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     <h1 className="text-3xl font-black tracking-tight text-foreground sm:text-4xl lg:text-5xl">
                       {business.name}
                     </h1>
+
+                    <div className="mt-3">
+                      <PublicRubricBadges rubrics={business.rubrics} />
+                    </div>
 
                     {business.businessHours.length > 0 ? (
                       <div

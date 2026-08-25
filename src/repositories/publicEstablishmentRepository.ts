@@ -80,6 +80,12 @@ export type PublicAmenity = {
   displayOrder: number;
 };
 
+export type PublicRubric = {
+  id: string;
+  name: string;
+  slug: string;
+};
+
 export type PublicAccommodationDetails = {
   pricePerNight: number | null;
   currencyCode: string;
@@ -118,6 +124,7 @@ export type PublicEstablishment = {
   categoryName: string;
   categorySlug: string;
   accommodation: PublicAccommodationDetails | null;
+  rubrics: PublicRubric[];
   images: PublicEstablishmentImage[];
   businessHours: BusinessHourPeriod[];
   host: PublicEstablishmentHost | null;
@@ -250,6 +257,7 @@ function mapPublicEstablishment(
     accommodation: mapAccommodation(
       establishment.accommodations,
     ),
+    rubrics: [],
     images: mapImages(
       supabase,
       images,

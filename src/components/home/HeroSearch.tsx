@@ -18,17 +18,15 @@ export function HeroSearch() {
       searchTerm.trim();
 
     if (!normalizedSearchTerm) {
-      router.push("/accommodations");
+      router.push("/search");
       return;
     }
 
     const searchParams = new URLSearchParams({
-      search: normalizedSearchTerm,
+      q: normalizedSearchTerm,
     });
 
-    router.push(
-      `/accommodations?${searchParams.toString()}`,
-    );
+    router.push(`/search?${searchParams.toString()}`);
   }
 
   return (
@@ -46,7 +44,7 @@ export function HeroSearch() {
         </span>
 
         <span className="sr-only">
-          Buscar alojamientos
+          Buscar en Descubre
         </span>
 
         <input
@@ -55,7 +53,7 @@ export function HeroSearch() {
           onChange={(event) =>
             setSearchTerm(event.target.value)
           }
-          placeholder="¿Qué alojamiento estás buscando?"
+          placeholder="¿Qué querés encontrar?"
           autoComplete="off"
           className="min-w-0 flex-1 bg-transparent text-base font-medium text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground sm:text-lg"
         />
@@ -65,7 +63,7 @@ export function HeroSearch() {
         type="submit"
         className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/25 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#0D2B45] hover:shadow-xl hover:shadow-[#0D2B45]/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:translate-y-0"
       >
-        Ver alojamientos
+        Buscar
 
         <ArrowRight
           className="size-4 transition-transform duration-200 group-hover:translate-x-1"

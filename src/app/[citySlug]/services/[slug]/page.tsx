@@ -17,6 +17,7 @@ import {
 import { BusinessLocationMap } from "@/components/businesses/BusinessLocationMap";
 import { PublicBusinessCard } from "@/components/businesses/PublicBusinessCard";
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
+import { PublicRubricBadges } from "@/components/establishment/PublicRubricBadges";
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import { PublicPromotionList } from "@/components/promotions/PublicPromotionList";
 import {
@@ -172,6 +173,10 @@ export default async function ServicePage({
                     {service.name}
                   </h1>
 
+
+                <div className="mt-3">
+                  <PublicRubricBadges rubrics={service.rubrics} />
+                </div>
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground sm:text-base">
                     <span className="inline-flex items-center gap-2">
                       <MapPin className="size-4 text-primary" aria-hidden />

@@ -371,6 +371,7 @@ export default async function NewEstablishmentPage({
           <RubricSelector
             rubrics={rubrics}
             publicationTypeLabel={publicationTypeLabel}
+            categorySlug={selectedCategory?.slug ?? ""}
           />
 
           <FormSection

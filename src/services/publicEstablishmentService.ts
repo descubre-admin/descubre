@@ -25,9 +25,13 @@ export async function getPublicEstablishmentByCityAndSlug(
       ? []
       : await findBusinessHoursByEstablishmentIds([establishment.id]);
 
-  const hydrated = { ...establishment, businessHours };
-  if (establishment.categorySlug !== "services") return hydrated;
-  return (await hydrateServiceDetails([hydrated]))[0] ?? hydrated;
+  const withHours = { ...establishment, businessHours };
+  const withServiceDetails =
+    establishment.categorySlug === "services"
+      ? (await hydrateServiceDetails([withHours]))[0] ?? withHours
+      : withHours;
+
+  return (await hydrateRubrics([withServiceDetails]))[0] ?? withServiceDetails;
 }
 
 export async function getPublicEstablishmentsByIds(
@@ -36,13 +40,13 @@ export async function getPublicEstablishmentsByIds(
   const establishments = await findPublicEstablishmentsByIds(
     establishmentIds,
   );
-  return hydrateBusinessHours(establishments);
+  return hydrateRubrics(await hydrateBusinessHours(establishments));
 }
 
 const getCachedPublishedBusinesses = unstable_cache(
   async (citySlug: string): Promise<PublicEstablishment[]> => {
     const businesses = await findPublishedBusinesses(citySlug);
-    return hydrateBusinessHours(businesses);
+    return hydrateRubrics(await hydrateBusinessHours(businesses));
   },
   ["public-published-businesses"],
   {
@@ -54,7 +58,9 @@ const getCachedPublishedBusinesses = unstable_cache(
 const getCachedPublishedServices = unstable_cache(
   async (citySlug: string): Promise<PublicEstablishment[]> => {
     const services = await findPublishedServices(citySlug);
-    return hydrateServiceDetails(await hydrateBusinessHours(services));
+    return hydrateRubrics(
+      await hydrateServiceDetails(await hydrateBusinessHours(services)),
+    );
   },
   ["public-published-services"],
   {
@@ -91,6 +97,65 @@ async function hydrateBusinessHours(
     ),
   }));
 }
+type PublicRubricLinkRow = {
+  establishment_id: string;
+  establishment_rubrics: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+};
+
+async function hydrateRubrics(
+  establishments: PublicEstablishment[],
+): Promise<PublicEstablishment[]> {
+  if (establishments.length === 0) {
+    return establishments;
+  }
+
+  const supabase = createPublicClient();
+  const ids = establishments.map((item) => item.id);
+
+  const { data, error } = await supabase
+    .from("establishment_rubric_links")
+    .select(`
+      establishment_id,
+      establishment_rubrics!inner (
+        id,
+        name,
+        slug
+      )
+    `)
+    .in("establishment_id", ids)
+    .eq("establishment_rubrics.is_active", true)
+    .overrideTypes<PublicRubricLinkRow[], { merge: false }>();
+
+  if (error) {
+    console.error("Could not load public rubrics:", error);
+    return establishments;
+  }
+
+  const rubricsByEstablishment = new Map<
+    string,
+    PublicEstablishment["rubrics"]
+  >();
+
+  for (const row of data ?? []) {
+    const current = rubricsByEstablishment.get(row.establishment_id) ?? [];
+    current.push({
+      id: row.establishment_rubrics.id,
+      name: row.establishment_rubrics.name,
+      slug: row.establishment_rubrics.slug,
+    });
+    rubricsByEstablishment.set(row.establishment_id, current);
+  }
+
+  return establishments.map((item) => ({
+    ...item,
+    rubrics: rubricsByEstablishment.get(item.id) ?? [],
+  }));
+}
+
 async function hydrateServiceDetails(establishments: PublicEstablishment[]): Promise<PublicEstablishment[]> {
   const ids = establishments.filter((item) => item.categorySlug === "services").map((item) => item.id);
   if (!ids.length) return establishments;

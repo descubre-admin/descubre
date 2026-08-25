@@ -4,7 +4,7 @@ import { ArrowLeft, Search, ShieldCheck, Users } from "lucide-react";
 
 import { AdminPlanForm } from "@/components/dashboard/AdminPlanForm";
 import { AdminCategoryPermissionsForm } from "@/components/dashboard/AdminCategoryPermissionsForm";
-import { getAllowedCategory } from "@/lib/planPermissions";
+import { getAllowedCategory, getPlanLimit } from "@/lib/planPermissions";
 import { AccountReviewForm } from "@/components/dashboard/AccountReviewForm";
 import { getPricingPlan } from "@/lib/pricing";
 import { createClient } from "@/lib/supabase/server";
@@ -175,8 +175,9 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
                   />
                   <AdminCategoryPermissionsForm
                     userId={account.userId}
-                    currentCategories={account.additionalCategories}
+                    currentPermissions={account.categoryPermissions}
                     primaryCategory={getAllowedCategory(account.planId)}
+                    primaryPlanLimit={getPlanLimit(account.planId)}
                   />
                   <AccountReviewForm
                     userId={account.userId}

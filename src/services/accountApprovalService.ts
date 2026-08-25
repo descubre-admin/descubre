@@ -12,7 +12,7 @@ export async function getAccountApprovalRequests(): Promise<AccountApprovalReque
 
   return accounts.map((account) => ({
     ...account,
-    additionalCategories: (permissions.get(account.userId) ?? []).map((permission) => permission.category),
+    categoryPermissions: permissions.get(account.userId) ?? [],
   }));
 }
 

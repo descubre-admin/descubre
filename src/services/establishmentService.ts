@@ -96,29 +96,27 @@ export async function createEstablishmentDraft(
   const additionalPermission = additionalPermissions.find(
     (permission) => permission.category === category,
   );
+  const planLimitForCategory =
+    allowedCategory === category ? getPlanLimit(planId) : 0;
+  const effectiveLimit = Math.max(
+    planLimitForCategory,
+    additionalPermission?.maxEstablishments ?? 0,
+  );
   const canCreateWithPlan = canCreateEstablishment({
     planId,
     category,
     currentCount,
   });
-  const canCreateWithAdditionalPermission = Boolean(
-    additionalPermission && currentCount < additionalPermission.maxEstablishments,
-  );
+  const canCreateWithAdditionalPermission = currentCount < effectiveLimit;
 
   if (!canCreateWithPlan && !canCreateWithAdditionalPermission) {
-    const categoryIsAllowed =
-      allowedCategory === category || Boolean(additionalPermission);
+    const categoryIsAllowed = effectiveLimit > 0;
 
     if (!categoryIsAllowed) {
       throw new Error("PLAN_CATEGORY_NOT_ALLOWED");
     }
 
-    const limit =
-      allowedCategory === category
-        ? getPlanLimit(planId)
-        : additionalPermission?.maxEstablishments ?? 0;
-
-    if (currentCount >= limit) {
+    if (currentCount >= effectiveLimit) {
       throw new Error("PLAN_LIMIT_REACHED");
     }
 

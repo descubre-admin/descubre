@@ -60,17 +60,23 @@ export async function updateAdminAccountPlanAction(formData: FormData): Promise<
 export async function updateAdminCategoryPermissionsAction(formData: FormData): Promise<void> {
   const userId = getFormString(formData, "userId");
   const allowed = new Set<EstablishmentCategory>(["accommodations", "businesses", "services"]);
-  const categories = formData
-    .getAll("additionalCategories")
-    .map((value) => String(value))
-    .filter((value): value is EstablishmentCategory => allowed.has(value as EstablishmentCategory));
+  const permissions = Array.from(allowed).flatMap((category) => {
+    const rawValue = getFormString(formData, `limit_${category}`);
+    const maxEstablishments = Number.parseInt(rawValue, 10);
+
+    if (!Number.isInteger(maxEstablishments) || maxEstablishments <= 0) {
+      return [];
+    }
+
+    return [{ category, maxEstablishments: Math.min(maxEstablishments, 100) }];
+  });
 
   if (!userId) {
     redirect("/dashboard/admin/accounts?error=Datos de permisos inválidos");
   }
 
   try {
-    await setUserCategoryPermissions({ userId, categories });
+    await setUserCategoryPermissions({ userId, permissions });
   } catch (error) {
     console.error("Could not update category permissions:", error);
     redirect("/dashboard/admin/accounts?error=No pudimos actualizar los permisos");
@@ -78,5 +84,5 @@ export async function updateAdminCategoryPermissionsAction(formData: FormData): 
 
   revalidatePath("/dashboard/admin/accounts");
   revalidatePath("/dashboard");
-  redirect("/dashboard/admin/accounts?message=Permisos adicionales actualizados.");
+  redirect("/dashboard/admin/accounts?message=Límites de publicaciones actualizados.");
 }

@@ -14,11 +14,13 @@ import { AccommodationFields } from "@/components/dashboard/AccommodationFields"
 import { ServiceFields } from "@/components/dashboard/ServiceFields";
 import { EstablishmentLocationPicker } from "@/components/maps/EstablishmentLocationPicker";
 import { FormSection } from "@/components/dashboard/FormSection";
+import { RubricSelector } from "@/components/dashboard/RubricSelector";
 import { FormSubmitButton } from "@/components/dashboard/FormSubmitButton";
 import { UnsavedChangesGuard } from "@/components/dashboard/UnsavedChangesGuard";
 import { createClient } from "@/lib/supabase/server";
 import { getActiveAmenitiesService } from "@/services/amenityService";
 import { getEstablishmentForEdit } from "@/services/establishmentService";
+import { getActiveRubricsByCategory } from "@/services/rubricService";
 import { UpdateEstablishmentForm } from "@/components/dashboard/UpdateEstablishmentForm";
 
 type EditEstablishmentPageProps = {
@@ -67,6 +69,11 @@ export default async function EditEstablishmentPage({
 
   const amenities =
     await getActiveAmenitiesService(supabase);
+
+  const rubrics = await getActiveRubricsByCategory(
+    supabase,
+    establishment.category.slug,
+  );
 
   let serviceDetails = null;
 
@@ -226,6 +233,18 @@ export default async function EditEstablishmentPage({
             </div>
           </FormSection>
 
+          <RubricSelector
+            rubrics={rubrics}
+            selectedIds={establishment.rubricIds}
+            publicationTypeLabel={
+              establishment.category.slug === "accommodations"
+                ? "alojamiento"
+                : establishment.category.slug === "businesses"
+                  ? "comercio"
+                  : "servicio"
+            }
+          />
+
           <FormSection
             title="Ubicación"
             description={isService
@@ -344,7 +363,6 @@ export default async function EditEstablishmentPage({
 
           {isService && (
             <ServiceFields value={serviceDetails ? {
-              serviceCategory: serviceDetails.service_category,
               coverageArea: serviceDetails.coverage_area,
               serviceMode: serviceDetails.service_mode,
               priceLabel: serviceDetails.price_label,

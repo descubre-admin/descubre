@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { isEstablishmentCategoryEnabledInBeta } from "@/constants/betaFeatures";
 import { createClient } from "@/lib/supabase/server";
 import { createEstablishmentDraft as createEstablishmentDraftService } from "@/services/establishmentService";
+import { validateRubricSelection } from "@/services/rubricService";
 import { generateSlug } from "@/utils/generateSlug";
 import {
   getFormCheckbox,
@@ -321,6 +322,21 @@ export async function createEstablishmentDraft(
     };
   }
 
+  const submittedRubricIds =
+    getFormStringArray(formData, "rubricIds");
+
+  let rubricIds: string[];
+  try {
+    rubricIds = await validateRubricSelection(
+      supabase,
+      categorySlug,
+      submittedRubricIds,
+    );
+  } catch (rubricError) {
+    console.error("Could not validate rubrics:", rubricError);
+    return { error: "Elegí entre 1 y 5 rubros válidos para tu publicación." };
+  }
+
   const submittedAmenityIds =
     getFormStringArray(
       formData,
@@ -456,6 +472,7 @@ try {
         address,
         whatsapp,
         instagramUrl,
+        rubricIds,
         latitude,
         longitude,
         accommodation: {
@@ -514,7 +531,6 @@ try {
     const yearsExperience = getOptionalFormNumber(formData, "yearsExperience");
     const { error: serviceDetailsError } = await supabase.from("service_details").upsert({
       establishment_id: establishmentId,
-      service_category: getFormString(formData, "serviceCategory") || null,
       coverage_area: getFormString(formData, "coverageArea") || null,
       service_mode: getFormString(formData, "serviceMode") || "at_home",
       price_label: getFormString(formData, "priceLabel") || null,

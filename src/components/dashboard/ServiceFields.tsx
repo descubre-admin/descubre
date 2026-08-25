@@ -2,7 +2,6 @@ import { BriefcaseBusiness } from "lucide-react";
 import { FormSection } from "@/components/dashboard/FormSection";
 
 export type ServiceFieldsValue = {
-  serviceCategory?: string | null;
   coverageArea?: string | null;
   serviceMode?: string | null;
   priceLabel?: string | null;
@@ -19,7 +18,6 @@ export function ServiceFields({ value = {} }: { value?: ServiceFieldsValue }) {
   return (
     <FormSection title="Detalles del servicio" description="Ayudá a que te encuentren por lo que hacés, dónde trabajás y cómo atendés." icon={BriefcaseBusiness}>
       <div className="grid gap-6 sm:grid-cols-2">
-        <div><label htmlFor="serviceCategory" className="text-sm font-semibold">Rubro</label><input id="serviceCategory" name="serviceCategory" maxLength={80} defaultValue={value.serviceCategory ?? ""} placeholder="Ej.: Electricidad, Plomería, Traslados" className={inputClassName}/></div>
         <div><label htmlFor="serviceMode" className="text-sm font-semibold">Modalidad</label><select id="serviceMode" name="serviceMode" defaultValue={value.serviceMode ?? "at_home"} className={inputClassName}><option value="at_home">A domicilio</option><option value="on_site">En local</option><option value="both">En local y a domicilio</option><option value="remote">Remoto</option></select></div>
         <div><label htmlFor="coverageArea" className="text-sm font-semibold">Zona de cobertura</label><input id="coverageArea" name="coverageArea" maxLength={160} defaultValue={value.coverageArea ?? ""} placeholder="Ej.: Reta y hasta 20 km" className={inputClassName}/></div>
         <div><label htmlFor="priceLabel" className="text-sm font-semibold">Precio orientativo</label><input id="priceLabel" name="priceLabel" maxLength={80} defaultValue={value.priceLabel ?? ""} placeholder="Ej.: Presupuesto sin cargo / Desde $..." className={inputClassName}/></div>

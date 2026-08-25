@@ -21,6 +21,7 @@ export type CreateEstablishmentDraftData = {
   address: string;
   whatsapp: string;
   instagramUrl: string;
+  rubricIds: string[];
   latitude: number | null;
   longitude: number | null;
   accommodation: AccommodationDraftData;
@@ -34,6 +35,7 @@ export type UpdateEstablishmentDraftData = {
   address: string;
   whatsapp: string;
   instagramUrl: string;
+  rubricIds: string[];
   latitude: number | null;
   longitude: number | null;
   accommodation: AccommodationDraftData;

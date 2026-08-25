@@ -9,6 +9,7 @@ import {
   getEstablishmentDeletionManifest,
   insertEstablishmentDraft,
   saveEstablishmentDraft,
+  replaceEstablishmentRubrics,
 } from "@/repositories/establishmentRepository";
 import {
   canCreateEstablishment,
@@ -123,17 +124,16 @@ export async function createEstablishmentDraft(
     throw new Error("PLAN_CREATION_NOT_ALLOWED");
   }
 
-  return insertEstablishmentDraft(
-    input,
-  );
+  const establishmentId = await insertEstablishmentDraft(input);
+  await replaceEstablishmentRubrics(establishmentId, input.rubricIds);
+  return establishmentId;
 }
 
 export async function updateEstablishmentDraft(
   input: UpdateEstablishmentDraftData,
 ): Promise<void> {
-  return saveEstablishmentDraft(
-    input,
-  );
+  await saveEstablishmentDraft(input);
+  await replaceEstablishmentRubrics(input.establishmentId, input.rubricIds);
 }
 
 export async function getEstablishmentForEdit(

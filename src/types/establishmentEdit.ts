@@ -19,6 +19,7 @@ export type EstablishmentEditData = {
   address: string | null;
   whatsapp: string | null;
   instagramUrl: string | null;
+  rubricIds: string[];
   latitude: number | null;
   longitude: number | null;
   category: {

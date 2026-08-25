@@ -9,6 +9,7 @@ import {
   Gift,
 } from "lucide-react";
 
+import { MobileFeaturedPromotionCard } from "@/components/home/MobileFeaturedPromotionCard";
 import { PublicPromotionCard } from "@/components/promotions/PublicPromotionCard";
 import type { PublicPromotionListing } from "@/types/promotion";
 
@@ -58,27 +59,27 @@ export function FeaturedPromotions({
   }
 
   return (
-    <section className="border-t border-border/60 bg-background py-16 sm:py-20">
+    <section className="border-t border-border/60 bg-background py-8 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-3 sm:gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-secondary text-primary">
+            <span className="hidden size-14 items-center justify-center rounded-2xl bg-secondary text-primary sm:inline-flex">
               <Gift
                 className="size-7"
                 aria-hidden
               />
             </span>
 
-            <p className="mt-6 text-sm font-bold uppercase tracking-[0.18em] text-primary">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary sm:mt-6 sm:text-sm">
               PROMOCIONES
             </p>
 
-            <h2 className="mt-3 text-4xl font-black tracking-tight text-foreground">
+            <h2 className="mt-2 text-2xl font-black leading-tight tracking-tight text-foreground sm:mt-3 sm:text-4xl">
               Aprovechá las mejores
               ofertas de hoy
             </h2>
 
-            <p className="mt-5 text-base leading-8 text-muted-foreground">
+            <p className="mt-2 hidden text-base leading-8 text-muted-foreground sm:block sm:mt-5">
               Descuentos, beneficios y
               promociones publicadas por
               alojamientos, negocios y servicios de
@@ -88,7 +89,7 @@ export function FeaturedPromotions({
 
           <Link
             href={`/${citySlug}/promotions`}
-            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-background px-5 text-sm font-bold text-foreground transition hover:bg-muted"
+            className="inline-flex min-h-10 w-fit items-center justify-center gap-1.5 text-sm font-bold text-primary transition hover:underline sm:min-h-12 sm:gap-2 sm:rounded-xl sm:border sm:border-border sm:bg-background sm:px-5 sm:text-foreground sm:hover:bg-muted sm:hover:no-underline"
           >
             Ver todas
 
@@ -99,7 +100,7 @@ export function FeaturedPromotions({
           </Link>
         </div>
 
-        <div className="relative mt-10">
+        <div className="relative mt-5 sm:mt-10">
           <button
             type="button"
             onClick={() =>
@@ -122,13 +123,17 @@ export function FeaturedPromotions({
               (promotion) => (
                 <div
                   key={promotion.id}
-                  className="w-[82vw] shrink-0 snap-start sm:w-[300px] md:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
+                  className="w-[88vw] max-w-[360px] shrink-0 snap-start sm:w-[300px] sm:max-w-none md:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)]"
                 >
-                  <PublicPromotionCard
-                    promotion={
-                      promotion
-                    }
-                  />
+                  <div className="h-full sm:hidden">
+                    <MobileFeaturedPromotionCard promotion={promotion} />
+                  </div>
+
+                  <div className="hidden h-full sm:block">
+                    <PublicPromotionCard
+                      promotion={promotion}
+                    />
+                  </div>
                 </div>
               ),
             )}

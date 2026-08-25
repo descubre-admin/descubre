@@ -113,13 +113,39 @@ export function PublicEstablishmentGallery({
     pointerCurrentX.current = null;
   }
 
+  function safelySetPointerCapture(
+    element: HTMLDivElement,
+    pointerId: number,
+  ) {
+    try {
+      element.setPointerCapture(pointerId);
+    } catch {
+      // El navegador puede haber cancelado el puntero antes de capturarlo.
+    }
+  }
+
+  function safelyReleasePointerCapture(
+    element: HTMLDivElement,
+    pointerId: number,
+  ) {
+    try {
+      if (element.hasPointerCapture(pointerId)) {
+        element.releasePointerCapture(pointerId);
+      }
+    } catch {
+      // En algunos navegadores/devtools el puntero puede liberarse entre
+      // hasPointerCapture() y releasePointerCapture().
+    }
+  }
+
   function handlePointerDown(
     event: PointerEvent<HTMLDivElement>,
   ) {
     pointerStartX.current = event.clientX;
     pointerCurrentX.current = event.clientX;
 
-    event.currentTarget.setPointerCapture(
+    safelySetPointerCapture(
+      event.currentTarget,
       event.pointerId,
     );
   }
@@ -164,19 +190,20 @@ export function PublicEstablishmentGallery({
 
     resetPointerPosition();
 
-    if (
-      event.currentTarget.hasPointerCapture(
-        event.pointerId,
-      )
-    ) {
-      event.currentTarget.releasePointerCapture(
-        event.pointerId,
-      );
-    }
+    safelyReleasePointerCapture(
+      event.currentTarget,
+      event.pointerId,
+    );
   }
 
-  function handlePointerCancel() {
+  function handlePointerCancel(
+    event: PointerEvent<HTMLDivElement>,
+  ) {
     resetPointerPosition();
+    safelyReleasePointerCapture(
+      event.currentTarget,
+      event.pointerId,
+    );
   }
 
   useEffect(() => {

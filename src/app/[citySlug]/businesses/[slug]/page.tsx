@@ -328,23 +328,23 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
           <aside className="space-y-5 lg:sticky lg:top-24">
             <section className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-white shadow-sm">
-              <div className="border-b border-border/70 bg-secondary/30 px-5 py-5">
+              <div className="border-b border-border/70 bg-secondary/20 px-5 py-4">
                 <p className="text-xs font-black uppercase tracking-[0.14em] text-primary">
                   Todo a mano
                 </p>
-                <h2 className="mt-1 text-lg font-bold text-foreground">
+                <h2 className="mt-0.5 text-lg font-bold text-foreground">
                   Información rápida
                 </h2>
               </div>
 
               <div className="divide-y divide-border/70 px-5">
                 {business.businessHours.length > 0 ? (
-                  <div className="flex gap-3 py-4">
+                  <div className="flex items-start gap-3 py-3.5">
                     <Clock className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground">Estado de hoy</p>
                       <p
-                        className={`mt-1 text-sm font-bold ${
+                        className={`mt-0.5 text-sm font-bold ${
                           openStatus.isOpen ? "text-emerald-700" : "text-muted-foreground"
                         }`}
                       >
@@ -354,18 +354,18 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   </div>
                 ) : null}
 
-                <div className="flex gap-3 py-4">
+                <div className="flex items-start gap-3 py-3.5">
                   <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold text-foreground">Ubicación</p>
-                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                    <p className="mt-0.5 text-sm leading-5 text-muted-foreground">
                       {locationLabel}
                     </p>
                     <a
                       href={mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-1 inline-flex text-sm font-bold text-primary hover:underline"
+                      className="mt-0.5 inline-flex text-sm font-bold text-primary hover:underline"
                     >
                       Ver en el mapa
                     </a>
@@ -373,7 +373,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 </div>
 
                 {whatsappUrl ? (
-                  <div className="flex gap-3 py-4">
+                  <div className="flex items-start gap-3 py-3.5">
                     <WhatsappIcon className="mt-0.5 size-5 shrink-0 text-emerald-600" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground">WhatsApp</p>
@@ -381,7 +381,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-flex text-sm font-bold text-primary hover:underline"
+                        className="mt-0.5 inline-flex text-sm font-bold text-primary hover:underline"
                       >
                         Consultar ahora
                       </a>
@@ -390,7 +390,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 ) : null}
 
                 {instagramUrl ? (
-                  <div className="flex gap-3 py-4">
+                  <div className="flex items-start gap-3 py-3.5">
                     <InstagramIcon className="mt-0.5 size-5 shrink-0 text-primary" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground">Instagram</p>
@@ -398,7 +398,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                         href={instagramUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
+                        className="mt-0.5 inline-flex items-center gap-1 text-sm font-bold text-primary hover:underline"
                       >
                         Visitar perfil
                         <ExternalLink className="size-3.5" aria-hidden />

@@ -4,6 +4,7 @@ import {
   Building2,
   MapPin,
   MessageCircle,
+  Home,
 } from "lucide-react";
 import { redirect } from "next/navigation";
 
@@ -31,6 +32,7 @@ type NewEstablishmentPageProps = {
   searchParams: Promise<{
     category?: string;
     error?: string;
+    accommodationMode?: "individual" | "complex";
   }>;
 };
 
@@ -43,6 +45,7 @@ export default async function NewEstablishmentPage({
   const {
     category: selectedCategoryId,
     error,
+    accommodationMode,
   } = await searchParams;
 
   const supabase = await createClient();
@@ -225,6 +228,35 @@ export default async function NewEstablishmentPage({
               )}
             />
           ))}
+        </div>
+      </section>
+    );
+  }
+
+  if (isAccommodation && !accommodationMode) {
+    return (
+      <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+        <Link href="/dashboard/establishments/new" className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" /> Volver
+        </Link>
+
+        <div className="mt-8 max-w-2xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Alojamiento</p>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">¿Qué tipo de alojamiento querés publicar?</h1>
+          <p className="mt-3 leading-7 text-muted-foreground">Elegí individual para una sola propiedad o complejo si tenés varias cabañas, departamentos, casas o habitaciones en la misma ubicación.</p>
+        </div>
+
+        <div className="mt-9 grid gap-4 md:grid-cols-2">
+          <Link href={`/dashboard/establishments/new?category=${selectedCategory.id}&accommodationMode=individual`} className="rounded-3xl border bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
+            <Building2 className="size-7 text-primary" />
+            <h2 className="mt-5 text-xl font-bold">Alojamiento individual</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Una casa, un departamento, una cabaña o una propiedad independiente.</p>
+          </Link>
+          <Link href={`/dashboard/establishments/new/complex?category=${selectedCategory.id}`} className="rounded-3xl border bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
+            <Home className="size-7 text-primary" />
+            <h2 className="mt-5 text-xl font-bold">Complejo de alojamientos</h2>
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">Una sola ubicación con varias unidades que pueden tener precios y capacidades diferentes.</p>
+          </Link>
         </div>
       </section>
     );
@@ -519,11 +551,8 @@ export default async function NewEstablishmentPage({
 
           {isService && <ServiceFields />}
 
-          {selectedCategory.slug ===
-            "accommodations" && (
-            <AccommodationFields
-              amenities={amenities}
-            />
+          {isAccommodation && (
+            <AccommodationFields amenities={amenities} />
           )}
 
           <div className="flex flex-col-reverse gap-3 rounded-2xl border border-border bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">

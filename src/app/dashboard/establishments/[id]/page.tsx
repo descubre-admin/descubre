@@ -23,6 +23,7 @@ import {
   XCircle,
   CalendarDays,
   Clock,
+  Home,
 } from "lucide-react";
 import { DeleteEstablishmentDialog } from "@/components/establishment/DeleteEstablishmentDialog";
 import {
@@ -62,6 +63,7 @@ type EstablishmentRow = {
   description: string | null;
   address: string | null;
   whatsapp: string | null;
+  accommodation_mode: "individual" | "complex";
 
   cities: {
     slug: string;
@@ -198,6 +200,7 @@ export default async function EstablishmentPage({
       description,
       address,
       whatsapp,
+      accommodation_mode,
       cities!inner (
         slug
       ),
@@ -274,6 +277,18 @@ export default async function EstablishmentPage({
     establishment.id,
   );
 
+  const { count: accommodationUnitCount, error: accommodationUnitCountError } =
+    establishment.categories.slug === "accommodations" && establishment.accommodation_mode === "complex"
+      ? await supabase
+          .from("accommodation_units")
+          .select("id", { count: "exact", head: true })
+          .eq("establishment_id", establishment.id)
+      : { count: null, error: null };
+
+  if (accommodationUnitCountError) {
+    throw new Error(`Could not count accommodation units: ${accommodationUnitCountError.message}`);
+  }
+
   const hasRequiredBasicInformation = Boolean(
     establishment.name.trim(),
   );
@@ -289,19 +304,20 @@ export default async function EstablishmentPage({
   );
 
   const hasAccommodationInformation =
-    establishment.categories.slug !==
-      "accommodations" ||
-    Boolean(
-      accommodation &&
-        accommodation.capacity > 0 &&
-        accommodation.bedrooms >= 0 &&
-        accommodation.bathrooms >= 0 &&
-        accommodation.minimum_nights >= 1 &&
-        (accommodation.price_per_night === null ||
-          Number(accommodation.price_per_night) >= 0) &&
-        (accommodation.distance_to_beach_meters === null ||
-          accommodation.distance_to_beach_meters >= 0),
-    );
+    establishment.categories.slug !== "accommodations" ||
+    (establishment.accommodation_mode === "complex"
+      ? (accommodationUnitCount ?? 0) > 0
+      : Boolean(
+          accommodation &&
+            accommodation.capacity > 0 &&
+            accommodation.bedrooms >= 0 &&
+            accommodation.bathrooms >= 0 &&
+            accommodation.minimum_nights >= 1 &&
+            (accommodation.price_per_night === null ||
+              Number(accommodation.price_per_night) >= 0) &&
+            (accommodation.distance_to_beach_meters === null ||
+              accommodation.distance_to_beach_meters >= 0),
+        ));
 
   const hasImages = images.length > 0;
 
@@ -338,16 +354,21 @@ const publicationChecklist = [
     ...(isAccommodation
       ? [
           {
-            label:
-              "Información del alojamiento",
-            description:
-              "Capacidad, dormitorios, baños y estadía mínima válidos.",
+            label: establishment.accommodation_mode === "complex"
+              ? "Unidades del complejo"
+              : "Información del alojamiento",
+            description: establishment.accommodation_mode === "complex"
+              ? `${accommodationUnitCount ?? 0} ${(accommodationUnitCount ?? 0) === 1 ? "unidad cargada" : "unidades cargadas"}.`
+              : "Capacidad, dormitorios, baños y estadía mínima válidos.",
             completed:
               hasAccommodationInformation,
             icon: BedDouble,
-            actionHref: `/dashboard/establishments/${establishment.id}/edit`,
-            actionLabel:
-              "Completar alojamiento",
+            actionHref: establishment.accommodation_mode === "complex"
+              ? `/dashboard/establishments/${establishment.id}/units`
+              : `/dashboard/establishments/${establishment.id}/edit`,
+            actionLabel: establishment.accommodation_mode === "complex"
+              ? "Administrar unidades"
+              : "Completar alojamiento",
           },
         ]
       : []),
@@ -481,8 +502,19 @@ const publicationChecklist = [
             Administrar fotos
           </Link>
 
+          {isAccommodation && establishment.accommodation_mode === "complex" && (
+            <Link
+              href={`/dashboard/establishments/${establishment.id}/units`}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-primary/25 bg-secondary/45 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-secondary"
+            >
+              <Home className="size-4" />
+              Administrar unidades
+            </Link>
+          )}
+
           {establishment.categories.slug ===
             "accommodations" &&
+            establishment.accommodation_mode !== "complex" &&
             accommodation && (
               <Link
                 href={`/dashboard/establishments/${establishment.id}/calendar`}

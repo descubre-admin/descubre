@@ -30,6 +30,7 @@ import {
 
 import { PublicAvailabilityInquiry } from "@/components/calendar/PublicAvailabilityInquiry";
 import { MobileAccommodationInquiryCta } from "@/components/accommodation/MobileAccommodationInquiryCta";
+import { PublicComplexEstablishmentDetail } from "@/components/accommodation/PublicComplexEstablishmentDetail";
 import { PublicEstablishmentGallery } from "@/components/establishment/PublicEstablishmentGallery";
 import { PublicRubricBadges } from "@/components/establishment/PublicRubricBadges";
 import { BusinessLocationMap } from "@/components/businesses/BusinessLocationMap";
@@ -99,6 +100,10 @@ export default async function PublicEstablishmentPage({
     notFound();
   }
 
+  if (establishment.accommodationMode === "complex") {
+    return <PublicComplexEstablishmentDetail establishment={establishment} />;
+  }
+
   const promotions = await getPublicEstablishmentPromotions(
     establishment.id,
   );
@@ -110,12 +115,8 @@ export default async function PublicEstablishmentPage({
     : [];
 
   const formattedPrice =
-    accommodation?.pricePerNight !== null &&
-    accommodation?.pricePerNight !== undefined
-      ? formatPrice(
-          accommodation.pricePerNight,
-          accommodation.currencyCode,
-        )
+    accommodation?.pricePerNight !== null && accommodation?.pricePerNight !== undefined
+      ? formatPrice(accommodation.pricePerNight, accommodation.currencyCode)
       : null;
 
   const whatsappHref = establishment.whatsapp

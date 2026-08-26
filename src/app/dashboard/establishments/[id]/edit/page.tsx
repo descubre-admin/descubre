@@ -4,6 +4,7 @@ import {
   Building2,
   MapPin,
   MessageCircle,
+  Home,
 } from "lucide-react";
 import {
   notFound,
@@ -375,37 +376,37 @@ export default async function EditEstablishmentPage({
             } : {}} />
           )}
 
-          {establishment.category.slug ===
-            "accommodations" && (
+          {establishment.category.slug === "accommodations" && establishment.accommodationMode !== "complex" && (
             <AccommodationFields
               amenities={amenities}
               values={{
-                pricePerNight:
-                  accommodation?.pricePerNight ??
-                  "",
-                capacity:
-                  accommodation?.capacity ?? null,
-                bedrooms:
-                  accommodation?.bedrooms ?? null,
-                bathrooms:
-                  accommodation?.bathrooms ?? null,
-                minimumNights:
-                  accommodation?.minimumNights ?? 1,
-                distanceToBeachMeters:
-                  accommodation
-                    ?.distanceToBeachMeters ?? null,
-                hasGarage:
-                  accommodation?.hasGarage ?? false,
-                allowsPets:
-                  accommodation?.allowsPets ?? false,
-                isAvailable:
-                  accommodation?.isAvailable ?? true,
-                amenityIds:
-                  accommodation?.amenityIds ?? [],
+                pricePerNight: accommodation?.pricePerNight ?? "",
+                capacity: accommodation?.capacity ?? null,
+                bedrooms: accommodation?.bedrooms ?? null,
+                bathrooms: accommodation?.bathrooms ?? null,
+                minimumNights: accommodation?.minimumNights ?? 1,
+                distanceToBeachMeters: accommodation?.distanceToBeachMeters ?? null,
+                hasGarage: accommodation?.hasGarage ?? false,
+                allowsPets: accommodation?.allowsPets ?? false,
+                isAvailable: accommodation?.isAvailable ?? true,
+                amenityIds: accommodation?.amenityIds ?? [],
                 latitude: establishment.latitude,
                 longitude: establishment.longitude,
               }}
             />
+          )}
+
+          {establishment.category.slug === "accommodations" && establishment.accommodationMode === "complex" && (
+            <>
+              <input type="hidden" name="capacity" value={accommodation?.capacity ?? 1} />
+              <input type="hidden" name="bedrooms" value={accommodation?.bedrooms ?? 0} />
+              <input type="hidden" name="bathrooms" value={accommodation?.bathrooms ?? 0} />
+              <input type="hidden" name="minimumNights" value={accommodation?.minimumNights ?? 1} />
+              <input type="hidden" name="isAvailable" value="on" />
+              <FormSection title="Unidades del complejo" description="Los datos de cada cabaña, departamento o casa se administran por separado." icon={Home}>
+                <Link href={`/dashboard/establishments/${establishment.id}/units`} className="inline-flex rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground">Administrar unidades</Link>
+              </FormSection>
+            </>
           )}
 
           <div className="flex flex-col-reverse gap-3 rounded-2xl border border-border bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5">

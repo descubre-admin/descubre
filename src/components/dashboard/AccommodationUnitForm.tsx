@@ -62,7 +62,9 @@ export function AccommodationUnitForm({ establishmentId, amenities }: { establis
       for (const image of imageFiles) {
         const data = new FormData();
         data.set("establishmentId", establishmentId);
-        data.set("unitId", unitId);
+        if (unitId) {
+          data.set("unitId", unitId);
+        }
         data.set("image", image);
         const result = await uploadAccommodationUnitImage(data);
         if (result.error) break;

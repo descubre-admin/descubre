@@ -52,6 +52,33 @@ export async function createComplexDraft(
   const latitude = getOptionalFormNumber(formData, "latitude");
   const longitude = getOptionalFormNumber(formData, "longitude");
 
+  if (!name || !cityId || !categoryId) {
+    return { error: "Completá el nombre, la ciudad y la categoría." };
+  }
+
+  if (name.length < MIN_NAME_LENGTH || name.length > MAX_NAME_LENGTH) {
+    return {
+      error: `El nombre debe tener entre ${MIN_NAME_LENGTH} y ${MAX_NAME_LENGTH} caracteres.`,
+    };
+  }
+
+  if (shortDescription.length > MAX_SHORT_DESCRIPTION_LENGTH) {
+    return {
+      error: `La descripción corta no puede superar los ${MAX_SHORT_DESCRIPTION_LENGTH} caracteres.`,
+    };
+  }
+
+  if (description.length > MAX_DESCRIPTION_LENGTH) {
+    return {
+      error: `La descripción completa no puede superar los ${MAX_DESCRIPTION_LENGTH} caracteres.`,
+    };
+  }
+
+  if (address.length > MAX_ADDRESS_LENGTH) {
+    return {
+      error: `La dirección no puede superar los ${MAX_ADDRESS_LENGTH} caracteres.`,
+    };
+  }
 
   const whatsapp = rawWhatsapp.replace(/\D/g, "");
   if (rawWhatsapp && (whatsapp.length < MIN_WHATSAPP_DIGITS || whatsapp.length > MAX_WHATSAPP_DIGITS)) return { error: "Ingresá un número de WhatsApp válido con código de país." };

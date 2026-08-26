@@ -81,7 +81,9 @@ export function ComplexCreationWizard({
       let uploaded = 0;
       for (const image of imageFiles) {
         const data = new FormData();
-        data.set("establishmentId", establishmentId);
+        if (establishmentId) {
+          data.set("establishmentId", establishmentId);
+        }
         data.set("image", image);
         const result = await uploadComplexCreationImage(data);
         if (result.error) break;

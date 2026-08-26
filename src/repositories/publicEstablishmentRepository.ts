@@ -468,15 +468,19 @@ export async function findPublicEstablishmentByCityAndSlug(
         id: image.id, publicUrl: supabase.storage.from(ESTABLISHMENT_IMAGE_BUCKET).getPublicUrl(image.storage_path).data.publicUrl,
         altText: image.alt_text, displayOrder: image.display_order, isCover: image.is_cover,
       })),
-      amenities: (unit.accommodation_unit_amenities ?? []).flatMap((item: any) => item.amenities ? [{
-        id: item.amenities.id,
-        name: item.amenities.name,
-        slug: item.amenities.slug,
-        iconName: item.amenities.icon_name,
-        category: item.amenities.category,
-        displayOrder: item.amenities.display_order,
-      }] : []).sort((a: PublicAmenity, b: PublicAmenity) => a.displayOrder - b.displayOrder),
-      blockedPeriods: (unitBlockedPeriods ?? []).filter((period: any) => period.unit_id === unit.id).map((period: any) => ({
+      amenities: (unit.accommodation_unit_amenities ?? [])
+        .flatMap((item) =>
+          (item.amenities ?? []).map((amenity) => ({
+            id: amenity.id,
+            name: amenity.name,
+            slug: amenity.slug,
+            iconName: amenity.icon_name,
+            category: amenity.category,
+            displayOrder: amenity.display_order,
+          })),
+        )
+        .sort((a: PublicAmenity, b: PublicAmenity) => a.displayOrder - b.displayOrder),
+      blockedPeriods: (unitBlockedPeriods ?? []).filter((period) => period.unit_id === unit.id).map((period) => ({
         startDate: period.start_date,
         endDate: period.end_date,
       })),

@@ -50,6 +50,7 @@ type EstablishmentEditRow = {
   establishment_rubric_links: { rubric_id: string }[];
   latitude: number | null;
   longitude: number | null;
+  accommodation_mode: "individual" | "complex";
   categories: {
     name: string;
     slug: string;
@@ -534,6 +535,7 @@ export async function findEstablishmentForEdit(
       establishment_rubric_links ( rubric_id ),
       latitude,
       longitude,
+      accommodation_mode,
       categories!inner (
         name,
         slug
@@ -582,6 +584,7 @@ export async function findEstablishmentForEdit(
     rubricIds: data.establishment_rubric_links.map((item) => item.rubric_id),
     latitude: data.latitude,
     longitude: data.longitude,
+    accommodationMode: data.accommodation_mode,
     category: {
       name: data.categories.name,
       slug: data.categories.slug,

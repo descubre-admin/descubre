@@ -22,6 +22,7 @@ export type EstablishmentEditData = {
   rubricIds: string[];
   latitude: number | null;
   longitude: number | null;
+  accommodationMode: "individual" | "complex";
   category: {
     name: string;
     slug: string;

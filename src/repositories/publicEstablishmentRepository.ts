@@ -26,6 +26,7 @@ type AccommodationRow = {
 
 type PublicEstablishmentRow = {
   id: string;
+  accommodation_mode: "individual" | "complex";
   slug: string;
   name: string;
   description: string | null;
@@ -109,8 +110,34 @@ export type PublicServiceDetails = {
   serviceCategory: string | null; coverageArea: string | null; serviceMode: string; priceLabel: string | null; yearsExperience: number | null; specialties: string[]; features: string[]; emergencyService: boolean; availableToday: boolean;
 };
 
+export type PublicAccommodationUnitBlockedPeriod = {
+  startDate: string;
+  endDate: string;
+};
+
+export type PublicAccommodationUnit = {
+  id: string;
+  name: string;
+  unitType: string;
+  description: string | null;
+  pricePerNight: number | null;
+  currencyCode: string;
+  capacity: number;
+  bedrooms: number;
+  bathrooms: number;
+  minimumNights: number;
+  hasGarage: boolean;
+  allowsPets: boolean;
+  isAvailable: boolean;
+  images: PublicEstablishmentImage[];
+  amenities: PublicAmenity[];
+  blockedPeriods: PublicAccommodationUnitBlockedPeriod[];
+};
+
 export type PublicEstablishment = {
   id: string;
+  accommodationMode: "individual" | "complex";
+  units: PublicAccommodationUnit[];
   slug: string;
   name: string;
   description: string | null;
@@ -133,6 +160,7 @@ export type PublicEstablishment = {
 
 const PUBLIC_ESTABLISHMENT_SELECT = `
   id,
+  accommodation_mode,
   slug,
   name,
   description,
@@ -239,6 +267,8 @@ function mapPublicEstablishment(
 ): PublicEstablishment {
   return {
     id: establishment.id,
+    accommodationMode: establishment.accommodation_mode ?? "individual",
+    units: [],
     slug: establishment.slug,
     name: establishment.name,
     description: establishment.description,
@@ -397,6 +427,60 @@ export async function findPublicEstablishmentByCityAndSlug(
 
   if (mappedEstablishment.accommodation) {
     mappedEstablishment.accommodation.amenities = publicAmenities;
+  }
+
+  if (mappedEstablishment.accommodationMode === "complex") {
+    const { data: unitRows, error: unitsError } = await supabase
+      .from("accommodation_units")
+      .select(`
+        id, name, unit_type, description, price_per_night, currency_code, capacity, bedrooms, bathrooms, minimum_nights, has_garage, allows_pets, is_available, display_order,
+        accommodation_unit_amenities (
+          amenities ( id, name, slug, icon_name, category, display_order )
+        )
+      `)
+      .eq("establishment_id", establishment.id)
+      .order("display_order", { ascending: true });
+    if (unitsError) throw new Error(`Could not load public accommodation units: ${unitsError.message}`);
+    const unitIds = (unitRows ?? []).map((unit) => unit.id);
+    const { data: unitImages, error: unitImagesError } = unitIds.length ? await supabase
+      .from("accommodation_unit_images")
+      .select("id, unit_id, storage_path, alt_text, display_order, is_cover")
+      .in("unit_id", unitIds)
+      .order("is_cover", { ascending: false })
+      .order("display_order", { ascending: true }) : { data: [], error: null };
+    if (unitImagesError) throw new Error(`Could not load unit images: ${unitImagesError.message}`);
+
+    const { data: unitBlockedPeriods, error: unitBlockedPeriodsError } = unitIds.length ? await supabase
+      .from("accommodation_unit_blocked_periods")
+      .select("unit_id, start_date, end_date")
+      .in("unit_id", unitIds)
+      .order("start_date", { ascending: true }) : { data: [], error: null };
+    if (unitBlockedPeriodsError) {
+      console.error(`Could not load unit availability: ${unitBlockedPeriodsError.message}`);
+    }
+
+    mappedEstablishment.units = (unitRows ?? []).map((unit) => ({
+      id: unit.id, name: unit.name, unitType: unit.unit_type, description: unit.description,
+      pricePerNight: unit.price_per_night === null ? null : Number(unit.price_per_night), currencyCode: unit.currency_code,
+      capacity: unit.capacity, bedrooms: unit.bedrooms, bathrooms: unit.bathrooms, minimumNights: unit.minimum_nights,
+      hasGarage: unit.has_garage, allowsPets: unit.allows_pets, isAvailable: unit.is_available,
+      images: (unitImages ?? []).filter((image) => image.unit_id === unit.id).map((image) => ({
+        id: image.id, publicUrl: supabase.storage.from(ESTABLISHMENT_IMAGE_BUCKET).getPublicUrl(image.storage_path).data.publicUrl,
+        altText: image.alt_text, displayOrder: image.display_order, isCover: image.is_cover,
+      })),
+      amenities: (unit.accommodation_unit_amenities ?? []).flatMap((item: any) => item.amenities ? [{
+        id: item.amenities.id,
+        name: item.amenities.name,
+        slug: item.amenities.slug,
+        iconName: item.amenities.icon_name,
+        category: item.amenities.category,
+        displayOrder: item.amenities.display_order,
+      }] : []).sort((a: PublicAmenity, b: PublicAmenity) => a.displayOrder - b.displayOrder),
+      blockedPeriods: (unitBlockedPeriods ?? []).filter((period: any) => period.unit_id === unit.id).map((period: any) => ({
+        startDate: period.start_date,
+        endDate: period.end_date,
+      })),
+    }));
   }
 
   const host = Array.isArray(hostRows) ? hostRows[0] : undefined;

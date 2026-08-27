@@ -33,6 +33,12 @@ type EstablishmentImageRow = {
   is_cover: boolean;
 };
 
+type PublicBlockedPeriodRow = {
+  accommodation_id: string;
+  start_date: string;
+  end_date: string;
+};
+
 type EstablishmentRow = {
   id: string;
   slug: string;
@@ -111,8 +117,49 @@ export async function findPublishedAccommodationsByCity(
     );
   }
 
+  const establishmentIds = (data ?? []).map(
+    (establishment) => establishment.id,
+  );
+
+  const blockedPeriodsByAccommodationId = new Map<
+    string,
+    Array<{ startDate: string; endDate: string }>
+  >();
+
+  if (establishmentIds.length > 0) {
+    const { data: blockedPeriods, error: blockedPeriodsError } =
+      await supabase
+        .from("public_accommodation_blocked_periods")
+        .select("accommodation_id, start_date, end_date")
+        .in("accommodation_id", establishmentIds)
+        .returns<PublicBlockedPeriodRow[]>();
+
+    if (blockedPeriodsError) {
+      throw new Error(
+        `Could not load public accommodation availability: ${blockedPeriodsError.message}`,
+      );
+    }
+
+    for (const period of blockedPeriods ?? []) {
+      const currentPeriods =
+        blockedPeriodsByAccommodationId.get(
+          period.accommodation_id,
+        ) ?? [];
+
+      currentPeriods.push({
+        startDate: period.start_date,
+        endDate: period.end_date,
+      });
+
+      blockedPeriodsByAccommodationId.set(
+        period.accommodation_id,
+        currentPeriods,
+      );
+    }
+  }
+
   return (data ?? [])
-    .map((establishment) => {
+    .map<AccommodationListing | null>((establishment) => {
       const accommodation = Array.isArray(
         establishment.accommodations,
       )
@@ -199,6 +246,10 @@ export async function findPublishedAccommodationsByCity(
           accommodation.allows_pets,
         isAvailable:
           accommodation.is_available,
+        blockedPeriods:
+          blockedPeriodsByAccommodationId.get(
+            establishment.id,
+          ) ?? [],
         coverImageUrl,
         coverImageAlt:
           coverImage?.alt_text ??

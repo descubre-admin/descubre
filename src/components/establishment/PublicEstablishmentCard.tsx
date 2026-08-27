@@ -87,8 +87,8 @@ export function PublicEstablishmentCard({
               />
 
               {accommodation.isAvailable
-                ? "Disponible"
-                : "Consultar disponibilidad"}
+                ? "Consultar disponibilidad"
+                : "No disponible"}
             </span>
           </div>
         )}

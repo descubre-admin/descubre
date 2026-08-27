@@ -161,8 +161,8 @@ export default async function PublicEstablishmentPage({
                 >
                   <CheckCircle2 className="size-3.5" aria-hidden />
                   {accommodation.isAvailable
-                    ? "Disponible"
-                    : "Consultar disponibilidad"}
+                    ? "Consultar disponibilidad"
+                    : "No disponible"}
                 </span>
               )}
             </div>
@@ -446,8 +446,8 @@ export default async function PublicEstablishmentPage({
                   >
                     <CheckCircle2 className="size-5" aria-hidden />
                     {accommodation.isAvailable
-                      ? "Disponible para consultas"
-                      : "Consultá la disponibilidad"}
+                      ? "Consultar disponibilidad"
+                      : "No disponible temporalmente"}
                   </div>
                 )}
 

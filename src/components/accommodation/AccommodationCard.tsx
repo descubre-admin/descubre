@@ -61,7 +61,7 @@ export function AccommodationCard({
                 : "bg-amber-500 text-white",
             ].join(" ")}
           >
-            {accommodation.isAvailable ? "Disponible" : "Consultar fechas"}
+            {accommodation.isAvailable ? "Consultar disponibilidad" : "No disponible"}
           </span>
         </Link>
 
@@ -166,8 +166,8 @@ export function AccommodationCard({
             ].join(" ")}
           >
             {accommodation.isAvailable
-              ? "Disponible"
-              : "Consultar fechas"}
+              ? "Consultar disponibilidad"
+              : "No disponible"}
           </span>
 
           <div className="pointer-events-auto">

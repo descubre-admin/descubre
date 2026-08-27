@@ -13,6 +13,29 @@ import type { AccommodationListing } from "@/types/accommodationListing";
 
 type AccommodationView = "list" | "map";
 
+function hasDateConflict(
+  accommodation: AccommodationListing,
+  checkIn: string,
+  checkOut: string,
+): boolean {
+  if (!checkIn && !checkOut) {
+    return false;
+  }
+
+  const requestedStart = checkIn || checkOut;
+  const requestedEnd = checkOut || checkIn;
+
+  if (!requestedStart || !requestedEnd) {
+    return false;
+  }
+
+  return (accommodation.blockedPeriods ?? []).some(
+    (period) =>
+      requestedStart <= period.endDate &&
+      requestedEnd >= period.startDate,
+  );
+}
+
 type AccommodationExplorerProps = {
   accommodations: AccommodationListing[];
   initialView?: AccommodationView;
@@ -45,6 +68,16 @@ export function AccommodationExplorer({
         .toLocaleLowerCase("es");
 
       if (normalizedQuery && !searchableText.includes(normalizedQuery)) {
+        return false;
+      }
+
+      if (
+        hasDateConflict(
+          accommodation,
+          appliedFilters.checkIn,
+          appliedFilters.checkOut,
+        )
+      ) {
         return false;
       }
 
@@ -116,6 +149,16 @@ export function AccommodationExplorer({
         .toLocaleLowerCase("es");
 
       if (normalizedQuery && !searchableText.includes(normalizedQuery)) return false;
+
+      if (
+        hasDateConflict(
+          accommodation,
+          filters.checkIn,
+          filters.checkOut,
+        )
+      ) {
+        return false;
+      }
 
       const requestedGuests = filters.adults + filters.children;
       if (requestedGuests > 0 && accommodation.capacity < requestedGuests) return false;

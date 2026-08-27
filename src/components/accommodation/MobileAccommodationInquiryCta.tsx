@@ -68,7 +68,7 @@ export function MobileAccommodationInquiryCta({
           )}
 
           <p className="text-xs text-muted-foreground">
-            {isAvailable ? "Disponible" : "Consultar fechas"}
+            {isAvailable ? "Consultar disponibilidad" : "No disponible"}
           </p>
         </div>
 

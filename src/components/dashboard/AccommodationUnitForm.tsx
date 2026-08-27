@@ -15,6 +15,8 @@ import {
 import { ChangeEvent, useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Amenity } from "@/types/amenity";
+import { MAX_ESTABLISHMENT_IMAGE_SIZE } from "@/constants/establishmentImages";
+import { optimizeImageUploads } from "@/utils/optimizeImageUpload";
 
 import {
   createAccommodationUnit,
@@ -92,15 +94,29 @@ export function AccommodationUnitForm({ establishmentId, amenities }: { establis
     return () => previews.forEach((preview) => URL.revokeObjectURL(preview.url));
   }, [previews]);
 
-  function handleImagesChange(event: ChangeEvent<HTMLInputElement>) {
+  async function handleImagesChange(event: ChangeEvent<HTMLInputElement>) {
     previews.forEach((preview) => URL.revokeObjectURL(preview.url));
     const files = Array.from(event.target.files ?? []).slice(0, 8);
-    setImageFiles(files);
-    setPreviews(files.map((file, index) => ({
+
+    const oversized = files.find((file) => file.size > MAX_ESTABLISHMENT_IMAGE_SIZE);
+    if (oversized) {
+      setUploadNote(`${oversized.name}: la imagen original no puede superar los 15 MB.`);
+      event.target.value = "";
+      setImageFiles([]);
+      setPreviews([]);
+      return;
+    }
+
+    const optimizedFiles = await optimizeImageUploads(files);
+    setImageFiles(optimizedFiles);
+    setPreviews(optimizedFiles.map((file, index) => ({
       key: `${file.name}-${file.lastModified}-${index}`,
       name: file.name,
       url: URL.createObjectURL(file),
     })));
+    setUploadNote(files.some((file, index) => optimizedFiles[index]?.size < file.size)
+      ? "Las fotos se optimizaron automáticamente para cargar más rápido."
+      : null);
   }
 
   function clearImages() {
@@ -218,7 +234,7 @@ export function AccommodationUnitForm({ establishmentId, amenities }: { establis
             <label htmlFor="unitImages" className="mt-5 flex min-h-40 cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed bg-muted/20 px-5 py-7 text-center transition hover:border-primary/60 hover:bg-secondary/40">
               <ImagePlus className="size-8 text-primary" />
               <span className="mt-3 font-bold">Agregar fotos de la unidad</span>
-              <span className="mt-1 text-xs text-muted-foreground">Hasta 8 imágenes · JPG, PNG o WebP · 5 MB c/u</span>
+              <span className="mt-1 text-xs text-muted-foreground">Hasta 8 imágenes · JPG, PNG o WebP · hasta 15 MB originales · se optimizan automáticamente</span>
             </label>
             <input id="unitImages" type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={handleImagesChange} />
           </div>

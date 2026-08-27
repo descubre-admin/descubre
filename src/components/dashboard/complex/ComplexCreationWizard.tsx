@@ -23,6 +23,8 @@ import {
 import { EstablishmentLocationPicker } from "@/components/maps/EstablishmentLocationPicker";
 import type { Amenity } from "@/types/amenity";
 import type { EstablishmentRubric } from "@/types/rubric";
+import { MAX_ESTABLISHMENT_IMAGE_SIZE } from "@/constants/establishmentImages";
+import { optimizeImageUploads } from "@/utils/optimizeImageUpload";
 
 type CityOption = { id: string; name: string };
 
@@ -114,12 +116,22 @@ export function ComplexCreationWizard({
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function handleImagesChange(event: ChangeEvent<HTMLInputElement>) {
+  async function handleImagesChange(event: ChangeEvent<HTMLInputElement>) {
     previews.forEach((preview) => URL.revokeObjectURL(preview.url));
     const files = Array.from(event.target.files ?? []).slice(0, 10);
-    setImageFiles(files);
+
+    const oversized = files.find((file) => file.size > MAX_ESTABLISHMENT_IMAGE_SIZE);
+    if (oversized) {
+      event.target.value = "";
+      setImageFiles([]);
+      setPreviews([]);
+      return;
+    }
+
+    const optimizedFiles = await optimizeImageUploads(files);
+    setImageFiles(optimizedFiles);
     setPreviews(
-      files.map((file, index) => ({
+      optimizedFiles.map((file, index) => ({
         key: `${file.name}-${file.lastModified}-${index}`,
         name: file.name,
         url: URL.createObjectURL(file),
@@ -286,7 +298,7 @@ export function ComplexCreationWizard({
                 <ImagePlus className="size-6 text-primary" />
               </span>
               <span className="mt-4 font-bold">Seleccioná las fotos del complejo</span>
-              <span className="mt-1 text-sm text-muted-foreground">JPG, PNG o WebP · hasta 5 MB por imagen</span>
+              <span className="mt-1 text-sm text-muted-foreground">JPG, PNG o WebP · hasta 15 MB originales · optimización automática</span>
               <span className="mt-4 rounded-xl bg-foreground px-4 py-2.5 text-sm font-semibold text-background">Elegir fotos</span>
             </label>
             <input id="complexImages" type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={handleImagesChange} />

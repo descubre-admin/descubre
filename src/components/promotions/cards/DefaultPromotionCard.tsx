@@ -63,7 +63,7 @@ export function DefaultPromotionCard({
               src={displayImageUrl}
               alt={displayImageAlt}
               fill
-              unoptimized
+              quality={75}
               sizes="(max-width: 640px) 82vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover transition duration-500 group-hover:scale-[1.035]"
             />

@@ -48,7 +48,7 @@ export function MobileFeaturedPromotionCard({
               src={imageUrl}
               alt={imageAlt}
               fill
-              unoptimized
+              quality={75}
               sizes="88vw"
               className="object-cover"
             />

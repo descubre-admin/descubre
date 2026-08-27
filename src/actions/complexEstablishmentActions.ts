@@ -1,5 +1,7 @@
 "use server";
 
+import { MAX_ESTABLISHMENT_IMAGE_SIZE } from "@/constants/establishmentImages";
+
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -170,7 +172,7 @@ export async function uploadComplexCreationImage(formData: FormData): Promise<{ 
   const establishmentId = getFormString(formData, "establishmentId");
   const image = formData.get("image");
   if (!establishmentId || !(image instanceof File) || image.size === 0) return { error: "No pudimos identificar la foto." };
-  if (image.size > 5 * 1024 * 1024) return { error: "Cada foto puede pesar hasta 5 MB durante la creación." };
+  if (image.size > MAX_ESTABLISHMENT_IMAGE_SIZE) return { error: "Cada foto original puede pesar hasta 15 MB." };
 
   const validation = validateEstablishmentImage(image);
   if (!validation.valid) return { error: validation.message };

@@ -3,7 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
-import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
+import { ESTABLISHMENT_IMAGE_BUCKET, MAX_ESTABLISHMENT_IMAGE_SIZE } from "@/constants/establishmentImages";
 import { createClient } from "@/lib/supabase/server";
 import { getFormCheckbox, getFormString, getFormStringArray, getOptionalFormNumber } from "@/utils/formData";
 import { getEstablishmentImageExtension, validateEstablishmentImage } from "@/utils/establishmentImages";
@@ -17,7 +17,7 @@ const VALID_UNIT_TYPES = new Set<AccommodationUnitType>([
   "other",
 ]);
 const MAX_UNIT_IMAGES = 8;
-const MAX_CREATION_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_CREATION_IMAGE_SIZE = MAX_ESTABLISHMENT_IMAGE_SIZE;
 
 export type AccommodationUnitActionState = {
   error: string | null;
@@ -136,7 +136,7 @@ export async function uploadAccommodationUnitImage(formData: FormData): Promise<
   const unitId = getFormString(formData, "unitId");
   const image = formData.get("image");
   if (!establishmentId || !unitId || !(image instanceof File) || image.size === 0) return { error: "No pudimos identificar la foto." };
-  if (image.size > MAX_CREATION_IMAGE_SIZE) return { error: "Cada foto puede pesar hasta 5 MB durante la creación." };
+  if (image.size > MAX_CREATION_IMAGE_SIZE) return { error: "Cada foto original puede pesar hasta 15 MB." };
 
   const validation = validateEstablishmentImage(image);
   if (!validation.valid) return { error: validation.message };

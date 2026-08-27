@@ -22,6 +22,7 @@ import {
   MAX_IMAGES_PER_ESTABLISHMENT,
   MAX_IMAGES_PER_UPLOAD,
 } from "@/constants/establishmentImages";
+import { optimizeImageUploads } from "@/utils/optimizeImageUpload";
 
 type EstablishmentImageUploadProps = {
   action: (
@@ -277,7 +278,7 @@ export function EstablishmentImageUpload({
     setError(null);
   }
 
-  function handleFileChange(
+  async function handleFileChange(
     event:
       ChangeEvent<HTMLInputElement>,
   ) {
@@ -348,12 +349,18 @@ export function EstablishmentImageUpload({
       return;
     }
 
+    const optimizedFiles = await optimizeImageUploads(files);
+
+    const dataTransfer = new DataTransfer();
+    optimizedFiles.forEach((file) => dataTransfer.items.add(file));
+    event.target.files = dataTransfer.files;
+
     revokePreviews(
       selectedImages,
     );
 
     const nextImages =
-      files.map((file) => ({
+      optimizedFiles.map((file) => ({
         id: createFileId(file),
         file,
         previewUrl:
@@ -450,9 +457,7 @@ export function EstablishmentImageUpload({
         </p>
 
         <p className="mt-1 text-xs text-muted-foreground">
-          Formatos admitidos: JPG,
-          PNG y WebP. Tamaño máximo por
-          archivo: 15 MB.
+          Formatos admitidos: JPG, PNG y WebP. Hasta 15 MB por archivo original; se optimizan automáticamente a WebP cuando conviene.
         </p>
       </div>
 

@@ -127,6 +127,10 @@ export default async function ServicePage({
   )}`;
 
   const openStatus = getBusinessOpenStatus(service.businessHours);
+  const serviceLocationLabel =
+    service.serviceDetails?.coverageArea?.trim() ||
+    service.address?.trim() ||
+    service.cityName;
 
   return (
     <main className="min-h-screen bg-background">
@@ -180,7 +184,7 @@ export default async function ServicePage({
                   <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground sm:text-base">
                     <span className="inline-flex items-center gap-2">
                       <MapPin className="size-4 text-primary" aria-hidden />
-                      {service.address?.trim() || service.cityName}
+                      {serviceLocationLabel}
                     </span>
                   </div>
                 </div>
@@ -282,6 +286,37 @@ export default async function ServicePage({
               </section>
             ) : null}
 
+            <section className="max-w-3xl rounded-[1.5rem] border border-border bg-white shadow-sm lg:hidden">
+              <details className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-primary">
+                      <Clock className="size-5" aria-hidden />
+                    </span>
+                    <div>
+                      <p className="font-bold text-foreground">Horarios de atención</p>
+                      <p className={`text-sm font-bold ${openStatus.isOpen ? "text-emerald-700" : "text-muted-foreground"}`}>
+                        {service.businessHours.length > 0 ? openStatus.label : "Sin horarios publicados"}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-bold text-primary group-open:hidden">Ver semana</span>
+                  <span className="hidden text-sm font-bold text-primary group-open:inline">Cerrar</span>
+                </summary>
+
+                {service.businessHours.length > 0 ? (
+                  <div className="divide-y divide-border border-t border-border px-5">
+                    {[1, 2, 3, 4, 5, 6, 0].map((day) => (
+                      <div key={day} className="flex items-center justify-between gap-4 py-3 text-sm">
+                        <span className="font-semibold text-foreground">{getBusinessDayLabel(day)}</span>
+                        <span className="text-right text-muted-foreground">{formatBusinessHoursDay(day, service.businessHours)}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </details>
+            </section>
+
             {service.latitude !== null && service.longitude !== null ? (
               <section className="max-w-3xl">
                 <div className="mb-4">
@@ -299,7 +334,7 @@ export default async function ServicePage({
             ) : null}
           </div>
 
-          <aside className="lg:sticky lg:top-24">
+          <aside className="hidden lg:sticky lg:top-24 lg:block">
             {service.businessHours.length > 0 ? (
               <section className="overflow-hidden rounded-3xl border border-border bg-white shadow-sm">
                 <div className="border-b border-border px-5 py-5">

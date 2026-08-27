@@ -33,6 +33,13 @@ type EstablishmentImageRow = {
   is_cover: boolean;
 };
 
+type AccommodationUnitSummaryRow = {
+  establishment_id: string;
+  capacity: number;
+  price_per_night: number | null;
+  is_available: boolean;
+};
+
 type PublicBlockedPeriodRow = {
   accommodation_id: string;
   start_date: string;
@@ -125,8 +132,31 @@ export async function findPublishedAccommodationsByCity(
     string,
     Array<{ startDate: string; endDate: string }>
   >();
+  const unitsByEstablishmentId = new Map<
+    string,
+    AccommodationUnitSummaryRow[]
+  >();
 
   if (establishmentIds.length > 0) {
+    const { data: units, error: unitsError } = await supabase
+      .from("accommodation_units")
+      .select("establishment_id, capacity, price_per_night, is_available")
+      .in("establishment_id", establishmentIds)
+      .returns<AccommodationUnitSummaryRow[]>();
+
+    if (unitsError) {
+      throw new Error(
+        `Could not load accommodation unit summaries: ${unitsError.message}`,
+      );
+    }
+
+    for (const unit of units ?? []) {
+      const currentUnits =
+        unitsByEstablishmentId.get(unit.establishment_id) ?? [];
+      currentUnits.push(unit);
+      unitsByEstablishmentId.set(unit.establishment_id, currentUnits);
+    }
+
     const { data: blockedPeriods, error: blockedPeriodsError } =
       await supabase
         .from("public_accommodation_blocked_periods")
@@ -200,6 +230,15 @@ export async function findPublishedAccommodationsByCity(
             ).data.publicUrl
         : null;
 
+      const units =
+        unitsByEstablishmentId.get(establishment.id) ?? [];
+      const availableUnits = units.filter(
+        (unit) => unit.is_available,
+      );
+      const unitPrices = availableUnits
+        .map((unit) => unit.price_per_night)
+        .filter((price): price is number => price !== null);
+
       const amenities = (
         accommodation.accommodation_amenities ??
         []
@@ -246,6 +285,13 @@ export async function findPublishedAccommodationsByCity(
           accommodation.allows_pets,
         isAvailable:
           accommodation.is_available,
+        unitCount: units.length,
+        maxUnitCapacity:
+          units.length > 0
+            ? Math.max(...units.map((unit) => unit.capacity))
+            : null,
+        minUnitPricePerNight:
+          unitPrices.length > 0 ? Math.min(...unitPrices) : null,
         blockedPeriods:
           blockedPeriodsByAccommodationId.get(
             establishment.id,

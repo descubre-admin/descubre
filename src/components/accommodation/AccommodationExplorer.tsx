@@ -4,6 +4,7 @@ import { LayoutGrid, Map } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { AccommodationCard } from "@/components/accommodation/AccommodationCard";
+import { ComplexAccommodationCard } from "@/components/accommodation/ComplexAccommodationCard";
 import {
   AccommodationFilters,
   initialAccommodationFilters,
@@ -239,9 +240,6 @@ export function AccommodationExplorer({
                 ? "1 alojamiento encontrado"
                 : `${filteredAccommodations.length} alojamientos encontrados`}
             </p>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              Cambiá de vista sin perder tu búsqueda ni los filtros.
-            </p>
           </div>
 
           <div
@@ -272,12 +270,19 @@ export function AccommodationExplorer({
         >
           {view === "list" ? (
             <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {filteredAccommodations.map((accommodation) => (
-                <AccommodationCard
-                  key={accommodation.id}
-                  accommodation={accommodation}
-                />
-              ))}
+              {filteredAccommodations.map((accommodation) =>
+                (accommodation.unitCount ?? 0) > 0 ? (
+                  <ComplexAccommodationCard
+                    key={accommodation.id}
+                    accommodation={accommodation}
+                  />
+                ) : (
+                  <AccommodationCard
+                    key={accommodation.id}
+                    accommodation={accommodation}
+                  />
+                ),
+              )}
             </div>
           ) : (
             <AccommodationMap accommodations={filteredAccommodations} />

@@ -9,7 +9,6 @@ import {
   MapPin,
   PawPrint,
   ShowerHead,
-  Sparkles,
   Users,
 } from "lucide-react";
 
@@ -18,10 +17,12 @@ import { PublicAvailabilityInquiry } from "@/components/calendar/PublicAvailabil
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
 import type {
   PublicAccommodationUnit,
-  PublicAmenity,
   PublicEstablishment,
 } from "@/repositories/publicEstablishmentRepository";
 import { ComplexPublicActions } from "@/components/accommodation/ComplexPublicActions";
+import { ComplexAmenities } from "@/components/accommodation/ComplexAmenities";
+import { MobileComplexUnits } from "@/components/accommodation/MobileComplexUnits";
+import { MobileDetailHeaderPrice } from "@/components/accommodation/MobileDetailHeaderPrice";
 import { UnitImageCarousel } from "@/components/accommodation/UnitImageCarousel";
 
 export function PublicComplexEstablishmentDetail({
@@ -35,6 +36,10 @@ export function PublicComplexEstablishmentDetail({
     .filter((unit) => unit.pricePerNight !== null)
     .sort((a, b) => (a.pricePerNight ?? 0) - (b.pricePerNight ?? 0));
   const startingUnit = pricedUnits[0];
+  const maximumUnitCapacity = units.reduce(
+    (maximum, unit) => Math.max(maximum, unit.capacity),
+    0,
+  );
   const cover =
     establishment.images.find((image) => image.isCover) ?? establishment.images[0];
   const galleryImages = establishment.images
@@ -42,9 +47,17 @@ export function PublicComplexEstablishmentDetail({
     .slice(0, 4);
 
   return (
-    <main className="min-h-screen bg-white text-foreground">
-      <div className="mx-auto max-w-7xl px-4 pb-12 pt-5 sm:px-6 sm:pt-8 lg:px-8">
-        <nav aria-label="Navegación" className="mb-5 flex items-center justify-between gap-4">
+    <main className="relative min-h-screen bg-white text-foreground">
+      <MobileDetailHeaderPrice
+        price={
+          startingUnit?.pricePerNight != null
+            ? formatPrice(startingUnit.pricePerNight, startingUnit.currencyCode)
+            : null
+        }
+      />
+
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-2 sm:px-6 sm:pt-8 lg:px-8">
+        <nav aria-label="Navegación" className="mb-3 flex items-center justify-between gap-4 sm:mb-5">
           <Link
             href="/accommodations"
             className="inline-flex min-h-10 items-center gap-2 rounded-full px-2 text-sm font-semibold text-muted-foreground transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -61,7 +74,7 @@ export function PublicComplexEstablishmentDetail({
         </nav>
 
         <section className="relative overflow-hidden rounded-[28px] border border-border/70 bg-muted shadow-sm sm:rounded-[32px]">
-          <div className="relative aspect-[4/3] min-h-[390px] sm:aspect-[16/9] sm:min-h-[500px] lg:aspect-[21/9] lg:min-h-[520px]">
+          <div className="relative h-[clamp(285px,92vw,345px)] sm:h-auto sm:aspect-[16/9] sm:min-h-[500px] lg:aspect-[21/9] lg:min-h-[520px]">
             {cover ? (
               <Image
                 src={cover.publicUrl}
@@ -100,7 +113,7 @@ export function PublicComplexEstablishmentDetail({
                   </p>
                 </div>
 
-                <div className="shrink-0 rounded-2xl bg-white/95 px-4 py-3 text-foreground shadow-lg backdrop-blur sm:min-w-[170px] sm:px-5 sm:py-4">
+                <div className="hidden w-fit self-end rounded-2xl bg-white/95 px-4 py-3 text-foreground shadow-lg backdrop-blur sm:block sm:min-w-[170px] sm:self-auto sm:px-5 sm:py-4">
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-muted-foreground">
                     Desde
                   </p>
@@ -129,18 +142,18 @@ export function PublicComplexEstablishmentDetail({
         />
 
         {galleryImages.length > 0 ? (
-          <section className="mt-4">
+          <section className="mt-3 sm:mt-4">
             <div className="flex gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-4 sm:overflow-visible">
               {galleryImages.map((image) => (
                 <div
                   key={image.id}
-                  className="relative aspect-[4/3] min-w-[145px] overflow-hidden rounded-2xl bg-muted sm:min-w-0"
+                  className="relative aspect-[4/3] min-w-[112px] overflow-hidden rounded-2xl bg-muted sm:min-w-0"
                 >
                   <Image
                     src={image.publicUrl}
                     alt={image.altText ?? establishment.name}
                     fill
-                    sizes="(max-width: 640px) 145px, 25vw"
+                    sizes="(max-width: 640px) 112px, 25vw"
                     className="object-cover"
                   />
                 </div>
@@ -149,69 +162,73 @@ export function PublicComplexEstablishmentDetail({
           </section>
         ) : null}
 
-        <section className="mt-8 grid gap-8 border-b border-border/70 pb-8 sm:mt-10 sm:pb-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12">
-          <div>
-            <span className="inline-flex rounded-full bg-secondary px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
-              Sobre el complejo
-            </span>
-            <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">
-              Conocé el lugar y elegí tu unidad
+        <section className="mt-6 border-b border-border/70 pb-6 sm:mt-10 sm:pb-10">
+          <div className="max-w-3xl">
+            <h2 className="text-2xl font-black tracking-tight sm:text-3xl">
+              Sobre el alojamiento
             </h2>
-            <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-7 text-muted-foreground sm:text-base sm:leading-8">
+            <p className="mt-3 whitespace-pre-line text-sm leading-6 text-muted-foreground sm:mt-4 sm:text-base sm:leading-8">
               {establishment.description ??
                 "Conocé las distintas opciones de alojamiento disponibles dentro de este complejo."}
             </p>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
-            <InfoPill label="Unidades" value={`${units.length}`} />
-            <InfoPill label="Precio" value={startingUnit?.pricePerNight != null ? "Desde" : "Consultar"} />
-            <InfoPill label="Ubicación" value={establishment.cityName} />
-            <InfoPill label="Contacto" value={establishment.whatsapp ? "WhatsApp" : "Consultar"} />
+            <div className="mt-5 hidden flex-wrap items-center gap-x-2 gap-y-1 text-sm font-bold text-foreground sm:flex sm:text-base">
+              <span>
+                {units.length} {units.length === 1 ? "unidad" : "unidades"}
+              </span>
+              {maximumUnitCapacity > 0 ? (
+                <>
+                  <span aria-hidden className="text-muted-foreground">·</span>
+                  <span>hasta {maximumUnitCapacity} huéspedes</span>
+                </>
+              ) : null}
+              <span aria-hidden className="text-muted-foreground">·</span>
+              <span>
+                {startingUnit?.pricePerNight != null
+                  ? `desde ${formatPrice(startingUnit.pricePerNight, startingUnit.currencyCode)} / noche`
+                  : "precio a consultar"}
+              </span>
+            </div>
           </div>
         </section>
 
         {commonAmenities.length > 0 ? (
-          <section className="border-b border-border/70 py-8 sm:py-10">
-            <div className="max-w-3xl">
-              <span className="inline-flex rounded-full bg-secondary px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
-                Espacios compartidos
-              </span>
-              <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">
-                Amenities del complejo
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground sm:text-base">
-                Estos servicios y espacios son comunes para los huéspedes de las distintas unidades.
-              </p>
-            </div>
-            <AmenityGrid amenities={commonAmenities} />
-          </section>
+          <ComplexAmenities amenities={commonAmenities} />
         ) : null}
 
-        <section id="units" className="scroll-mt-24 py-9 sm:py-12">
+        <section id="units" className="scroll-mt-24 py-7 sm:py-12">
           <div className="mb-6 sm:mb-8">
-            <span className="inline-flex rounded-full bg-secondary px-3 py-1 text-xs font-bold uppercase tracking-[0.14em] text-primary">
-              Unidades disponibles
-            </span>
-            <h2 className="mt-3 text-2xl font-black tracking-tight sm:text-3xl">
-              Elegí dónde alojarte
+            <h2 className="text-2xl font-black tracking-tight sm:text-3xl">
+              Elegí tu unidad
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-              Mirá sus fotos, amenities y calendario antes de enviar la consulta.
-            </p>
           </div>
 
           {units.length ? (
-            <div className="space-y-5 sm:space-y-6">
-              {units.map((unit) => (
-                <UnitRow
-                  key={unit.id}
-                  unit={unit}
+            <>
+              <p className="mb-5 text-sm leading-6 text-muted-foreground sm:hidden">
+                Seleccioná la unidad que mejor se adapte a tu estadía.
+              </p>
+
+              <div className="sm:hidden">
+                <MobileComplexUnits
+                  units={units}
                   complexName={establishment.name}
                   whatsapp={establishment.whatsapp}
+                  commonAmenityIds={commonAmenities.map((amenity) => amenity.id)}
                 />
-              ))}
-            </div>
+              </div>
+
+              <div className="hidden space-y-6 sm:block">
+                {units.map((unit) => (
+                  <UnitRow
+                    key={unit.id}
+                    unit={unit}
+                    complexName={establishment.name}
+                    whatsapp={establishment.whatsapp}
+                  />
+                ))}
+              </div>
+            </>
           ) : (
             <div className="rounded-[26px] border border-dashed border-border bg-muted/40 p-8 text-center">
               <p className="font-extrabold">Las unidades se están preparando.</p>
@@ -387,19 +404,6 @@ function UnitRow({
   );
 }
 
-function AmenityGrid({ amenities }: { amenities: PublicAmenity[] }) {
-  return (
-    <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-      {amenities.map((amenity) => (
-        <div key={amenity.id} className="flex items-center gap-3 rounded-2xl border border-border/70 bg-white px-4 py-3.5 shadow-sm">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"><Sparkles className="size-4" /></span>
-          <span className="text-sm font-bold">{amenity.name}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 function HostAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | null }) {
   if (avatarUrl) {
     return (
@@ -410,15 +414,6 @@ function HostAvatar({ name, avatarUrl }: { name: string; avatarUrl: string | nul
   }
   const initials = name.split(" ").filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase()).join("");
   return <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-secondary text-lg font-black text-primary sm:size-20">{initials || "A"}</div>;
-}
-
-function InfoPill({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-2xl border border-border/70 bg-muted/35 px-4 py-3">
-      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{label}</p>
-      <p className="mt-1 truncate text-sm font-extrabold text-foreground">{value}</p>
-    </div>
-  );
 }
 
 function unitTypeLabel(type: string) {

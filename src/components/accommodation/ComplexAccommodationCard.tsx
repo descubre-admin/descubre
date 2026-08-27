@@ -1,5 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
-
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ImageIcon, MapPin } from "lucide-react";
 
@@ -32,10 +31,13 @@ export function ComplexAccommodationCard({
           className="relative block aspect-[16/10] overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         >
           {accommodation.coverImageUrl ? (
-            <img
+            <Image
               src={accommodation.coverImageUrl}
               alt={accommodation.coverImageAlt || accommodation.name}
-              className="size-full object-cover transition duration-500 group-hover:scale-[1.03]"
+              fill
+              sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1023px) 50vw, 33vw"
+              quality={75}
+              className="object-cover transition duration-500 group-hover:scale-[1.03]"
             />
           ) : (
             <div className="flex size-full items-center justify-center bg-gradient-to-br from-secondary via-background to-muted">

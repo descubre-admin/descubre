@@ -39,8 +39,8 @@ export function PublicBusinessCard({
               src={coverImage.publicUrl}
               alt={coverImage.altText ?? business.name}
               fill
-              sizes={featured ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
-              unoptimized
+              sizes={featured ? "(max-width: 1023px) calc(100vw - 32px), 50vw" : "(max-width: 767px) calc(100vw - 32px), 33vw"}
+              quality={75}
               className="object-cover transition duration-500 group-hover:scale-105"
             />
           ) : (

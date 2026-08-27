@@ -99,8 +99,8 @@ function LocalHighlightCard({
               src={coverImage.publicUrl}
               alt={coverImage.altText ?? establishment.name}
               fill
-              sizes="(max-width: 639px) 72vw, (max-width: 1023px) 50vw, 25vw"
-              unoptimized
+              sizes="(max-width: 639px) 72vw, (max-width: 1023px) 50vw, 16vw"
+              quality={75}
               className="object-cover transition duration-500 group-hover:scale-[1.03]"
             />
           ) : (

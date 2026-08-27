@@ -1,5 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
-
+import Image from "next/image";
 import Link from "next/link";
 
 import { getPublicPathByCategory } from "@/utils/publicEstablishmentPath";
@@ -45,13 +44,13 @@ export function PublicEstablishmentCard({
         aria-label={`Ver ${establishment.name}`}
       >
         {coverImage ? (
-          <img
+          <Image
             src={coverImage.publicUrl}
-            alt={
-              coverImage.altText ??
-              establishment.name
-            }
-            className="size-full object-cover transition duration-500 group-hover:scale-[1.04]"
+            alt={coverImage.altText ?? establishment.name}
+            fill
+            sizes="(max-width: 767px) calc(100vw - 32px), 33vw"
+            quality={75}
+            className="object-cover transition duration-500 group-hover:scale-[1.04]"
           />
         ) : (
           <div className="flex size-full items-center justify-center bg-gradient-to-br from-secondary via-background to-muted">

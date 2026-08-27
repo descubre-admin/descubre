@@ -249,6 +249,18 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   <Navigation className="size-5 text-primary" aria-hidden />
                   Cómo llegar
                 </a>
+
+                {instagramUrl ? (
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-white px-5 font-semibold text-foreground transition hover:bg-muted lg:hidden"
+                  >
+                    <InstagramIcon className="size-5 text-primary" />
+                    Instagram
+                  </a>
+                ) : null}
               </div>
             </div>
           </section>
@@ -294,6 +306,37 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
               </div>
             </section>
 
+            <section className="rounded-[1.5rem] border border-border/70 bg-white shadow-sm lg:hidden">
+              <details className="group">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                  <div className="flex items-center gap-3">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-primary">
+                      <Clock className="size-5" aria-hidden />
+                    </span>
+                    <div>
+                      <p className="font-bold text-foreground">Horarios</p>
+                      <p className={`text-sm font-bold ${openStatus.isOpen ? "text-emerald-700" : "text-muted-foreground"}`}>
+                        {business.businessHours.length > 0 ? openStatus.label : "Sin horarios publicados"}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-bold text-primary group-open:hidden">Ver semana</span>
+                  <span className="hidden text-sm font-bold text-primary group-open:inline">Cerrar</span>
+                </summary>
+
+                {business.businessHours.length > 0 ? (
+                  <div className="divide-y divide-border/70 border-t border-border/70 px-5">
+                    {[1, 2, 3, 4, 5, 6, 0].map((day) => (
+                      <div key={day} className="flex items-center justify-between gap-4 py-3 text-sm">
+                        <span className="font-semibold text-foreground">{getBusinessDayLabel(day)}</span>
+                        <span className="text-right text-muted-foreground">{formatBusinessHoursDay(day, business.businessHours)}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </details>
+            </section>
+
             {business.latitude !== null && business.longitude !== null ? (
               <section className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-white p-5 shadow-sm sm:p-6">
                 <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -323,7 +366,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                   name={business.name}
                 />
 
-                <div className="mt-4 flex items-start gap-2 rounded-xl bg-muted/55 px-4 py-3 text-sm text-muted-foreground">
+                <div className="mt-4 hidden items-start gap-2 rounded-xl bg-muted/55 px-4 py-3 text-sm text-muted-foreground lg:flex">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                   <span>{locationLabel}</span>
                 </div>
@@ -331,7 +374,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
             ) : null}
           </div>
 
-          <aside className="space-y-5 lg:sticky lg:top-24">
+          <aside className="hidden space-y-5 lg:sticky lg:top-24 lg:block">
             <section className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-white shadow-sm">
               <div className="border-b border-border/70 bg-secondary/20 px-5 py-4">
                 <p className="text-xs font-black uppercase tracking-[0.14em] text-primary">

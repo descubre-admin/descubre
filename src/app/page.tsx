@@ -2,10 +2,9 @@ import type { Metadata } from "next";
 
 import { DiscoverReta } from "@/components/home/DiscoverReta";
 import { FeaturedAccommodations } from "@/components/home/FeaturedAccommodations";
-import { FeaturedBusinesses } from "@/components/home/FeaturedBusinesses";
 import { FeaturedPromotions } from "@/components/home/FeaturedPromotions";
-import { FeaturedServices } from "@/components/home/FeaturedServices";
 import { Hero } from "@/components/home/Hero";
+import { HomeLocalHighlights } from "@/components/home/HomeLocalHighlights";
 import { InstallAppBanner } from "@/components/home/InstallAppBanner";
 import { BusinessCTA } from "@/components/shared/BusinessCTA";
 import { getFeaturedAccommodations } from "@/services/homeService";
@@ -50,19 +49,14 @@ export default async function HomePage() {
     <main className="min-h-screen bg-background">
       <Hero />
 
-      <InstallAppBanner />
-
       <FeaturedAccommodations
         accommodations={
           featuredAccommodations
         }
       />
 
-      <FeaturedBusinesses
+      <HomeLocalHighlights
         businesses={featuredBusinesses}
-      />
-
-      <FeaturedServices
         services={featuredServices}
       />
 
@@ -74,6 +68,8 @@ export default async function HomePage() {
       />
 
       <DiscoverReta />
+
+      <InstallAppBanner />
 
       <BusinessCTA />
     </main>

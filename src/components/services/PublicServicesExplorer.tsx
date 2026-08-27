@@ -81,15 +81,9 @@ export function PublicServicesExplorer({
         <div className="mx-auto max-w-7xl px-4 pb-6 pt-8 sm:px-6 sm:pb-7 sm:pt-10 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary/70">
-                Explorar
-              </p>
-              <h1 className="mt-2 text-3xl font-black tracking-tight text-[#13283f] sm:text-4xl">
+              <h1 className="text-3xl font-black tracking-tight text-[#13283f] sm:text-4xl">
                 Servicios en Reta
               </h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
-                Encontrá profesionales y servicios locales para resolver lo que necesites.
-              </p>
             </div>
 
             <div className="w-full lg:max-w-xl">
@@ -165,9 +159,6 @@ export function PublicServicesExplorer({
               <h2 className="text-2xl font-black tracking-tight text-[#13283f] sm:text-3xl">
                 {hasActiveFilters ? "Resultados" : "Todos los servicios"}
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Consultá cada ficha y contactá directamente al prestador.
-              </p>
             </div>
             <p className="text-sm font-semibold text-muted-foreground" aria-live="polite">
               {filteredServices.length} {filteredServices.length === 1 ? "servicio encontrado" : "servicios encontrados"}

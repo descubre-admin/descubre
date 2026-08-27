@@ -69,15 +69,9 @@ export function PublicBusinessesExplorer({
         <div className="mx-auto max-w-7xl px-4 pb-6 pt-8 sm:px-6 sm:pb-7 sm:pt-10 lg:px-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary/70">
-                Explorar
-              </p>
-              <h1 className="mt-2 text-3xl font-black tracking-tight text-[#13283f] sm:text-4xl">
+              <h1 className="text-3xl font-black tracking-tight text-[#13283f] sm:text-4xl">
                 Negocios en Reta
               </h1>
-              <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
-                Encontrá dónde comer, comprar, resolver y disfrutar en Reta.
-              </p>
             </div>
 
             <div className="w-full lg:max-w-xl">
@@ -105,11 +99,7 @@ export function PublicBusinessesExplorer({
       </section>
       <section className="border-b border-border/70 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <p className="text-sm font-medium text-muted-foreground">
-              Buscá por nombre, descripción o dirección.
-            </p>
-
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-end">
             <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3 rounded-full bg-card px-4 text-sm font-bold text-foreground/80 ring-1 ring-border/70 transition hover:bg-muted focus-within:ring-2 focus-within:ring-primary/30">
               <span className={`size-2 rounded-full ${openNowOnly ? "bg-emerald-500" : "bg-slate-300"}`} />
               Abiertos ahora
@@ -157,9 +147,6 @@ export function PublicBusinessesExplorer({
               >
                 {hasActiveFilters ? "Resultados" : "Todos los lugares"}
               </h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Encontrá el lugar que necesitás y conocé todos sus detalles.
-              </p>
             </div>
             <p className="shrink-0 text-sm font-semibold text-muted-foreground" aria-live="polite">
               {filteredBusinesses.length} {filteredBusinesses.length === 1 ? "lugar encontrado" : "lugares encontrados"}

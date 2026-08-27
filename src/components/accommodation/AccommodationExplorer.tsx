@@ -243,7 +243,7 @@ export function AccommodationExplorer({
           </div>
 
           <div
-            className="inline-flex w-full rounded-xl border border-border bg-white p-1 shadow-sm sm:w-auto"
+            className="hidden rounded-xl border border-border bg-white p-1 shadow-sm md:inline-flex"
             role="group"
             aria-label="Cambiar vista de alojamientos"
           >
@@ -310,6 +310,27 @@ export function AccommodationExplorer({
           </button>
         </section>
       )}
+
+      {filteredAccommodations.length > 0 ? (
+        <button
+          type="button"
+          onClick={() => setView((currentView) => (currentView === "list" ? "map" : "list"))}
+          aria-label={view === "list" ? "Ver alojamientos en el mapa" : "Volver a la lista de alojamientos"}
+          className="fixed bottom-[96px] right-4 z-40 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground shadow-[0_10px_30px_rgba(13,43,69,0.28)] transition active:scale-[0.98] focus:outline-none focus:ring-4 focus:ring-primary/20 md:hidden"
+        >
+          {view === "list" ? (
+            <>
+              <Map className="size-4" aria-hidden />
+              Ver mapa
+            </>
+          ) : (
+            <>
+              <LayoutGrid className="size-4" aria-hidden />
+              Ver lista
+            </>
+          )}
+        </button>
+      ) : null}
     </>
   );
 }

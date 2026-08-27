@@ -17,6 +17,9 @@ export type AccommodationListing = {
   hasGarage: boolean;
   allowsPets: boolean;
   isAvailable: boolean;
+  unitCount?: number;
+  maxUnitCapacity?: number | null;
+  minUnitPricePerNight?: number | null;
   blockedPeriods?: Array<{
     startDate: string;
     endDate: string;

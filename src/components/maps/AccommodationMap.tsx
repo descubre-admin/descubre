@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BedDouble, MapPin, Users, X } from "lucide-react";
+import { MapPin, X } from "lucide-react";
 
 import { AccommodationCard } from "@/components/accommodation/AccommodationCard";
 import {
@@ -62,16 +62,6 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
           {mappedAccommodations.length === 1
             ? "1 resultado ubicado en el mapa"
             : `${mappedAccommodations.length} resultados ubicados en el mapa`}
-        </span>
-
-        <span className="inline-flex items-center gap-2">
-          <Users className="size-4 text-primary" aria-hidden />
-          Tocá un marcador para ver los detalles
-        </span>
-
-        <span className="inline-flex items-center gap-2">
-          <BedDouble className="size-4 text-primary" aria-hidden />
-          El mapa respeta tu búsqueda y filtros
         </span>
       </div>
     </div>

@@ -9,6 +9,7 @@ import {
   LogIn,
   Menu,
   Search,
+  Share2,
   SlidersHorizontal,
   Sparkles,
   UserPlus,
@@ -32,6 +33,7 @@ export function HeaderClient({
 }: HeaderClientProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAccommodationOverlayOpen, setIsAccommodationOverlayOpen] = useState(false);
+  const [detailHeaderPrice, setDetailHeaderPrice] = useState<string | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -40,10 +42,37 @@ export function HeaderClient({
       setIsAccommodationOverlayOpen(Boolean(customEvent.detail?.open));
     }
 
+    function handleDetailHeaderPrice(event: Event): void {
+      const customEvent = event as CustomEvent<{ price?: string | null }>;
+      setDetailHeaderPrice(customEvent.detail?.price ?? null);
+    }
+
     window.addEventListener("descubre:accommodation-overlay-state", handleOverlayState);
-    return () => window.removeEventListener("descubre:accommodation-overlay-state", handleOverlayState);
+    window.addEventListener("descubre:detail-header-price", handleDetailHeaderPrice);
+
+    return () => {
+      window.removeEventListener("descubre:accommodation-overlay-state", handleOverlayState);
+      window.removeEventListener("descubre:detail-header-price", handleDetailHeaderPrice);
+    };
   }, []);
   const isAccommodationsPage = pathname === "/accommodations";
+  const isEstablishmentDetailPage = /^\/[^/]+\/establishments\/[^/]+\/?$/.test(pathname);
+
+  async function shareCurrentPage(): Promise<void> {
+    const url = window.location.href;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: document.title, url });
+        return;
+      }
+
+      await navigator.clipboard.writeText(url);
+      window.alert("Link copiado");
+    } catch {
+      // The user may cancel the native share sheet.
+    }
+  }
 
   function openAccommodationMobileFilter(view: "search" | "filters"): void {
     window.dispatchEvent(
@@ -100,14 +129,43 @@ export function HeaderClient({
             </Link>
           </>
         ) : (
-          <Link
-            href="/"
-            onClick={closeMenu}
-            className="shrink-0"
-            aria-label="Ir al inicio"
-          >
-            <BrandLogo />
-          </Link>
+          <>
+            <Link
+              href="/"
+              onClick={closeMenu}
+              className="shrink-0"
+              aria-label="Ir al inicio"
+            >
+              <BrandLogo />
+            </Link>
+
+            {isEstablishmentDetailPage ? (
+              <div className="ml-auto flex shrink-0 items-center gap-2 xl:hidden">
+                {detailHeaderPrice ? (
+                  <div className="min-w-0 text-right leading-none">
+                    <p className="text-[8px] font-extrabold uppercase tracking-[0.14em] text-[#0D2B45]/55 dark:text-white/55">
+                      Desde
+                    </p>
+                    <p className="mt-1 whitespace-nowrap text-[15px] font-black text-[#2CB7B2]">
+                      {detailHeaderPrice}
+                    </p>
+                    <p className="mt-1 text-[8px] font-semibold text-[#0D2B45]/55 dark:text-white/55">
+                      por noche
+                    </p>
+                  </div>
+                ) : null}
+
+                <button
+                  type="button"
+                  onClick={shareCurrentPage}
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#0D2B45]/10 bg-white text-[#0D2B45] shadow-sm transition hover:bg-[#2CB7B2]/10 hover:text-[#168E8A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2CB7B2] focus-visible:ring-offset-2 dark:border-white/15 dark:bg-white/5 dark:text-white"
+                  aria-label="Compartir alojamiento"
+                >
+                  <Share2 className="size-4.5" aria-hidden />
+                </button>
+              </div>
+            ) : null}
+          </>
         )}
 
         {/* Desktop */}

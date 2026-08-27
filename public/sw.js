@@ -1,4 +1,6 @@
-const CACHE_NAME = "descubre-reta-v2";
+const STATIC_CACHE = "descubre-static-v3";
+const CURRENT_CACHES = new Set([STATIC_CACHE]);
+
 const IS_LOCALHOST =
   self.location.hostname === "localhost" ||
   self.location.hostname === "127.0.0.1";
@@ -14,12 +16,12 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            .filter((key) => !CURRENT_CACHES.has(key))
             .map((key) => caches.delete(key)),
         ),
-      ),
+      )
+      .then(() => self.clients.claim()),
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -30,30 +32,36 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // En desarrollo no cacheamos: así HMR y los cambios locales siguen frescos,
-  // pero el service worker permanece registrado para poder probar la PWA.
+  // En desarrollo no usamos caché para no interferir con HMR ni con cambios locales.
   if (IS_LOCALHOST) {
     event.respondWith(fetch(request));
     return;
   }
 
-  if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match("/")));
+  // Los archivos de Next dentro de _next/static llevan hash en el nombre y son
+  // inmutables. Es el único grupo para el que usamos cache-first.
+  if (url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(cacheFirst(request));
     return;
   }
 
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-
-        return response;
-      });
-    }),
-  );
+  // HTML, API, imágenes públicas, manifest y el propio service worker quedan
+  // fuera del caché. De esta manera un deploy nuevo no mezcla recursos viejos
+  // con la versión actual del frontend.
+  event.respondWith(fetch(request));
 });
+
+async function cacheFirst(request) {
+  const cache = await caches.open(STATIC_CACHE);
+  const cached = await cache.match(request);
+
+  if (cached) return cached;
+
+  const response = await fetch(request);
+
+  if (response.ok) {
+    await cache.put(request, response.clone());
+  }
+
+  return response;
+}

@@ -7,6 +7,8 @@ import { reviewAccountApproval, updateAccountPlan } from "@/services/accountAppr
 import { setUserCategoryPermissions } from "@/services/categoryPermissionService";
 import type { EstablishmentCategory } from "@/lib/pricing";
 import { getFormString } from "@/utils/formData";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { updateMercadoPagoSubscription } from "@/lib/mercadoPago";
 
 export async function reviewAccountApprovalAction(formData: FormData): Promise<void> {
   const userId = getFormString(formData, "userId");
@@ -18,6 +20,34 @@ export async function reviewAccountApprovalAction(formData: FormData): Promise<v
   }
 
   try {
+    const admin = createAdminClient();
+    const { data: targetSubscription } = await admin
+      .from("subscriptions")
+      .select("id, provider, provider_subscription_id, status")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle<{
+        id: string;
+        provider: "manual" | "mercado_pago";
+        provider_subscription_id: string | null;
+        status: string;
+      }>();
+
+    if (targetSubscription?.provider === "mercado_pago" && targetSubscription.provider_subscription_id) {
+      if (status === "suspended" && targetSubscription.status === "active") {
+        await updateMercadoPagoSubscription(targetSubscription.provider_subscription_id, { status: "paused" });
+      }
+
+      if (status === "active" && targetSubscription.status === "paused") {
+        await updateMercadoPagoSubscription(targetSubscription.provider_subscription_id, { status: "authorized" });
+        await admin
+          .from("subscriptions")
+          .update({ status: "active", updated_at: new Date().toISOString() })
+          .eq("id", targetSubscription.id);
+      }
+    }
+
     await reviewAccountApproval({ userId, status, notes });
   } catch (error) {
     console.error("Could not review account:", error);

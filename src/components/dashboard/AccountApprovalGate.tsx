@@ -1,22 +1,30 @@
 import Link from "next/link";
+
+import { startMercadoPagoSubscriptionCheckout } from "@/actions/mercadoPagoActions";
 import { Clock3, MessageCircle, ShieldAlert } from "lucide-react";
 
 import { getVerificationWhatsappHref } from "@/lib/accountApproval";
 
 type AccountApprovalGateProps = {
-  status: "pending" | "suspended";
+  status: "pending" | "payment_pending" | "suspended";
   firstName: string;
   email: string | null;
+  amountArs?: number | null;
+  billingPeriod?: "monthly" | "annual" | null;
 };
 
 export function AccountApprovalGate({
   status,
   firstName,
   email,
+  amountArs = null,
+  billingPeriod = null,
 }: AccountApprovalGateProps) {
   const whatsappHref = getVerificationWhatsappHref({ email, firstName });
   const isPending = status === "pending";
-  const Icon = isPending ? Clock3 : ShieldAlert;
+  const isPaymentPending = status === "payment_pending";
+  const Icon = isPaymentPending ? Clock3 : isPending ? Clock3 : ShieldAlert;
+  const formattedAmount = amountArs == null ? null : new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(amountArs);
 
   return (
     <main className="min-h-screen bg-[#F6F8FA] px-4 py-10 sm:px-6">
@@ -31,27 +39,42 @@ export function AccountApprovalGate({
           </p>
 
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#0D2B45]">
-            {isPending
-              ? `Hola, ${firstName}. Falta activar tu cuenta.`
-              : "Tu cuenta está suspendida."}
+            {isPaymentPending
+              ? `Hola, ${firstName}. Tu cuenta ya fue verificada.`
+              : isPending
+                ? `Hola, ${firstName}. Falta activar tu cuenta.`
+                : "Tu cuenta está suspendida."}
           </h1>
 
           <p className="mt-4 text-base leading-7 text-slate-600">
-            {isPending
-              ? "Antes de habilitar publicaciones, hacemos una verificación manual por WhatsApp. Esto nos ayuda a cuidar a quienes usan Descubre y reducir publicaciones fraudulentas."
-              : "Por seguridad, tu cuenta no puede administrar ni crear publicaciones en este momento. Contactanos para revisar la situación."}
+            {isPaymentPending
+              ? "Sólo falta completar el pago de tu plan. Cuando Mercado Pago confirme el cobro, Descubre habilitará tu cuenta automáticamente."
+              : isPending
+                ? "Antes de habilitar publicaciones, hacemos una verificación manual por WhatsApp. Esto nos ayuda a cuidar a quienes usan Descubre y reducir publicaciones fraudulentas."
+                : "Por seguridad, tu cuenta no puede administrar ni crear publicaciones en este momento. Contactanos para revisar la situación."}
           </p>
 
           <div className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5">
             <h2 className="font-semibold text-[#0D2B45]">
-              ¿Qué hacemos por WhatsApp?
+              {isPaymentPending ? "Tu plan está listo para activar" : "¿Qué hacemos por WhatsApp?"}
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Confirmamos tus datos, el tipo de publicación que querés realizar y la información necesaria para validar tu identidad y tu relación con el alojamiento, comercio o servicio.
+              {isPaymentPending
+                ? `${formattedAmount ?? "Tu plan"}${billingPeriod ? ` / ${billingPeriod === "annual" ? "año" : "mes"}` : ""}. El pago se procesa de forma segura en Mercado Pago.`
+                : "Confirmamos tus datos, el tipo de publicación que querés realizar y la información necesaria para validar tu identidad y tu relación con el alojamiento, comercio o servicio."}
             </p>
           </div>
 
-          {whatsappHref ? (
+          {isPaymentPending ? (
+            <form action={startMercadoPagoSubscriptionCheckout} className="mt-7">
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#009EE3] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-95 sm:w-auto"
+              >
+                Pagar con Mercado Pago
+              </button>
+            </form>
+          ) : whatsappHref ? (
             <Link
               href={whatsappHref}
               target="_blank"
@@ -68,7 +91,9 @@ export function AccountApprovalGate({
           )}
 
           <p className="mt-5 text-xs leading-5 text-slate-500">
-            La activación es manual. Una vez aprobada la cuenta, al volver a ingresar vas a poder usar normalmente el panel de gestión.
+            {isPaymentPending
+              ? "No cierres ni repitas el pago si Mercado Pago ya lo aprobó. La confirmación puede demorar unos instantes."
+              : "La activación es manual. Una vez aprobada la verificación, vas a continuar con el pago de tu plan."}
           </p>
         </div>
       </div>

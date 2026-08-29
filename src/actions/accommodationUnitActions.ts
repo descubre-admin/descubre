@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getFormCheckbox, getFormString, getFormStringArray, getOptionalFormNumber } from "@/utils/formData";
 import { getEstablishmentImageExtension, validateEstablishmentImage } from "@/utils/establishmentImages";
 import type { AccommodationUnitType } from "@/types/accommodationUnit";
+import { getCustomAccommodationEntitlement } from "@/services/customPlanEntitlementService";
 
 const VALID_UNIT_TYPES = new Set<AccommodationUnitType>([
   "cabin",
@@ -72,7 +73,28 @@ export async function createAccommodationUnit(
   if (pricePerNight !== null && pricePerNight < 0) return { error: "Ingresá un precio válido.", success: false };
 
   try {
-    const { supabase } = await assertComplexAccess(establishmentId);
+    const { supabase, user } = await assertComplexAccess(establishmentId);
+
+    const customAccommodation = await getCustomAccommodationEntitlement(user.id);
+    if (customAccommodation) {
+      if (customAccommodation.complexEstablishments <= 0 || customAccommodation.complexUnits <= 0) {
+        return { error: "Tu plan a medida no incluye un complejo.", success: false };
+      }
+
+      const { count: currentUnitCount, error: unitCountError } = await supabase
+        .from("accommodation_units")
+        .select("id", { count: "exact", head: true })
+        .eq("establishment_id", establishmentId);
+
+      if (unitCountError) throw unitCountError;
+      if ((currentUnitCount ?? 0) >= customAccommodation.complexUnits) {
+        return {
+          error: `Tu plan incluye hasta ${customAccommodation.complexUnits} unidades en el complejo. Ampliá tu plan para agregar otra.`,
+          success: false,
+        };
+      }
+    }
+
     const { data: lastUnit } = await supabase
       .from("accommodation_units")
       .select("display_order")

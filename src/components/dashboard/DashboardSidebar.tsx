@@ -8,6 +8,7 @@ import {
 import {
   BedDouble,
   CalendarDays,
+  CreditCard,
   Home,
   LogOut,
   Megaphone,
@@ -182,7 +183,7 @@ export function DashboardSidebar({
         className={cn(
           "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
           isActive
-            ? "bg-[#127D8B] text-white shadow-sm"
+            ? "bg-primary text-primary-foreground shadow-sm"
             : "text-white/75 hover:bg-white/10 hover:text-white",
         )}
       >
@@ -219,7 +220,7 @@ export function DashboardSidebar({
 
           return (
             <div key={entry.section}>
-              <p className="mb-2 px-3 text-xs font-semibold tracking-wider text-[#2CB7B2]">
+              <p className="mb-2 px-3 text-xs font-semibold tracking-wider text-primary">
                 {entry.section}
               </p>
 
@@ -249,12 +250,27 @@ export function DashboardSidebar({
             className={cn(
               "mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition",
               pathname.startsWith("/dashboard/admin")
-                ? "bg-[#127D8B] text-white shadow-sm"
+                ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-white/75 hover:bg-white/10 hover:text-white",
             )}
           >
             <LayoutDashboard className="h-5 w-5 shrink-0" />
             Administración
+          </Link>
+        ) : null}
+
+        {!isAdmin ? (
+          <Link
+            href="/dashboard?section=plan"
+            className={cn(
+              "mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition",
+              pathname === "/dashboard" && currentSection === "plan"
+                ? "bg-primary text-primary-foreground shadow-sm"
+                : "text-white/75 hover:bg-white/10 hover:text-white",
+            )}
+          >
+            <CreditCard className="h-5 w-5 shrink-0" />
+            Mi plan
           </Link>
         ) : null}
 
@@ -265,7 +281,7 @@ export function DashboardSidebar({
             pathname === "/dashboard" &&
               currentSection ===
                 "configuracion"
-              ? "bg-[#127D8B] text-white shadow-sm"
+              ? "bg-primary text-primary-foreground shadow-sm"
               : "text-white/75 hover:bg-white/10 hover:text-white",
           )}
         >

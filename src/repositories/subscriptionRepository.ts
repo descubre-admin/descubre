@@ -15,7 +15,7 @@ type SubscriptionRow = {
   billing_period: BillingPeriod;
   status: SubscriptionStatus;
   amount_ars: number;
-  provider: "mercado_pago";
+  provider: "manual" | "mercado_pago";
   provider_subscription_id: string | null;
   provider_payer_id: string | null;
   started_at: string | null;
@@ -23,6 +23,11 @@ type SubscriptionRow = {
   current_period_end: string | null;
   last_payment_at: string | null;
   canceled_at: string | null;
+  next_custom_plan_config: string | null;
+  next_billing_period: BillingPeriod | null;
+  next_amount_ars: number | null;
+  change_effective_at: string | null;
+  cancel_at_period_end: boolean;
   created_at: string;
   updated_at: string;
 };
@@ -49,6 +54,11 @@ export async function findLatestSubscriptionByUserId(
       current_period_end,
       last_payment_at,
       canceled_at,
+      next_custom_plan_config,
+      next_billing_period,
+      next_amount_ars,
+      change_effective_at,
+      cancel_at_period_end,
       created_at,
       updated_at
     `)
@@ -88,6 +98,11 @@ export async function findLatestSubscriptionByUserId(
       data.current_period_end,
     lastPaymentAt: data.last_payment_at,
     canceledAt: data.canceled_at,
+    nextCustomPlanConfig: data.next_custom_plan_config,
+    nextBillingPeriod: data.next_billing_period,
+    nextAmountArs: data.next_amount_ars,
+    changeEffectiveAt: data.change_effective_at,
+    cancelAtPeriodEnd: data.cancel_at_period_end,
     createdAt: data.created_at,
     updatedAt: data.updated_at,
   };

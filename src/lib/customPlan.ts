@@ -1,0 +1,261 @@
+import type { PricingPlanId } from "@/lib/pricing";
+
+export type CustomModuleType =
+  | "individual"
+  | "complex"
+  | "camping"
+  | "business"
+  | "service";
+
+export type CustomPlanModule = {
+  type: CustomModuleType;
+  units: number;
+  individualLocation?: "same" | "different";
+  businessRelation?: "same-brand" | "different";
+  serviceRelation?: "same-provider" | "different";
+};
+
+export type CustomBillingPeriod = "monthly" | "annual";
+
+const CUSTOM_PLAN_RULES: Record<
+  CustomModuleType,
+  {
+    label: string;
+    basePrice: number;
+    includedUnits: number;
+    extraUnitPrice: number;
+  }
+> = {
+  individual: {
+    label: "Alojamiento",
+    basePrice: 7000,
+    includedUnits: 1,
+    extraUnitPrice: 1500,
+  },
+  complex: {
+    label: "Complejo",
+    basePrice: 12000,
+    includedUnits: 3,
+    extraUnitPrice: 1500,
+  },
+  camping: {
+    label: "Camping",
+    basePrice: 12000,
+    includedUnits: 3,
+    extraUnitPrice: 1500,
+  },
+  business: {
+    label: "Negocio",
+    basePrice: 6000,
+    includedUnits: 1,
+    extraUnitPrice: 1500,
+  },
+  service: {
+    label: "Servicio",
+    basePrice: 4000,
+    includedUnits: 1,
+    extraUnitPrice: 2000,
+  },
+};
+
+const MODULE_TYPES = new Set<CustomModuleType>([
+  "individual",
+  "complex",
+  "camping",
+  "business",
+  "service",
+]);
+
+export function isCustomBillingPeriod(
+  value: string | undefined,
+): value is CustomBillingPeriod {
+  return value === "monthly" || value === "annual";
+}
+
+export function getCustomModuleLabel(type: CustomModuleType): string {
+  return CUSTOM_PLAN_RULES[type].label;
+}
+
+export function getCustomModulePrice(module: CustomPlanModule): number {
+  if (module.type === "individual") {
+    if (module.units <= 1) return 7000;
+    if (module.individualLocation === "same") return 10000;
+    return module.units * 7000;
+  }
+  if (module.type === "business") {
+    if (module.units <= 1) return 6000;
+    return module.businessRelation === "same-brand" ? 6000 + (module.units - 1) * 3000 : module.units * 6000;
+  }
+  if (module.type === "service") {
+    if (module.units <= 1) return 4000;
+    return module.serviceRelation === "same-provider" ? 4000 + (module.units - 1) * 2000 : module.units * 4000;
+  }
+  const rule = CUSTOM_PLAN_RULES[module.type];
+  const extras = Math.max(module.units - rule.includedUnits, 0);
+  return rule.basePrice + extras * rule.extraUnitPrice;
+}
+
+export function getCustomPlanMonthly(modules: CustomPlanModule[]): number {
+  return modules.reduce(
+    (total, module) => total + getCustomModulePrice(module),
+    0,
+  );
+}
+
+export function getCustomPlanAnnual(modules: CustomPlanModule[]): number {
+  return getCustomPlanMonthly(modules) * 8;
+}
+
+export function serializeCustomPlan(modules: CustomPlanModule[]): string {
+  return modules.map((module) => {
+    const detail = module.type === "individual" ? module.individualLocation ?? "different" : module.type === "business" ? module.businessRelation ?? "different" : module.type === "service" ? module.serviceRelation ?? "different" : undefined;
+    return `${module.type}:${module.units}${detail ? `:${detail}` : ""}`;
+  }).join(",");
+}
+
+export function parseCustomPlan(
+  value: string | undefined,
+): CustomPlanModule[] | undefined {
+  if (!value) return undefined;
+
+  const entries = value.split(",").filter(Boolean);
+  if (entries.length === 0 || entries.length > MODULE_TYPES.size) {
+    return undefined;
+  }
+
+  const seen = new Set<CustomModuleType>();
+  const modules: CustomPlanModule[] = [];
+
+  for (const entry of entries) {
+    const [rawType, rawUnits, rawLocation, ...rest] = entry.split(":");
+    if (rest.length > 0 || !rawType || !rawUnits) return undefined;
+
+    const type = rawType as CustomModuleType;
+    if (!MODULE_TYPES.has(type) || seen.has(type)) return undefined;
+
+    const units = Number(rawUnits);
+    if (!Number.isInteger(units) || units < 1 || units > 999) {
+      return undefined;
+    }
+
+    let individualLocation: "same" | "different" | undefined;
+    let businessRelation: "same-brand" | "different" | undefined;
+    let serviceRelation: "same-provider" | "different" | undefined;
+    if (type === "individual") {
+      individualLocation = rawLocation === "same" ? "same" : "different";
+      if (individualLocation === "same" && units >= 3) return undefined;
+    } else if (type === "business") {
+      businessRelation = rawLocation === "same-brand" ? "same-brand" : "different";
+    } else if (type === "service") {
+      serviceRelation = rawLocation === "same-provider" ? "same-provider" : "different";
+    } else if (rawLocation) return undefined;
+    if (type === "camping") return undefined;
+
+    seen.add(type);
+    modules.push({ type, units, individualLocation, businessRelation, serviceRelation });
+  }
+
+  return modules;
+}
+
+export function buildCustomPlanRegisterUrl(
+  modules: CustomPlanModule[],
+  billing: CustomBillingPeriod,
+): string {
+  const params = new URLSearchParams({
+    config: serializeCustomPlan(modules),
+    billing,
+  });
+
+  return `/register?${params.toString()}`;
+}
+
+export function getLegacyPlanIdForCustomPlan(
+  modules: CustomPlanModule[],
+): PricingPlanId {
+  const first = modules[0]?.type;
+
+  switch (first) {
+    // The legacy plan is now only a compatibility baseline (limit 1).
+    // Exact limits for a custom plan live in account_category_permissions.
+    case "individual":
+    case "complex":
+      return "accommodation-individual";
+    case "business":
+      return "business";
+    case "service":
+    default:
+      return "services";
+  }
+}
+
+
+export type CustomPlanCapacity = {
+  individualAccommodations: number;
+  complexes: number;
+  complexUnits: number;
+  businesses: number;
+  services: number;
+};
+
+export function getCustomPlanCapacity(
+  modules: CustomPlanModule[],
+): CustomPlanCapacity {
+  return modules.reduce<CustomPlanCapacity>(
+    (capacity, module) => {
+      switch (module.type) {
+        case "individual":
+          capacity.individualAccommodations += module.units;
+          break;
+        case "complex":
+          capacity.complexes += 1;
+          capacity.complexUnits += module.units;
+          break;
+        case "business":
+          capacity.businesses += module.units;
+          break;
+        case "service":
+          capacity.services += module.units;
+          break;
+      }
+
+      return capacity;
+    },
+    {
+      individualAccommodations: 0,
+      complexes: 0,
+      complexUnits: 0,
+      businesses: 0,
+      services: 0,
+    },
+  );
+}
+
+export type CustomPlanChangeKind =
+  | "same"
+  | "upgrade"
+  | "downgrade"
+  | "mixed";
+
+export function getCustomPlanChangeKind(
+  currentModules: CustomPlanModule[],
+  nextModules: CustomPlanModule[],
+): CustomPlanChangeKind {
+  const current = getCustomPlanCapacity(currentModules);
+  const next = getCustomPlanCapacity(nextModules);
+
+  const keys = Object.keys(current) as (keyof CustomPlanCapacity)[];
+  const hasIncrease = keys.some((key) => next[key] > current[key]);
+  const hasDecrease = keys.some((key) => next[key] < current[key]);
+
+  if (hasIncrease && hasDecrease) return "mixed";
+  if (hasIncrease) return "upgrade";
+  if (hasDecrease) return "downgrade";
+
+  const currentPrice = getCustomPlanMonthly(currentModules);
+  const nextPrice = getCustomPlanMonthly(nextModules);
+
+  if (nextPrice > currentPrice) return "upgrade";
+  if (nextPrice < currentPrice) return "downgrade";
+  return "same";
+}

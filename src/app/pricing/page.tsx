@@ -13,11 +13,12 @@ type PricingPageProps = {
     config?: string;
     billing?: string;
     source?: string;
+    legacyChoice?: string;
   }>;
 };
 
 export default async function PricingPage({ searchParams }: PricingPageProps) {
-  const { config, billing, source } = await searchParams;
+  const { config, billing, source, legacyChoice } = await searchParams;
 
   return (
     <main className="min-h-screen overflow-x-clip bg-background">
@@ -25,6 +26,7 @@ export default async function PricingPage({ searchParams }: PricingPageProps) {
         initialConfig={config}
         initialBilling={billing}
         source={source}
+        legacyChoice={legacyChoice === "1"}
       />
     </main>
   );

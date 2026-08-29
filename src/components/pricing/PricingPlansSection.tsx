@@ -167,10 +167,12 @@ export function PricingPlansSection({
   initialConfig,
   initialBilling,
   source,
+  legacyChoice = false,
 }: {
   initialConfig?: string;
   initialBilling?: string;
   source?: string;
+  legacyChoice?: boolean;
 }) {
   const restoredModules = useMemo(() => restoreModules(initialConfig), [initialConfig]);
   const hasRestoredPlan = restoredModules.length > 0;
@@ -329,6 +331,20 @@ export function PricingPlansSection({
           campings, negocios y servicios en una misma cuenta.
         </p>
       </div>
+
+      {source === "legacy-dashboard" ? (
+        <div className="mx-auto mb-5 max-w-3xl rounded-2xl border border-primary/20 bg-primary/5 p-4 text-left">
+          <p className="font-semibold text-foreground">Precargamos tu plan anterior</p>
+          <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            Revisá las opciones antes de continuar. Podés agregar, quitar o modificar lo que necesites.
+          </p>
+          {legacyChoice ? (
+            <p className="mt-2 text-sm font-medium text-primary">
+              Tu plan anterior permitía hasta 5 alojamientos, pero no indicaba si eran individuales o un complejo. Te cargamos 5 alojamientos individuales como punto de partida: elegí la organización que corresponda antes de confirmar.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       <Progress currentStepIndex={currentStepIndex} />
 
@@ -537,7 +553,7 @@ function ConfigureModule({
             label={definition.unitLabel}
             hint={definition.unitHint}
             value={module.units}
-            min={1}
+            min={module.type === "complex" || module.type === "camping" ? definition.includedUnits : 1}
             onChange={onUnitsChange}
           />
         </div>

@@ -15,6 +15,7 @@ import {
 import { createClient } from "@/lib/supabase/server";
 import { scheduleCustomPlanChange } from "@/actions/customPlanActions";
 import { getCurrentCustomPlan } from "@/services/currentCustomPlanService";
+import { getCustomPlanChangeQuote } from "@/services/customPlanChangeService";
 
 type ReviewPlanChangePageProps = {
   searchParams: Promise<{
@@ -79,6 +80,14 @@ export default async function ReviewPlanChangePage({
   }
 
   const currentBilling = protectedCurrentPlan.billingPeriod;
+
+  let serverQuote;
+  try {
+    serverQuote = await getCustomPlanChangeQuote(serializeCustomPlan(nextModules), nextBilling);
+  } catch (error) {
+    console.error("Could not quote plan change:", error);
+    redirect("/dashboard?section=plan&error=No pudimos calcular el cambio de plan.");
+  }
 
   const [businessCountResult, serviceCountResult, accommodationUsageResult] =
     await Promise.all([
@@ -346,6 +355,31 @@ export default async function ReviewPlanChangePage({
         </div>
       </div>
 
+      <div className="mt-5 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
+        <h2 className="text-lg font-bold text-foreground">¿Cuándo se aplica este cambio?</h2>
+        {serverQuote.billingPeriodChanges ? (
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            Como también cambiás la modalidad de pago, el nuevo plan se aplicará en tu próxima renovación. Hasta ese día conservás tu plan actual.
+          </p>
+        ) : serverQuote.changeKind === "downgrade" ? (
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
+            La reducción se aplica en tu próxima renovación. Conservás hasta entonces todo lo que ya pagaste.
+          </p>
+        ) : serverQuote.amountDueNowArs > 0 ? (
+          <div className="mt-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+            <p className="text-sm text-muted-foreground">Para habilitar la capacidad agregada ahora, pagás sólo la parte proporcional restante de tu período actual.</p>
+            <p className="mt-3 text-2xl font-black text-primary">{formatPrice(serverQuote.amountDueNowArs)} <span className="text-sm font-semibold text-muted-foreground">a pagar ahora</span></p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Tu renovación sigue siendo el {new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(serverQuote.currentPeriodEnd))}.
+              Desde entonces el plan completo será de <span className="font-bold text-foreground">{formatPrice(serverQuote.nextAmountArs)}</span>/{nextBilling === "annual" ? "año" : "mes"}.
+            </p>
+            {nextBilling === "annual" ? <p className="mt-2 text-sm font-semibold text-primary">Conservás el beneficio anual de 12 meses pagando 8.</p> : null}
+          </div>
+        ) : (
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">No hay importe adicional para cobrar ahora. El cambio se reflejará en tu próxima renovación.</p>
+        )}
+      </div>
+
       {conflicts.length > 0 ? (
         <div className="mt-5 rounded-3xl border border-amber-500/30 bg-amber-500/10 p-5">
           <div className="flex items-start gap-3">
@@ -398,7 +432,7 @@ export default async function ReviewPlanChangePage({
             title={conflicts.length > 0 ? "Resolvé los conflictos antes de continuar." : "El cambio se aplicará en tu próxima renovación."}
             className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
-            Programar cambio
+            {serverQuote.amountDueNowArs > 0 ? "Continuar con el cambio" : "Programar cambio"}
             <ArrowRight className="size-4" />
           </button>
         </form>

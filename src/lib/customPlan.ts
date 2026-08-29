@@ -138,6 +138,10 @@ export function parseCustomPlan(
       return undefined;
     }
 
+    if (type === "complex" && units < 3) {
+      return undefined;
+    }
+
     let individualLocation: "same" | "different" | undefined;
     let businessRelation: "same-brand" | "different" | undefined;
     let serviceRelation: "same-provider" | "different" | undefined;

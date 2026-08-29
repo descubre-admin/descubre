@@ -5,8 +5,6 @@ import { redirect } from "next/navigation";
 
 import { getSafeRedirectPath } from "@/lib/authRedirect";
 import {
-  getCustomPlanAnnual,
-  getCustomPlanMonthly,
   getLegacyPlanIdForCustomPlan,
   isCustomBillingPeriod,
   parseCustomPlan,
@@ -87,8 +85,6 @@ export async function register(
   }
 
   const serializedPlan = serializeCustomPlan(selectedModules);
-  const monthlyPrice = getCustomPlanMonthly(selectedModules);
-  const annualPrice = getCustomPlanAnnual(selectedModules);
   const legacyPlanId = getLegacyPlanIdForCustomPlan(selectedModules);
 
   if (!firstName || !lastName || !email || !password) {
@@ -145,8 +141,6 @@ export async function register(
         selected_plan_id: legacyPlanId,
         billing_period: billingPeriod,
         custom_plan_config: serializedPlan,
-        custom_plan_monthly_price: monthlyPrice,
-        custom_plan_annual_price: annualPrice,
         custom_plan_version: "1",
         terms_accepted_at: new Date().toISOString(),
         terms_version: "2026-08-17",

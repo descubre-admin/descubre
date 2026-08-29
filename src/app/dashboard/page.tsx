@@ -17,9 +17,10 @@ import { AccommodationsSection } from "@/components/dashboard/AccommodationsSect
 import { AvailabilitySection } from "@/components/dashboard/AvailabilitySection";
 import { getAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
 import { getUserCategoryPermissions } from "@/services/categoryPermissionService";
-import { getCustomModuleLabel, getCustomModulePrice, getCustomPlanAnnual, getCustomPlanMonthly, parseCustomPlan } from "@/lib/customPlan";
+import { getCustomModuleLabel, getCustomModulePrice } from "@/lib/customPlan";
 import Link from "next/link";
 import { getCurrentCustomPlan } from "@/services/currentCustomPlanService";
+import { getLegacyPlanPrefill } from "@/services/legacyPlanPrefillService";
 
 type Profile = {
   first_name: string;
@@ -195,13 +196,32 @@ export default async function DashboardPage({
     const customBilling = protectedCustomPlan?.billingPeriod ?? "monthly";
 
     if (!customModules || !protectedCustomPlan) {
+      const legacyPrefill = await getLegacyPlanPrefill(
+        user.id,
+        entitlement.planId,
+        entitlement.billingPeriod,
+      );
+      const legacyPlanHref = legacyPrefill
+        ? `/pricing?${new URLSearchParams({
+            config: legacyPrefill.config,
+            billing: legacyPrefill.billing,
+            source: "legacy-dashboard",
+            legacyChoice: legacyPrefill.needsAccommodationChoice ? "1" : "0",
+          }).toString()}#planes`
+        : "/pricing";
+
       return (
         <section className="mx-auto max-w-4xl py-4">
           <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8">
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Mi plan</p>
             <h1 className="mt-2 text-2xl font-bold text-foreground sm:text-3xl">Tu plan actual</h1>
             <p className="mt-3 text-muted-foreground">Tu cuenta pertenece al sistema de planes anterior. Sigue funcionando sin cambios.</p>
-            <Link href="/pricing" className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">Ver nuevos planes</Link>
+            <Link href={legacyPlanHref} className="mt-6 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">Ver nuevos planes</Link>
+            {legacyPrefill ? (
+              <p className="mt-3 text-xs leading-5 text-muted-foreground">
+                Vamos a abrir el configurador con tu plan actual precargado para que no tengas que empezar de cero.
+              </p>
+            ) : null}
           </div>
         </section>
       );
@@ -221,6 +241,17 @@ export default async function DashboardPage({
 
     return (
       <section className="mx-auto max-w-5xl py-4">
+        {message ? (
+          <div className="mb-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
+            {message}
+          </div>
+        ) : null}
+        {error ? (
+          <div className="mb-5 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+            {error}
+          </div>
+        ) : null}
+
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">Mi plan</p>

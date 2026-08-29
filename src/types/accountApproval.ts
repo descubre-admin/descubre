@@ -10,6 +10,9 @@ export type AccountApprovalRequest = {
   status: AccountStatus;
   planId: PricingPlanId | null;
   billingPeriod: BillingPeriod | null;
+  customPlanConfig: string | null;
+  customPlanMonthlyPriceArs: number | null;
+  customPlanAnnualPriceArs: number | null;
   verificationNotes: string | null;
   verifiedAt: string | null;
   createdAt: string;

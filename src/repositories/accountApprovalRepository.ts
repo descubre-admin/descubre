@@ -10,6 +10,9 @@ type AccountApprovalRow = {
   account_status: AccountStatus;
   selected_plan_id: AccountApprovalRequest["planId"];
   billing_period: AccountApprovalRequest["billingPeriod"];
+  custom_plan_config: string | null;
+  custom_plan_monthly_price_ars: number | null;
+  custom_plan_annual_price_ars: number | null;
   verification_notes: string | null;
   verified_at: string | null;
   created_at: string;
@@ -31,6 +34,9 @@ export async function findAccountApprovalRequests(): Promise<AccountApprovalRequ
     status: row.account_status,
     planId: row.selected_plan_id,
     billingPeriod: row.billing_period,
+    customPlanConfig: row.custom_plan_config,
+    customPlanMonthlyPriceArs: row.custom_plan_monthly_price_ars,
+    customPlanAnnualPriceArs: row.custom_plan_annual_price_ars,
     verificationNotes: row.verification_notes,
     verifiedAt: row.verified_at,
     createdAt: row.created_at,

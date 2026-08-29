@@ -7,10 +7,20 @@ import { AdminCategoryPermissionsForm } from "@/components/dashboard/AdminCatego
 import { getAllowedCategory, getPlanLimit } from "@/lib/planPermissions";
 import { AccountReviewForm } from "@/components/dashboard/AccountReviewForm";
 import { getPricingPlan } from "@/lib/pricing";
+import { getCustomModuleLabel, parseCustomPlan } from "@/lib/customPlan";
 import { createClient } from "@/lib/supabase/server";
 import { getAccountApprovalRequests } from "@/services/accountApprovalService";
 
 const validStatuses = new Set(["all", "pending", "active", "suspended"]);
+
+const formatArs = (value: number | null) =>
+  value === null
+    ? "—"
+    : new Intl.NumberFormat("es-AR", {
+        style: "currency",
+        currency: "ARS",
+        maximumFractionDigits: 0,
+      }).format(value);
 
 type AdminAccountsPageProps = {
   searchParams: Promise<{
@@ -141,6 +151,7 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
           </div>
         ) : filteredAccounts.map((account) => {
           const plan = account.planId ? getPricingPlan(account.planId) : null;
+          const customModules = parseCustomPlan(account.customPlanConfig ?? undefined);
           return (
             <article key={account.userId} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
               <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
@@ -158,8 +169,25 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
                   <p className="mt-2 break-all text-sm text-slate-600">{account.email}</p>
 
                   <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-1">
-                    <div><dt className="text-slate-500">Plan actual</dt><dd className="font-semibold text-[#0D2B45]">{plan?.title ?? "Sin plan"}</dd></div>
+                    <div>
+                      <dt className="text-slate-500">{customModules ? "Plan solicitado" : "Plan actual"}</dt>
+                      <dd className="font-semibold text-[#0D2B45]">
+                        {customModules
+                          ? customModules.map((module) => `${getCustomModuleLabel(module.type)}${module.units > 1 ? ` × ${module.units}` : ""}`).join(" · ")
+                          : plan?.title ?? "Sin plan"}
+                      </dd>
+                    </div>
                     <div><dt className="text-slate-500">Facturación</dt><dd className="font-semibold text-[#0D2B45]">{account.billingPeriod === "annual" ? "Anual" : account.billingPeriod === "monthly" ? "Mensual" : "—"}</dd></div>
+                    {customModules ? (
+                      <div>
+                        <dt className="text-slate-500">Monto solicitado</dt>
+                        <dd className="font-semibold text-[#0D2B45]">
+                          {account.billingPeriod === "annual"
+                            ? `${formatArs(account.customPlanAnnualPriceArs)} / año`
+                            : `${formatArs(account.customPlanMonthlyPriceArs)} / mes`}
+                        </dd>
+                      </div>
+                    ) : null}
                     <div><dt className="text-slate-500">Registro</dt><dd className="font-semibold text-[#0D2B45]">{new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" }).format(new Date(account.createdAt))}</dd></div>
                     {account.verifiedAt ? (
                       <div><dt className="text-slate-500">Verificada</dt><dd className="font-semibold text-[#0D2B45]">{new Intl.DateTimeFormat("es-AR", { dateStyle: "medium" }).format(new Date(account.verifiedAt))}</dd></div>
@@ -168,17 +196,28 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
                 </div>
 
                 <div className="grid gap-4 2xl:grid-cols-2">
-                  <AdminPlanForm
-                    userId={account.userId}
-                    currentPlanId={account.planId}
-                    currentBillingPeriod={account.billingPeriod}
-                  />
-                  <AdminCategoryPermissionsForm
-                    userId={account.userId}
-                    currentPermissions={account.categoryPermissions}
-                    primaryCategory={getAllowedCategory(account.planId)}
-                    primaryPlanLimit={getPlanLimit(account.planId)}
-                  />
+                  {customModules ? (
+                    <div className="rounded-2xl border border-[#127D8B]/20 bg-[#EAF7F7] p-4">
+                      <p className="text-sm font-semibold text-[#0D2B45]">Plan a medida protegido</p>
+                      <p className="mt-1 text-xs leading-5 text-slate-600">
+                        Esta cuenta usa el nuevo configurador. No la edites con los planes antiguos: aprobá la cuenta sólo después de verificar módulos, cantidad y monto.
+                      </p>
+                    </div>
+                  ) : (
+                    <AdminPlanForm
+                      userId={account.userId}
+                      currentPlanId={account.planId}
+                      currentBillingPeriod={account.billingPeriod}
+                    />
+                  )}
+                  {!customModules ? (
+                    <AdminCategoryPermissionsForm
+                      userId={account.userId}
+                      currentPermissions={account.categoryPermissions}
+                      primaryCategory={getAllowedCategory(account.planId)}
+                      primaryPlanLimit={getPlanLimit(account.planId)}
+                    />
+                  ) : null}
                   <AccountReviewForm
                     userId={account.userId}
                     userName={`${account.firstName} ${account.lastName}`.trim() || account.email}

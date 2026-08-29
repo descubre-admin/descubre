@@ -59,7 +59,7 @@ export function PricingHero() {
                 "h-12 rounded-xl px-6 text-base font-semibold shadow-md transition-all duration-200 hover:scale-[1.02] hover:shadow-xl active:scale-[0.98]",
               )}
             >
-              Ver precios
+              Armá tu plan
 
               <ArrowRight
                 className="ml-2 h-4 w-4"
@@ -77,12 +77,12 @@ export function PricingHero() {
                 "h-12 rounded-xl px-6 text-base font-semibold shadow-sm transition-all duration-200 hover:scale-[1.02] hover:shadow-lg active:scale-[0.98]",
               )}
             >
-              Ver planes
+              Calcular precio
             </Link>
           </div>
 
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground">
-            <TrustItem text="Planes simples" />
+            <TrustItem text="Un plan a tu medida" />
             <TrustItem text="Publicación administrable" />
             <TrustItem text="Pensado para Reta" />
           </div>

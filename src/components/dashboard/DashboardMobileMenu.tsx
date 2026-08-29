@@ -16,6 +16,7 @@ import {
   Settings,
   Store,
   Wrench,
+  WalletCards,
   X,
 } from "lucide-react";
 
@@ -81,6 +82,7 @@ export function DashboardMobileMenu({
       label: "Ideas y novedades",
       icon: Lightbulb,
     },
+    ...(!isAdmin ? [{ href: "/dashboard?section=plan", label: "Mi plan", icon: WalletCards }] : []),
     ...(isAdmin
       ? [
           {
@@ -116,7 +118,7 @@ export function DashboardMobileMenu({
 
         <div className="flex items-center gap-2">
           <ThemeToggle compact />
-          <span className="rounded-full bg-[#168E8A]/10 px-3 py-1.5 text-xs font-semibold text-[#168E8A]">
+          <span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary">
             Gestión
           </span>
         </div>
@@ -138,10 +140,10 @@ export function DashboardMobileMenu({
               key={href}
               href={href}
               onClick={() => setOpen(false)}
-              className="flex min-h-12 w-full max-w-[290px] shrink-0 items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] dark:bg-card dark:text-foreground dark:ring-1 dark:ring-border/70 animate-[menuRise_.28s_ease-out_both]"
+              className="flex min-h-12 w-full max-w-[290px] shrink-0 items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-primary dark:bg-card dark:text-foreground dark:ring-1 dark:ring-border/70 animate-[menuRise_.28s_ease-out_both]"
               style={{ animationDelay: `${index * 35}ms` }}
             >
-              <Icon className="h-5 w-5 shrink-0 text-[#168E8A]" aria-hidden />
+              <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden />
               <span className="flex-1 text-center pr-5">{label}</span>
             </Link>
           ))}
@@ -149,10 +151,10 @@ export function DashboardMobileMenu({
           <form action={logout} className="w-full max-w-[290px] shrink-0">
             <button
               type="submit"
-              className="flex min-h-12 w-full items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] dark:bg-card dark:text-foreground dark:ring-1 dark:ring-border/70 animate-[menuRise_.28s_ease-out_both]"
+              className="flex min-h-12 w-full items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-primary dark:bg-card dark:text-foreground dark:ring-1 dark:ring-border/70 animate-[menuRise_.28s_ease-out_both]"
               style={{ animationDelay: `${managementItems.length * 35}ms` }}
             >
-              <LogOut className="h-5 w-5 shrink-0 text-[#168E8A]" aria-hidden />
+              <LogOut className="h-5 w-5 shrink-0 text-primary" aria-hidden />
               <span className="flex-1 text-center pr-5">Cerrar sesión</span>
             </button>
           </form>
@@ -166,7 +168,7 @@ export function DashboardMobileMenu({
         <div className="mx-auto grid min-h-[74px] max-w-lg grid-cols-5 px-1">
           <Link
             href="/dashboard"
-            className={cn(baseItem, isHome ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
+            className={cn(baseItem, isHome ? "text-primary" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
           >
             <Home className="h-[22px] w-[22px]" aria-hidden />
             <span>Inicio</span>
@@ -174,7 +176,7 @@ export function DashboardMobileMenu({
 
           <Link
             href="/dashboard/establishments/new"
-            className={cn(baseItem, isPublishing ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
+            className={cn(baseItem, isPublishing ? "text-primary" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
           >
             <PlusCircle className="h-[22px] w-[22px]" aria-hidden />
             <span>Publicar</span>
@@ -202,13 +204,13 @@ export function DashboardMobileMenu({
           {canUsePromotions ? (
             <Link
               href="/dashboard?section=promociones"
-              className={cn(baseItem, isPromotions ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
+              className={cn(baseItem, isPromotions ? "text-primary" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
             >
               <Megaphone className="h-[22px] w-[22px]" aria-hidden />
               <span>Promos</span>
             </Link>
           ) : (
-            <Link href="/dashboard/community" className={cn(baseItem, pathname.startsWith("/dashboard/community") ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}>
+            <Link href="/dashboard/community" className={cn(baseItem, pathname.startsWith("/dashboard/community") ? "text-primary" : "text-[#0D2B45]/75 dark:text-muted-foreground")}>
               <Lightbulb className="h-[22px] w-[22px]" aria-hidden />
               <span>Comunidad</span>
             </Link>
@@ -216,7 +218,7 @@ export function DashboardMobileMenu({
 
           <Link
             href="/dashboard?section=configuracion"
-            className={cn(baseItem, isSettings ? "text-[#168E8A]" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
+            className={cn(baseItem, isSettings ? "text-primary" : "text-[#0D2B45]/75 dark:text-muted-foreground")}
           >
             <Settings className="h-[22px] w-[22px]" aria-hidden />
             <span>Cuenta</span>

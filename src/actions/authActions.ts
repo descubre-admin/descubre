@@ -5,9 +5,13 @@ import { redirect } from "next/navigation";
 
 import { getSafeRedirectPath } from "@/lib/authRedirect";
 import {
-  getPricingPlan,
-  isBillingPeriod,
-} from "@/lib/pricing";
+  getCustomPlanAnnual,
+  getCustomPlanMonthly,
+  getLegacyPlanIdForCustomPlan,
+  isCustomBillingPeriod,
+  parseCustomPlan,
+  serializeCustomPlan,
+} from "@/lib/customPlan";
 import { createClient } from "@/lib/supabase/server";
 import { getSiteUrl } from "@/lib/siteUrl";
 
@@ -47,12 +51,12 @@ function getRegisterErrorMessage(
 
 function getRegisterRedirect(
   error: string,
-  planId: string,
+  config: string,
   billing: string,
 ): string {
   const params = new URLSearchParams({
     error,
-    plan: planId,
+    config,
     billing,
   });
 
@@ -69,24 +73,29 @@ export async function register(
   const confirmPassword = String(
     formData.get("confirmPassword") ?? "",
   );
-  const planValue = getFormValue(formData, "plan");
+  const configValue = getFormValue(formData, "config");
   const billingValue = getFormValue(formData, "billing");
   const legalAccepted = getFormValue(formData, "legalAccepted") === "yes";
 
-  const selectedPlan = getPricingPlan(planValue);
-  const billingPeriod = isBillingPeriod(billingValue)
+  const selectedModules = parseCustomPlan(configValue);
+  const billingPeriod = isCustomBillingPeriod(billingValue)
     ? billingValue
     : undefined;
 
-  if (!selectedPlan || !billingPeriod) {
+  if (!selectedModules || !billingPeriod) {
     redirect("/pricing#planes");
   }
+
+  const serializedPlan = serializeCustomPlan(selectedModules);
+  const monthlyPrice = getCustomPlanMonthly(selectedModules);
+  const annualPrice = getCustomPlanAnnual(selectedModules);
+  const legacyPlanId = getLegacyPlanIdForCustomPlan(selectedModules);
 
   if (!firstName || !lastName || !email || !password) {
     redirect(
       getRegisterRedirect(
         "Todos los campos son obligatorios.",
-        selectedPlan.id,
+        serializedPlan,
         billingPeriod,
       ),
     );
@@ -96,7 +105,7 @@ export async function register(
     redirect(
       getRegisterRedirect(
         "Para crear tu cuenta tenés que aceptar los Términos y declarar que leíste la Política de Privacidad.",
-        selectedPlan.id,
+        serializedPlan,
         billingPeriod,
       ),
     );
@@ -106,7 +115,7 @@ export async function register(
     redirect(
       getRegisterRedirect(
         "La contraseña debe tener al menos 8 caracteres.",
-        selectedPlan.id,
+        serializedPlan,
         billingPeriod,
       ),
     );
@@ -116,7 +125,7 @@ export async function register(
     redirect(
       getRegisterRedirect(
         "Las contraseñas no coinciden.",
-        selectedPlan.id,
+        serializedPlan,
         billingPeriod,
       ),
     );
@@ -133,8 +142,12 @@ export async function register(
       data: {
         first_name: firstName,
         last_name: lastName,
-        selected_plan_id: selectedPlan.id,
+        selected_plan_id: legacyPlanId,
         billing_period: billingPeriod,
+        custom_plan_config: serializedPlan,
+        custom_plan_monthly_price: monthlyPrice,
+        custom_plan_annual_price: annualPrice,
+        custom_plan_version: "1",
         terms_accepted_at: new Date().toISOString(),
         terms_version: "2026-08-17",
         privacy_acknowledged_at: new Date().toISOString(),
@@ -149,7 +162,7 @@ export async function register(
     redirect(
       getRegisterRedirect(
         getRegisterErrorMessage(error.code),
-        selectedPlan.id,
+        serializedPlan,
         billingPeriod,
       ),
     );

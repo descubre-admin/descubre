@@ -18,7 +18,7 @@ export type Subscription = {
   billingPeriod: BillingPeriod;
   status: SubscriptionStatus;
   amountArs: number;
-  provider: "mercado_pago";
+  provider: "manual" | "mercado_pago";
   providerSubscriptionId: string | null;
   providerPayerId: string | null;
   startedAt: string | null;
@@ -26,6 +26,11 @@ export type Subscription = {
   currentPeriodEnd: string | null;
   lastPaymentAt: string | null;
   canceledAt: string | null;
+  nextCustomPlanConfig: string | null;
+  nextBillingPeriod: BillingPeriod | null;
+  nextAmountArs: number | null;
+  changeEffectiveAt: string | null;
+  cancelAtPeriodEnd: boolean;
   createdAt: string;
   updatedAt: string;
 };

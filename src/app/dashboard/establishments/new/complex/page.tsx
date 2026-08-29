@@ -10,6 +10,7 @@ import { getEstablishmentFormOptions } from "@/services/catalogService";
 import { resolvePlanEntitlement } from "@/services/planEntitlementService";
 import { getActiveRubricsByCategory } from "@/services/rubricService";
 import { getLatestSubscription } from "@/services/subscriptionService";
+import { getCustomAccommodationEntitlement } from "@/services/customPlanEntitlementService";
 
 type ComplexPageProps = {
   searchParams: Promise<{ category?: string; error?: string }>;
@@ -51,6 +52,11 @@ export default async function NewComplexPage({ searchParams }: ComplexPageProps)
     extraPermissions.some((permission) => permission.category === "accommodations");
 
   if (!canCreateAccommodation) redirect("/pricing#planes");
+
+  const customAccommodation = await getCustomAccommodationEntitlement(user.id);
+  if (customAccommodation && customAccommodation.complexEstablishments <= 0) {
+    redirect("/dashboard/establishments/new?error=Tu plan a medida incluye alojamientos individuales, pero no un complejo.");
+  }
 
   const [{ cities, categories }, amenities, rubrics] = await Promise.all([
     getEstablishmentFormOptions(),

@@ -1,19 +1,31 @@
 import type { Metadata } from "next";
 
-import { PricingHero } from "@/components/pricing/PricingHero";
 import { PricingPlansSection } from "@/components/pricing/PricingPlansSection";
 
 export const metadata: Metadata = {
-  title: "Planes para publicar",
+  title: "Armá tu plan",
   description:
-    "Conocé los planes de Descubre para publicar alojamientos, negocios y servicios en Reta.",
+    "Armá un plan Descubre a medida para alojamientos, complejos, negocios y servicios.",
 };
 
-export default function PricingPage() {
+type PricingPageProps = {
+  searchParams: Promise<{
+    config?: string;
+    billing?: string;
+    source?: string;
+  }>;
+};
+
+export default async function PricingPage({ searchParams }: PricingPageProps) {
+  const { config, billing, source } = await searchParams;
+
   return (
     <main className="min-h-screen overflow-x-clip bg-background">
-      <PricingHero />
-      <PricingPlansSection />
+      <PricingPlansSection
+        initialConfig={config}
+        initialBilling={billing}
+        source={source}
+      />
     </main>
   );
 }

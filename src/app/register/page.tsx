@@ -14,9 +14,14 @@ import {
 import { register } from "@/actions/authActions";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import {
-  getPricingPlan,
-  isBillingPeriod,
-} from "@/lib/pricing";
+  getCustomModuleLabel,
+  getCustomModulePrice,
+  getCustomPlanAnnual,
+  getCustomPlanMonthly,
+  isCustomBillingPeriod,
+  parseCustomPlan,
+  serializeCustomPlan,
+} from "@/lib/customPlan";
 
 export const metadata: Metadata = {
   title: "Crear cuenta",
@@ -27,7 +32,7 @@ export const metadata: Metadata = {
 type RegisterPageProps = {
   searchParams: Promise<{
     error?: string;
-    plan?: string;
+    config?: string;
     billing?: string;
   }>;
 };
@@ -35,23 +40,30 @@ type RegisterPageProps = {
 export default async function RegisterPage({
   searchParams,
 }: RegisterPageProps) {
-  const { error, plan: planParam, billing: billingParam } = await searchParams;
-  const selectedPlan = getPricingPlan(planParam);
-  const billingPeriod = isBillingPeriod(billingParam)
+  const { error, config: configParam, billing: billingParam } = await searchParams;
+  const selectedModules = parseCustomPlan(configParam);
+  const billingPeriod = isCustomBillingPeriod(billingParam)
     ? billingParam
     : undefined;
 
-  if (!selectedPlan || !billingPeriod) {
+  if (!selectedModules || !billingPeriod) {
     redirect("/pricing#planes");
   }
-  const selectedPrice =
-    billingPeriod === "annual"
-      ? selectedPlan.annualPrice
-      : selectedPlan.monthlyPrice;
+
+  const monthlyPrice = getCustomPlanMonthly(selectedModules);
+  const annualPrice = getCustomPlanAnnual(selectedModules);
+  const selectedPrice = billingPeriod === "annual" ? annualPrice : monthlyPrice;
+  const serializedPlan = serializeCustomPlan(selectedModules);
+  const formatPrice = (value: number) =>
+    new Intl.NumberFormat("es-AR", {
+      style: "currency",
+      currency: "ARS",
+      maximumFractionDigits: 0,
+    }).format(value);
 
   return (
     <section className="bg-background px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-border bg-white shadow-xl shadow-primary/10 lg:grid-cols-[1fr_1.1fr]">
+      <div className="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-border bg-card shadow-xl shadow-primary/10 lg:grid-cols-[1fr_1.1fr]">
         <div className="hidden bg-[#0D2B45] p-10 text-white lg:flex lg:flex-col lg:justify-between">
           <Link
             href="/"
@@ -138,27 +150,47 @@ export default async function RegisterPage({
                 </p>
 
                 <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-                  <p className="font-bold text-foreground">
-                    {selectedPlan.title}
-                  </p>
+                  <p className="font-bold text-foreground">Plan a medida</p>
 
                   <p className="font-bold text-foreground">
-                    {selectedPrice}
+                    {formatPrice(selectedPrice)}
                     <span className="ml-1 text-xs font-medium text-muted-foreground">
                       /{billingPeriod === "annual" ? "año" : "mes"}
                     </span>
                   </p>
                 </div>
 
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {selectedPlan.spaces}
-                </p>
+                <div className="mt-3 space-y-2">
+                  {selectedModules.map((module) => (
+                    <div
+                      key={module.type}
+                      className="flex items-center justify-between gap-3 text-sm"
+                    >
+                      <span className="text-muted-foreground">
+                        {getCustomModuleLabel(module.type)}
+                        {module.units > 1 ? ` · ${module.units} unidades` : ""}
+                      </span>
+                      <span className="font-semibold text-foreground">
+                        {formatPrice(getCustomModulePrice(module))}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {billingPeriod === "annual" && (
+                  <p className="mt-3 rounded-lg bg-primary/5 px-3 py-2 text-xs font-medium text-primary">
+                    Pagás 8 meses y usás Descubre durante 12.
+                  </p>
+                )}
 
                 <Link
-                  href="/pricing#planes"
-                  className="mt-2 inline-flex text-xs font-semibold text-primary hover:underline"
+                  href={`/pricing?${new URLSearchParams({
+                    config: serializedPlan,
+                    billing: billingPeriod,
+                  }).toString()}#planes`}
+                  className="mt-3 inline-flex text-xs font-semibold text-primary hover:underline"
                 >
-                  Cambiar plan
+                  Modificar plan
                 </Link>
               </div>
             </div>
@@ -167,7 +199,7 @@ export default async function RegisterPage({
           {error && (
             <div
               role="alert"
-              className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm leading-6 text-red-800"
+              className="mt-6 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm leading-6 text-destructive"
             >
               {error}
             </div>
@@ -179,8 +211,8 @@ export default async function RegisterPage({
           >
             <input
               type="hidden"
-              name="plan"
-              value={selectedPlan.id}
+              name="config"
+              value={serializedPlan}
             />
 
             <input
@@ -212,7 +244,7 @@ export default async function RegisterPage({
                     placeholder="Tu nombre"
                     minLength={2}
                     required
-                    className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
+                    className="w-full rounded-xl border border-border bg-background py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                   />
                 </div>
               </div>
@@ -239,7 +271,7 @@ export default async function RegisterPage({
                     placeholder="Tu apellido"
                     minLength={2}
                     required
-                    className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
+                    className="w-full rounded-xl border border-border bg-background py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                   />
                 </div>
               </div>
@@ -267,7 +299,7 @@ export default async function RegisterPage({
                   inputMode="email"
                   placeholder="nombre@correo.com"
                   required
-                  className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
+                  className="w-full rounded-xl border border-border bg-background py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                 />
               </div>
             </div>
@@ -295,7 +327,7 @@ export default async function RegisterPage({
                   placeholder="Mínimo 8 caracteres"
                   required
                   aria-describedby="password-help"
-                  className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
+                  className="w-full rounded-xl border border-border bg-background py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                 />
               </div>
 
@@ -330,7 +362,7 @@ export default async function RegisterPage({
                   autoComplete="new-password"
                   placeholder="Repetí tu contraseña"
                   required
-                  className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
+                  className="w-full rounded-xl border border-border bg-background py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                 />
               </div>
             </div>

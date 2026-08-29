@@ -47,12 +47,22 @@ export default async function DashboardLayout({
     String(user.user_metadata?.first_name ?? "").trim() ||
     "Usuario";
 
+  const subscription = await getLatestSubscription(user.id);
+
   if (profile?.account_status !== "active") {
+    const gateStatus = profile?.account_status === "suspended"
+      ? "suspended"
+      : profile?.account_status === "payment_pending"
+        ? "payment_pending"
+        : "pending";
+
     return (
       <AccountApprovalGate
-        status={profile?.account_status === "suspended" ? "suspended" : "pending"}
+        status={gateStatus}
         firstName={firstName}
         email={user.email ?? null}
+        amountArs={subscription?.amountArs ?? null}
+        billingPeriod={subscription?.billingPeriod ?? null}
       />
     );
   }
@@ -62,7 +72,6 @@ export default async function DashboardLayout({
     .join(" ")
     .trim() || null;
   const isAdmin = profile?.role === "admin";
-  const subscription = await getLatestSubscription(user.id);
   const entitlement = resolvePlanEntitlement({
     subscription,
     legacyPlanId: profile?.selected_plan_id ?? null,

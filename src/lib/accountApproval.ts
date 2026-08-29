@@ -1,5 +1,6 @@
 export type AccountStatus =
   | "pending"
+  | "payment_pending"
   | "active"
   | "suspended";
 

@@ -59,7 +59,7 @@ export function AccountReviewForm({
           className="inline-flex items-center gap-2 rounded-xl bg-[#127D8B] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0F6975]"
         >
           <CheckCircle2 className="h-4 w-4" />
-          Aprobar cuenta
+          Aprobar verificación
         </button>
         <button
           name="status"

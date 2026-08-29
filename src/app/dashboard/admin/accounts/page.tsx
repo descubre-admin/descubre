@@ -11,7 +11,7 @@ import { getCustomModuleLabel, parseCustomPlan } from "@/lib/customPlan";
 import { createClient } from "@/lib/supabase/server";
 import { getAccountApprovalRequests } from "@/services/accountApprovalService";
 
-const validStatuses = new Set(["all", "pending", "active", "suspended"]);
+const validStatuses = new Set(["all", "pending", "payment_pending", "active", "suspended"]);
 
 const formatArs = (value: number | null) =>
   value === null
@@ -64,6 +64,7 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
   const statusCounts = {
     all: accounts.length,
     pending: accounts.filter((account) => account.status === "pending").length,
+    payment_pending: accounts.filter((account) => account.status === "payment_pending").length,
     active: accounts.filter((account) => account.status === "active").length,
     suspended: accounts.filter((account) => account.status === "suspended").length,
   };
@@ -71,6 +72,7 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
   const statusTabs = [
     ["all", "Todas"],
     ["pending", "Pendientes"],
+    ["payment_pending", "Esperando pago"],
     ["active", "Activas"],
     ["suspended", "Suspendidas"],
   ] as const;
@@ -160,10 +162,11 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
                     <h2 className="text-xl font-bold text-[#0D2B45]">{account.firstName} {account.lastName}</h2>
                     <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                       account.status === "pending" ? "bg-amber-100 text-amber-800" :
+                      account.status === "payment_pending" ? "bg-sky-100 text-sky-800" :
                       account.status === "active" ? "bg-emerald-100 text-emerald-800" :
                       "bg-red-100 text-red-800"
                     }`}>
-                      {account.status === "pending" ? "Pendiente" : account.status === "active" ? "Activa" : "Suspendida"}
+                      {account.status === "pending" ? "Pendiente" : account.status === "payment_pending" ? "Esperando pago" : account.status === "active" ? "Activa" : "Suspendida"}
                     </span>
                   </div>
                   <p className="mt-2 break-all text-sm text-slate-600">{account.email}</p>

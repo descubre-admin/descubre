@@ -29,7 +29,7 @@ export async function reviewAccountApprovalAction(formData: FormData): Promise<v
       .limit(1)
       .maybeSingle<{
         id: string;
-        provider: "manual" | "mercado_pago";
+        provider: "manual" | "mercado_pago" | "bank_transfer";
         provider_subscription_id: string | null;
         status: string;
       }>();

@@ -151,27 +151,3 @@ export function verifyMercadoPagoWebhookSignature(input: {
 
   return timingSafeEqual(receivedBuffer, calculatedBuffer);
 }
-
-
-export async function createMercadoPagoAdminVerificationSubscription(input: {
-  payerEmail: string;
-  backUrl: string;
-  externalReference: string;
-}): Promise<MercadoPagoPreapproval> {
-  return mercadoPagoRequest<MercadoPagoPreapproval>("/preapproval", {
-    method: "POST",
-    body: JSON.stringify({
-      reason: "Descubre - Verificación técnica",
-      external_reference: input.externalReference,
-      payer_email: input.payerEmail,
-      auto_recurring: {
-        frequency: 1,
-        frequency_type: "months",
-        transaction_amount: 100,
-        currency_id: "ARS",
-      },
-      back_url: input.backUrl,
-      status: "pending",
-    }),
-  });
-}

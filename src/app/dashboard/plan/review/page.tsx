@@ -423,19 +423,31 @@ export default async function ReviewPlanChangePage({
           Cancelar
         </Link>
 
-        <form action={scheduleCustomPlanChange}>
-          <input type="hidden" name="config" value={serializeCustomPlan(nextModules)} />
-          <input type="hidden" name="billing" value={nextBilling} />
+        {serverQuote.amountDueNowArs > 0 ? (
           <button
-            type="submit"
-            disabled={conflicts.length > 0}
-            title={conflicts.length > 0 ? "Resolvé los conflictos antes de continuar." : "El cambio se aplicará en tu próxima renovación."}
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            type="button"
+            disabled
+            title="La ampliación se habilitará cuando conectemos el cobro proporcional."
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground opacity-50 sm:w-auto"
           >
-            {serverQuote.amountDueNowArs > 0 ? "Continuar con el cambio" : "Programar cambio"}
+            Pago proporcional pendiente
             <ArrowRight className="size-4" />
           </button>
-        </form>
+        ) : (
+          <form action={scheduleCustomPlanChange}>
+            <input type="hidden" name="config" value={serializeCustomPlan(nextModules)} />
+            <input type="hidden" name="billing" value={nextBilling} />
+            <button
+              type="submit"
+              disabled={conflicts.length > 0}
+              title={conflicts.length > 0 ? "Resolvé los conflictos antes de continuar." : "El cambio se aplicará en tu próxima renovación."}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            >
+              Programar cambio
+              <ArrowRight className="size-4" />
+            </button>
+          </form>
+        )}
       </div>
 
       {conflicts.length === 0 ? (

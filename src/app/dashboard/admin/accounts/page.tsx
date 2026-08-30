@@ -6,6 +6,7 @@ import { AdminPlanForm } from "@/components/dashboard/AdminPlanForm";
 import { AdminCategoryPermissionsForm } from "@/components/dashboard/AdminCategoryPermissionsForm";
 import { getAllowedCategory, getPlanLimit } from "@/lib/planPermissions";
 import { AccountReviewForm } from "@/components/dashboard/AccountReviewForm";
+import { DeleteAccountForm } from "@/components/dashboard/DeleteAccountForm";
 import { getPricingPlan } from "@/lib/pricing";
 import { getCustomModuleLabel, parseCustomPlan } from "@/lib/customPlan";
 import { createClient } from "@/lib/supabase/server";
@@ -225,6 +226,10 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
                     userId={account.userId}
                     userName={`${account.firstName} ${account.lastName}`.trim() || account.email}
                     verificationNotes={account.verificationNotes}
+                  />
+                  <DeleteAccountForm
+                    userId={account.userId}
+                    userName={`${account.firstName} ${account.lastName}`.trim() || account.email}
                   />
                 </div>
               </div>

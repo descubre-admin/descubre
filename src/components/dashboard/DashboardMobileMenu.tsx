@@ -5,7 +5,9 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   BedDouble,
+  Banknote,
   CalendarDays,
+  CreditCard,
   Home,
   LayoutDashboard,
   Lightbulb,
@@ -15,6 +17,7 @@ import {
   PlusCircle,
   Settings,
   Store,
+  Users,
   Wrench,
   WalletCards,
   X,
@@ -85,11 +88,10 @@ export function DashboardMobileMenu({
     ...(!isAdmin ? [{ href: "/dashboard?section=plan", label: "Mi plan", icon: WalletCards }] : []),
     ...(isAdmin
       ? [
-          {
-            href: "/dashboard/admin",
-            label: "Administración",
-            icon: LayoutDashboard,
-          },
+          { href: "/dashboard/admin", label: "Control general", icon: LayoutDashboard },
+          { href: "/dashboard/admin/accounts", label: "Cuentas", icon: Users },
+          { href: "/dashboard/admin/transfers", label: "Transferencias", icon: Banknote },
+          { href: "/dashboard/admin/subscriptions", label: "Suscripciones", icon: CreditCard },
         ]
       : []),
   ];

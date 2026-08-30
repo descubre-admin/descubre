@@ -15,7 +15,7 @@ type SubscriptionRow = {
   billing_period: BillingPeriod;
   status: SubscriptionStatus;
   amount_ars: number;
-  provider: "manual" | "mercado_pago";
+  provider: "manual" | "mercado_pago" | "bank_transfer";
   provider_subscription_id: string | null;
   provider_payer_id: string | null;
   started_at: string | null;

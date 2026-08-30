@@ -1,7 +1,8 @@
 import Link from "next/link";
 
+import { logout } from "@/actions/authActions";
 import { startMercadoPagoSubscriptionCheckout } from "@/actions/mercadoPagoActions";
-import { Clock3, MessageCircle, ShieldAlert } from "lucide-react";
+import { Clock3, Home, LogOut, MessageCircle, ShieldAlert } from "lucide-react";
 
 import { getVerificationWhatsappHref } from "@/lib/accountApproval";
 
@@ -27,18 +28,18 @@ export function AccountApprovalGate({
   const formattedAmount = amountArs == null ? null : new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(amountArs);
 
   return (
-    <main className="min-h-screen bg-[#F6F8FA] px-4 py-10 sm:px-6">
+    <main className="min-h-screen bg-background px-4 py-10 sm:px-6">
       <div className="mx-auto max-w-2xl">
-        <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-10">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E8F6F6] text-[#127D8B]">
+        <div className="rounded-3xl border border-border bg-card p-7 shadow-sm sm:p-10">
+          <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Icon className="h-6 w-6" />
           </div>
 
-          <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-[#127D8B]">
+          <p className="mt-6 text-sm font-semibold uppercase tracking-[0.18em] text-primary">
             Verificación de cuenta
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#0D2B45]">
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">
             {isPaymentPending
               ? `Hola, ${firstName}. Tu cuenta ya fue verificada.`
               : isPending
@@ -46,19 +47,19 @@ export function AccountApprovalGate({
                 : "Tu cuenta está suspendida."}
           </h1>
 
-          <p className="mt-4 text-base leading-7 text-slate-600">
+          <p className="mt-4 text-base leading-7 text-muted-foreground">
             {isPaymentPending
-              ? "Sólo falta completar el pago de tu plan. Cuando Mercado Pago confirme el cobro, Descubre habilitará tu cuenta automáticamente."
+              ? "Sólo falta completar el pago de tu plan. Podés pagar con Mercado Pago o por transferencia. Descubre habilitará tu cuenta cuando el pago quede confirmado."
               : isPending
                 ? "Antes de habilitar publicaciones, hacemos una verificación manual por WhatsApp. Esto nos ayuda a cuidar a quienes usan Descubre y reducir publicaciones fraudulentas."
                 : "Por seguridad, tu cuenta no puede administrar ni crear publicaciones en este momento. Contactanos para revisar la situación."}
           </p>
 
-          <div className="mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <h2 className="font-semibold text-[#0D2B45]">
+          <div className="mt-7 rounded-2xl border border-border bg-muted/40 p-5">
+            <h2 className="font-semibold text-foreground">
               {isPaymentPending ? "Tu plan está listo para activar" : "¿Qué hacemos por WhatsApp?"}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {isPaymentPending
                 ? `${formattedAmount ?? "Tu plan"}${billingPeriod ? ` / ${billingPeriod === "annual" ? "año" : "mes"}` : ""}. El pago se procesa de forma segura en Mercado Pago.`
                 : "Confirmamos tus datos, el tipo de publicación que querés realizar y la información necesaria para validar tu identidad y tu relación con el alojamiento, comercio o servicio."}
@@ -66,14 +67,48 @@ export function AccountApprovalGate({
           </div>
 
           {isPaymentPending ? (
-            <form action={startMercadoPagoSubscriptionCheckout} className="mt-7">
-              <button
-                type="submit"
-                className="inline-flex w-full items-center justify-center rounded-xl bg-[#009EE3] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-95 sm:w-auto"
+            <div className="mt-7 space-y-3">
+              <p className="text-sm font-semibold text-foreground">Elegí cómo pagar</p>
+              <form action={startMercadoPagoSubscriptionCheckout}>
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-[#009EE3] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-95"
+                >
+                  Pagar o reintentar con Mercado Pago
+                </button>
+              </form>
+
+              <Link
+                href="/payment/transfer"
+                className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-border bg-background px-5 text-sm font-semibold text-foreground transition hover:bg-muted"
               >
-                Pagar con Mercado Pago
-              </button>
-            </form>
+                Pagar por transferencia
+              </Link>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Link
+                  href="/"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
+                >
+                  <Home className="h-4 w-4" />
+                  Volver al inicio
+                </Link>
+
+                <form action={logout}>
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Cerrar sesión
+                  </button>
+                </form>
+              </div>
+
+              <p className="text-center text-xs leading-5 text-muted-foreground">
+                Si querés ingresar con otra cuenta, cerrá sesión. Tu plan pendiente seguirá guardado.
+              </p>
+            </div>
           ) : whatsappHref ? (
             <Link
               href={whatsappHref}
@@ -90,11 +125,33 @@ export function AccountApprovalGate({
             </div>
           )}
 
-          <p className="mt-5 text-xs leading-5 text-slate-500">
+          <p className="mt-5 text-xs leading-5 text-muted-foreground">
             {isPaymentPending
               ? "No cierres ni repitas el pago si Mercado Pago ya lo aprobó. La confirmación puede demorar unos instantes."
               : "La activación es manual. Una vez aprobada la verificación, vas a continuar con el pago de tu plan."}
           </p>
+
+          {!isPaymentPending ? (
+            <div className="mt-6 grid gap-3 border-t border-border pt-5 sm:grid-cols-2">
+              <Link
+                href="/"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
+              >
+                <Home className="h-4 w-4" />
+                Volver al inicio
+              </Link>
+
+              <form action={logout}>
+                <button
+                  type="submit"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 text-sm font-semibold text-foreground transition hover:bg-muted"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Cerrar sesión
+                </button>
+              </form>
+            </div>
+          ) : null}
         </div>
       </div>
     </main>

@@ -12,6 +12,7 @@ import { getAllowedCategory } from "@/lib/planPermissions";
 import { getLatestSubscription } from "@/services/subscriptionService";
 import { resolvePlanEntitlement } from "@/services/planEntitlementService";
 import { getUserCategoryPermissions } from "@/services/categoryPermissionService";
+import { getPendingBankTransfer } from "@/services/bankTransferService";
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -50,6 +51,13 @@ export default async function DashboardLayout({
   const subscription = await getLatestSubscription(user.id);
 
   if (profile?.account_status !== "active") {
+    if (profile?.account_status === "payment_pending") {
+      const pendingTransfer = await getPendingBankTransfer(user.id);
+      if (pendingTransfer) {
+        redirect("/payment/transfer/status");
+      }
+    }
+
     const gateStatus = profile?.account_status === "suspended"
       ? "suspended"
       : profile?.account_status === "payment_pending"

@@ -1,3 +1,5 @@
+import { unstable_cache } from "next/cache";
+
 import { findPublishedAccommodationsByCity } from "@/repositories/accommodationRepository";
 
 import type { AccommodationListing } from "@/types/accommodationListing";
@@ -16,11 +18,21 @@ export class AccommodationServiceError extends Error {
   }
 }
 
+const getCachedPublishedAccommodations = unstable_cache(
+  async (citySlug: string): Promise<AccommodationListing[]> =>
+    findPublishedAccommodationsByCity(citySlug),
+  ["published-accommodations"],
+  {
+    revalidate: 60,
+    tags: ["public-content", "public-accommodations"],
+  },
+);
+
 export async function getPublishedAccommodations(
   citySlug: string,
 ): Promise<AccommodationListing[]> {
   try {
-    return await findPublishedAccommodationsByCity(
+    return await getCachedPublishedAccommodations(
       citySlug,
     );
   } catch (error) {

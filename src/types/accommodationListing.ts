@@ -24,8 +24,22 @@ export type AccommodationListing = {
     startDate: string;
     endDate: string;
   }>;
+  units?: Array<{
+    id: string;
+    capacity: number;
+    pricePerNight: number | null;
+    isAvailable: boolean;
+    blockedPeriods: Array<{
+      startDate: string;
+      endDate: string;
+    }>;
+  }>;
   coverImageUrl: string | null;
   coverImageAlt: string;
+  galleryImages?: Array<{
+    url: string;
+    alt: string;
+  }>;
   amenities: Array<{
     id: string;
     name: string;

@@ -19,6 +19,7 @@ import {
   Wrench,
   Lightbulb,
   Users,
+  BriefcaseBusiness,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -92,6 +93,12 @@ const navigation: NavigationEntry[] = [
         href: "/dashboard?section=disponibilidad",
         icon: CalendarDays,
         section: "disponibilidad",
+      },
+      {
+        label: "Mi portafolio",
+        href: "/dashboard/portfolio",
+        icon: BriefcaseBusiness,
+        section: "portafolio",
       },
     ],
   },

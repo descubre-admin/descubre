@@ -21,7 +21,11 @@ export function SiteChrome({
     pathname === "/dashboard" ||
     pathname.startsWith("/dashboard/");
 
-  if (isDashboard) {
+  const isPublicPortfolio =
+    pathname === "/p" ||
+    pathname.startsWith("/p/");
+
+  if (isDashboard || isPublicPortfolio) {
     return <>{children}</>;
   }
 

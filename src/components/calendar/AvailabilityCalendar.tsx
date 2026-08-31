@@ -20,6 +20,7 @@ type AvailabilityCalendarProps = {
   selectedEndDate?: string;
   onDateSelect?: (date: string) => void;
   disablePastDates?: boolean;
+  compactMobile?: boolean;
 };
 
 const weekDays = [
@@ -173,6 +174,7 @@ export function AvailabilityCalendar({
   selectedEndDate,
   onDateSelect,
   disablePastDates = false,
+  compactMobile = false,
 }: AvailabilityCalendarProps) {
   const todayDateKey =
     getTodayDateKey();
@@ -255,7 +257,12 @@ export function AvailabilityCalendar({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-5">
+    <div
+      className={cn(
+        "rounded-2xl border border-border bg-card shadow-sm",
+        compactMobile ? "p-2.5 sm:p-5" : "p-4 sm:p-5",
+      )}
+    >
       <div className="flex items-center justify-between gap-4">
         <button
           type="button"
@@ -379,7 +386,10 @@ export function AvailabilityCalendar({
                   insideSelection
                 }
                 className={cn(
-                  "relative flex aspect-square min-h-10 items-center justify-center rounded-xl text-sm font-semibold transition focus:z-10 focus:outline-none focus:ring-4 focus:ring-primary/15",
+                  "relative flex aspect-square items-center justify-center rounded-xl font-semibold transition focus:z-10 focus:outline-none focus:ring-4 focus:ring-primary/15",
+                  compactMobile
+                    ? "min-h-9 text-xs sm:min-h-10 sm:text-sm"
+                    : "min-h-10 text-sm",
 
                   !unavailable &&
                     !selected &&

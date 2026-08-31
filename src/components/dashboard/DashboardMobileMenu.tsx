@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   BedDouble,
+  BriefcaseBusiness,
   Banknote,
   CalendarDays,
   CreditCard,
@@ -59,6 +60,11 @@ export function DashboardMobileMenu({
             href: "/dashboard?section=disponibilidad",
             label: "Disponibilidad",
             icon: CalendarDays,
+          },
+          {
+            href: "/dashboard/portfolio",
+            label: "Mi portafolio",
+            icon: BriefcaseBusiness,
           },
         ]
       : []),

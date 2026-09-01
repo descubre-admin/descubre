@@ -29,7 +29,11 @@ export function SiteChrome({
     pathname === "/offers" ||
     pathname.startsWith("/offers/");
 
-  if (isDashboard || isPublicPortfolio || isPublicFlyer) {
+  const isPublicMenu =
+    pathname === "/menu" ||
+    pathname.startsWith("/menu/");
+
+  if (isDashboard || isPublicPortfolio || isPublicFlyer || isPublicMenu) {
     return <>{children}</>;
   }
 

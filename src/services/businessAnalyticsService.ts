@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 
 type EventRow = {
-  event_type: "catalog_view" | "whatsapp_click" | "flyer_view";
+  event_type: "catalog_view" | "whatsapp_click" | "flyer_view" | "menu_view";
   event_date: string;
   flyer_id: string | null;
   catalog_item_id: string | null;
@@ -11,6 +11,7 @@ export type BusinessAnalytics = {
   catalogViews: number;
   whatsappClicks: number;
   flyerViews: number;
+  menuViews: number;
   contactRate: number;
   topProducts: Array<{ id: string; name: string; clicks: number }>;
   topFlyers: Array<{ id: string; title: string; views: number }>;
@@ -31,7 +32,7 @@ export async function getBusinessAnalytics(establishmentId: string): Promise<Bus
 
   if (error) {
     if (error.code === "42P01" || error.message.includes("business_public_events")) {
-      return { catalogViews: 0, whatsappClicks: 0, flyerViews: 0, contactRate: 0, topProducts: [], topFlyers: [] };
+      return { catalogViews: 0, whatsappClicks: 0, flyerViews: 0, menuViews: 0, contactRate: 0, topProducts: [], topFlyers: [] };
     }
     throw new Error(`Could not load business analytics: ${error.message}`);
   }
@@ -40,6 +41,7 @@ export async function getBusinessAnalytics(establishmentId: string): Promise<Bus
   const catalogViews = rows.filter((row) => row.event_type === "catalog_view").length;
   const whatsappClicks = rows.filter((row) => row.event_type === "whatsapp_click").length;
   const flyerViews = rows.filter((row) => row.event_type === "flyer_view").length;
+  const menuViews = rows.filter((row) => row.event_type === "menu_view").length;
 
   const productCounts = new Map<string, number>();
   const flyerCounts = new Map<string, number>();
@@ -71,6 +73,7 @@ export async function getBusinessAnalytics(establishmentId: string): Promise<Bus
     catalogViews,
     whatsappClicks,
     flyerViews,
+    menuViews,
     contactRate: catalogViews > 0 ? Math.round((whatsappClicks / catalogViews) * 100) : 0,
     topProducts: topProductIds.map((id) => ({ id, name: productNames.get(id) ?? "Producto", clicks: productCounts.get(id) ?? 0 })),
     topFlyers: topFlyerIds.map((id) => ({ id, title: flyerTitles.get(id) ?? "Folleto", views: flyerCounts.get(id) ?? 0 })),

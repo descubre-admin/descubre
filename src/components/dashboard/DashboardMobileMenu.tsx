@@ -17,6 +17,7 @@ import {
   Menu,
   PlusCircle,
   PackageSearch,
+  Utensils,
   Tags,
   Settings,
   Store,
@@ -81,6 +82,11 @@ export function DashboardMobileMenu({
             href: "/dashboard/catalog",
             label: "Catálogo",
             icon: PackageSearch,
+          },
+          {
+            href: "/dashboard/menu",
+            label: "Menú digital",
+            icon: Utensils,
           },
           {
             href: "/dashboard/offers",

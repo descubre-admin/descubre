@@ -1,4 +1,4 @@
-export type PublicBusinessEventType = "catalog_view" | "whatsapp_click" | "flyer_view";
+export type PublicBusinessEventType = "catalog_view" | "whatsapp_click" | "flyer_view" | "menu_view";
 
 export function trackPublicBusinessEvent(input: {
   establishmentId: string;

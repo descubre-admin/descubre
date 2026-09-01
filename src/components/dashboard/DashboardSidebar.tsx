@@ -21,6 +21,7 @@ import {
   Users,
   BriefcaseBusiness,
   PackageSearch,
+  Utensils,
   Tags,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -73,6 +74,12 @@ const navigation: NavigationEntry[] = [
         href: "/dashboard/catalog",
         icon: PackageSearch,
         section: "catalogo",
+      },
+      {
+        label: "Menú digital",
+        href: "/dashboard/menu",
+        icon: Utensils,
+        section: "menu-digital",
       },
       {
         label: "Ofertas",
@@ -167,6 +174,13 @@ export function DashboardSidebar({
     item: NavigationItem,
   ): boolean {
     const [itemPath] = item.href.split("?");
+
+    if (
+      item.section === "menu-digital" &&
+      (pathname === "/dashboard/menu" || pathname.startsWith("/dashboard/menu/"))
+    ) {
+      return true;
+    }
 
     if (
       item.section === "catalogo" &&

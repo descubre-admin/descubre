@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, MessageCircle, Store, Tags } from "lucide-react";
+import { ArrowLeft, MessageCircle, Store, Tags, Utensils } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +22,7 @@ export default async function BusinessStatisticsPage({ params }: { params: Promi
     { label: "Vistas del catálogo", value: analytics.catalogViews, description: "Personas que abrieron tu catálogo.", icon: Store },
     { label: "Clics a WhatsApp", value: analytics.whatsappClicks, description: "Consultas iniciadas desde productos.", icon: MessageCircle },
     { label: "Vistas de folletos", value: analytics.flyerViews, description: "Aperturas de tus folletos publicados.", icon: Tags },
+    { label: "Vistas del menú", value: analytics.menuViews, description: "Personas que abrieron tu menú digital.", icon: Utensils },
   ];
 
   return (
@@ -30,7 +31,7 @@ export default async function BusinessStatisticsPage({ params }: { params: Promi
         <Link href="/dashboard/statistics" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft className="size-4" />Estadísticas</Link>
         <div className="mt-6"><p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Últimos 30 días</p><h1 className="mt-2 text-3xl font-black text-foreground">{business.name}</h1><p className="mt-2 text-muted-foreground">Resultados generados por las herramientas públicas de Descubre.</p></div>
 
-        <div className="mt-7 grid gap-4 md:grid-cols-3">
+        <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map(({ label, value, description, icon: Icon }) => (
             <article key={label} className="rounded-2xl border border-border/70 bg-white p-5 shadow-sm"><span className="flex size-10 items-center justify-center rounded-xl bg-secondary text-primary"><Icon className="size-5" /></span><p className="mt-5 text-3xl font-black text-foreground">{value}</p><h2 className="mt-1 font-bold text-foreground">{label}</h2><p className="mt-1 text-sm text-muted-foreground">{description}</p></article>
           ))}

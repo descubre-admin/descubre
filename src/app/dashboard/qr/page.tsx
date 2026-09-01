@@ -28,7 +28,7 @@ export default async function DashboardQrPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [portfolio, businessesResult, flyersResult] = await Promise.all([
+  const [portfolio, businessesResult, flyersResult, menuItemsResult] = await Promise.all([
     getAccommodationPortfolio(user.id),
     supabase
       .from("establishments")
@@ -46,6 +46,10 @@ export default async function DashboardQrPage() {
       .in("establishments.establishment_members.role", ["owner", "manager"])
       .order("created_at", { ascending: false })
       .overrideTypes<FlyerRow[], { merge: false }>(),
+    supabase
+      .from("business_menu_items")
+      .select("establishment_id")
+      .overrideTypes<Array<{ establishment_id: string }>, { merge: false }>(),
   ]);
 
   const targets: Array<{
@@ -53,8 +57,12 @@ export default async function DashboardQrPage() {
     label: string;
     description: string;
     path: string;
-    kind: "portfolio" | "business" | "offer";
+    kind: "portfolio" | "business" | "offer" | "menu";
   }> = [];
+
+  const businessIdsWithMenu = new Set(
+    (menuItemsResult.data ?? []).map((item) => item.establishment_id),
+  );
 
   if (portfolio?.is_public && portfolio.slug) {
     targets.push({
@@ -78,6 +86,17 @@ export default async function DashboardQrPage() {
     });
   }
 
+  for (const business of businessesResult.data ?? []) {
+    if (!businessIdsWithMenu.has(business.id)) continue;
+    targets.push({
+      id: `menu-${business.id}`,
+      label: `${business.name} · Menú`,
+      description: "Menú digital para mesas, mostrador o redes",
+      path: `/menu/${business.id}`,
+      kind: "menu",
+    });
+  }
+
   for (const flyer of flyersResult.data ?? []) {
     const business = first(flyer.establishments);
     targets.push({
@@ -96,7 +115,7 @@ export default async function DashboardQrPage() {
           <p className="text-xs font-black uppercase tracking-[0.16em] text-primary">Herramientas</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-foreground sm:text-4xl">Mi QR</h1>
           <p className="mt-3 max-w-2xl text-base leading-7 text-muted-foreground">
-            Generá un QR para tu portafolio, comercio o folleto publicado y usalo en carteles, mostradores o impresos.
+            Generá un QR para tu portafolio, comercio, menú digital o folleto publicado y usalo en carteles, mesas, mostradores o impresos.
           </p>
         </header>
 

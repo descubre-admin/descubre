@@ -1,21 +1,73 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+
+import { BusinessEventTracker } from "@/components/businesses/BusinessEventTracker";
+import { PublicBusinessMenu } from "@/components/menu/PublicBusinessMenu";
 import { createClient } from "@/lib/supabase/server";
 import { findBusinessMenuItems } from "@/repositories/businessMenuRepository";
-import { PublicBusinessMenu } from "@/components/menu/PublicBusinessMenu";
-import { BusinessEventTracker } from "@/components/businesses/BusinessEventTracker";
 
-type BusinessRow={name:string;slug:string;cities:{slug:string}|{slug:string}[]|null};
+type BusinessRow = {
+  name: string;
+  slug: string;
+  status: string;
+  cities: { slug: string } | { slug: string }[] | null;
+};
 
-export default async function PublicMenuPage({params}:{params:Promise<{establishmentId:string}>}){
- const {establishmentId}=await params;const supabase=await createClient();
- const [{data:business},items]=await Promise.all([
-  supabase.from("establishments").select("name,slug,cities(slug)").eq("id",establishmentId).maybeSingle().overrideTypes<BusinessRow|null,{merge:false}>(),
-  findBusinessMenuItems(establishmentId),
- ]);
- if(!business)notFound();
- const city=Array.isArray(business.cities)?business.cities[0]:business.cities;
- const href=city?`/${city.slug}/businesses/${business.slug}`:"/businesses";
- return <main className="min-h-screen bg-[#F7F8F9]"><BusinessEventTracker establishmentId={establishmentId} eventType="menu_view" /><div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6"><Link href={href} className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground"><ArrowLeft className="size-4"/>Volver a {business.name}</Link></div><PublicBusinessMenu businessName={business.name} items={items}/><footer className="pb-8 text-center text-[11px] font-bold uppercase tracking-[.16em] text-primary/60">Menú creado con Descubre</footer></main>;
+export default async function PublicMenuPage({
+  params,
+}: {
+  params: Promise<{ establishmentId: string }>;
+}) {
+  const { establishmentId } = await params;
+  const supabase = await createClient();
+
+  const { data: business } = await supabase
+    .from("establishments")
+    .select("name,slug,status,cities(slug)")
+    .eq("id", establishmentId)
+    .eq("status", "published")
+    .maybeSingle()
+    .overrideTypes<BusinessRow | null, { merge: false }>();
+
+  if (!business) notFound();
+
+  const items = await findBusinessMenuItems(establishmentId);
+  if (!items.length) notFound();
+
+  const city = Array.isArray(business.cities)
+    ? business.cities[0]
+    : business.cities;
+
+  const href = city
+    ? `/${city.slug}/businesses/${business.slug}`
+    : "/businesses";
+
+  return (
+    <main className="min-h-screen bg-[#F7F8F9]">
+      <BusinessEventTracker
+        establishmentId={establishmentId}
+        eventType="menu_view"
+      />
+
+      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
+        <Link
+          href={href}
+          className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground"
+        >
+          <ArrowLeft className="size-4" />
+          Volver a {business.name}
+        </Link>
+      </div>
+
+      <PublicBusinessMenu
+        businessName={business.name}
+        items={items}
+      />
+
+      <footer className="pb-8 text-center text-[11px] font-bold uppercase tracking-[.16em] text-primary/60">
+        Menú creado con Descubre
+      </footer>
+    </main>
+  );
 }

@@ -87,6 +87,16 @@ export function DashboardMobileMenu({
             label: "Ofertas",
             icon: Tags,
           },
+          {
+            href: "/dashboard/qr",
+            label: "Mi QR",
+            icon: PackageSearch,
+          },
+          {
+            href: "/dashboard/statistics",
+            label: "Estadísticas",
+            icon: LayoutDashboard,
+          },
         ]
       : []),
     ...(isAdmin || allowedCategories.includes("services")

@@ -17,6 +17,8 @@ import { getManagedBusinessCatalog } from "@/services/businessCatalogService";
 import { getBusinessWhatsappSettings } from "@/services/businessWhatsappSettingsService";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { searchMasterProducts } from "@/repositories/masterProductRepository";
+import { findManagedCatalogOffers } from "@/repositories/businessCatalogOfferRepository";
+import { deactivateCatalogOfferAction, saveCatalogOfferAction } from "@/actions/businessCatalogOfferActions";
 import { CatalogImageInput } from "@/components/catalog/CatalogImageInput";
 import MasterProductSearch from "@/components/catalog/MasterProductSearch";
 
@@ -66,11 +68,13 @@ export default async function CatalogPage({ params, searchParams }: CatalogPageP
     notFound();
   }
 
-  const [items, whatsappSettings, masterResults] = await Promise.all([
+  const [items, whatsappSettings, masterResults, catalogOffers] = await Promise.all([
     getManagedBusinessCatalog(id),
     getBusinessWhatsappSettings(id),
     q.trim().length >= 2 ? searchMasterProducts(q) : Promise.resolve([]),
+    findManagedCatalogOffers(id),
   ]);
+  const offersByItem = new Map(catalogOffers.map((offer) => [offer.catalogItemId, offer]));
   const editingItem = edit ? items.find((item) => item.id === edit) ?? null : null;
   const action = editingItem ? updateBusinessCatalogItemAction : createBusinessCatalogItemAction;
   const categories = Array.from(
@@ -451,6 +455,25 @@ export default async function CatalogPage({ params, searchParams }: CatalogPageP
                         {item.price !== null ? <span className="text-sm font-black text-primary">{formatCurrency(item.price, "ARS")}</span> : null}
                       </div>
                       {item.description ? <p className="mt-2 line-clamp-2 text-sm leading-6 text-muted-foreground">{item.description}</p> : null}
+                      {(() => {
+                        const offer = offersByItem.get(item.id);
+                        const isCurrent = offer?.isActive && new Date(offer.endsAt).getTime() >= Date.now();
+                        return (
+                          <details className="mt-3 rounded-xl border border-orange-200 bg-orange-50/50">
+                            <summary className="cursor-pointer list-none px-3 py-2 text-xs font-black text-orange-700">
+                              {isCurrent ? `🔥 Oferta activa · ${formatCurrency(offer.offerPrice, "ARS")}` : "🔥 Crear oferta"}
+                            </summary>
+                            <form action={saveCatalogOfferAction} className="grid gap-2 border-t border-orange-200 p-3 sm:grid-cols-2">
+                              <input type="hidden" name="establishmentId" value={id}/>
+                              <input type="hidden" name="catalogItemId" value={item.id}/>
+                              <div><label className="text-[11px] font-bold text-muted-foreground">Precio oferta</label><input name="offerPrice" type="number" min="0" step="0.01" required defaultValue={offer?.offerPrice ?? ""} className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"/></div>
+                              <div><label className="text-[11px] font-bold text-muted-foreground">Hasta</label><input name="endsAt" type="date" required defaultValue={offer?.endsAt?.slice(0,10) ?? ""} className="mt-1 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm"/></div>
+                              <button className="rounded-lg bg-orange-600 px-3 py-2 text-xs font-bold text-white sm:col-span-2">Guardar oferta</button>
+                            </form>
+                            {isCurrent ? <form action={deactivateCatalogOfferAction} className="px-3 pb-3"><input type="hidden" name="establishmentId" value={id}/><input type="hidden" name="catalogItemId" value={item.id}/><button className="text-xs font-bold text-red-600">Desactivar oferta</button></form> : null}
+                          </details>
+                        );
+                      })()}
                       <form action={updateBusinessCatalogCategoryAction} className="mt-3 flex items-center gap-2">
                         <input type="hidden" name="establishmentId" value={id} />
                         <input type="hidden" name="itemId" value={item.id} />

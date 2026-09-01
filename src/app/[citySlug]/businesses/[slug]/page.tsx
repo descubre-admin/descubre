@@ -273,6 +273,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
         <div className="grid gap-8 py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="min-w-0 space-y-8">
             <PublicBusinessCatalog
+              establishmentId={business.id}
               items={catalogItems}
               businessName={business.name}
               whatsappNumber={whatsappNumber}

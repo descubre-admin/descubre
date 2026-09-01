@@ -7,7 +7,7 @@ type QrTarget = {
   label: string;
   description: string;
   path: string;
-  kind: "portfolio" | "business" | "offer";
+  kind: "portfolio" | "business" | "offer" | "menu";
 };
 
 type PosterFormat = "a4" | "a5" | "square";
@@ -19,6 +19,7 @@ const getServerOrigin = () => "";
 function defaultHeadline(kind: QrTarget["kind"]) {
   if (kind === "portfolio") return "Conocé nuestros alquileres";
   if (kind === "offer") return "Mirá nuestras ofertas";
+  if (kind === "menu") return "Escaneá nuestro menú";
   return "Mirá nuestro catálogo";
 }
 

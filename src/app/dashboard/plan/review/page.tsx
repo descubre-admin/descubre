@@ -159,7 +159,6 @@ export default async function ReviewPlanChangePage({
     services: serviceCountResult.count ?? 0,
   };
 
-  const currentCapacity = getCustomPlanCapacity(currentModules);
   const nextCapacity = getCustomPlanCapacity(nextModules);
   const kind = getCustomPlanChangeKind(currentModules, nextModules);
 

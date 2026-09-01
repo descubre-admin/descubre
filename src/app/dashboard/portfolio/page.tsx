@@ -53,8 +53,9 @@ export default async function PortfolioDashboardPage({
     redirect("/dashboard?section=alojamientos");
   }
 
-  const settingMap = new Map(
-    settings.map((item: any) => [item.establishment_id, item]),
+  type PortfolioItemSetting = (typeof settings)[number];
+  const settingMap = new Map<string, PortfolioItemSetting>(
+    settings.map((item) => [item.establishment_id, item]),
   );
 
   const ordered = [...accommodations].sort((first, second) => {
@@ -317,7 +318,7 @@ export default async function PortfolioDashboardPage({
 
           <div className="mt-5 space-y-3">
             {ordered.map((accommodation, index) => {
-              const setting: any = settingMap.get(accommodation.id);
+              const setting = settingMap.get(accommodation.id);
               const visible = setting?.is_visible ?? true;
               return (
                 <div

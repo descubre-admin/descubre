@@ -5,10 +5,12 @@ import { FeaturedAccommodations } from "@/components/home/FeaturedAccommodations
 import { FeaturedPromotions } from "@/components/home/FeaturedPromotions";
 import { Hero } from "@/components/home/Hero";
 import { HomeLocalHighlights } from "@/components/home/HomeLocalHighlights";
+import { HomeTodayOffers } from "@/components/home/HomeTodayOffers";
 import { InstallAppBanner } from "@/components/home/InstallAppBanner";
 import { BusinessCTA } from "@/components/shared/BusinessCTA";
 import { getFeaturedAccommodations } from "@/services/homeService";
 import { getPublicPromotions } from "@/services/promotionService";
+import { findPublicTodayOffers } from "@/repositories/publicTodayOffersRepository";
 import {
   getPublishedBusinesses,
   getPublishedServices,
@@ -26,6 +28,7 @@ export default async function HomePage() {
     publicPromotions,
     publishedBusinesses,
     publishedServices,
+    todayOffers,
   ] = await Promise.all([
     getFeaturedAccommodations(
       "reta",
@@ -34,6 +37,7 @@ export default async function HomePage() {
     getPublicPromotions("reta", 6),
     getPublishedBusinesses("reta"),
     getPublishedServices("reta"),
+    findPublicTodayOffers(),
   ]);
 
   const featuredPromotions =
@@ -59,6 +63,8 @@ export default async function HomePage() {
         businesses={featuredBusinesses}
         services={featuredServices}
       />
+
+      <HomeTodayOffers offers={todayOffers.slice(0, 6)} />
 
       <FeaturedPromotions
         promotions={

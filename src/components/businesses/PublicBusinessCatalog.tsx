@@ -7,8 +7,11 @@ import { MessageCircle, Navigation, Search, Store, X } from "lucide-react";
 import type { BusinessCatalogItem } from "@/types/businessCatalog";
 import type { BusinessWhatsappSettings } from "@/types/businessWhatsappSettings";
 import { formatCurrency } from "@/utils/formatCurrency";
+import { BusinessEventTracker } from "@/components/businesses/BusinessEventTracker";
+import { trackPublicBusinessEvent } from "@/lib/businessAnalyticsClient";
 
 type PublicBusinessCatalogProps = {
+  establishmentId: string;
   items: BusinessCatalogItem[];
   businessName: string;
   whatsappNumber: string | null;
@@ -120,6 +123,7 @@ function CatalogCard({
 }
 
 export function PublicBusinessCatalog({
+  establishmentId,
   items,
   businessName,
   whatsappNumber,
@@ -168,12 +172,18 @@ export function PublicBusinessCatalog({
     const url = createItemWhatsappUrl(whatsappNumber, businessName, selectedItem.name, template);
     if (!url) return;
 
+    trackPublicBusinessEvent({
+      establishmentId,
+      eventType: "whatsapp_click",
+      catalogItemId: selectedItem.id,
+    });
     window.open(url, "_blank", "noopener,noreferrer");
     setSelectedItem(null);
   };
 
   return (
     <>
+      <BusinessEventTracker establishmentId={establishmentId} eventType="catalog_view" />
       <section className="overflow-hidden rounded-[1.75rem] border border-border/70 bg-white shadow-sm">
         <div className="border-b border-border/60 p-5 sm:p-7">
           <div className="flex items-center gap-3">

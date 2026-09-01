@@ -80,6 +80,18 @@ const navigation: NavigationEntry[] = [
         icon: Tags,
         section: "ofertas",
       },
+      {
+        label: "Mi QR",
+        href: "/dashboard/qr",
+        icon: PackageSearch,
+        section: "qr",
+      },
+      {
+        label: "Estadísticas",
+        href: "/dashboard/statistics",
+        icon: LayoutDashboard,
+        section: "estadisticas",
+      },
     ],
   },
   {

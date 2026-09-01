@@ -674,9 +674,7 @@ function DateRangeCalendar({ checkIn, checkOut, onChange }: DateRangeCalendarPro
   );
 }
 
-type DividerProps = Record<string, never>;
-
-function Divider(_: DividerProps) {
+function Divider() {
   return <div className="mx-1 hidden w-px bg-border/70 lg:block" aria-hidden />;
 }
 

@@ -20,6 +20,8 @@ import {
   Lightbulb,
   Users,
   BriefcaseBusiness,
+  PackageSearch,
+  Tags,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -65,6 +67,18 @@ const navigation: NavigationEntry[] = [
         href: "/dashboard?section=comercios",
         icon: Store,
         section: "comercios",
+      },
+      {
+        label: "Catálogo",
+        href: "/dashboard/catalog",
+        icon: PackageSearch,
+        section: "catalogo",
+      },
+      {
+        label: "Ofertas",
+        href: "/dashboard/offers",
+        icon: Tags,
+        section: "ofertas",
       },
     ],
   },
@@ -141,6 +155,21 @@ export function DashboardSidebar({
     item: NavigationItem,
   ): boolean {
     const [itemPath] = item.href.split("?");
+
+    if (
+      item.section === "catalogo" &&
+      (pathname === "/dashboard/catalog" ||
+        /^\/dashboard\/establishments\/[^/]+\/catalog(?:\/|$)/.test(pathname))
+    ) {
+      return true;
+    }
+
+    if (
+      item.section === "ofertas" &&
+      (pathname === "/dashboard/offers" || pathname.startsWith("/dashboard/offers/"))
+    ) {
+      return true;
+    }
 
     if (itemPath === "/dashboard") {
       return (

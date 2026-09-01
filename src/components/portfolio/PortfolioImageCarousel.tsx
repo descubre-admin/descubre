@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react";
 
@@ -91,14 +92,13 @@ export function PortfolioImageCarousel({
       ].join(" ")}
     >
       {current ? (
-        <img
+        <Image
           src={current.url}
           alt={current.alt}
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "auto"}
-          decoding="async"
-          draggable={false}
-          className="absolute inset-0 size-full object-cover"
+          fill
+          priority={priority}
+          sizes={featured ? "(max-width: 1024px) 100vw, 760px" : "(max-width: 640px) 100vw, 640px"}
+          className="object-cover"
         />
       ) : (
         <div className="flex size-full min-h-56 items-center justify-center">

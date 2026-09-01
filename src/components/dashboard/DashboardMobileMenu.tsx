@@ -16,6 +16,8 @@ import {
   Megaphone,
   Menu,
   PlusCircle,
+  PackageSearch,
+  Tags,
   Settings,
   Store,
   Users,
@@ -74,6 +76,16 @@ export function DashboardMobileMenu({
             href: "/dashboard?section=comercios",
             label: "Mis comercios",
             icon: Store,
+          },
+          {
+            href: "/dashboard/catalog",
+            label: "Catálogo",
+            icon: PackageSearch,
+          },
+          {
+            href: "/dashboard/offers",
+            label: "Ofertas",
+            icon: Tags,
           },
         ]
       : []),

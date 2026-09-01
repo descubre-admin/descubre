@@ -8,12 +8,21 @@ import {
   createBusinessCatalogItem,
   deleteBusinessCatalogItem,
   findBusinessCatalogItem,
+  findManagedBusinessCatalogItems,
   removeBusinessCatalogImage,
+  setBusinessCatalogCategoryOverride,
+  setBusinessCatalogDisplayOrder,
   setBusinessCatalogImagePath,
   updateBusinessCatalogItem,
   uploadBusinessCatalogImage,
 } from "@/repositories/businessCatalogRepository";
 import { validateEstablishmentImage } from "@/utils/establishmentImages";
+import {
+  findOrCreateMasterProduct,
+  findMasterProduct,
+  setMasterProductImagePath,
+  uploadMasterProductImage,
+} from "@/repositories/masterProductRepository";
 
 type EstablishmentContextRow = {
   id: string;
@@ -123,11 +132,50 @@ function getPayload(formData: FormData) {
   return {
     name,
     description: description || undefined,
+    categoryOverride: getString(formData, "categoryOverride") || null,
     price: getPrice(formData),
     currencyCode: "ARS",
     isActive: formData.get("isActive") === "on",
     displayOrder: getDisplayOrder(formData),
   };
+}
+
+
+export async function createBusinessCatalogItemFromMasterAction(formData: FormData) {
+  const establishmentId = getString(formData, "establishmentId");
+  const masterProductId = getString(formData, "masterProductId");
+  if (!establishmentId || !masterProductId) redirect("/dashboard");
+
+  try {
+    const context = await loadContext(establishmentId);
+    const masterProduct = await findMasterProduct(masterProductId);
+    if (!masterProduct) throw new Error("No pudimos encontrar ese producto.");
+
+    await createBusinessCatalogItem({
+      establishmentId,
+      masterProductId,
+      name: masterProduct.name,
+      description: masterProduct.description ?? undefined,
+      categoryOverride: getString(formData, "categoryOverride") || null,
+      price: getPrice(formData),
+      currencyCode: "ARS",
+      isActive: true,
+      displayOrder: getDisplayOrder(formData),
+    });
+
+    revalidateCatalog(establishmentId, context.citySlug, context.businessSlug);
+  } catch (error) {
+    const rawMessage = error instanceof Error ? error.message : "";
+    const message = rawMessage.includes("duplicate key") || rawMessage.includes("business_catalog_establishment_master_unique")
+      ? "Ese producto ya está en tu catálogo."
+      : rawMessage && !rawMessage.startsWith("Could not")
+        ? rawMessage
+        : "No pudimos agregar el producto a tu catálogo.";
+    console.error("Create business catalog item from master failed:", error);
+    redirect(catalogUrl(establishmentId, { error: message }));
+  }
+
+  redirect(catalogUrl(establishmentId, { message: "Producto agregado. Solo necesitás mantener actualizado tu precio." }));
 }
 
 export async function createBusinessCatalogItemAction(formData: FormData) {
@@ -137,7 +185,26 @@ export async function createBusinessCatalogItemAction(formData: FormData) {
   try {
     const context = await loadContext(establishmentId);
     const payload = getPayload(formData);
-    const item = await createBusinessCatalogItem({ establishmentId, ...payload });
+    const shareToMaster = formData.get("shareToMaster") === "on";
+    let masterProductId: string | undefined;
+    let masterProductCreated = false;
+
+    if (shareToMaster) {
+      const masterResult = await findOrCreateMasterProduct(
+        {
+          name: payload.name,
+          brand: getString(formData, "brand") || undefined,
+          presentation: getString(formData, "presentation") || undefined,
+          category: getString(formData, "category") || undefined,
+          description: payload.description,
+        },
+        context.user.id,
+      );
+      masterProductId = masterResult.product.id;
+      masterProductCreated = masterResult.created;
+    }
+
+    const item = await createBusinessCatalogItem({ establishmentId, masterProductId, ...payload });
 
     const image = formData.get("image");
     if (image instanceof File && image.size > 0) {
@@ -151,6 +218,11 @@ export async function createBusinessCatalogItemAction(formData: FormData) {
       try {
         await uploadBusinessCatalogImage(imagePath, image);
         await setBusinessCatalogImagePath(item.id, imagePath);
+        if (masterProductCreated && masterProductId) {
+          const masterImagePath = `${context.user.id}/${masterProductId}/cover.${getImageExtension(image)}`;
+          await uploadMasterProductImage(masterImagePath, image);
+          await setMasterProductImagePath(masterProductId, masterImagePath);
+        }
       } catch (error) {
         try { await deleteBusinessCatalogItem(item.id); } catch {}
         throw error;
@@ -235,3 +307,75 @@ export async function deleteBusinessCatalogItemAction(formData: FormData) {
 
   redirect(catalogUrl(establishmentId, { message: "Producto o servicio eliminado." }));
 }
+
+export async function updateBusinessCatalogCategoryAction(formData: FormData) {
+  const establishmentId = getString(formData, "establishmentId");
+  const itemId = getString(formData, "itemId");
+  const categoryOverride = getString(formData, "categoryOverride");
+  if (!establishmentId || !itemId) redirect("/dashboard/catalog");
+
+  try {
+    const context = await loadContext(establishmentId);
+    const item = await findBusinessCatalogItem(itemId);
+    if (!item || item.establishmentId !== establishmentId) {
+      throw new Error("No pudimos encontrar el producto.");
+    }
+    if (categoryOverride.length > 80) {
+      throw new Error("La sección no puede superar los 80 caracteres.");
+    }
+
+    await setBusinessCatalogCategoryOverride(itemId, categoryOverride || null);
+    revalidateCatalog(establishmentId, context.citySlug, context.businessSlug);
+  } catch (error) {
+    const message = error instanceof Error && !error.message.startsWith("Could not")
+      ? error.message
+      : "No pudimos cambiar la sección del producto.";
+    console.error("Update business catalog category failed:", error);
+    redirect(catalogUrl(establishmentId, { error: message }));
+  }
+
+  redirect(catalogUrl(establishmentId, { message: "Sección actualizada." }));
+}
+
+export async function moveBusinessCatalogItemAction(formData: FormData) {
+  const establishmentId = getString(formData, "establishmentId");
+  const itemId = getString(formData, "itemId");
+  const direction = getString(formData, "direction");
+  if (!establishmentId || !itemId || !["up", "down"].includes(direction)) {
+    redirect("/dashboard/catalog");
+  }
+
+  try {
+    const context = await loadContext(establishmentId);
+    const items = await findManagedBusinessCatalogItems(establishmentId);
+    const currentIndex = items.findIndex((item) => item.id === itemId);
+    if (currentIndex < 0) throw new Error("No pudimos encontrar el producto.");
+
+    const targetIndex = direction === "up" ? currentIndex - 1 : currentIndex + 1;
+    if (targetIndex < 0 || targetIndex >= items.length) {
+      redirect(catalogUrl(establishmentId));
+    }
+
+    const current = items[currentIndex];
+    const target = items[targetIndex];
+    const currentOrder = current.displayOrder;
+    const targetOrder = target.displayOrder;
+
+    // If old records share the same order, normalize using their current list positions.
+    const nextCurrentOrder = currentOrder === targetOrder ? targetIndex : targetOrder;
+    const nextTargetOrder = currentOrder === targetOrder ? currentIndex : currentOrder;
+
+    await setBusinessCatalogDisplayOrder(current.id, nextCurrentOrder);
+    await setBusinessCatalogDisplayOrder(target.id, nextTargetOrder);
+    revalidateCatalog(establishmentId, context.citySlug, context.businessSlug);
+  } catch (error) {
+    const message = error instanceof Error && !error.message.startsWith("Could not")
+      ? error.message
+      : "No pudimos cambiar el orden del catálogo.";
+    console.error("Move business catalog item failed:", error);
+    redirect(catalogUrl(establishmentId, { error: message }));
+  }
+
+  redirect(catalogUrl(establishmentId));
+}
+

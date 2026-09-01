@@ -162,7 +162,9 @@ export function GlobalSearchExplorer(props: Props) {
                 }}
                 placeholder="Ej: panadería, cabaña, electricista..."
                 autoComplete="off"
+                role="combobox"
                 aria-autocomplete="list"
+                aria-haspopup="listbox"
                 aria-expanded={showSuggestions && suggestions.length > 0}
                 aria-controls="global-search-suggestions"
                 className="min-h-14 w-full rounded-2xl border border-[#0D2B45]/10 bg-[#f8fafb] py-4 pl-14 pr-5 text-base font-medium text-[#13283f] outline-none transition placeholder:text-slate-400 focus:border-[#168E8A]/40 focus:ring-4 focus:ring-[#168E8A]/10 dark:border-border dark:bg-background dark:text-foreground"
@@ -181,6 +183,7 @@ export function GlobalSearchExplorer(props: Props) {
                       key={`rubric-${suggestion.helper}-${suggestion.label}`}
                       type="button"
                       role="option"
+                      aria-selected={false}
                       onClick={() => {
                         setQuery(suggestion.label);
                         setShowSuggestions(false);
@@ -202,6 +205,7 @@ export function GlobalSearchExplorer(props: Props) {
                       key={`item-${suggestion.href}`}
                       href={suggestion.href}
                       role="option"
+                      aria-selected={false}
                       className="flex min-h-12 items-center justify-between gap-3 rounded-xl px-3 py-2 transition hover:bg-[#2CB7B2]/8 focus:bg-[#2CB7B2]/8 focus:outline-none"
                     >
                       <span className="min-w-0">

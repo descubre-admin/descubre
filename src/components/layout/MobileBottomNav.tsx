@@ -8,7 +8,6 @@ import {
   BriefcaseBusiness,
   Heart,
   Home,
-  MapPin,
   Menu,
   Search,
   Sparkles,

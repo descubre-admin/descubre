@@ -1,41 +1,341 @@
 "use server";
+
+import { randomUUID } from "node:crypto";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { createBusinessMenuItem, setBusinessMenuItemAvailability, setBusinessMenuItemImage, uploadBusinessMenuImage } from "@/repositories/businessMenuRepository";
-import { validateEstablishmentImage, getEstablishmentImageExtension } from "@/utils/establishmentImages";
 
-const value=(f:FormData,k:string)=>String(f.get(k)??"").trim();
-async function authorized(establishmentId:string){
- const supabase=await createClient(); const {data:{user}}=await supabase.auth.getUser(); if(!user) redirect("/login");
- const {data}=await supabase.from("establishment_members").select("role").eq("establishment_id",establishmentId).eq("user_id",user.id).in("role",["owner","manager"]).maybeSingle();
- if(!data) throw new Error("Sin permisos.");
+import { createClient } from "@/lib/supabase/server";
+import {
+  createBusinessMenuItem,
+  deleteBusinessMenuImage,
+  deleteBusinessMenuItem,
+  findBusinessMenuItem,
+  setBusinessMenuItemAvailability,
+  setBusinessMenuItemImage,
+  updateBusinessMenuItem,
+  uploadBusinessMenuImage,
+} from "@/repositories/businessMenuRepository";
+import {
+  getEstablishmentImageExtension,
+  validateEstablishmentImage,
+} from "@/utils/establishmentImages";
+
+function value(formData: FormData, key: string): string {
+  return String(formData.get(key) ?? "").trim();
 }
-export async function createBusinessMenuItemAction(formData:FormData){
- const establishmentId=value(formData,"establishmentId"); if(!establishmentId) redirect("/dashboard/menu");
- try{
-  await authorized(establishmentId);
-  const name=value(formData,"name"), category=value(formData,"category")||"Otros", description=value(formData,"description");
-  if(name.length<2||name.length>120) throw new Error("Ingresá un nombre válido.");
-  const rawPrice=value(formData,"price").replace(",","."); const price=rawPrice?Number(rawPrice):null;
-  if(price!==null&&(!Number.isFinite(price)||price<0)) throw new Error("Precio inválido.");
-  const id=await createBusinessMenuItem({establishmentId,category,name,description:description||null,price,isAvailable:true,displayOrder:Number(value(formData,"displayOrder")||0)});
-  const image=formData.get("image");
-  if(image instanceof File&&image.size>0){
-   const validation=validateEstablishmentImage(image); if(!validation.valid) throw new Error(validation.message);
-   const path=`${establishmentId}/${id}/cover.${getEstablishmentImageExtension(image)}`;
-   await uploadBusinessMenuImage(path,image); await setBusinessMenuItemImage(id,path);
+
+function menuUrl(
+  establishmentId: string,
+  params?: { message?: string; error?: string },
+): string {
+  const search = new URLSearchParams();
+  if (params?.message) search.set("message", params.message);
+  if (params?.error) search.set("error", params.error);
+  return `/dashboard/menu/${establishmentId}${search.size ? `?${search}` : ""}`;
+}
+
+function parsePrice(formData: FormData): number | null {
+  const rawPrice = value(formData, "price").replace(",", ".");
+  if (!rawPrice) return null;
+
+  const price = Number(rawPrice);
+  if (!Number.isFinite(price) || price < 0) {
+    throw new Error("Ingresá un precio válido.");
   }
-  revalidatePath(`/dashboard/menu/${establishmentId}`);
- }catch(error){
-  const message=error instanceof Error?error.message:"No pudimos agregar el plato.";
-  redirect(`/dashboard/menu/${establishmentId}?error=${encodeURIComponent(message)}`);
- }
- redirect(`/dashboard/menu/${establishmentId}?message=${encodeURIComponent("Plato agregado.")}`);
+
+  return price;
 }
-export async function toggleBusinessMenuAvailabilityAction(formData:FormData){
- const establishmentId=value(formData,"establishmentId"), itemId=value(formData,"itemId");
- const available=value(formData,"available")==="true"; if(!establishmentId||!itemId) redirect("/dashboard/menu");
- try{await authorized(establishmentId);await setBusinessMenuItemAvailability(itemId,establishmentId,available);revalidatePath(`/dashboard/menu/${establishmentId}`);}catch{}
- redirect(`/dashboard/menu/${establishmentId}`);
+
+function validateTextFields(formData: FormData) {
+  const name = value(formData, "name");
+  const category = value(formData, "category") || "Otros";
+  const description = value(formData, "description");
+
+  if (name.length < 2 || name.length > 120) {
+    throw new Error("Ingresá un nombre válido.");
+  }
+  if (category.length > 80) {
+    throw new Error("La categoría no puede superar los 80 caracteres.");
+  }
+  if (description.length > 500) {
+    throw new Error("La descripción no puede superar los 500 caracteres.");
+  }
+
+  return {
+    name,
+    category,
+    description: description || null,
+  };
+}
+
+async function authorize(establishmentId: string): Promise<void> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) redirect("/login");
+
+  const { data } = await supabase
+    .from("establishment_members")
+    .select("role")
+    .eq("establishment_id", establishmentId)
+    .eq("user_id", user.id)
+    .in("role", ["owner", "manager"])
+    .maybeSingle();
+
+  if (!data) {
+    throw new Error("No tenés permisos para administrar este menú.");
+  }
+}
+
+function getImage(formData: FormData): File | null {
+  const image = formData.get("image");
+  if (!(image instanceof File) || image.size === 0) return null;
+
+  const validation = validateEstablishmentImage(image);
+  if (!validation.valid) {
+    throw new Error(validation.message);
+  }
+
+  return image;
+}
+
+function imagePath(
+  establishmentId: string,
+  itemId: string,
+  image: File,
+): string {
+  return `${establishmentId}/${itemId}/${randomUUID()}.${getEstablishmentImageExtension(image)}`;
+}
+
+export async function createBusinessMenuItemAction(
+  formData: FormData,
+) {
+  const establishmentId = value(formData, "establishmentId");
+  if (!establishmentId) redirect("/dashboard/menu");
+
+  let createdItemId: string | null = null;
+  let uploadedImagePath: string | null = null;
+
+  try {
+    await authorize(establishmentId);
+
+    const fields = validateTextFields(formData);
+    const price = parsePrice(formData);
+    const image = getImage(formData);
+
+    createdItemId = await createBusinessMenuItem({
+      establishmentId,
+      category: fields.category,
+      name: fields.name,
+      description: fields.description,
+      price,
+      isAvailable: true,
+      displayOrder: Number(value(formData, "displayOrder") || 0),
+    });
+
+    if (image) {
+      uploadedImagePath = imagePath(
+        establishmentId,
+        createdItemId,
+        image,
+      );
+      await uploadBusinessMenuImage(uploadedImagePath, image);
+      await setBusinessMenuItemImage(
+        createdItemId,
+        establishmentId,
+        uploadedImagePath,
+      );
+    }
+
+    revalidatePath(`/dashboard/menu/${establishmentId}`);
+    revalidatePath(`/menu/${establishmentId}`);
+  } catch (error) {
+    if (uploadedImagePath) {
+      await deleteBusinessMenuImage(uploadedImagePath).catch(
+        () => undefined,
+      );
+    }
+    if (createdItemId) {
+      await deleteBusinessMenuItem(
+        createdItemId,
+        establishmentId,
+      ).catch(() => undefined);
+    }
+
+    const message =
+      error instanceof Error
+        ? error.message
+        : "No pudimos agregar el plato.";
+
+    redirect(menuUrl(establishmentId, { error: message }));
+  }
+
+  redirect(
+    menuUrl(establishmentId, {
+      message: "Plato agregado.",
+    }),
+  );
+}
+
+export async function updateBusinessMenuItemAction(
+  formData: FormData,
+) {
+  const establishmentId = value(formData, "establishmentId");
+  const itemId = value(formData, "itemId");
+
+  if (!establishmentId || !itemId) {
+    redirect("/dashboard/menu");
+  }
+
+  let newlyUploadedPath: string | null = null;
+
+  try {
+    await authorize(establishmentId);
+
+    const existing = await findBusinessMenuItem(
+      itemId,
+      establishmentId,
+    );
+    if (!existing) {
+      throw new Error("No encontramos ese plato.");
+    }
+
+    const fields = validateTextFields(formData);
+    const price = parsePrice(formData);
+    const image = getImage(formData);
+
+    if (image) {
+      newlyUploadedPath = imagePath(
+        establishmentId,
+        itemId,
+        image,
+      );
+
+      await uploadBusinessMenuImage(
+        newlyUploadedPath,
+        image,
+      );
+    }
+
+    await updateBusinessMenuItem(
+      itemId,
+      establishmentId,
+      {
+        ...fields,
+        price,
+        ...(newlyUploadedPath
+          ? { imagePath: newlyUploadedPath }
+          : {}),
+      },
+    );
+
+    if (
+      newlyUploadedPath &&
+      existing.imagePath
+    ) {
+      await deleteBusinessMenuImage(
+        existing.imagePath,
+      ).catch(() => undefined);
+    }
+
+    revalidatePath(`/dashboard/menu/${establishmentId}`);
+    revalidatePath(`/menu/${establishmentId}`);
+  } catch (error) {
+    if (newlyUploadedPath) {
+      await deleteBusinessMenuImage(
+        newlyUploadedPath,
+      ).catch(() => undefined);
+    }
+
+    const message =
+      error instanceof Error
+        ? error.message
+        : "No pudimos actualizar el plato.";
+
+    redirect(menuUrl(establishmentId, { error: message }));
+  }
+
+  redirect(
+    menuUrl(establishmentId, {
+      message: "Plato actualizado.",
+    }),
+  );
+}
+
+export async function toggleBusinessMenuAvailabilityAction(
+  formData: FormData,
+) {
+  const establishmentId = value(formData, "establishmentId");
+  const itemId = value(formData, "itemId");
+  const available = value(formData, "available") === "true";
+
+  if (!establishmentId || !itemId) {
+    redirect("/dashboard/menu");
+  }
+
+  try {
+    await authorize(establishmentId);
+    await setBusinessMenuItemAvailability(
+      itemId,
+      establishmentId,
+      available,
+    );
+    revalidatePath(`/dashboard/menu/${establishmentId}`);
+    revalidatePath(`/menu/${establishmentId}`);
+  } catch {
+    redirect(
+      menuUrl(establishmentId, {
+        error: "No pudimos cambiar la disponibilidad.",
+      }),
+    );
+  }
+
+  redirect(`/dashboard/menu/${establishmentId}`);
+}
+
+export async function deleteBusinessMenuItemAction(
+  formData: FormData,
+) {
+  const establishmentId = value(formData, "establishmentId");
+  const itemId = value(formData, "itemId");
+
+  if (!establishmentId || !itemId) {
+    redirect("/dashboard/menu");
+  }
+
+  try {
+    await authorize(establishmentId);
+
+    const existing = await findBusinessMenuItem(
+      itemId,
+      establishmentId,
+    );
+    if (!existing) {
+      throw new Error("No encontramos ese plato.");
+    }
+
+    await deleteBusinessMenuItem(itemId, establishmentId);
+    await deleteBusinessMenuImage(
+      existing.imagePath,
+    ).catch(() => undefined);
+
+    revalidatePath(`/dashboard/menu/${establishmentId}`);
+    revalidatePath(`/menu/${establishmentId}`);
+  } catch (error) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "No pudimos eliminar el plato.";
+
+    redirect(menuUrl(establishmentId, { error: message }));
+  }
+
+  redirect(
+    menuUrl(establishmentId, {
+      message: "Plato eliminado.",
+    }),
+  );
 }

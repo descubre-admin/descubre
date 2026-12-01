@@ -1,7 +1,7 @@
 export type MenuBlock =
   | { id: string; kind: "menu" }
   | { id: string; kind: "text"; text: string; x?: number }
-  | { id: string; kind: "image"; x?: number; url: string; alt: string; width: number; height: number; position: number };
+  | { id: string; kind: "image"; placement?: "left" | "right"; x?: number; url: string; alt: string; width: number; height: number; position: number };
 
 export type BusinessMenuDesign = {
   title: string;
@@ -12,6 +12,10 @@ export type BusinessMenuDesign = {
   font: "sans" | "serif" | "mono";
   layout: "list" | "cards";
   textSize: number;
+  titleSize?: number;
+  coverColor?: string;
+  rays?: boolean;
+  editorial?: boolean;
   categories: string[];
   blocks: MenuBlock[];
 };
@@ -46,19 +50,25 @@ export function validateMenuDesign(design: BusinessMenuDesign, imageBase: string
     || ![design.background, design.foreground, design.accent].every((entry) => typeof entry === "string" && color.test(entry))
     || !["sans", "serif", "mono"].includes(design.font) || !["list", "cards"].includes(design.layout)
     || !Number.isInteger(design.textSize) || design.textSize < 14 || design.textSize > 22
+    || (design.titleSize !== undefined && (!Number.isInteger(design.titleSize) || design.titleSize < 28 || design.titleSize > 124))
+    || (design.coverColor !== undefined && (typeof design.coverColor !== "string" || !color.test(design.coverColor)))
+    || (design.rays !== undefined && typeof design.rays !== "boolean")
+    || (design.editorial !== undefined && typeof design.editorial !== "boolean")
     || !Array.isArray(design.categories) || design.categories.length > 200
     || !design.categories.every((name) => typeof name === "string" && name.length <= 80)
     || !Array.isArray(design.blocks) || design.blocks.length > 20) return false;
 
   const range = (value: number, low: number, high: number) => Number.isInteger(value) && value >= low && value <= high;
-  return design.blocks.filter((block) => block?.kind === "menu").length === 1
+  const placements = design.blocks.flatMap((block) => block?.kind === "image" && block.placement ? [block.placement] : []);
+  return new Set(placements).size === placements.length
+    && design.blocks.filter((block) => block?.kind === "menu").length === 1
     && new Set(design.blocks.map((block) => block?.id)).size === design.blocks.length
     && design.blocks.every((block) => {
       if (!block || typeof block.id !== "string" || !/^[a-z0-9-]{1,40}$/i.test(block.id)) return false;
       if (block.kind === "menu") return true;
       if (block.x !== undefined && !range(block.x, 0, 100)) return false;
       if (block.kind === "text") return typeof block.text === "string" && block.text.length <= 500;
-      return block.kind === "image" && typeof block.url === "string"
+      return block.kind === "image" && (block.placement === undefined || ["left", "right"].includes(block.placement)) && typeof block.url === "string"
         && block.url.startsWith(imageBase) && /^[a-z0-9-]+\.[a-z0-9]+$/i.test(block.url.slice(imageBase.length))
         && typeof block.alt === "string" && block.alt.length <= 120
         && range(block.width, 25, 100) && range(block.height, 0, 500) && range(block.position, 0, 100);

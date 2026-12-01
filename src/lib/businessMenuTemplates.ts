@@ -1,8 +1,9 @@
 import type { BusinessMenuDesign } from "./businessMenuDesign";
 
-type TemplateStyle = Pick<BusinessMenuDesign, "background" | "foreground" | "accent" | "font" | "layout" | "appearance" | "headerAlign" | "photoStyle">;
+type TemplateStyle = Pick<BusinessMenuDesign, "background" | "foreground" | "accent" | "font" | "layout" | "appearance" | "headerAlign" | "photoStyle" | "footerHeight" | "footerColor">;
 
 export const businessMenuTemplates = [
+  { name: "Carta libre", detail: "Lienzos editables para la portada y el pie", style: { background: "#faf8f3", foreground: "#24332f", accent: "#176454", font: "sans", layout: "list", appearance: "lines", headerAlign: "center", photoStyle: "side", footerHeight: 32, footerColor: "#e5f1ec" } },
   { name: "Bistró", detail: "Crema y bordó, con lista clásica", style: { background: "#fcf5e9", foreground: "#36282a", accent: "#862e45", font: "serif", layout: "list", appearance: "lines", headerAlign: "center", photoStyle: "side" } },
   { name: "Bar nocturno", detail: "Negro y verde, con fotos grandes", style: { background: "#14191a", foreground: "#f1f5ec", accent: "#a8e06c", font: "sans", layout: "cards", appearance: "cards", headerAlign: "left", photoStyle: "wide" } },
   { name: "Parrilla", detail: "Tonos tierra y acento cobre", style: { background: "#2d221d", foreground: "#fff0d9", accent: "#ffb47d", font: "serif", layout: "list", appearance: "cards", headerAlign: "center", photoStyle: "side" } },

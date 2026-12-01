@@ -2,9 +2,14 @@
 
 import { useEffect, useState, useTransition } from "react";
 
-import { removeTravelerPush, saveTravelerPush } from "@/actions/travelerFollowupActions";
+import { removeTravelerPush } from "@/actions/travelerFollowupActions";
 
-const publicKey = process.env.NEXT_PUBLIC_TRAVELER_PUSH_PUBLIC_KEY;
+import {
+  activateTravelerPush,
+  getTravelerPushSubscription,
+  supportsTravelerPush,
+  travelerPushPublicKey,
+} from "@/lib/travelerPushClient";
 
 export function TravelerPushControls() {
   const [active, setActive] = useState(false);
@@ -12,32 +17,24 @@ export function TravelerPushControls() {
   const [pending, start] = useTransition();
 
   useEffect(() => {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
-    void navigator.serviceWorker.getRegistration()
-      .then(async (reg) => setActive(Boolean(await reg?.pushManager.getSubscription())))
+    if (!supportsTravelerPush()) return;
+    void getTravelerPushSubscription()
+      .then((device) => setActive(Boolean(device)))
       .catch(() => undefined);
   }, []);
 
-  if (!publicKey) return null;
+  if (!travelerPushPublicKey) return null;
 
   function activate() {
     start(async () => {
       try {
-        if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        const result = await activateTravelerPush();
+        if (result === "unsupported") {
           setMessage("En este dispositivo, usá los avisos del panel. Si estás en iPhone, agregá Descubre a la pantalla de inicio y abrilo desde ahí.");
           return;
         }
-        if (await Notification.requestPermission() !== "granted") {
+        if (result === "denied") {
           setMessage("Los avisos del panel siguen disponibles. Podés permitir las notificaciones desde la configuración del navegador.");
-          return;
-        }
-        await navigator.serviceWorker.register("/sw.js");
-        const reg = await navigator.serviceWorker.ready;
-        const device = await reg.pushManager.getSubscription()
-          ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
-        const keys = device.toJSON().keys;
-        if (!keys?.p256dh || !keys.auth || !await saveTravelerPush(device.endpoint, keys.p256dh, keys.auth)) {
-          setMessage("No pudimos guardar los avisos para este dispositivo.");
           return;
         }
         setActive(true);

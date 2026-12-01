@@ -1,0 +1,223 @@
+"use client";
+
+import Link from "next/link";
+import { useState, useTransition } from "react";
+
+import { saveBusinessMenuDesign, saveBusinessMenuPrices, uploadBusinessMenuDesignImage } from "@/actions/businessMenuDesignActions";
+import { orderMenuCategories, type BusinessMenuDesign, type MenuBlock } from "@/lib/businessMenuDesign";
+import type { BusinessMenuItem } from "@/types/businessMenu";
+
+import { DesignedBusinessMenu } from "./DesignedBusinessMenu";
+
+const field = "mt-1 block w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground";
+const button = "rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold disabled:opacity-50";
+const primary = "rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50";
+
+function move<T>(list: T[], index: number, step: number) {
+  const next = [...list];
+  const target = index + step;
+  if (target < 0 || target >= next.length) return list;
+  [next[index], next[target]] = [next[target], next[index]];
+  return next;
+}
+
+export function BusinessMenuDesigner({ id, businessName, items, initialDesign }: {
+  id: string;
+  businessName: string;
+  items: BusinessMenuItem[];
+  initialDesign: BusinessMenuDesign;
+}) {
+  const [design, setDesign] = useState(initialDesign);
+  const [view, setView] = useState<"design" | "prices">("design");
+  const [mobile, setMobile] = useState(true);
+  const [pending, start] = useTransition();
+  const [message, setMessage] = useState("");
+  const [prices, setPrices] = useState<Record<string, string>>({});
+  const [menuItems, setMenuItems] = useState(items);
+  const categories = orderMenuCategories(design.categories, menuItems.map((item) => item.category));
+  const [category, setCategory] = useState(categories[0] ?? "");
+
+  function update<K extends keyof BusinessMenuDesign>(key: K, value: BusinessMenuDesign[K]) {
+    setDesign((current) => ({ ...current, [key]: value }));
+  }
+
+  function changeBlock(block: MenuBlock) {
+    setDesign((current) => ({
+      ...current, blocks: current.blocks.map((entry) => entry.id === block.id ? block : entry),
+    }));
+  }
+
+  function save(publish: boolean) {
+    start(async () => {
+      setMessage("");
+      try {
+        const result = await saveBusinessMenuDesign(id, design, publish);
+        setMessage(result.error ?? (publish ? "Diseño publicado. El QR conserva la misma dirección." : "Borrador guardado."));
+      } catch {
+        setMessage("No pudimos guardar el diseño. Volvé a intentar.");
+      }
+    });
+  }
+
+  function upload(file: File, existing?: Extract<MenuBlock, { kind: "image" }>) {
+    start(async () => {
+      setMessage("");
+      const form = new FormData();
+      form.set("image", file);
+      try {
+        const result = await uploadBusinessMenuDesignImage(id, form);
+        if (!result.url) {
+          setMessage(result.error ?? "No pudimos subir la imagen.");
+          return;
+        }
+        const url = result.url;
+        if (existing) changeBlock({ ...existing, url });
+        else setDesign((current) => ({
+          ...current, blocks: [...current.blocks, { id: crypto.randomUUID(), kind: "image", url, alt: "", width: 100, height: 0, position: 50 }],
+        }));
+        setMessage("Imagen agregada al diseño.");
+      } catch {
+        setMessage("No pudimos subir la imagen.");
+      }
+    });
+  }
+
+  function savePrices() {
+    const changes = Object.entries(prices).map(([itemId, value]) => ({
+      id: itemId, price: value.trim() === "" ? null : Number(value.replace(",", ".")),
+    }));
+    if (changes.some(({ price }) => price !== null && (!Number.isFinite(price) || price < 0 || price > 99999999.99))) {
+      setMessage("Revisá los precios ingresados.");
+      return;
+    }
+    start(async () => {
+      setMessage("");
+      try {
+        const result = await saveBusinessMenuPrices(id, changes);
+        if (result.error) {
+          setMessage(result.error);
+          return;
+        }
+        const changesById = new Map(changes.map((entry) => [entry.id, entry.price]));
+        setMenuItems((current) => current.map((item) => changesById.has(item.id)
+          ? { ...item, price: changesById.get(item.id) ?? null } : item));
+        setPrices({});
+        setMessage("Precios actualizados en la carta.");
+      } catch {
+        setMessage("No pudimos actualizar los precios.");
+      }
+    });
+  }
+
+  return (
+    <main className="mx-auto max-w-7xl space-y-5">
+      <header className="rounded-2xl border border-border bg-card p-5">
+        <p className="text-sm font-semibold text-primary">Editor de cartas</p>
+        <h1 className="mt-1 text-3xl font-black">{businessName}</h1>
+        <nav aria-label="Editor de la carta" className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className={view === "design" ? primary : button} onClick={() => setView("design")}>Diseño</button>
+          <Link className={button} href={`/dashboard/menu/${id}`}>Platos</Link>
+          <button type="button" className={view === "prices" ? primary : button} onClick={() => setView("prices")}>Precios</button>
+          <Link className={button} href="/dashboard/qr">Mi QR</Link>
+          {menuItems.length > 0 && <Link className={button} href={`/menu/${id}`} target="_blank" rel="noreferrer">Ver carta pública</Link>}
+        </nav>
+      </header>
+
+      {view === "design" ? (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <fieldset disabled={pending} className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-5">
+            <h2 className="text-xl font-bold">Estilo de la carta</h2>
+            <label className="block text-sm font-semibold">Título<input className={field} maxLength={120} placeholder={businessName} value={design.title} onChange={(e) => update("title", e.target.value)} /></label>
+            <label className="block text-sm font-semibold">Texto de portada<textarea className={field} maxLength={300} value={design.subtitle} onChange={(e) => update("subtitle", e.target.value)} /></label>
+            <div className="flex flex-wrap gap-4">
+              {([["background", "Fondo"], ["foreground", "Texto"], ["accent", "Acento"]] as const).map(([key, label]) => (
+                <label className="text-sm font-semibold" key={key}>{label}<input className="mt-1 block h-9 w-16" type="color" value={design[key]} onChange={(e) => update(key, e.target.value)} /></label>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-sm font-semibold">Tipografía<select className={field} value={design.font} onChange={(e) => update("font", e.target.value as BusinessMenuDesign["font"])}><option value="sans">Moderna</option><option value="serif">Clásica</option><option value="mono">Monoespaciada</option></select></label>
+              <label className="text-sm font-semibold">Formato<select className={field} value={design.layout} onChange={(e) => update("layout", e.target.value as BusinessMenuDesign["layout"])}><option value="list">Lista</option><option value="cards">Tarjetas</option></select></label>
+            </div>
+            <label className="block text-sm font-semibold">Tamaño del texto · {design.textSize}px<input className="mt-1 block w-full" type="range" min={14} max={22} value={design.textSize} onChange={(e) => update("textSize", Number(e.target.value))} /></label>
+            <div className="space-y-3 border-t border-border pt-4">
+              <h2 className="text-lg font-bold">Bloques</h2>
+              {design.blocks.map((block, index) => (
+                <section key={block.id} className="space-y-2 rounded-xl border border-border p-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold">{block.kind === "menu" ? "Platos y categorías" : block.kind === "image" ? "Imagen" : "Texto"}</h3>
+                    <div className="flex flex-wrap gap-1">
+                      <button type="button" className={button} disabled={index === 0} onClick={() => update("blocks", move(design.blocks, index, -1))}>Subir</button>
+                      <button type="button" className={button} disabled={index === design.blocks.length - 1} onClick={() => update("blocks", move(design.blocks, index, 1))}>Bajar</button>
+                      {block.kind !== "menu" && <button type="button" className={button} onClick={() => update("blocks", design.blocks.filter((entry) => entry.id !== block.id))}>Quitar</button>}
+                    </div>
+                  </div>
+                  {block.kind === "text" && <textarea aria-label="Texto del bloque" className={field} maxLength={500} value={block.text} onChange={(e) => changeBlock({ ...block, text: e.target.value })} />}
+                  {block.kind === "image" && (
+                    <div className="space-y-2 text-sm">
+                      <label className="block">Reemplazar imagen<input className={field} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const file = e.target.files?.[0]; if (file) upload(file, block); }} /></label>
+                      <label className="block">Descripción de la imagen<input className={field} maxLength={120} value={block.alt} onChange={(e) => changeBlock({ ...block, alt: e.target.value })} /></label>
+                      <label className="block">Ancho · {block.width}%<input className="block w-full" type="range" min={25} max={100} value={block.width} onChange={(e) => changeBlock({ ...block, width: Number(e.target.value) })} /></label>
+                      <label className="block">Altura · {block.height ? `${block.height}px` : "Automática"}<input className="block w-full" type="range" min={0} max={500} step={10} value={block.height} onChange={(e) => changeBlock({ ...block, height: Number(e.target.value) })} /></label>
+                      {block.height > 0 && <label className="block">Posición vertical del recorte<input className="block w-full" type="range" min={0} max={100} value={block.position} onChange={(e) => changeBlock({ ...block, position: Number(e.target.value) })} /></label>}
+                    </div>
+                  )}
+                </section>
+              ))}
+              <button type="button" className={button} disabled={design.blocks.length >= 20} onClick={() => update("blocks", [...design.blocks, { id: crypto.randomUUID(), kind: "text", text: "" }])}>Agregar texto</button>
+              <label className="block text-sm font-semibold">Agregar imagen<input className={field} type="file" accept="image/png,image/jpeg,image/webp" disabled={design.blocks.length >= 20} onChange={(e) => { const file = e.target.files?.[0]; e.currentTarget.value = ""; if (file) upload(file); }} /></label>
+            </div>
+            {categories.length > 0 && (
+              <details className="border-t border-border pt-4">
+                <summary className="cursor-pointer font-semibold">Orden de categorías</summary>
+                <ol className="mt-2 divide-y divide-border">
+                  {categories.map((name, index) => (
+                    <li className="flex items-center justify-between gap-2 py-2 text-sm" key={name}>
+                      <span>{name}</span>
+                      <span className="flex gap-1">
+                        <button type="button" className={button} disabled={index === 0} aria-label={`Subir ${name}`} onClick={() => update("categories", move(categories, index, -1))}>Subir</button>
+                        <button type="button" className={button} disabled={index === categories.length - 1} aria-label={`Bajar ${name}`} onClick={() => update("categories", move(categories, index, 1))}>Bajar</button>
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            )}
+            <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+              <button type="button" className={button} onClick={() => save(false)}>Guardar borrador</button>
+              <button type="button" className={primary} onClick={() => save(true)}>Publicar diseño</button>
+            </div>
+            <p role="status" className="text-sm">{message}</p>
+          </fieldset>
+          <section className="min-w-0 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-bold">Vista previa</h2>
+              <button type="button" className={button} onClick={() => setMobile(!mobile)}>{mobile ? "Ver en ancho completo" : "Ver como en celular"}</button>
+            </div>
+            <div className={`mx-auto max-h-[72vh] overflow-auto rounded-xl border border-border ${mobile ? "max-w-[390px]" : "w-full"}`}>
+              <DesignedBusinessMenu design={design} businessName={businessName} items={menuItems} />
+            </div>
+          </section>
+        </div>
+      ) : (
+        <fieldset disabled={pending} className="space-y-4 rounded-2xl border border-border bg-card p-5">
+          <h2 className="text-xl font-bold">Precios por categoría</h2>
+          {categories.length ? (
+            <>
+              <label className="block max-w-sm text-sm font-semibold">Categoría<select className={field} value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((name) => <option key={name}>{name}</option>)}</select></label>
+              <p className="text-sm text-muted-foreground">Dejá el precio vacío para mostrar «Consultar» en el diseño personalizado.</p>
+              <div className="max-w-2xl divide-y divide-border">
+                {menuItems.filter((item) => item.category === category).map((item) => (
+                  <label key={item.id} className="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-3 py-2 text-sm">
+                    {item.name}<input inputMode="decimal" className={field} value={prices[item.id] ?? item.price?.toString() ?? ""} onChange={(e) => setPrices({ ...prices, [item.id]: e.target.value })} />
+                  </label>
+                ))}
+              </div>
+              <button type="button" className={primary} disabled={!Object.keys(prices).length} onClick={savePrices}>Guardar precios ({Object.keys(prices).length})</button>
+            </>
+          ) : <Link className={button} href={`/dashboard/menu/${id}`}>Agregar platos</Link>}
+          <p role="status" className="text-sm">{message}</p>
+        </fieldset>
+      )}
+    </main>
+  );
+}

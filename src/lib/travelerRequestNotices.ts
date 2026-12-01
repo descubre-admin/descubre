@@ -2,7 +2,7 @@ import webPush from "web-push";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPublishedAccommodations } from "@/services/accommodationService";
-import { matchesTravelerRequest, travelDateLabel, type TravelerRequest } from "@/lib/travelerRequestMatching";
+import { getTravelerRequestMatch, travelDateLabel, type TravelerRequest } from "@/lib/travelerRequestMatching";
 import { getOpenRequest } from "@/lib/travelerRequestsServer";
 
 export function isSupportedPushEndpoint(endpoint: string) {
@@ -22,26 +22,27 @@ export async function notifyMatchingOwners(requestId: string) {
   const request: TravelerRequest | null = await getOpenRequest(requestId);
   if (!request) return;
 
-  const listings = (await getPublishedAccommodations("reta"))
-    .filter((listing) => matchesTravelerRequest(listing, request));
+  const listings = await getPublishedAccommodations("reta");
   const admin = createAdminClient();
-  const matchingNames = new Map<string, string[]>();
+  const ownerMatches = new Map<string, { name: string; flexible: boolean }[]>();
   const budget = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(request.budget);
   const group = request.guests === 1 ? "1 huésped" : `${request.guests} huéspedes`;
   const body = `${travelDateLabel(request.arrival)} al ${travelDateLabel(request.departure)} · ${group}\nHasta ${budget} por noche${request.has_pet ? " · Con mascota" : ""}`;
 
   for (const listing of listings) {
+    const match = getTravelerRequestMatch(listing, request);
+    if (!match) continue;
     const { data: members, error } = await admin.from("establishment_members")
       .select("user_id").eq("establishment_id", listing.id).eq("role", "owner");
     if (error) throw new Error("Could not read listing memberships for traveler notices");
     for (const { user_id } of members ?? []) {
-      const names = matchingNames.get(user_id) ?? [];
-      names.push(listing.name.trim().replace(/\s+/g, " "));
-      matchingNames.set(user_id, names);
+      const options = ownerMatches.get(user_id) ?? [];
+      options.push({ name: listing.name.trim().replace(/\s+/g, " "), flexible: match.kind === "flexible" });
+      ownerMatches.set(user_id, options);
     }
   }
 
-  const owners = [...matchingNames.keys()];
+  const owners = [...ownerMatches.keys()];
   const publicKey = process.env.NEXT_PUBLIC_TRAVELER_PUSH_PUBLIC_KEY?.trim();
   const privateKey = process.env.TRAVELER_PUSH_PRIVATE_KEY?.trim();
   const subject = process.env.TRAVELER_PUSH_SUBJECT?.trim();
@@ -66,16 +67,21 @@ export async function notifyMatchingOwners(requestId: string) {
     for (let cursor = 0; cursor < devices.length; cursor += 12) {
       await Promise.all(devices.slice(cursor, cursor + 12).map(async (device) => {
         if (!isSupportedPushEndpoint(device.endpoint)) return;
-        const names = matchingNames.get(device.owner_id) ?? [];
-        const name = Array.from(names[0] || "Tu alojamiento").slice(0, 52).join("");
-        const title = names.length > 1
-          ? `${names.length} de tus alojamientos coinciden con un pedido`
-          : `${name} coincide con un pedido`;
+        const options = ownerMatches.get(device.owner_id);
+        if (!options?.length) return;
+        const flexible = options.every((option) => option.flexible);
+        const name = Array.from(options[0].name || "Tu alojamiento").slice(0, 52).join("");
+        const title = flexible
+          ? "Descubre Reta · Pedido con presupuesto cercano"
+          : options.length > 1
+            ? "Nuevo pedido para tus alojamientos"
+            : `${name} coincide con un pedido`;
+        const message = flexible ? body + "\nPodés ofrecer una tarifa especial." : body;
 
         try {
           await webPush.sendNotification(
             { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth_key } },
-            JSON.stringify({ requestId, title, body }),
+            JSON.stringify({ requestId, title, body: message }),
             { TTL: 3600, timeout: 3500, vapidDetails: { subject, publicKey, privateKey } },
           );
         } catch (error) {

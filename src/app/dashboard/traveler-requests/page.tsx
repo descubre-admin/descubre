@@ -3,8 +3,7 @@ import { markTravelerNoticesSeen, saveTravelerOutcome } from "@/actions/traveler
 import { TravelerPushControls } from "./TravelerPushControls";
 import { redirect } from "next/navigation";
 
-import { prepareTravelerProposal } from "@/actions/travelerRequestActions";
-import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
+import { TravelerProposalForm } from "./TravelerProposalForm";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTravelerRequestMatch, retaToday, travelDateLabel, type TravelerRequest } from "@/lib/travelerRequestMatching";
 import type { AccommodationListing } from "@/types/accommodationListing";
@@ -64,7 +63,7 @@ async function loadCompatibleRequests(
         const options = claim
           ? candidate.options.filter(({ listing }) => listing.id === claim.establishment_id)
           : candidate.options;
-        if (!options.length) continue;
+        if (!options.length || (!focused && (claim || candidate.request.contacts_used >= candidate.request.contact_limit))) continue;
         if (toSkip > 0) {
           toSkip--;
           continue;
@@ -78,9 +77,9 @@ async function loadCompatibleRequests(
 }
 
 export default async function TravelerRequestsDashboard({ searchParams }: {
-  searchParams: Promise<{ error?: string; page?: string; pedido?: string }>;
+  searchParams: Promise<{ error?: string; page?: string; pedido?: string; vista?: string }>;
 }) {
-  const { error: notice, page, pedido } = await searchParams;
+  const { error: notice, page, pedido, vista } = await searchParams;
   const ownerId = await getRequestOwner();
   if (!ownerId) redirect("/dashboard");
 
@@ -90,16 +89,16 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
   const focused = typeof pedido === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(pedido) ? pedido : null;
   const pageNumber = focused ? 1 : Math.min(Math.max(Number.parseInt(page ?? "1", 10) || 1, 1), 1000);
   const offset = (pageNumber - 1) * pageSize;
+  const proposalsView = vista === "propuestas" && !focused;
   const [{ matches, hasNext }, { data: unseen }, { data: outcomes }] = await Promise.all([
-    loadCompatibleRequests(admin, ownerId, listings, offset, pageSize, focused),
+    proposalsView ? { matches: [], hasNext: false } : loadCompatibleRequests(admin, ownerId, listings, offset, pageSize, focused),
     admin.from("traveler_request_notices").select("request_id").eq("owner_id", ownerId).is("seen_at", null)
       .order("created_at", { ascending: false }).limit(10),
-    admin.from("traveler_request_claims")
-      .select("request_id,nightly_price,outcome,traveler_requests(arrival,departure),establishments(name)")
-      .eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(30),
+    proposalsView ? admin.from("traveler_request_claims")
+      .select("request_id,nightly_price,outcome,traveler_requests(arrival,departure,closed_at),establishments(name)")
+      .eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(30) : { data: [] },
   ]);
-  const available = matches.filter(({ request, claim }) => !claim && request.contacts_used < request.contact_limit).length;
-  const enabled = matches.filter(({ claim }) => Boolean(claim)).length;
+  const today = retaToday();
   const newRequests = new Set((unseen ?? []).map(({ request_id }) => request_id));
 
   return (
@@ -108,108 +107,111 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Solicitudes de viajeros</h1>
         <p className="mt-2 max-w-2xl">Encontrá pedidos para tus alojamientos en Reta y enviá una propuesta por WhatsApp.</p>
       </header>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <section aria-labelledby="requests-heading" className="min-w-0 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="requests-heading" className="text-xl font-bold">{focused ? "Detalle del pedido" : "Pedidos compatibles"}</h2>
-            {focused && <Link href="/dashboard/traveler-requests" className="text-sm font-semibold text-primary">Ver todos los pedidos</Link>}
-          </div>
-          {notice && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{notice}</p>}
-          {!matches.length && (
-            <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
-              {focused ? "Este pedido ya no está disponible para tus alojamientos." : pageNumber > 1 ? "No hay más pedidos en esta página." : "Por ahora no hay pedidos compatibles con tus alojamientos."}
-            </p>
-          )}
-          {matches.length > 0 && (
-            <p className="text-sm text-muted-foreground">
-              En esta página · <strong className="text-foreground">{available} con cupo</strong> · <strong className="text-foreground">{enabled} con contacto habilitado</strong>
-            </p>
-          )}
-          {matches.map(({ request, options, claim }) => {
-            const remaining = Math.max(0, request.contact_limit - request.contacts_used);
-            const nights = (Date.parse(request.departure) - Date.parse(request.arrival)) / 86_400_000;
-            const flexible = options.every(({ match }) => match.kind === "flexible");
-            return (
-              <article key={request.id} className="overflow-hidden rounded-2xl border border-border bg-card">
-                <div className="space-y-4 p-5">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <h3 className="text-xl font-bold">{request.guests} {request.guests === 1 ? "huésped" : "huéspedes"}</h3>
-                    <div className="flex flex-wrap gap-2 text-xs font-semibold">
-                      {newRequests.has(request.id) && <span className="rounded-full bg-primary/10 px-3 py-1 text-primary">Nuevo</span>}
-                      {flexible && <span className="rounded-full bg-amber-100 px-3 py-1 text-amber-900">Presupuesto cercano</span>}
+      <nav aria-label="Vistas de solicitudes" className="flex flex-wrap gap-2">
+        <Link href="/dashboard/traveler-requests" aria-current={!proposalsView ? "page" : undefined} className={`rounded-xl px-4 py-2.5 text-sm font-bold ${!proposalsView ? "bg-primary text-primary-foreground" : "border border-border bg-card"}`}>Para responder</Link>
+        <Link href="?vista=propuestas" aria-current={proposalsView ? "page" : undefined} className={`rounded-xl px-4 py-2.5 text-sm font-bold ${proposalsView ? "bg-primary text-primary-foreground" : "border border-border bg-card"}`}>Mis propuestas</Link>
+      </nav>
+      {notice && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{notice}</p>}
+      {!proposalsView && (
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
+          <section aria-labelledby="requests-heading" className="min-w-0 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 id="requests-heading" className="text-xl font-bold">{focused ? "Detalle del pedido" : "Pedidos compatibles"}</h2>
+              {focused && <Link href="/dashboard/traveler-requests" className="text-sm font-semibold text-primary">Ver todos los pedidos</Link>}
+            </div>
+            {!matches.length && (
+              <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
+                {focused ? "Este pedido ya no está disponible para tus alojamientos." : pageNumber > 1 ? "No hay más pedidos en esta página." : "Por ahora no hay pedidos compatibles con cupo para responder."}
+              </p>
+            )}
+            {matches.map(({ request, options, claim }) => {
+              const remaining = Math.max(0, request.contact_limit - request.contacts_used);
+              const nights = (Date.parse(request.departure) - Date.parse(request.arrival)) / 86_400_000;
+
+              return (
+                <article key={request.id} className="overflow-hidden rounded-2xl border border-border bg-card">
+                  <div className="space-y-4 p-5">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h3 className="text-xl font-bold">{request.guests} {request.guests === 1 ? "huésped" : "huéspedes"}</h3>
+                      {newRequests.has(request.id) && <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Nuevo</span>}
                     </div>
+                    <dl className="grid gap-3 rounded-xl bg-muted p-3 text-sm sm:grid-cols-2">
+                      <div>
+                        <dt className="text-muted-foreground">Estadía</dt>
+                        <dd className="font-semibold">{travelDateLabel(request.arrival)} al {travelDateLabel(request.departure)}</dd>
+                        <dd>{nights} {nights === 1 ? "noche" : "noches"}{request.has_pet ? " · Con mascota" : ""}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">Presupuesto máximo</dt>
+                        <dd className="text-base font-bold">{money.format(request.budget)} <span className="text-sm font-normal">por noche</span></dd>
+                      </div>
+                    </dl>
+                    <ul aria-label="Tus alojamientos compatibles" className="divide-y divide-border rounded-xl border border-border">
+                      {options.map(({ listing, match }) => (
+                        <li key={listing.id} className="space-y-1 px-3 py-2.5 text-sm">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <strong>{listing.name}</strong>
+                            {match.kind === "flexible" && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">Presupuesto cercano</span>}
+                          </div>
+                          {match.nightly !== null && (
+                            <p className="text-muted-foreground">
+                              Tarifa publicada: {money.format(match.nightly)} por noche
+                              {match.kind === "flexible" && <> · Diferencia: {money.format(match.nightly - request.budget)} por noche</>}
+                            </p>
+                          )}
+                          {match.kind === "flexible" && <p className="font-semibold">Total al presupuesto: {money.format(request.budget * nights)}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                    <p className={`text-sm font-semibold ${claim || remaining > 0 ? "text-primary" : "text-muted-foreground"}`}>
+                      {claim ? "Contacto habilitado" : remaining === 0 ? "Cupos completos" : remaining === 1 ? "Queda 1 cupo de contacto" : `Quedan ${remaining} cupos de contacto`}
+                    </p>
                   </div>
-                  <dl className="grid gap-3 rounded-xl bg-muted p-3 text-sm sm:grid-cols-2">
-                    <div>
-                      <dt className="text-muted-foreground">Estadía</dt>
-                      <dd className="font-semibold">{travelDateLabel(request.arrival)} al {travelDateLabel(request.departure)}</dd>
-                      <dd>{nights} {nights === 1 ? "noche" : "noches"}{request.has_pet ? " · Con mascota" : ""}</dd>
-                    </div>
-                    <div>
-                      <dt className="text-muted-foreground">Presupuesto máximo</dt>
-                      <dd className="text-base font-bold">{money.format(request.budget)} <span className="text-sm font-normal">por noche</span></dd>
-                    </div>
-                  </dl>
-                  {flexible && (
-                    <p className="text-sm text-muted-foreground">{options.length === 1 && options[0].match.nightly !== null && <>Tu tarifa publicada es de <strong>{money.format(options[0].match.nightly)}</strong> por noche. </>}
-                      Si te sirve, podés ofrecer una tarifa especial hasta el máximo indicado.</p>
+                  {(claim || remaining > 0) && (
+                    <details className="border-t border-border p-5">
+                      <summary className="cursor-pointer text-sm font-bold text-primary">{claim ? "Volver a abrir propuesta" : "Preparar propuesta"}</summary>
+                      <TravelerProposalForm
+                        requestId={request.id}
+                        listings={options.map(({ listing }) => ({ id: listing.id, name: listing.name }))}
+                        budget={request.budget}
+                        nights={nights}
+                        initialPrice={claim?.nightly_price}
+                      />
+                    </details>
                   )}
-                  <p className={`text-sm font-semibold ${claim || remaining > 0 ? "text-primary" : "text-muted-foreground"}`}>
-                    {claim ? "Contacto habilitado" : remaining === 0 ? "Cupos completos" : remaining === 1 ? "Queda 1 cupo de contacto" : `Quedan ${remaining} cupos de contacto`}
-                  </p>
-                </div>
-                {(claim || remaining > 0) && (
-                  <details className="border-t border-border p-5">
-                    <summary className="cursor-pointer text-sm font-bold text-primary">{claim ? "Volver a abrir propuesta" : "Preparar propuesta"}</summary>
-                    <form action={prepareTravelerProposal} className="mt-4 max-w-lg space-y-3 text-sm">
-                      <input type="hidden" name="request" value={request.id} />
-                      <label className="block font-semibold">Alojamiento
-                        <select name="listing" className={field}>
-                          {options.map(({ listing, match }) => (
-                            <option key={listing.id} value={listing.id}>
-                              {listing.name}{match.nightly !== null ? ` · ${money.format(match.nightly)} publicado` : ""}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="block font-semibold">Precio ofrecido por noche (ARS)
-                        <input name="price" type="number" min={1} max={request.budget} defaultValue={claim?.nightly_price} required className={field} />
-                      </label>
-                      <label className="flex items-start gap-2"><input type="checkbox" name="available" value="yes" required className="mt-1" /> Confirmo que tengo disponibilidad para esas fechas.</label>
-                      <AuthSubmitButton idleLabel="Abrir WhatsApp" pendingLabel="Preparando…" />
-                    </form>
-                  </details>
-                )}
-              </article>
-            );
-          })}
-          {(pageNumber > 1 || hasNext) && (
-            <nav aria-label="Páginas de solicitudes" className="flex items-center gap-4 text-sm font-semibold">
-              {pageNumber > 1 && <Link href={`?page=${pageNumber - 1}`} className="text-primary">Anterior</Link>}
-              <span>Página {pageNumber}</span>
-              {hasNext && <Link href={`?page=${pageNumber + 1}`} className="text-primary">Siguiente</Link>}
-            </nav>
-          )}
-        </section>
-        <aside className="space-y-3 rounded-2xl border border-border bg-card p-5">
-          <h2 className="text-lg font-bold">Avisos de pedidos</h2>
-          <TravelerPushControls />
-          {unseen?.length ? (
-            <>
-              <ul className="divide-y divide-border text-sm">
-                {unseen.map((item) => <li key={item.request_id} className="py-2"><Link className="font-semibold text-primary" href={`?pedido=${item.request_id}`}>Ver pedido nuevo</Link></li>)}
-              </ul>
-              <form action={markTravelerNoticesSeen}><button className="text-sm font-semibold text-primary">Marcar avisos como leídos</button></form>
-            </>
-          ) : <p className="text-sm text-muted-foreground">No tenés avisos nuevos.</p>}
-        </aside>
-      </div>
-      {Boolean(outcomes?.length) && (
+                </article>
+              );
+            })}
+            {(pageNumber > 1 || hasNext) && (
+              <nav aria-label="Páginas de solicitudes" className="flex items-center gap-4 text-sm font-semibold">
+                {pageNumber > 1 && <Link href={`?page=${pageNumber - 1}`} className="text-primary">Anterior</Link>}
+                <span>Página {pageNumber}</span>
+                {hasNext && <Link href={`?page=${pageNumber + 1}`} className="text-primary">Siguiente</Link>}
+              </nav>
+            )}
+          </section>
+          <aside className="space-y-3 rounded-2xl border border-border bg-card p-5">
+            <h2 className="text-lg font-bold">Avisos de pedidos</h2>
+            <TravelerPushControls />
+            {unseen?.length ? (
+              <>
+                <ul className="divide-y divide-border text-sm">
+                  {unseen.map((item) => <li key={item.request_id} className="py-2"><Link className="font-semibold text-primary" href={`?pedido=${item.request_id}`}>Ver pedido nuevo</Link></li>)}
+                </ul>
+                <form action={markTravelerNoticesSeen}><button className="text-sm font-semibold text-primary">Marcar avisos como leídos</button></form>
+              </>
+            ) : <p className="text-sm text-muted-foreground">No tenés avisos nuevos.</p>}
+          </aside>
+        </div>
+      )}
+      {proposalsView && (
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <h2 className="font-bold">Seguimiento de propuestas</h2>
-          <p className="text-sm text-muted-foreground">Últimas 30 propuestas · {outcomes?.filter((item) => item.outcome === "booked").length} reservas registradas.</p>
+          {outcomes?.length
+            ? <p className="text-sm text-muted-foreground">Últimas {outcomes.length} propuestas · {outcomes.filter((item) => item.outcome === "booked").length} reservas registradas.</p>
+            : <p className="text-sm text-muted-foreground">Todavía no preparaste propuestas.</p>}
           {outcomes?.map((item) => {
-            const trip = item.traveler_requests as unknown as { arrival: string; departure: string } | null;
+            const trip = item.traveler_requests as unknown as { arrival: string; departure: string; closed_at: string | null } | null;
             const listing = item.establishments as unknown as { name: string } | null;
             return (
               <form key={item.request_id} action={saveTravelerOutcome} className="flex flex-wrap items-end gap-3 border-t border-border pt-3 text-sm">
@@ -217,6 +219,9 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
                 <p className="mr-auto"><strong>{listing?.name ?? "Alojamiento"}</strong><br />
                   {trip && <>{travelDateLabel(trip.arrival)} al {travelDateLabel(trip.departure)} · </>}
                   {money.format(item.nightly_price)} por noche
+                  {trip && !trip.closed_at && trip.arrival >= today && (
+                    <><br /><Link href={`?pedido=${item.request_id}`} className="font-semibold text-primary">Abrir pedido</Link></>
+                  )}
                 </p>
                 <label>Resultado
                   <select name="outcome" defaultValue={item.outcome ?? ""} required className={field}>

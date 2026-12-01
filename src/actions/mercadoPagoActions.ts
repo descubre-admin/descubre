@@ -6,6 +6,7 @@ import {
   createMercadoPagoSubscription,
   getMercadoPagoPreapproval,
 } from "@/lib/mercadoPago";
+import { getAssistedUsername } from "@/lib/assistedUsername";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentCustomPlan } from "@/services/currentCustomPlanService";
@@ -21,6 +22,8 @@ export async function startMercadoPagoSubscriptionCheckout(): Promise<never> {
   if (!user) {
     redirect("/login");
   }
+
+  if (getAssistedUsername(user.email)) redirect("/payment/transfer");
 
   const [{ data: profile }, subscription, customPlan] = await Promise.all([
     supabase

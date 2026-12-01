@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Search, ShieldCheck, Users } from "lucide-react";
 
+import { getAssistedUsername } from "@/lib/assistedUsername";
 import { AdminPlanForm } from "@/components/dashboard/AdminPlanForm";
 import { AdminCategoryPermissionsForm } from "@/components/dashboard/AdminCategoryPermissionsForm";
 import { getAllowedCategory, getPlanLimit } from "@/lib/planPermissions";
@@ -93,6 +94,7 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
               Verificá usuarios, suspendé accesos cuando sea necesario y actualizá el plan acordado por WhatsApp.
             </p>
           </div>
+          <Link href="/dashboard/admin/accounts/assisted" className="rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground">Crear cuenta con usuario</Link>
           <div className="rounded-2xl bg-white px-5 py-3 text-sm shadow-sm ring-1 ring-slate-200">
             <span className="font-bold text-[#0D2B45]">{statusCounts.pending}</span> pendientes
           </div>
@@ -153,6 +155,7 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
             </p>
           </div>
         ) : filteredAccounts.map((account) => {
+          const username = getAssistedUsername(account.email);
           const plan = account.planId ? getPricingPlan(account.planId) : null;
           const customModules = parseCustomPlan(account.customPlanConfig ?? undefined);
           return (
@@ -170,7 +173,8 @@ export default async function AdminAccountsPage({ searchParams }: AdminAccountsP
                       {account.status === "pending" ? "Pendiente" : account.status === "payment_pending" ? "Esperando pago" : account.status === "active" ? "Activa" : "Suspendida"}
                     </span>
                   </div>
-                  <p className="mt-2 break-all text-sm text-slate-600">{account.email}</p>
+                  <p className="mt-2 break-all text-sm text-slate-600">{username ? `Usuario: ${username}` : account.email}</p>
+                  {username && <Link href={`/dashboard/admin/accounts/assisted?account=${account.userId}`} className="mt-2 inline-block text-sm font-semibold text-primary">Restablecer contraseña</Link>}
 
                   <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2 xl:grid-cols-1">
                     <div>

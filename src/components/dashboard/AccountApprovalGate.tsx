@@ -4,6 +4,7 @@ import { logout } from "@/actions/authActions";
 import { startMercadoPagoSubscriptionCheckout } from "@/actions/mercadoPagoActions";
 import { Clock3, Home, LogOut, MessageCircle, ShieldAlert } from "lucide-react";
 
+import { getAssistedUsername } from "@/lib/assistedUsername";
 import { getVerificationWhatsappHref } from "@/lib/accountApproval";
 
 type AccountApprovalGateProps = {
@@ -21,7 +22,8 @@ export function AccountApprovalGate({
   amountArs = null,
   billingPeriod = null,
 }: AccountApprovalGateProps) {
-  const whatsappHref = getVerificationWhatsappHref({ email, firstName });
+  const assisted = Boolean(getAssistedUsername(email));
+  const whatsappHref = getVerificationWhatsappHref({ email: assisted ? null : email, firstName });
   const isPending = status === "pending";
   const isPaymentPending = status === "payment_pending";
   const Icon = isPaymentPending ? Clock3 : isPending ? Clock3 : ShieldAlert;
@@ -49,7 +51,7 @@ export function AccountApprovalGate({
 
           <p className="mt-4 text-base leading-7 text-muted-foreground">
             {isPaymentPending
-              ? "Sólo falta completar el pago de tu plan. Podés pagar con Mercado Pago o por transferencia. Descubre habilitará tu cuenta cuando el pago quede confirmado."
+              ? (assisted ? "Completá el pago por transferencia. Descubre habilitará tu cuenta cuando confirmemos el pago." : "Sólo falta completar el pago de tu plan. Podés pagar con Mercado Pago o por transferencia. Descubre habilitará tu cuenta cuando el pago quede confirmado.")
               : isPending
                 ? "Antes de habilitar publicaciones, hacemos una verificación manual por WhatsApp. Esto nos ayuda a cuidar a quienes usan Descubre y reducir publicaciones fraudulentas."
                 : "Por seguridad, tu cuenta no puede administrar ni crear publicaciones en este momento. Contactanos para revisar la situación."}
@@ -61,7 +63,7 @@ export function AccountApprovalGate({
             </h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">
               {isPaymentPending
-                ? `${formattedAmount ?? "Tu plan"}${billingPeriod ? ` / ${billingPeriod === "annual" ? "año" : "mes"}` : ""}. El pago se procesa de forma segura en Mercado Pago.`
+                ? `${formattedAmount ?? "Tu plan"}${billingPeriod ? ` / ${billingPeriod === "annual" ? "año" : "mes"}` : ""}. ${assisted ? "El pago se realiza por transferencia bancaria." : "Elegí el medio de pago para continuar."}`
                 : "Confirmamos tus datos, el tipo de publicación que querés realizar y la información necesaria para validar tu identidad y tu relación con el alojamiento, comercio o servicio."}
             </p>
           </div>
@@ -69,14 +71,14 @@ export function AccountApprovalGate({
           {isPaymentPending ? (
             <div className="mt-7 space-y-3">
               <p className="text-sm font-semibold text-foreground">Elegí cómo pagar</p>
-              <form action={startMercadoPagoSubscriptionCheckout}>
+              {!assisted && <form action={startMercadoPagoSubscriptionCheckout}>
                 <button
                   type="submit"
                   className="inline-flex w-full items-center justify-center rounded-xl bg-[#009EE3] px-5 py-3 text-sm font-semibold text-white transition hover:brightness-95"
                 >
                   Pagar o reintentar con Mercado Pago
                 </button>
-              </form>
+              </form>}
 
               <Link
                 href="/payment/transfer"
@@ -127,7 +129,7 @@ export function AccountApprovalGate({
 
           <p className="mt-5 text-xs leading-5 text-muted-foreground">
             {isPaymentPending
-              ? "No cierres ni repitas el pago si Mercado Pago ya lo aprobó. La confirmación puede demorar unos instantes."
+              ? (assisted ? "Informá la transferencia una vez realizada." : "No cierres ni repitas el pago si Mercado Pago ya lo aprobó. La confirmación puede demorar unos instantes.")
               : "La activación es manual. Una vez aprobada la verificación, vas a continuar con el pago de tu plan."}
           </p>
 

@@ -7,6 +7,7 @@ import { saveBusinessMenuDesign, saveBusinessMenuPrices, uploadBusinessMenuDesig
 import { orderMenuCategories, type BusinessMenuDesign, type MenuBlock } from "@/lib/businessMenuDesign";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
+import { businessMenuTemplates } from "@/lib/businessMenuTemplates";
 import { MenuDesignCanvas } from "./MenuDesignCanvas";
 
 const field = "mt-1 block w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground";
@@ -127,6 +128,38 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <fieldset disabled={pending} className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-5">
             <h2 className="text-xl font-bold">Estilo de la carta</h2>
+            <details className="rounded-xl border border-border p-3">
+              <summary className="cursor-pointer text-sm font-bold">Elegir entre 10 estilos</summary>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                {businessMenuTemplates.map(({ name, detail, style }) => (
+                  <button key={name} type="button" className="flex min-w-0 flex-col items-start gap-1 rounded-xl border border-border px-3 py-2 text-left"
+                    style={{ backgroundColor: style.background, color: style.foreground }}
+                    onClick={() => setDesign((current) => ({
+                      ...current, ...style, editorial: false, rays: false,
+                    }))}>
+                    <strong style={{ color: style.accent }}>{name}</strong>
+                    <span className="text-xs">{detail}</span>
+                  </button>
+                ))}
+              </div>
+            </details>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-sm font-semibold">Estilo de platos
+                <select className={field} value={design.appearance ?? (design.editorial ? "lines" : "cards")} onChange={(event) => update("appearance", event.target.value as BusinessMenuDesign["appearance"])}>
+                  <option value="plain">Sin bordes</option><option value="lines">Con separadores</option><option value="cards">Tarjetas</option>
+                </select>
+              </label>
+              <label className="text-sm font-semibold">Fotos de platos
+                <select className={field} value={design.photoStyle ?? "side"} onChange={(event) => update("photoStyle", event.target.value as BusinessMenuDesign["photoStyle"])}>
+                  <option value="side">Al costado</option><option value="wide">Foto ancha</option><option value="none">Ocultar fotos</option>
+                </select>
+              </label>
+              <label className="text-sm font-semibold">Alineación del título
+                <select className={field} value={design.headerAlign ?? "center"} onChange={(event) => update("headerAlign", event.target.value as BusinessMenuDesign["headerAlign"])}>
+                  <option value="center">Centrado</option><option value="left">Izquierda</option>
+                </select>
+              </label>
+            </div>
             <label className="block text-sm font-semibold">Título<input className={field} maxLength={120} placeholder={businessName} value={design.title} onChange={(e) => update("title", e.target.value)} /></label>
             <label className="block text-sm font-semibold">Texto de portada<textarea className={field} maxLength={300} value={design.subtitle} onChange={(e) => update("subtitle", e.target.value)} /></label>
             <label className="flex items-center gap-2 text-sm font-semibold">

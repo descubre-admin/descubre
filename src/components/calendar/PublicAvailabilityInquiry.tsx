@@ -428,6 +428,7 @@ export function PublicAvailabilityInquiry({
 
         {whatsappHref ? (
           <a
+            data-listing-whatsapp
             href={whatsappHref}
             target="_blank"
             rel="noreferrer"

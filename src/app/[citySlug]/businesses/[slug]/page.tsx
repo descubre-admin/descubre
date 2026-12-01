@@ -1,3 +1,5 @@
+import { ListingAnalyticsTracker } from "@/components/shared/ListingAnalyticsTracker";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -155,6 +157,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
 
   return (
     <main className="min-h-screen bg-background">
+      <ListingAnalyticsTracker establishmentId={business.id} />
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-5 sm:px-6 sm:pt-8 lg:px-8">
         <nav aria-label="Navegación" className="mb-5">
           <Link
@@ -239,6 +242,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                 ) : null}
                 {whatsappUrl ? (
                   <a
+                    data-listing-whatsapp
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -436,7 +440,8 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-foreground">WhatsApp</p>
                       <a
-                        href={whatsappUrl}
+                        data-listing-whatsapp
+                    href={whatsappUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="mt-0.5 inline-flex text-sm font-bold text-primary hover:underline"

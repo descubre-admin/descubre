@@ -1,3 +1,5 @@
+import { ListingAnalyticsTracker } from "@/components/shared/ListingAnalyticsTracker";
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -134,6 +136,7 @@ export default async function ServicePage({
 
   return (
     <main className="min-h-screen bg-background">
+      <ListingAnalyticsTracker establishmentId={service.id} />
       <div className="mx-auto max-w-7xl px-4 pb-20 pt-5 sm:px-6 sm:pt-8 lg:px-8">
         <nav aria-label="Navegación" className="mb-5">
           <Link
@@ -200,7 +203,8 @@ export default async function ServicePage({
             <div className="flex flex-wrap gap-2">
               {whatsappUrl ? (
                 <a
-                  href={whatsappUrl}
+                  data-listing-whatsapp
+                    href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 font-bold text-white transition hover:bg-primary/90"

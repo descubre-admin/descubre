@@ -22,14 +22,34 @@ export function retaToday() {
   }).format(new Date());
 }
 
+const maxPriceDifferencePercent = 10;
+
+export function getTravelerRequestMatch(listing: AccommodationListing, request: TravelerRequest) {
+  if (!listing.isAvailable || (request.has_pet && !listing.allowsPets)) return null;
+
+  const units = listing.units?.length ? listing.units : [listing];
+  const eligible = units.filter((unit) =>
+    unit.isAvailable && unit.capacity >= request.guests
+    && !(unit.blockedPeriods ?? []).some((period) =>
+      request.arrival <= period.endDate && request.departure >= period.startDate
+    )
+  );
+  if (!eligible.length) return null;
+
+  if (listing.currencyCode !== "ARS") return { kind: "compatible", nightly: null } as const;
+
+  const nightly = eligible.reduce<number | null>((lowest, unit) => {
+    const price = unit.pricePerNight;
+    return price !== null && (lowest === null || price < lowest) ? price : lowest;
+  }, null);
+  if (nightly === null || nightly <= request.budget) return { kind: "compatible", nightly } as const;
+  if (eligible.some((unit) => unit.pricePerNight === null)) return { kind: "compatible", nightly: null } as const;
+
+  return nightly * 100 <= request.budget * (100 + maxPriceDifferencePercent)
+    ? { kind: "flexible", nightly } as const
+    : null;
+}
+
 export function matchesTravelerRequest(listing: AccommodationListing, request: TravelerRequest) {
-  if (!listing.isAvailable || (request.has_pet && !listing.allowsPets)) return false;
-  function fits(capacity: number, nightly: number | null, periods: Array<{ startDate: string; endDate: string }>) {
-    return capacity >= request.guests
-      && (listing.currencyCode !== "ARS" || nightly === null || nightly <= request.budget)
-      && !periods.some((period) => request.arrival <= period.endDate && request.departure >= period.startDate);
-  }
-  return listing.units?.length
-    ? listing.units.some((unit) => unit.isAvailable && fits(unit.capacity, unit.pricePerNight, unit.blockedPeriods))
-    : fits(listing.capacity, listing.pricePerNight, listing.blockedPeriods ?? []);
+  return getTravelerRequestMatch(listing, request) !== null;
 }

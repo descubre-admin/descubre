@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Pencil, Utensils } from "lucide-react";
 
@@ -68,6 +69,11 @@ export default async function MenuAdminPage({
           Administrá platos, precios y disponibilidad. Las fotos son
           opcionales.
         </p>
+
+        <nav aria-label="Herramientas de la carta" className="mt-4 flex flex-wrap gap-3">
+          <Link className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground" href={`/dashboard/menu/${establishmentId}/design`}>Diseñar carta</Link>
+          <Link className="rounded-xl border border-border px-4 py-2.5 text-sm font-bold" href="/dashboard/qr">Mi QR</Link>
+        </nav>
 
         {message ? (
           <div className="mt-5 rounded-xl bg-secondary p-4 text-sm font-bold text-primary">

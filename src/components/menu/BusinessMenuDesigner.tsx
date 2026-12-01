@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { saveBusinessMenuDesign, saveBusinessMenuPrices, uploadBusinessMenuDesignImage } from "@/actions/businessMenuDesignActions";
+import { prepareCrustaceoMenu, saveBusinessMenuDesign, saveBusinessMenuPrices, uploadBusinessMenuDesignImage } from "@/actions/businessMenuDesignActions";
 import { orderMenuCategories, type BusinessMenuDesign, type MenuBlock, type MenuCanvasZone } from "@/lib/businessMenuDesign";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
-import { BusinessMenuTemplateGallery } from "./BusinessMenuTemplateGallery";
+import { isCrustaceoBusiness } from "@/lib/crustaceoMenuDesign";
 import { MenuDesignCanvas } from "./MenuDesignCanvas";
 
 const field = "mt-1 block w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground";
@@ -137,7 +137,7 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
         <p className="text-sm font-semibold text-primary">Editor de cartas</p>
         <h1 className="mt-1 text-3xl font-black">{businessName}</h1>
         <nav aria-label="Editor de la carta" className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className={view === "design" ? primary : button} onClick={() => setView("design")}>Diseño</button>
+          <button type="button" className={view === "design" ? primary : button} onClick={() => setView("design")}>Diseño e imágenes</button>
           <Link className={button} href={`/dashboard/menu/${id}`}>Platos</Link>
           <button type="button" className={view === "prices" ? primary : button} onClick={() => setView("prices")}>Precios</button>
           <Link className={button} href="/dashboard/qr">Mi QR</Link>
@@ -145,30 +145,28 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
         </nav>
       </header>
 
-      {view === "design" && <BusinessMenuTemplateGallery design={design} items={menuItems} businessName={businessName}
-        onSelect={(next) => {
-          const blocks = [...next.blocks];
-          if (next.footerHeight && !design.footerHeight && blocks.length < 20 && !blocks.some((block) => block.kind !== "menu" && block.free?.zone === "footer")) {
-            blocks.push({ id: crypto.randomUUID(), kind: "text", text: "Gracias por tu visita", free: {
-              zone: "footer", x: 50, y: 50, width: 78, size: 48, color: next.accent,
-            } });
-            next = { ...next, blocks };
-          }
-          if (!next.canvasHeight && blocks.length < 20 && !blocks.some((block) => block.kind !== "menu" && block.free && block.free.zone !== "footer")
-            && !blocks.some((block) => block.kind === "image" && block.placement)) {
-            const title: MenuBlock = {
-              id: crypto.randomUUID(), kind: "text", text: next.title || businessName,
-              free: { x: next.headerAlign === "left" ? 0 : 50, y: next.subtitle ? 35 : 50, width: 75, size: next.titleSize ?? 72, color: next.accent },
-            };
-            const subtitle: MenuBlock[] = next.subtitle && blocks.length < 19
-              ? [{ id: crypto.randomUUID(), kind: "text", text: next.subtitle, free: { x: 50, y: 70, width: 80, size: 36, color: next.foreground } }]
-              : [];
-            if (!next.subtitle || subtitle.length) {
-              setDesign({ ...next, canvasHeight: 35, blocks: [...blocks, title, ...subtitle] });
-            } else setDesign(next);
-          } else setDesign(next);
-          setMessage("Plantilla aplicada al diseño. Podés editarla antes de guardar o publicar.");
-        }} />}
+      {view === "design" && isCrustaceoBusiness(businessName) && (
+        <section className="rounded-2xl border border-border bg-card p-5">
+          <h2 className="text-lg font-bold">Carta del Crustáceo Cascarudo</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Cargá el diseño ilustrado y los platos que faltan de la carta original. Los precios que ya cargaste se conservan.</p>
+          <button type="button" disabled={pending} className={`${primary} mt-3`} onClick={() => start(async () => {
+            setMessage("");
+            try {
+              const result = await prepareCrustaceoMenu(id);
+              if (!result.items || !result.design) {
+                setMessage(result.error ?? "No pudimos cargar la carta.");
+                return;
+              }
+              setDesign(result.design);
+              setMenuItems(result.items);
+              setCategory(orderMenuCategories(result.design.categories, result.items.map((item) => item.category))[0] ?? "");
+              setMessage(`Carta cargada. ${result.added} platos nuevos. Revisá el diseño y publicalo cuando esté listo.`);
+            } catch {
+              setMessage("No pudimos cargar la carta. Volvé a intentar.");
+            }
+          })}>Cargar carta original</button>
+        </section>
+      )}
 
       {view === "design" ? (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">

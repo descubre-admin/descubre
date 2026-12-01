@@ -19,6 +19,7 @@ export type BusinessMenuDesign = {
   appearance?: "plain" | "lines" | "cards";
   headerAlign?: "left" | "center";
   photoStyle?: "none" | "side" | "wide";
+  skin?: "crustaceo";
   canvasHeight?: number;
   footerHeight?: number;
   footerColor?: string;
@@ -61,6 +62,7 @@ export function validateMenuDesign(design: BusinessMenuDesign, imageBase: string
     || ![design.background, design.foreground, design.accent].every((entry) => typeof entry === "string" && color.test(entry))
     || !["sans", "serif", "mono"].includes(design.font) || !["list", "cards"].includes(design.layout)
     || !Number.isInteger(design.textSize) || design.textSize < 14 || design.textSize > 22
+    || (design.skin !== undefined && design.skin !== "crustaceo")
     || (design.appearance !== undefined && !["plain", "lines", "cards"].includes(design.appearance))
     || (design.headerAlign !== undefined && !["left", "center"].includes(design.headerAlign))
     || (design.photoStyle !== undefined && !["none", "side", "wide"].includes(design.photoStyle))
@@ -93,7 +95,8 @@ export function validateMenuDesign(design: BusinessMenuDesign, imageBase: string
       if (block.x !== undefined && !range(block.x, 0, 100)) return false;
       if (block.kind === "text") return typeof block.text === "string" && block.text.length <= 500;
       return block.kind === "image" && (block.placement === undefined || ["left", "right"].includes(block.placement)) && typeof block.url === "string"
-        && block.url.startsWith(imageBase) && /^[a-z0-9-]+\.[a-z0-9]+$/i.test(block.url.slice(imageBase.length))
+        && ((block.url.startsWith(imageBase) && /^[a-z0-9-]+\.[a-z0-9]+$/i.test(block.url.slice(imageBase.length)))
+          || (design.skin === "crustaceo" && /^\/menu-assets\/crustaceo\/(gary|bob|medusa|cangrejo|patricio)\.svg$/.test(block.url)))
         && typeof block.alt === "string" && block.alt.length <= 120
         && range(block.width, 25, 100) && range(block.height, 0, 500) && range(block.position, 0, 100);
     });

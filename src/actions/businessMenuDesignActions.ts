@@ -3,10 +3,12 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
+import crustaceoMenu from "@/data/crustaceoMenu.json";
+import { createCrustaceoMenuDesign, isCrustaceoBusiness } from "@/lib/crustaceoMenuDesign";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { validateMenuDesign, type BusinessMenuDesign } from "@/lib/businessMenuDesign";
-import { uploadBusinessMenuImage } from "@/repositories/businessMenuRepository";
+import { findBusinessMenuItems, uploadBusinessMenuImage } from "@/repositories/businessMenuRepository";
 import { getEstablishmentImageExtension, validateEstablishmentImage } from "@/utils/establishmentImages";
 
 async function getEditor(id: string) {
@@ -67,4 +69,25 @@ export async function saveBusinessMenuPrices(id: string, changes: { id: string; 
   revalidatePath(`/dashboard/menu/${id}/design`);
   revalidatePath(`/menu/${id}`);
   return { error: null };
+}
+
+export async function prepareCrustaceoMenu(id: string) {
+  const supabase = await getEditor(id);
+  if (!supabase) return { error: "No tenés permiso para editar esta carta." };
+  const { data: business } = await supabase.from("establishments").select("name").eq("id", id).maybeSingle();
+  if (!business?.name || !isCrustaceoBusiness(business.name)) return { error: "Esta carta corresponde al Crustáceo Cascarudo." };
+
+  const design = createCrustaceoMenuDesign();
+  const { data: added, error } = await createAdminClient().rpc("prepare_crustaceo_menu", {
+    menu_id: id,
+    menu_design: design,
+    menu_items: crustaceoMenu.items,
+  });
+  if (error) return { error: "No pudimos preparar la carta." };
+
+  const items = await findBusinessMenuItems(id);
+  revalidatePath(`/dashboard/menu/${id}`);
+  revalidatePath(`/dashboard/menu/${id}/design`);
+  revalidatePath(`/menu/${id}`);
+  return { added: Number(added), items, design };
 }

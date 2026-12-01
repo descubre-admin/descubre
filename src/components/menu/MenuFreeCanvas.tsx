@@ -9,11 +9,12 @@ import { menuFonts, type BusinessMenuDesign, type MenuBlock, type MenuCanvasZone
 type PositionedBlock = Exclude<MenuBlock, { kind: "menu" }> & { free: MenuPosition };
 const clamp = (value: number, min = 0, max = 100) => Math.round(Math.min(max, Math.max(min, value)));
 
-function CanvasBlock({ block, width, height, font, disabled, selected, onSelect, onCommit }: {
+function CanvasBlock({ block, width, height, font, fontScale, disabled, selected, onSelect, onCommit }: {
   block: PositionedBlock;
   width: number;
   height: number;
   font: string;
+  fontScale: number;
   disabled: boolean;
   selected: boolean;
   onSelect: () => void;
@@ -38,7 +39,7 @@ function CanvasBlock({ block, width, height, font, disabled, selected, onSelect,
   const currentImage = image?.url === url ? image.data : null;
   const position = block.free;
   const itemWidth = width * position.width / 100;
-  const fontSize = Math.min(position.size, Math.max(12, position.size * width / 800));
+  const fontSize = Math.min(position.size, Math.max(12, position.size * width / fontScale));
   const itemHeight = block.kind === "text" ? textHeight || fontSize
     : currentImage ? itemWidth * currentImage.naturalHeight / currentImage.naturalWidth : itemWidth * 2 / 3;
   const x = (width - itemWidth) * position.x / 100;
@@ -135,7 +136,7 @@ export function MenuFreeCanvas({ design, zone, disabled, onCommit }: {
   }, []);
 
   return (
-    <div ref={container} className="relative w-full" aria-label={zone === "footer" ? "Lienzo del pie" : "Lienzo de la portada"}
+    <div ref={container} className={`relative w-full overflow-hidden ${design.skin === "crustaceo" ? zone === "footer" ? "rounded-t-[12%]" : "rounded-b-[12%]" : ""}`} aria-label={zone === "footer" ? "Lienzo del pie" : "Lienzo de la portada"}
       style={{ aspectRatio: `100 / ${ratio}`, backgroundColor: zone === "footer" ? design.footerColor : design.coverColor }}>
       {width > 0 && (
         <Stage width={width} height={height}
@@ -143,7 +144,8 @@ export function MenuFreeCanvas({ design, zone, disabled, onCommit }: {
           <Layer>
             {design.blocks.map((block) => block.kind !== "menu" && block.free && (block.free.zone ?? "cover") === zone && (
               <CanvasBlock key={block.id} block={{ ...block, free: block.free }} width={width} height={height}
-                font={menuFonts[design.font]} disabled={disabled} selected={selected === block.id}
+                font={design.skin === "crustaceo" && ["heading", "good-meal"].includes(block.id) ? "Impact, Arial Black, sans-serif" : menuFonts[design.font]}
+                fontScale={design.skin === "crustaceo" ? 600 : 800} disabled={disabled} selected={selected === block.id}
                 onSelect={() => { if (!disabled) setSelected(block.id); }} onCommit={onCommit} />
             ))}
           </Layer>

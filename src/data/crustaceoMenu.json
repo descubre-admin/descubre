@@ -1,0 +1,994 @@
+{
+  "categories": [
+    "Entradas",
+    "Empanadas",
+    "Picadas",
+    "Pizzas",
+    "Pizzas rellenas",
+    "Súper sándwiches",
+    "Hamburguesas",
+    "Omelettes y tortillas",
+    "Menú kids",
+    "Mariscos",
+    "Pescados",
+    "Carnes",
+    "Pollos",
+    "Minutas",
+    "Pastas caseras",
+    "Salsas",
+    "Guarniciones",
+    "Postres",
+    "Cervezas",
+    "Vinos",
+    "Sin alcohol",
+    "Aperitivos"
+  ],
+  "items": [
+    {
+      "category": "Entradas",
+      "name": "Peceto a la criolla",
+      "price": 6000,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Entradas",
+      "name": "Lengua a la vinagreta",
+      "price": 6000,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Entradas",
+      "name": "Berenjenas al escabeche",
+      "price": 5000,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Entradas",
+      "name": "Bomba de papa x2",
+      "price": 8000,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Entradas",
+      "name": "Bastones de muzzarella",
+      "price": 6000,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Empanadas",
+      "name": "Carne cortada a cuchillo",
+      "price": 3500,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Empanadas",
+      "name": "Pollo",
+      "price": 3500,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Empanadas",
+      "name": "Cordero",
+      "price": 3500,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Empanadas",
+      "name": "Jamón y queso",
+      "price": 3500,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Empanadas",
+      "name": "Cheese burger",
+      "price": 3500,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Empanadas",
+      "name": "Humita",
+      "price": 3500,
+      "description": null,
+      "display_order": 5
+    },
+    {
+      "category": "Empanadas",
+      "name": "Cebolla y queso",
+      "price": 3500,
+      "description": null,
+      "display_order": 6
+    },
+    {
+      "category": "Empanadas",
+      "name": "Roquefort",
+      "price": 3500,
+      "description": null,
+      "display_order": 7
+    },
+    {
+      "category": "Empanadas",
+      "name": "Verdura",
+      "price": 3500,
+      "description": null,
+      "display_order": 8
+    },
+    {
+      "category": "Picadas",
+      "name": "Picadita",
+      "price": 22000,
+      "description": "Jamón, queso, salame y aceituna",
+      "display_order": 0
+    },
+    {
+      "category": "Picadas",
+      "name": "Mix de mar",
+      "price": null,
+      "description": "Rabas, cornalitos, bocaditos de pescado y fritas",
+      "display_order": 1
+    },
+    {
+      "category": "Picadas",
+      "name": "Picada Estrella",
+      "price": 58000,
+      "description": "Frutos de mar, dips y fritas",
+      "display_order": 2
+    },
+    {
+      "category": "Picadas",
+      "name": "Tabla Crustáceo",
+      "price": 88000,
+      "description": "Frutos de mar, escabeches y embutidos",
+      "display_order": 3
+    },
+    {
+      "category": "Pizzas",
+      "name": "Muzzarella",
+      "price": 18000,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Pizzas",
+      "name": "Muzzarella y verdeo",
+      "price": 21000,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Pizzas",
+      "name": "Muzzarella y jamón",
+      "price": 21000,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Pizzas",
+      "name": "Jamón y palmitos",
+      "price": null,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Pizzas",
+      "name": "Jamón y morrón",
+      "price": null,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Pizzas",
+      "name": "Napolitana",
+      "price": null,
+      "description": null,
+      "display_order": 5
+    },
+    {
+      "category": "Pizzas",
+      "name": "Romana",
+      "price": null,
+      "description": "Muzzarella, champignon, jamón y aceituna negra",
+      "display_order": 6
+    },
+    {
+      "category": "Pizzas",
+      "name": "Calabresa",
+      "price": null,
+      "description": "Longaniza, morrón y parmesano",
+      "display_order": 7
+    },
+    {
+      "category": "Pizzas",
+      "name": "Rúcula",
+      "price": null,
+      "description": null,
+      "display_order": 8
+    },
+    {
+      "category": "Pizzas",
+      "name": "Rúcula y tomate",
+      "price": null,
+      "description": null,
+      "display_order": 9
+    },
+    {
+      "category": "Pizzas",
+      "name": "Rúcula y jamón crudo",
+      "price": null,
+      "description": null,
+      "display_order": 10
+    },
+    {
+      "category": "Pizzas",
+      "name": "Fugazza",
+      "price": null,
+      "description": null,
+      "display_order": 11
+    },
+    {
+      "category": "Pizzas",
+      "name": "Fugazzeta",
+      "price": null,
+      "description": null,
+      "display_order": 12
+    },
+    {
+      "category": "Pizzas",
+      "name": "Caprese",
+      "price": null,
+      "description": null,
+      "display_order": 13
+    },
+    {
+      "category": "Pizzas",
+      "name": "Cuatro quesos",
+      "price": null,
+      "description": null,
+      "display_order": 14
+    },
+    {
+      "category": "Pizzas",
+      "name": "Roquefort",
+      "price": null,
+      "description": null,
+      "display_order": 15
+    },
+    {
+      "category": "Pizzas",
+      "name": "Espinaca, champignon y panceta",
+      "price": null,
+      "description": null,
+      "display_order": 16
+    },
+    {
+      "category": "Pizzas",
+      "name": "Hawaiana",
+      "price": null,
+      "description": "Muzzarella, jamón, ananá, cereza y caramelo",
+      "display_order": 17
+    },
+    {
+      "category": "Pizzas",
+      "name": "Krusty Krab",
+      "price": null,
+      "description": "Lomo, panceta, muzzarella y huevo",
+      "display_order": 18
+    },
+    {
+      "category": "Pizzas",
+      "name": "Panceta, papas fritas y huevo frito",
+      "price": null,
+      "description": null,
+      "display_order": 19
+    },
+    {
+      "category": "Pizzas rellenas",
+      "name": "Fugazzeta rellena",
+      "price": null,
+      "description": "Muzzarella, jamón, cebolla y aceituna",
+      "display_order": 0
+    },
+    {
+      "category": "Pizzas rellenas",
+      "name": "Calzone napolitana",
+      "price": null,
+      "description": "Muzzarella, tomate y ajo",
+      "display_order": 1
+    },
+    {
+      "category": "Pizzas rellenas",
+      "name": "Calzone de verdura",
+      "price": null,
+      "description": "Muzzarella, espinaca y salsa blanca",
+      "display_order": 2
+    },
+    {
+      "category": "Pizzas rellenas",
+      "name": "Calzone especial",
+      "price": null,
+      "description": "Muzzarella, jamón, morrón y salsa de tomate",
+      "display_order": 3
+    },
+    {
+      "category": "Pizzas rellenas",
+      "name": "Krusty Krab relleno",
+      "price": null,
+      "description": "Lomo, panceta, muzzarella y huevo",
+      "display_order": 4
+    },
+    {
+      "category": "Pizzas rellenas",
+      "name": "Cangrejo relleno",
+      "price": null,
+      "description": "Muzzarella, jamón crudo, palmitos, camarones, crema y oliva",
+      "display_order": 5
+    },
+    {
+      "category": "Súper sándwiches",
+      "name": "Simple",
+      "price": 20000,
+      "description": "Para compartir · Milanesa, carne, pollo o lomo",
+      "display_order": 0
+    },
+    {
+      "category": "Súper sándwiches",
+      "name": "Dos gustos",
+      "price": 24000,
+      "description": "Jamón y queso / lechuga y tomate",
+      "display_order": 1
+    },
+    {
+      "category": "Súper sándwiches",
+      "name": "Completo",
+      "price": 30000,
+      "description": "Jamón, queso, lechuga, tomate y huevo",
+      "display_order": 2
+    },
+    {
+      "category": "Hamburguesas",
+      "name": "Simple",
+      "price": null,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Hamburguesas",
+      "name": "Completa",
+      "price": null,
+      "description": "Jamón, queso, lechuga, tomate y huevo",
+      "display_order": 1
+    },
+    {
+      "category": "Hamburguesas",
+      "name": "Doble cheddar y bacon",
+      "price": null,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Hamburguesas",
+      "name": "Crustáceo",
+      "price": null,
+      "description": "Salchichas, cheddar, cebolla caramelizada y huevo",
+      "display_order": 3
+    },
+    {
+      "category": "Hamburguesas",
+      "name": "Bote de oro",
+      "price": null,
+      "description": "Bacon, barbacoa, cheddar y papas pay",
+      "display_order": 4
+    },
+    {
+      "category": "Hamburguesas",
+      "name": "Planton",
+      "price": null,
+      "description": "Medallón de lenteja, queso, tomate y rúcula",
+      "display_order": 5
+    },
+    {
+      "category": "Hamburguesas",
+      "name": "Cangreburger",
+      "price": null,
+      "description": "Doble medallón, doble queso, doble huevo y cangresalsa",
+      "display_order": 6
+    },
+    {
+      "category": "Omelettes y tortillas",
+      "name": "Omelette clásico",
+      "price": 11000,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Omelettes y tortillas",
+      "name": "Omelette de espinaca y champignon",
+      "price": null,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Omelettes y tortillas",
+      "name": "Omelette de jamón y queso",
+      "price": null,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Omelettes y tortillas",
+      "name": "Tortilla de papa simple",
+      "price": null,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Omelettes y tortillas",
+      "name": "Tortilla de verdura",
+      "price": null,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Menú kids",
+      "name": "Lomito de pollo",
+      "price": null,
+      "description": "Con fritas o puré",
+      "display_order": 0
+    },
+    {
+      "category": "Menú kids",
+      "name": "Nuggets de pollo (5 u.)",
+      "price": null,
+      "description": "Con fritas o puré",
+      "display_order": 1
+    },
+    {
+      "category": "Menú kids",
+      "name": "Salchichas (2 u.)",
+      "price": null,
+      "description": "Con fritas o puré",
+      "display_order": 2
+    },
+    {
+      "category": "Mariscos",
+      "name": "Rabas",
+      "price": 22000,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Mariscos",
+      "name": "Cornalitos",
+      "price": 20000,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Mariscos",
+      "name": "Gambas fritas",
+      "price": 24000,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Mariscos",
+      "name": "Mejillones al vino blanco",
+      "price": 24000,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Mariscos",
+      "name": "Gambas al ajillo",
+      "price": 24000,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Pescados",
+      "name": "Salmón grillado",
+      "price": 30000,
+      "description": "Con guarnición",
+      "display_order": 0
+    },
+    {
+      "category": "Pescados",
+      "name": "Lenguado al roquefort",
+      "price": 26000,
+      "description": "Con papas noisette",
+      "display_order": 1
+    },
+    {
+      "category": "Pescados",
+      "name": "Postas de gatuzo al verdeo",
+      "price": 26000,
+      "description": "Con papas rejilla",
+      "display_order": 2
+    },
+    {
+      "category": "Pescados",
+      "name": "Merluza a la crema",
+      "price": 26000,
+      "description": "Con rodajas de calabaza",
+      "display_order": 3
+    },
+    {
+      "category": "Pescados",
+      "name": "Merluza arrollada al roquefort",
+      "price": 28000,
+      "description": "Con papas rejilla",
+      "display_order": 4
+    },
+    {
+      "category": "Carnes",
+      "name": "Lomo grillado",
+      "price": 24000,
+      "description": "Con guarnición",
+      "display_order": 0
+    },
+    {
+      "category": "Carnes",
+      "name": "Lomo al champignon",
+      "price": 28000,
+      "description": "Con papas noisette",
+      "display_order": 1
+    },
+    {
+      "category": "Carnes",
+      "name": "Lomo a la pimienta negra y oporto",
+      "price": 28000,
+      "description": "Con papas rejilla",
+      "display_order": 2
+    },
+    {
+      "category": "Carnes",
+      "name": "Bife de chorizo",
+      "price": 28000,
+      "description": "Con guarnición",
+      "display_order": 3
+    },
+    {
+      "category": "Carnes",
+      "name": "Costillitas de cerdo a la riojana",
+      "price": 26000,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Pollos",
+      "name": "Pata y muslo deshuesado al verdeo",
+      "price": 23000,
+      "description": "Con papas españolas",
+      "display_order": 0
+    },
+    {
+      "category": "Pollos",
+      "name": "Pata y muslo deshuesado al ajillo",
+      "price": 23000,
+      "description": "Con papas rejilla",
+      "display_order": 1
+    },
+    {
+      "category": "Pollos",
+      "name": "Pechuga grillé",
+      "price": 23000,
+      "description": "Con verduras",
+      "display_order": 2
+    },
+    {
+      "category": "Minutas",
+      "name": "Milanesa con guarnición",
+      "price": null,
+      "description": "Ternera, pollo, pescado o suprema",
+      "display_order": 0
+    },
+    {
+      "category": "Minutas",
+      "name": "Milanesa especial",
+      "price": null,
+      "description": "Fugazzeta, napolitana, a caballo, al verdeo, suiza, cheddar, roquefort, cuatro quesos o calabresa",
+      "display_order": 1
+    },
+    {
+      "category": "Pastas caseras",
+      "name": "Ñoquis",
+      "price": null,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Pastas caseras",
+      "name": "Tallarines",
+      "price": null,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Pastas caseras",
+      "name": "Sorrentinos de jamón y queso",
+      "price": null,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Pastas caseras",
+      "name": "Canelones",
+      "price": null,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Pastas caseras",
+      "name": "Raviolones de verdura",
+      "price": null,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Pastas caseras",
+      "name": "Raviolones de calabaza, oliva y provolone",
+      "price": null,
+      "description": null,
+      "display_order": 5
+    },
+    {
+      "category": "Pastas caseras",
+      "name": "Raviolones de osobuco",
+      "price": null,
+      "description": null,
+      "display_order": 6
+    },
+    {
+      "category": "Salsas",
+      "name": "Mixta, rosa, fileto, blanca o crema",
+      "price": null,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Salsas",
+      "name": "Bolognesa, cuatro quesos o estofado",
+      "price": null,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Salsas",
+      "name": "Camarones o frutos del mar",
+      "price": null,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Guarniciones",
+      "name": "Puré",
+      "price": 11000,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Guarniciones",
+      "name": "Papas fritas",
+      "price": 11000,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Guarniciones",
+      "name": "Ensalada dos gustos",
+      "price": 9000,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Guarniciones",
+      "name": "Ensalada mixta",
+      "price": 11000,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Guarniciones",
+      "name": "Ensalada César",
+      "price": 13000,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Guarniciones",
+      "name": "Ensalada completa",
+      "price": 20000,
+      "description": null,
+      "display_order": 5
+    },
+    {
+      "category": "Guarniciones",
+      "name": "Arroz",
+      "price": 9000,
+      "description": null,
+      "display_order": 6
+    },
+    {
+      "category": "Postres",
+      "name": "Flan",
+      "price": 3500,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Postres",
+      "name": "Flan mixto",
+      "price": 5000,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Postres",
+      "name": "Ensalada de frutas",
+      "price": 6000,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Postres",
+      "name": "Flambeado de manzanas",
+      "price": 12000,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Postres",
+      "name": "Panqueque de dulce de leche",
+      "price": null,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Postres",
+      "name": "Helado · 1 bocha",
+      "price": null,
+      "description": null,
+      "display_order": 5
+    },
+    {
+      "category": "Postres",
+      "name": "Helado · 2 bochas",
+      "price": null,
+      "description": null,
+      "display_order": 6
+    },
+    {
+      "category": "Postres",
+      "name": "Helado · 3 bochas",
+      "price": null,
+      "description": null,
+      "display_order": 7
+    },
+    {
+      "category": "Postres",
+      "name": "Adicional crema o dulce de leche",
+      "price": null,
+      "description": null,
+      "display_order": 8
+    },
+    {
+      "category": "Cervezas",
+      "name": "Lata",
+      "price": null,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Cervezas",
+      "name": "Lata especial",
+      "price": null,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Cervezas",
+      "name": "Porrón",
+      "price": null,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Cervezas",
+      "name": "Corona 3/4",
+      "price": null,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Cervezas",
+      "name": "Quilmes",
+      "price": null,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Cervezas",
+      "name": "Brahma",
+      "price": null,
+      "description": null,
+      "display_order": 5
+    },
+    {
+      "category": "Cervezas",
+      "name": "Heineken",
+      "price": null,
+      "description": null,
+      "display_order": 6
+    },
+    {
+      "category": "Cervezas",
+      "name": "Stella",
+      "price": null,
+      "description": null,
+      "display_order": 7
+    },
+    {
+      "category": "Cervezas",
+      "name": "Andes",
+      "price": null,
+      "description": null,
+      "display_order": 8
+    },
+    {
+      "category": "Vinos",
+      "name": "Tinto · Dadá",
+      "price": null,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Vinos",
+      "name": "Tinto · Alma Mora",
+      "price": null,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Vinos",
+      "name": "Tinto · Latitud 33",
+      "price": null,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Vinos",
+      "name": "Tinto · Valentín Lacrado",
+      "price": null,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Vinos",
+      "name": "Tinto · Estancia Mendoza",
+      "price": null,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Vinos",
+      "name": "Tinto · Benjamín",
+      "price": null,
+      "description": null,
+      "display_order": 5
+    },
+    {
+      "category": "Vinos",
+      "name": "Tinto · Otro Loco Más",
+      "price": null,
+      "description": null,
+      "display_order": 6
+    },
+    {
+      "category": "Vinos",
+      "name": "Blanco · Cosecha tardía",
+      "price": null,
+      "description": null,
+      "display_order": 7
+    },
+    {
+      "category": "Vinos",
+      "name": "Blanco · Santa Julia",
+      "price": null,
+      "description": null,
+      "display_order": 8
+    },
+    {
+      "category": "Vinos",
+      "name": "Blanco · Alma Mora",
+      "price": null,
+      "description": null,
+      "display_order": 9
+    },
+    {
+      "category": "Vinos",
+      "name": "Blanco · Etchart Privado",
+      "price": null,
+      "description": null,
+      "display_order": 10
+    },
+    {
+      "category": "Sin alcohol",
+      "name": "Agua",
+      "price": null,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Sin alcohol",
+      "name": "Agua saborizada chica",
+      "price": null,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Sin alcohol",
+      "name": "Agua saborizada grande",
+      "price": null,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Sin alcohol",
+      "name": "Gaseosa chica",
+      "price": null,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Sin alcohol",
+      "name": "Gaseosa grande",
+      "price": null,
+      "description": null,
+      "display_order": 4
+    },
+    {
+      "category": "Aperitivos",
+      "name": "Gancia",
+      "price": null,
+      "description": null,
+      "display_order": 0
+    },
+    {
+      "category": "Aperitivos",
+      "name": "Fernet",
+      "price": null,
+      "description": null,
+      "display_order": 1
+    },
+    {
+      "category": "Aperitivos",
+      "name": "Cinzano",
+      "price": null,
+      "description": null,
+      "display_order": 2
+    },
+    {
+      "category": "Aperitivos",
+      "name": "Mojito",
+      "price": null,
+      "description": null,
+      "display_order": 3
+    },
+    {
+      "category": "Aperitivos",
+      "name": "Gin tonic",
+      "price": null,
+      "description": null,
+      "display_order": 4
+    }
+  ]
+}

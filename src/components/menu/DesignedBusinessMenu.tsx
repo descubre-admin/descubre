@@ -28,7 +28,8 @@ export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, w
     const height = isFooter ? design.footerHeight : design.canvasHeight;
     if (!height) return null;
     const content = (
-    <div className="relative mx-auto overflow-hidden" style={{ aspectRatio: `100 / ${height}`, backgroundColor: isFooter ? design.footerColor : design.coverColor }}>
+    <div className={`relative mx-auto overflow-hidden ${design.skin === "crustaceo" ? isFooter ? "rounded-t-[12%]" : "rounded-b-[12%]" : ""}`}
+      style={{ aspectRatio: `100 / ${height}`, backgroundColor: isFooter ? design.footerColor : design.coverColor }}>
       {design.blocks.map((block) => {
         if (block.kind === "menu" || !block.free || (block.free.zone ?? "cover") !== zone) return null;
         const { x, y, width, size, color } = block.free;
@@ -38,7 +39,11 @@ export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, w
             {block.kind === "image"
               ? <Image src={block.url} alt={block.alt} width={1200} height={800} unoptimized draggable={false} className="block h-auto w-full" />
               : <p className="whitespace-pre-wrap break-words text-center font-bold leading-tight"
-                  style={{ fontSize: `clamp(12px, ${size / 8}cqw, ${size}px)`, color }}>{block.text}</p>}
+                  style={{
+                    fontSize: `clamp(12px, ${size / (design.skin === "crustaceo" ? 6 : 8)}cqw, ${size}px)`,
+                    color,
+                    fontFamily: design.skin === "crustaceo" && ["heading", "good-meal"].includes(block.id) ? "Impact, Arial Black, sans-serif" : undefined,
+                  }}>{block.text}</p>}
           </div>
         );
       })}

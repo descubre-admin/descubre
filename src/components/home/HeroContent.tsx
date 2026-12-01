@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 
+import { TravelerRequestLinks } from "@/components/accommodation/TravelerRequestLinks";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { HeroSearch } from "@/components/home/HeroSearch";
 import { Container } from "@/components/layout/Container";
@@ -32,6 +33,7 @@ export function HeroContent() {
 
         <div className="mt-7 max-w-3xl">
           <HeroSearch />
+          <div className="mt-4"><TravelerRequestLinks inverse /></div>
         </div>
 
         <Link

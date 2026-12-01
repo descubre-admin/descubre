@@ -129,14 +129,30 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
             <h2 className="text-xl font-bold">Estilo de la carta</h2>
             <label className="block text-sm font-semibold">Título<input className={field} maxLength={120} placeholder={businessName} value={design.title} onChange={(e) => update("title", e.target.value)} /></label>
             <label className="block text-sm font-semibold">Texto de portada<textarea className={field} maxLength={300} value={design.subtitle} onChange={(e) => update("subtitle", e.target.value)} /></label>
+            <button type="button" className={button} onClick={() => setDesign((current) => ({
+              ...current, title: "MENÚ", subtitle: current.subtitle || businessName,
+              background: "#8bd7e4", coverColor: "#fffdf7", foreground: "#202f35",
+              accent: "#c83a30", rays: true, editorial: true, titleSize: 110,
+            }))}>Aplicar estilo costero</button>
+            <label className="block text-sm font-semibold">Tamaño del título · {design.titleSize ?? 32}px
+              <input className="block w-full" type="range" min={28} max={124} value={design.titleSize ?? 32} onChange={(e) => update("titleSize", Number(e.target.value))} />
+            </label>
             <div className="flex flex-wrap gap-4">
               {([["background", "Fondo"], ["foreground", "Texto"], ["accent", "Acento"]] as const).map(([key, label]) => (
                 <label className="text-sm font-semibold" key={key}>{label}<input className="mt-1 block h-9 w-16" type="color" value={design[key]} onChange={(e) => update(key, e.target.value)} /></label>
               ))}
             </div>
+            <div className="flex flex-wrap gap-4">
+              <label className="text-sm font-semibold">Fondo de portada
+                <input className="mt-1 block h-9 w-16" type="color" value={design.coverColor ?? design.background} onChange={(e) => update("coverColor", e.target.value)} />
+              </label>
+              {design.coverColor && <button type="button" className={button} onClick={() => update("coverColor", undefined)}>Usar fondo de la carta</button>}
+            </div>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(design.rays)} onChange={(e) => update("rays", e.target.checked)} /> Fondo con rayos</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(design.editorial)} onChange={(e) => update("editorial", e.target.checked)} /> Carta de texto con categorías en columnas</label>
             <div className="grid grid-cols-2 gap-3">
               <label className="text-sm font-semibold">Tipografía<select className={field} value={design.font} onChange={(e) => update("font", e.target.value as BusinessMenuDesign["font"])}><option value="sans">Moderna</option><option value="serif">Clásica</option><option value="mono">Monoespaciada</option></select></label>
-              <label className="text-sm font-semibold">Formato<select className={field} value={design.layout} onChange={(e) => update("layout", e.target.value as BusinessMenuDesign["layout"])}><option value="list">Lista</option><option value="cards">Tarjetas</option></select></label>
+              <label className="text-sm font-semibold">Formato<select className={field} disabled={design.editorial} value={design.layout} onChange={(e) => update("layout", e.target.value as BusinessMenuDesign["layout"])}><option value="list">Lista</option><option value="cards">Tarjetas</option></select></label>
             </div>
             <label className="block text-sm font-semibold">Tamaño del texto · {design.textSize}px<input className="mt-1 block w-full" type="range" min={14} max={22} value={design.textSize} onChange={(e) => update("textSize", Number(e.target.value))} /></label>
             <div className="space-y-3 border-t border-border pt-4">
@@ -155,10 +171,20 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                   {block.kind === "image" && (
                     <div className="space-y-2 text-sm">
                       <label className="block">Reemplazar imagen<input className={field} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const file = e.target.files?.[0]; if (file) upload(file, block); }} /></label>
+                      <label className="block">Ubicación de la imagen
+                        <select className={field} value={block.placement ?? ""} onChange={(e) => {
+                          const placement = e.target.value as "left" | "right" | "";
+                          changeBlock({ ...block, placement: placement || undefined });
+                        }}>
+                          <option value="">Bloque de la carta</option>
+                          <option value="left" disabled={design.blocks.some((entry) => entry.kind === "image" && entry.id !== block.id && entry.placement === "left")}>A la izquierda del título</option>
+                          <option value="right" disabled={design.blocks.some((entry) => entry.kind === "image" && entry.id !== block.id && entry.placement === "right")}>A la derecha del título</option>
+                        </select>
+                      </label>
                       <label className="block">Descripción de la imagen<input className={field} maxLength={120} value={block.alt} onChange={(e) => changeBlock({ ...block, alt: e.target.value })} /></label>
                       <label className="block">Ancho · {block.width}%<input className="block w-full" type="range" min={25} max={100} value={block.width} onChange={(e) => changeBlock({ ...block, width: Number(e.target.value) })} /></label>
-                      <label className="block">Altura · {block.height ? `${block.height}px` : "Automática"}<input className="block w-full" type="range" min={0} max={500} step={10} value={block.height} onChange={(e) => changeBlock({ ...block, height: Number(e.target.value) })} /></label>
-                      {block.height > 0 && <label className="block">Posición vertical del recorte<input className="block w-full" type="range" min={0} max={100} value={block.position} onChange={(e) => changeBlock({ ...block, position: Number(e.target.value) })} /></label>}
+                      {!block.placement && <label className="block">Altura · {block.height ? `${block.height}px` : "Automática"}<input className="block w-full" type="range" min={0} max={500} step={10} value={block.height} onChange={(e) => changeBlock({ ...block, height: Number(e.target.value) })} /></label>}
+                      {!block.placement && block.height > 0 && <label className="block">Posición vertical del recorte<input className="block w-full" type="range" min={0} max={100} value={block.position} onChange={(e) => changeBlock({ ...block, position: Number(e.target.value) })} /></label>}
                     </div>
                   )}
                 </section>

@@ -14,6 +14,9 @@ export type BusinessMenuDesign = {
   font: "sans" | "serif" | "mono";
   layout: "list" | "cards";
   textSize: number;
+  appearance?: "plain" | "lines" | "cards";
+  headerAlign?: "left" | "center";
+  photoStyle?: "none" | "side" | "wide";
   canvasHeight?: number;
   titleSize?: number;
   coverColor?: string;
@@ -53,6 +56,9 @@ export function validateMenuDesign(design: BusinessMenuDesign, imageBase: string
     || ![design.background, design.foreground, design.accent].every((entry) => typeof entry === "string" && color.test(entry))
     || !["sans", "serif", "mono"].includes(design.font) || !["list", "cards"].includes(design.layout)
     || !Number.isInteger(design.textSize) || design.textSize < 14 || design.textSize > 22
+    || (design.appearance !== undefined && !["plain", "lines", "cards"].includes(design.appearance))
+    || (design.headerAlign !== undefined && !["left", "center"].includes(design.headerAlign))
+    || (design.photoStyle !== undefined && !["none", "side", "wide"].includes(design.photoStyle))
     || (design.canvasHeight !== undefined && (!Number.isInteger(design.canvasHeight) || design.canvasHeight < 25 || design.canvasHeight > 150))
     || (design.titleSize !== undefined && (!Number.isInteger(design.titleSize) || design.titleSize < 28 || design.titleSize > 124))
     || (design.coverColor !== undefined && (typeof design.coverColor !== "string" || !color.test(design.coverColor)))

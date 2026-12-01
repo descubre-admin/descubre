@@ -129,11 +129,15 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
             <h2 className="text-xl font-bold">Estilo de la carta</h2>
             <label className="block text-sm font-semibold">Título<input className={field} maxLength={120} placeholder={businessName} value={design.title} onChange={(e) => update("title", e.target.value)} /></label>
             <label className="block text-sm font-semibold">Texto de portada<textarea className={field} maxLength={300} value={design.subtitle} onChange={(e) => update("subtitle", e.target.value)} /></label>
-            <button type="button" className={button} onClick={() => setDesign((current) => ({
-              ...current, title: "MENÚ", subtitle: current.subtitle || businessName,
-              background: "#8bd7e4", coverColor: "#fffdf7", foreground: "#202f35",
-              accent: "#c83a30", rays: true, editorial: true, titleSize: 110,
-            }))}>Aplicar estilo costero</button>
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" checked={Boolean(design.canvasHeight)} onChange={(e) => update("canvasHeight", e.target.checked ? 65 : undefined)} />
+              Diseñar portada en lienzo libre
+            </label>
+            {design.canvasHeight && (
+              <label className="block text-sm font-semibold">Altura del lienzo · {design.canvasHeight}%
+                <input className="block w-full" type="range" min={25} max={150} value={design.canvasHeight} onChange={(e) => update("canvasHeight", Number(e.target.value))} />
+              </label>
+            )}
             <label className="block text-sm font-semibold">Tamaño del título · {design.titleSize ?? 32}px
               <input className="block w-full" type="range" min={28} max={124} value={design.titleSize ?? 32} onChange={(e) => update("titleSize", Number(e.target.value))} />
             </label>
@@ -167,12 +171,34 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                       {block.kind !== "menu" && <button type="button" className={button} onClick={() => update("blocks", design.blocks.filter((entry) => entry.id !== block.id))}>Quitar</button>}
                     </div>
                   </div>
+                  {design.canvasHeight && block.kind !== "menu" && (
+                    <div className="space-y-2 text-sm">
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" checked={Boolean(block.free)} onChange={(event) => changeBlock({
+                          ...block, ...(block.kind === "image" ? { placement: undefined } : {}),
+                          free: event.target.checked ? { x: 50, y: 50, width: block.kind === "image" ? block.width : 60, size: 48, color: design.foreground } : undefined,
+                        })} /> Colocar en el lienzo
+                      </label>
+                      {block.free && (
+                        <>
+                          {([["x", "Horizontal", 0, 100], ["y", "Vertical", 0, 100], ["width", "Ancho", 10, 100], ...(block.kind === "text" ? [["size", "Tamaño del texto", 12, 120] as const] : [])] as const).map(([key, label, min, max]) => (
+                            <label key={key} className="block">{label} · {block.free?.[key]}
+                              <input className="block w-full" type="range" min={min} max={max} value={block.free?.[key]}
+                                onChange={(event) => { if (block.free) changeBlock({ ...block, free: { ...block.free, [key]: Number(event.target.value) } }); }} />
+                            </label>
+                          ))}
+                          {block.kind === "text" && <label className="block">Color del texto<input type="color" value={block.free.color}
+                            onChange={(event) => { if (block.free) changeBlock({ ...block, free: { ...block.free, color: event.target.value } }); }} /></label>}
+                        </>
+                      )}
+                    </div>
+                  )}
                   {block.kind === "text" && <textarea aria-label="Texto del bloque" className={field} maxLength={500} value={block.text} onChange={(e) => changeBlock({ ...block, text: e.target.value })} />}
                   {block.kind === "image" && (
                     <div className="space-y-2 text-sm">
                       <label className="block">Reemplazar imagen<input className={field} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => { const file = e.target.files?.[0]; if (file) upload(file, block); }} /></label>
                       <label className="block">Ubicación de la imagen
-                        <select className={field} value={block.placement ?? ""} onChange={(e) => {
+                        <select className={field} disabled={Boolean(block.free)} value={block.placement ?? ""} onChange={(e) => {
                           const placement = e.target.value as "left" | "right" | "";
                           changeBlock({ ...block, placement: placement || undefined });
                         }}>

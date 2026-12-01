@@ -44,7 +44,7 @@ export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, w
   return (
     <div className="@container" style={{ backgroundColor: design.background, backgroundImage: design.rays ? "repeating-conic-gradient(from -18deg at 50% 0%, transparent 0deg 12deg, #ffffff20 12deg 23deg)" : undefined, color: design.foreground, fontFamily: menuFonts[design.font], fontSize: design.textSize }}>
       {design.canvasHeight ? (wrapFreeCanvas ? wrapFreeCanvas(freeContent) : freeContent) : (
-      <header className={`px-4 pt-8 text-center ${decoratedCover ? "rounded-b-[12%] pb-10" : ""}`}
+      <header className={`px-4 pt-8 ${design.headerAlign === "left" && !coverImages.length ? "text-left" : "text-center"} ${decoratedCover ? "rounded-b-[12%] pb-10" : ""}`}
         style={{ backgroundColor: design.coverColor }}>
         <div className={`mx-auto max-w-4xl ${coverImages.length ? "grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2" : ""}`}>
           {coverImages.length > 0 && coverImage("left")}

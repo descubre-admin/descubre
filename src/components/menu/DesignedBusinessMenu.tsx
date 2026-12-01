@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 
-import { menuFonts, type BusinessMenuDesign } from "@/lib/businessMenuDesign";
+import { menuFonts, type BusinessMenuDesign, type MenuCanvasZone } from "@/lib/businessMenuDesign";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
 import { PublicBusinessMenu } from "./PublicBusinessMenu";
@@ -10,7 +10,7 @@ export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, w
   businessName: string;
   items: BusinessMenuItem[];
   design: BusinessMenuDesign;
-  wrapFreeCanvas?: (content: ReactNode) => ReactNode;
+  wrapFreeCanvas?: (content: ReactNode, zone: MenuCanvasZone) => ReactNode;
   wrapBlock?: (id: string, content: ReactNode) => ReactNode;
 }) {
   const coverImages = design.blocks.filter((block) => block.kind === "image" && block.placement);
@@ -23,10 +23,14 @@ export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, w
       className="mx-auto block h-auto max-h-48 object-contain" style={{ width: `${block.width}%` }} />;
   }
 
-  const freeContent = (
-    <div className="relative mx-auto overflow-hidden" style={{ aspectRatio: `100 / ${design.canvasHeight ?? 65}`, backgroundColor: design.coverColor }}>
+  function canvas(zone: MenuCanvasZone) {
+    const isFooter = zone === "footer";
+    const height = isFooter ? design.footerHeight : design.canvasHeight;
+    if (!height) return null;
+    const content = (
+    <div className="relative mx-auto overflow-hidden" style={{ aspectRatio: `100 / ${height}`, backgroundColor: isFooter ? design.footerColor : design.coverColor }}>
       {design.blocks.map((block) => {
-        if (block.kind === "menu" || !block.free) return null;
+        if (block.kind === "menu" || !block.free || (block.free.zone ?? "cover") !== zone) return null;
         const { x, y, width, size, color } = block.free;
         return (
           <div key={block.id} data-free-block={block.id} className="absolute -translate-y-1/2"
@@ -39,11 +43,13 @@ export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, w
         );
       })}
     </div>
-  );
+    );
+    return wrapFreeCanvas ? wrapFreeCanvas(content, zone) : content;
+  }
 
   return (
     <div className="@container" style={{ backgroundColor: design.background, backgroundImage: design.rays ? "repeating-conic-gradient(from -18deg at 50% 0%, transparent 0deg 12deg, #ffffff20 12deg 23deg)" : undefined, color: design.foreground, fontFamily: menuFonts[design.font], fontSize: design.textSize }}>
-      {design.canvasHeight ? (wrapFreeCanvas ? wrapFreeCanvas(freeContent) : freeContent) : (
+      {design.canvasHeight ? canvas("cover") : (
       <header className={`px-4 pt-8 ${design.headerAlign === "left" && !coverImages.length ? "text-left" : "text-center"} ${decoratedCover ? "rounded-b-[12%] pb-10" : ""}`}
         style={{ backgroundColor: design.coverColor }}>
         <div className={`mx-auto max-w-4xl ${coverImages.length ? "grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2" : ""}`}>
@@ -58,7 +64,8 @@ export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, w
       </header>
       )}
       {design.blocks.map((block) => {
-        if (block.kind !== "menu" && design.canvasHeight && block.free) return null;
+        if (block.kind !== "menu" && block.free
+          && (block.free.zone === "footer" ? design.footerHeight : design.canvasHeight)) return null;
         if (block.kind === "image" && block.placement) return null;
         let content: ReactNode;
         if (block.kind === "menu") {
@@ -88,8 +95,12 @@ export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, w
             </div>
           );
         }
-        return <Fragment key={block.id}>{wrapBlock ? wrapBlock(block.id, content) : content}</Fragment>;
+        return <Fragment key={block.id}>
+          {block.kind === "menu" && design.footerBeforeMenu && canvas("footer")}
+          {wrapBlock ? wrapBlock(block.id, content) : content}
+        </Fragment>;
       })}
+      {!design.footerBeforeMenu && canvas("footer")}
     </div>
   );
 }

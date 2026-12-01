@@ -7,7 +7,7 @@ import { saveBusinessMenuDesign, saveBusinessMenuPrices, uploadBusinessMenuDesig
 import { orderMenuCategories, type BusinessMenuDesign, type MenuBlock } from "@/lib/businessMenuDesign";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
-import { DesignedBusinessMenu } from "./DesignedBusinessMenu";
+import { MenuDesignCanvas } from "./MenuDesignCanvas";
 
 const field = "mt-1 block w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground";
 const button = "rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold disabled:opacity-50";
@@ -194,7 +194,7 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
               <button type="button" className={button} onClick={() => setMobile(!mobile)}>{mobile ? "Ver en ancho completo" : "Ver como en celular"}</button>
             </div>
             <div className={`mx-auto max-h-[72vh] overflow-auto rounded-xl border border-border ${mobile ? "max-w-[390px]" : "w-full"}`}>
-              <DesignedBusinessMenu design={design} businessName={businessName} items={menuItems} />
+              <MenuDesignCanvas design={design} businessName={businessName} items={menuItems} onChange={(blocks) => update("blocks", blocks)} disabled={pending} />
             </div>
           </section>
         </div>

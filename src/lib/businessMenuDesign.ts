@@ -1,7 +1,7 @@
 export type MenuBlock =
   | { id: string; kind: "menu" }
-  | { id: string; kind: "text"; text: string }
-  | { id: string; kind: "image"; url: string; alt: string; width: number; height: number; position: number };
+  | { id: string; kind: "text"; text: string; x?: number }
+  | { id: string; kind: "image"; x?: number; url: string; alt: string; width: number; height: number; position: number };
 
 export type BusinessMenuDesign = {
   title: string;
@@ -56,6 +56,7 @@ export function validateMenuDesign(design: BusinessMenuDesign, imageBase: string
     && design.blocks.every((block) => {
       if (!block || typeof block.id !== "string" || !/^[a-z0-9-]{1,40}$/i.test(block.id)) return false;
       if (block.kind === "menu") return true;
+      if (block.x !== undefined && !range(block.x, 0, 100)) return false;
       if (block.kind === "text") return typeof block.text === "string" && block.text.length <= 500;
       return block.kind === "image" && typeof block.url === "string"
         && block.url.startsWith(imageBase) && /^[a-z0-9-]+\.[a-z0-9]+$/i.test(block.url.slice(imageBase.length))

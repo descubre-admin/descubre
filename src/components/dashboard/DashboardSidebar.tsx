@@ -7,6 +7,7 @@ import {
 } from "next/navigation";
 import {
   BedDouble,
+  ChartNoAxesColumn,
   Banknote,
   CalendarDays,
   CreditCard,
@@ -61,6 +62,12 @@ const navigation: NavigationEntry[] = [
     section: "inicio",
   },
   {
+    label: "Estadísticas",
+    href: "/dashboard/statistics",
+    icon: ChartNoAxesColumn,
+    section: "estadisticas",
+  },
+  {
     section: "COMERCIOS",
     items: [
       {
@@ -92,12 +99,6 @@ const navigation: NavigationEntry[] = [
         href: "/dashboard/qr",
         icon: PackageSearch,
         section: "qr",
-      },
-      {
-        label: "Estadísticas",
-        href: "/dashboard/statistics",
-        icon: LayoutDashboard,
-        section: "estadisticas",
       },
     ],
   },

@@ -1,3 +1,5 @@
+import { ListingAnalyticsTracker } from "@/components/shared/ListingAnalyticsTracker";
+
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -128,6 +130,7 @@ export default async function PublicEstablishmentPage({
 
   return (
     <main className="min-h-screen bg-white">
+      <ListingAnalyticsTracker establishmentId={establishment.id} />
       <div className="mx-auto max-w-7xl px-4 pb-32 pt-5 sm:px-6 sm:pt-8 lg:px-8">
         <nav aria-label="Navegación" className="mb-5">
           <Link
@@ -424,6 +427,7 @@ export default async function PublicEstablishmentPage({
 
                 {whatsappHref && (
                   <a
+                    data-listing-whatsapp
                     href={whatsappHref}
                     target="_blank"
                     rel="noreferrer"

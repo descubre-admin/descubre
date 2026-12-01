@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import {
   BedDouble,
+  ChartNoAxesColumn,
   BriefcaseBusiness,
   Banknote,
   CalendarDays,
@@ -52,6 +53,7 @@ export function DashboardMobileMenu({
 
 
   const managementItems = [
+    { href: "/dashboard/statistics", label: "Estadísticas", icon: ChartNoAxesColumn },
     ...(isAdmin || allowedCategories.includes("accommodations")
       ? [
           {
@@ -97,11 +99,6 @@ export function DashboardMobileMenu({
             href: "/dashboard/qr",
             label: "Mi QR",
             icon: PackageSearch,
-          },
-          {
-            href: "/dashboard/statistics",
-            label: "Estadísticas",
-            icon: LayoutDashboard,
           },
         ]
       : []),

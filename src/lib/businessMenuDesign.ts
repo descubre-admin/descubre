@@ -1,0 +1,65 @@
+export type MenuBlock =
+  | { id: string; kind: "menu" }
+  | { id: string; kind: "text"; text: string }
+  | { id: string; kind: "image"; url: string; alt: string; width: number; height: number; position: number };
+
+export type BusinessMenuDesign = {
+  title: string;
+  subtitle: string;
+  background: string;
+  foreground: string;
+  accent: string;
+  font: "sans" | "serif" | "mono";
+  layout: "list" | "cards";
+  textSize: number;
+  categories: string[];
+  blocks: MenuBlock[];
+};
+
+export const defaultBusinessMenuDesign: BusinessMenuDesign = {
+  title: "",
+  subtitle: "",
+  background: "#fffaf1",
+  foreground: "#173734",
+  accent: "#175c55",
+  font: "sans",
+  layout: "list",
+  textSize: 16,
+  categories: [],
+  blocks: [{ id: "menu", kind: "menu" }],
+};
+
+export const menuFonts = {
+  sans: "system-ui, sans-serif",
+  serif: "Georgia, serif",
+  mono: "monospace",
+};
+
+export function orderMenuCategories(preferred: string[], categories: string[]) {
+  return [...new Set([...preferred.filter((name) => categories.includes(name)), ...categories])];
+}
+
+export function validateMenuDesign(design: BusinessMenuDesign, imageBase: string) {
+  const color = /^#[0-9a-f]{6}$/i;
+  if (!design || typeof design.title !== "string" || design.title.length > 120
+    || typeof design.subtitle !== "string" || design.subtitle.length > 300
+    || ![design.background, design.foreground, design.accent].every((entry) => typeof entry === "string" && color.test(entry))
+    || !["sans", "serif", "mono"].includes(design.font) || !["list", "cards"].includes(design.layout)
+    || !Number.isInteger(design.textSize) || design.textSize < 14 || design.textSize > 22
+    || !Array.isArray(design.categories) || design.categories.length > 200
+    || !design.categories.every((name) => typeof name === "string" && name.length <= 80)
+    || !Array.isArray(design.blocks) || design.blocks.length > 20) return false;
+
+  const range = (value: number, low: number, high: number) => Number.isInteger(value) && value >= low && value <= high;
+  return design.blocks.filter((block) => block?.kind === "menu").length === 1
+    && new Set(design.blocks.map((block) => block?.id)).size === design.blocks.length
+    && design.blocks.every((block) => {
+      if (!block || typeof block.id !== "string" || !/^[a-z0-9-]{1,40}$/i.test(block.id)) return false;
+      if (block.kind === "menu") return true;
+      if (block.kind === "text") return typeof block.text === "string" && block.text.length <= 500;
+      return block.kind === "image" && typeof block.url === "string"
+        && block.url.startsWith(imageBase) && /^[a-z0-9-]+\.[a-z0-9]+$/i.test(block.url.slice(imageBase.length))
+        && typeof block.alt === "string" && block.alt.length <= 120
+        && range(block.width, 25, 100) && range(block.height, 0, 500) && range(block.position, 0, 100);
+    });
+}

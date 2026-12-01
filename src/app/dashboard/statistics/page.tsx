@@ -21,9 +21,9 @@ export default async function StatisticsPage({ searchParams }: {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const { data, error } = await supabase.rpc("get_my_listing_statistics")
-    .overrideTypes<ListingStatistics[], { merge: false }>();
-  const rows = data ?? [];
+  const { data, error } = await supabase.rpc("get_my_listing_statistics");
+  const rows: ListingStatistics[] = Array.isArray(data) ? data : [];
+  const loadFailed = Boolean(error) || !Array.isArray(data);
   const selected = rows.find((row) => row.establishment_id === ficha);
   const visible = selected ? [selected] : rows;
   const total = visible.reduce((sum, row) => ({
@@ -41,7 +41,7 @@ export default async function StatisticsPage({ searchParams }: {
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground">Estadísticas de tus fichas</h1>
       </header>
 
-      {error ? (
+      {loadFailed ? (
         <p role="alert" className="rounded-2xl border border-border p-5 text-sm text-muted-foreground">
           No pudimos cargar las estadísticas. Volvé a intentar en unos minutos.
         </p>

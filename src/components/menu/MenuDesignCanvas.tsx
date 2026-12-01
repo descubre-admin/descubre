@@ -1,13 +1,15 @@
 "use client";
 
 import { Grip } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useRef, useState, type PointerEvent } from "react";
 
-import type { BusinessMenuDesign, MenuBlock, MenuPosition } from "@/lib/businessMenuDesign";
+import type { BusinessMenuDesign, MenuBlock } from "@/lib/businessMenuDesign";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
-import { MenuFreeCanvas } from "./MenuFreeCanvas";
 import { DesignedBusinessMenu } from "./DesignedBusinessMenu";
+
+const MenuFreeCanvas = dynamic(() => import("./MenuFreeCanvas").then((module) => module.MenuFreeCanvas), { ssr: false });
 
 type Drop = { id: string; before: string | null; x?: number; line?: number; centered: boolean };
 
@@ -21,8 +23,6 @@ export function MenuDesignCanvas({ design, businessName, items, onChange, disabl
   const canvas = useRef<HTMLDivElement>(null);
   const gesture = useRef<{ id: string; pointer: number; startX: number; startY: number } | null>(null);
   const [drop, setDrop] = useState<Drop | null>(null);
-  const [selectedFreeBlock, setSelectedFreeBlock] = useState<string | null>(null);
-  const [freePreview, setFreePreview] = useState<{ id: string; position: MenuPosition } | null>(null);
 
   function calculate(event: PointerEvent<HTMLButtonElement>, block: MenuBlock): Drop | null {
     const root = canvas.current;
@@ -64,7 +64,6 @@ export function MenuDesignCanvas({ design, businessName, items, onChange, disabl
     ...design,
     blocks: design.blocks.map((block) => {
       if (block.kind === "menu") return block;
-      if (freePreview?.id === block.id) return { ...block, free: freePreview.position };
       if (drop?.id === block.id && drop.x !== undefined) return { ...block, x: drop.x };
       return block;
     }),
@@ -73,16 +72,12 @@ export function MenuDesignCanvas({ design, businessName, items, onChange, disabl
   return (
     <div ref={canvas} className="relative">
       <DesignedBusinessMenu businessName={businessName} items={items} design={displayedDesign}
-        selectedFreeBlock={disabled ? null : selectedFreeBlock}
-        wrapFreeCanvas={(content) => (
-          <MenuFreeCanvas disabled={disabled} onSelect={setSelectedFreeBlock} onPreview={setFreePreview}
-            positions={Object.fromEntries(design.blocks.flatMap((block) =>
-              block.kind !== "menu" && block.free ? [[block.id, block.free] as const] : []
-            ))}
+        wrapFreeCanvas={() => (
+          <MenuFreeCanvas design={design} disabled={disabled}
             onCommit={(id, position) => onChange(design.blocks.map((block) =>
               block.id === id && block.kind !== "menu" && block.free ? { ...block, free: position } : block
             ))}
-          >{content}</MenuFreeCanvas>
+          />
         )}
         wrapBlock={(id, content) => {
         const block = design.blocks.find((entry) => entry.id === id);

@@ -36,9 +36,9 @@ export function MenuDesignCanvas({ design, businessName, items, onChange, disabl
       const rect = row.getBoundingClientRect();
       return event.clientY < rect.top + rect.height / 2;
     });
-    const sourceIndex = design.blocks.findIndex(({ id }) => id === block.id);
+    const sourceIndex = rows.findIndex((row) => row.dataset.menuBlock === block.id);
     const vertical = Math.abs(dy) >= 12;
-    const before = vertical ? next?.dataset.menuBlock ?? null : design.blocks[sourceIndex + 1]?.id ?? null;
+    const before = vertical ? next?.dataset.menuBlock ?? null : rows[sourceIndex + 1]?.dataset.menuBlock ?? null;
     const line = vertical
       ? (next?.getBoundingClientRect().top ?? rows.at(-1)?.getBoundingClientRect().bottom ?? bounds.bottom) - bounds.top
       : undefined;
@@ -88,6 +88,12 @@ export function MenuDesignCanvas({ design, businessName, items, onChange, disabl
                 gesture.current = null;
                 setDrop(null);
                 if (!result) return;
+                if (result.line === undefined) {
+                  if (block.kind !== "menu" && result.x !== undefined) {
+                    onChange(design.blocks.map((entry) => entry.id === id ? { ...block, x: result.x } : entry));
+                  }
+                  return;
+                }
                 const rest = design.blocks.filter((entry) => entry.id !== id);
                 const index = result.before ? rest.findIndex((entry) => entry.id === result.before) : rest.length;
                 const moved = block.kind !== "menu" && result.x !== undefined ? { ...block, x: result.x } : block;

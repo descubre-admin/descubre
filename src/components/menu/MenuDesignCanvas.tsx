@@ -72,8 +72,8 @@ export function MenuDesignCanvas({ design, businessName, items, onChange, disabl
   return (
     <div ref={canvas} className="relative">
       <DesignedBusinessMenu businessName={businessName} items={items} design={displayedDesign}
-        wrapFreeCanvas={() => (
-          <MenuFreeCanvas design={design} disabled={disabled}
+        wrapFreeCanvas={(_, zone) => (
+          <MenuFreeCanvas design={design} zone={zone} disabled={disabled}
             onCommit={(id, position) => onChange(design.blocks.map((block) =>
               block.id === id && block.kind !== "menu" && block.free ? { ...block, free: position } : block
             ))}

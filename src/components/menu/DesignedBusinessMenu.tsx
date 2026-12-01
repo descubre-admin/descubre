@@ -6,11 +6,10 @@ import type { BusinessMenuItem } from "@/types/businessMenu";
 
 import { PublicBusinessMenu } from "./PublicBusinessMenu";
 
-export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, wrapFreeCanvas, selectedFreeBlock }: {
+export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, wrapFreeCanvas }: {
   businessName: string;
   items: BusinessMenuItem[];
   design: BusinessMenuDesign;
-  selectedFreeBlock?: string | null;
   wrapFreeCanvas?: (content: ReactNode) => ReactNode;
   wrapBlock?: (id: string, content: ReactNode) => ReactNode;
 }) {
@@ -30,21 +29,12 @@ export function DesignedBusinessMenu({ businessName, items, design, wrapBlock, w
         if (block.kind === "menu" || !block.free) return null;
         const { x, y, width, size, color } = block.free;
         return (
-          <div key={block.id} data-free-block={block.id} className={`absolute -translate-y-1/2 cursor-[inherit] ${selectedFreeBlock === block.id ? "z-20 outline-2 outline-primary" : ""}`}
+          <div key={block.id} data-free-block={block.id} className="absolute -translate-y-1/2"
             style={{ left: `${x * (100 - width) / 100}%`, top: `${y}%`, width: `${width}%` }}>
             {block.kind === "image"
               ? <Image src={block.url} alt={block.alt} width={1200} height={800} unoptimized draggable={false} className="block h-auto w-full" />
               : <p className="whitespace-pre-wrap break-words text-center font-bold leading-tight"
                   style={{ fontSize: `clamp(12px, ${size / 8}cqw, ${size}px)`, color }}>{block.text}</p>}
-            {selectedFreeBlock === block.id && ([
-              ["nw", "left-0 top-0 cursor-nwse-resize"], ["ne", "right-0 top-0 cursor-nesw-resize"],
-              ["sw", "left-0 bottom-0 cursor-nesw-resize"], ["se", "right-0 bottom-0 cursor-nwse-resize"],
-            ] as const).map(([corner, location]) => (
-              <span key={corner} aria-hidden data-menu-corner={corner}
-                className={`absolute grid size-6 place-items-center touch-none ${location}`}>
-                <span className="pointer-events-none size-3 rounded-sm border-2 border-primary bg-white" />
-              </span>
-            ))}
           </div>
         );
       })}

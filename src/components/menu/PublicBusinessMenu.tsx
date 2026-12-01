@@ -25,9 +25,20 @@ export function PublicBusinessMenu({ businessName, items, design }: { businessNa
     <div className={design?.editorial ? "mt-5 gap-8 @2xl:columns-2" : "mt-5 space-y-8"}>{categories.filter(c=>category==="Todas"||c===category).map(c=>{
       const categoryItems=visible.filter(i=>i.category===c);if(!categoryItems.length)return null;
       return <section key={c} className={design?.editorial ? "mb-7 break-inside-avoid" : undefined}><h2 className={design?.editorial ? "mb-2 text-[1.55em] font-black uppercase" : "mb-3 text-xl font-black"} style={design?.editorial ? {color: design.accent, fontFamily: "Impact, Arial Black, sans-serif"} : undefined}>{c}</h2><div className={design?.editorial ? "grid gap-1" : design ? design.layout === "list" ? "grid gap-2" : "grid gap-3 @sm:grid-cols-2" : "grid gap-3 sm:grid-cols-2"}>{categoryItems.map(item=>{
-        const withImage=Boolean(item.imageUrl);
-        return <article style={design?.editorial ? undefined : surface} key={item.id} className={design?.editorial ? `border-b border-current/15 ${!item.isAvailable ? "opacity-60" : ""}` : `rounded-2xl border border-border bg-white ${withImage?"overflow-hidden":"p-4"} ${!item.isAvailable?"opacity-60":""}`}>
-          {withImage?<div className="grid grid-cols-[112px_1fr] sm:grid-cols-[140px_1fr]"><div className="relative min-h-[130px] bg-muted"><Image src={item.imageUrl!} alt={item.name} fill unoptimized className="object-cover"/></div><MenuText item={item} design={design}/></div>:<MenuText item={item} design={design}/>}
+        const imageUrl = design?.photoStyle === "none" ? null : item.imageUrl;
+        const wide = design?.photoStyle === "wide";
+        const appearance = design?.appearance ?? (design?.editorial ? "lines" : "cards");
+        const frame = appearance === "cards" ? "rounded-2xl border border-current/15 overflow-hidden bg-white"
+          : appearance === "lines" ? "border-b border-current/20" : "";
+        return <article style={appearance === "cards" ? surface : undefined} key={item.id} className={`${frame} ${!item.isAvailable ? "opacity-60" : ""}`}>
+          {imageUrl ? (
+            <div className={wide ? "" : "grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"}>
+              <div className={wide ? "relative aspect-[16/9] bg-muted" : "relative min-h-[96px] bg-muted"}>
+                <Image src={imageUrl} alt={item.name} fill unoptimized className="object-cover" />
+              </div>
+              <MenuText item={item} design={design} />
+            </div>
+          ) : <MenuText item={item} design={design} />}
         </article>;
       })}</div></section>
     })}</div>
@@ -35,5 +46,5 @@ export function PublicBusinessMenu({ businessName, items, design }: { businessNa
   </section>;
 }
 function MenuText({item,design}:{item:BusinessMenuItem;design?:BusinessMenuDesign}){
- return <div className={design?.editorial ? "py-2" : "p-4"}><div className="flex items-baseline justify-between gap-3"><h3 className="font-black leading-5">{item.name}</h3>{(item.price!==null||design)?<span style={design ? {color:design.accent} : undefined} className="shrink-0 font-black text-primary">{item.price===null?"Consultar":formatCurrency(item.price,"ARS")}</span>:null}</div>{item.description?<p style={design ? {color:design.foreground} : undefined} className="mt-2 text-sm leading-5 text-muted-foreground">{item.description}</p>:null}{!item.isAvailable?<p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600"><Utensils className="size-3"/>Agotado</p>:null}</div>;
+ return <div className={design?.editorial || (design?.appearance && design.appearance !== "cards") ? "px-2 py-2" : "p-4"}><div className="flex items-baseline justify-between gap-3"><h3 className="font-black leading-5">{item.name}</h3>{(item.price!==null||design)?<span style={design ? {color:design.accent} : undefined} className="shrink-0 font-black text-primary">{item.price===null?"Consultar":formatCurrency(item.price,"ARS")}</span>:null}</div>{item.description?<p style={design ? {color:design.foreground} : undefined} className="mt-2 text-sm leading-5 text-muted-foreground">{item.description}</p>:null}{!item.isAvailable?<p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600"><Utensils className="size-3"/>Agotado</p>:null}</div>;
 }

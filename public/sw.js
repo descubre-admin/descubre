@@ -77,8 +77,16 @@ self.addEventListener("push", (event) => {
   const id = data?.requestId;
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return;
 
-  event.waitUntil(self.registration.showNotification("Nuevo pedido en Descubre Reta", {
-    body: "Una búsqueda coincide con uno de tus alojamientos. Abrí Descubre para verla.",
+  const title = typeof data.title === "string" && data.title.trim()
+    ? data.title.slice(0, 120)
+    : "Nuevo pedido en Descubre Reta";
+  const body = typeof data.body === "string" && data.body.trim()
+    ? data.body.slice(0, 240)
+    : "Una búsqueda coincide con uno de tus alojamientos. Abrí Descubre para verla.";
+
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    icon: "/icons/icon-192.png",
     tag: "traveler-request-" + id,
     data: { requestId: id },
   }));

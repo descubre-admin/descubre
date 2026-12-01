@@ -3,6 +3,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+import { getAssistedLoginEmail, getAssistedUsername, normalizeAssistedUsername } from "@/lib/assistedUsername";
 import { getSafeRedirectPath } from "@/lib/authRedirect";
 import {
   getLegacyPlanIdForCustomPlan,
@@ -94,6 +95,10 @@ export async function register(
     );
   }
 
+  if (getAssistedUsername(email)) {
+    redirect(getRegisterRedirect("Ingresá un correo electrónico válido.", serializedPlan, billingPeriod));
+  }
+
   if (!legalAccepted) {
     redirect(
       getRegisterRedirect(
@@ -173,7 +178,9 @@ export async function register(
 export async function login(
   formData: FormData,
 ): Promise<never> {
-  const email = getFormValue(formData, "email").toLowerCase();
+  const identifier = getFormValue(formData, "email").toLowerCase();
+  const username = normalizeAssistedUsername(identifier);
+  const email = username ? getAssistedLoginEmail(username) : identifier;
   const password = String(formData.get("password") ?? "");
   const redirectPath = getSafeRedirectPath(
     getFormValue(formData, "next"),
@@ -181,7 +188,7 @@ export async function login(
 
   if (!email || !password) {
     const params = new URLSearchParams({
-      error: "Ingresá tu correo y contraseña.",
+      error: "Ingresá tu usuario o correo y tu contraseña.",
       next: redirectPath,
     });
 
@@ -198,7 +205,7 @@ export async function login(
     console.error("Could not sign in user:", error);
 
     const params = new URLSearchParams({
-      error: "El correo o la contraseña no son correctos.",
+      error: "Los datos de acceso no son correctos.",
       next: redirectPath,
     });
 
@@ -221,7 +228,7 @@ export async function requestPasswordReset(
 
   const supabase = await createClient();
   const origin = getSiteUrl().origin;
-  const { error } = await supabase.auth.resetPasswordForEmail(
+  const { error } = getAssistedUsername(email) ? { error: null } : await supabase.auth.resetPasswordForEmail(
     email,
     {
       redirectTo: `${origin}/auth/confirm?next=/update-password`,

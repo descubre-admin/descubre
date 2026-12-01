@@ -349,26 +349,9 @@ export default async function ReviewPlanChangePage({
 
       <div className="mt-5 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
         <h2 className="text-lg font-bold text-foreground">¿Cuándo se aplica este cambio?</h2>
-        {serverQuote.billingPeriodChanges ? (
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            Como también cambiás la modalidad de pago, el nuevo plan se aplicará en tu próxima renovación. Hasta ese día conservás tu plan actual.
-          </p>
-        ) : serverQuote.changeKind === "downgrade" ? (
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            La reducción se aplica en tu próxima renovación. Conservás hasta entonces todo lo que ya pagaste.
-          </p>
-        ) : serverQuote.amountDueNowArs > 0 ? (
-          <div className="mt-3 rounded-2xl border border-primary/20 bg-primary/5 p-4">
-            <p className="text-sm text-muted-foreground">Para habilitar la capacidad agregada ahora, pagás sólo la parte proporcional restante de tu período actual.</p>
-            <p className="mt-3 text-2xl font-black text-primary">{formatPrice(serverQuote.amountDueNowArs)} <span className="text-sm font-semibold text-muted-foreground">a pagar ahora</span></p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Tu renovación sigue siendo el {new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(serverQuote.currentPeriodEnd))}.
-              Desde entonces el plan completo será de <span className="font-bold text-foreground">{formatPrice(serverQuote.nextAmountArs)}</span>/{nextBilling === "annual" ? "año" : "mes"}.
-            </p>
-          </div>
-        ) : (
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">No hay importe adicional para cobrar ahora. El cambio se reflejará en tu próxima renovación.</p>
-        )}
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Se aplica en tu próxima renovación. Hasta entonces conservás tu plan actual.
+        </p>
       </div>
 
       {conflicts.length > 0 ? (
@@ -414,17 +397,6 @@ export default async function ReviewPlanChangePage({
           Cancelar
         </Link>
 
-        {serverQuote.amountDueNowArs > 0 ? (
-          <button
-            type="button"
-            disabled
-            title="La ampliación se habilitará cuando conectemos el cobro proporcional."
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground opacity-50 sm:w-auto"
-          >
-            Pago proporcional pendiente
-            <ArrowRight className="size-4" />
-          </button>
-        ) : (
           <form action={scheduleCustomPlanChange}>
             <input type="hidden" name="config" value={serializeCustomPlan(nextModules)} />
             <input type="hidden" name="billing" value={nextBilling} />
@@ -438,7 +410,6 @@ export default async function ReviewPlanChangePage({
               <ArrowRight className="size-4" />
             </button>
           </form>
-        )}
       </div>
 
       {conflicts.length === 0 ? (

@@ -140,7 +140,7 @@ export default async function LoginPage({
                 htmlFor="email"
                 className="text-sm font-medium text-foreground/80"
               >
-                Correo electrónico
+                Usuario o correo electrónico
               </label>
 
               <div className="relative mt-2">
@@ -152,10 +152,11 @@ export default async function LoginPage({
                 <input
                   id="email"
                   name="email"
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  placeholder="nombre@correo.com"
+                  type="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="Tu usuario o correo"
                   required
                   className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/15"
                 />
@@ -194,6 +195,7 @@ export default async function LoginPage({
                 >
                   ¿Olvidaste tu contraseña?
                 </Link>
+                <p className="mt-1 text-xs text-muted-foreground">Si entrás con usuario, pedile a Descubre que la restablezca.</p>
               </div>
             </div>
 

@@ -56,7 +56,7 @@ export async function submitTravelerRequest(form: FormData) {
   });
   if (error) {
     if (error.message.includes("INVALID_TRAVEL_DATES")) formError(travelerPath, "Elegí una fecha de entrada entre hoy y los próximos 365 días.");
-    if (error.message.includes("TRAVEL_REQUEST_LIMIT")) formError(travelerPath, "Este número ya alcanzó el límite de pedidos de hoy.");
+    if (error.message.includes("TRAVEL_REQUEST_LIMIT")) formError(travelerPath, "Este WhatsApp alcanzó el límite de 10 pedidos en las últimas 24 horas. Podés volver a publicar cuando se libere un cupo.");
     formError(travelerPath, "No pudimos publicar tu pedido. Volvé a intentar.");
   }
   if (typeof requestId === "string") {

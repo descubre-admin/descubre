@@ -28,7 +28,22 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
   items: BusinessMenuItem[];
   initialDesign: BusinessMenuDesign;
 }) {
-  const [design, setDesign] = useState(initialDesign);
+  const [editor, setEditor] = useState({ design: initialDesign, history: [] as BusinessMenuDesign[] });
+  const { design, history } = editor;
+
+  function setDesign(next: BusinessMenuDesign | ((current: BusinessMenuDesign) => BusinessMenuDesign)) {
+    setEditor((current) => ({
+      design: typeof next === "function" ? next(current.design) : next,
+      history: [...current.history.slice(-29), current.design],
+    }));
+  }
+
+  function undo() {
+    setEditor((current) => {
+      const previous = current.history.at(-1);
+      return previous ? { design: previous, history: current.history.slice(0, -1) } : current;
+    });
+  }
   const [view, setView] = useState<"design" | "prices">("design");
   const [mobile, setMobile] = useState(true);
   const [pending, start] = useTransition();
@@ -73,9 +88,13 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
         }
         const url = result.url;
         if (existing) changeBlock({ ...existing, url });
-        else setDesign((current) => ({
-          ...current, blocks: [...current.blocks, { id: crypto.randomUUID(), kind: "image", url, alt: "", width: 100, height: 0, position: 50 }],
-        }));
+        else {
+          const image: MenuBlock = {
+            id: crypto.randomUUID(), kind: "image", url, alt: "", width: 100, height: 0, position: 50,
+            free: design.canvasHeight ? { x: 50, y: 50, width: 40, size: 48, color: design.foreground } : undefined,
+          };
+          setDesign((current) => ({ ...current, blocks: [...current.blocks, image] }));
+        }
         setMessage("Imagen agregada al diseño.");
       } catch {
         setMessage("No pudimos subir la imagen.");
@@ -125,7 +144,23 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
       </header>
 
       {view === "design" && <BusinessMenuTemplateGallery design={design} items={menuItems} businessName={businessName}
-        onSelect={(next) => { setDesign(next); setMessage("Plantilla aplicada al diseño. Podés editarla antes de guardar o publicar."); }} />}
+        onSelect={(next) => {
+          const blocks = next.blocks;
+          if (!next.canvasHeight && blocks.length < 20 && !blocks.some((block) => block.kind !== "menu" && block.free)
+            && !blocks.some((block) => block.kind === "image" && block.placement)) {
+            const title: MenuBlock = {
+              id: crypto.randomUUID(), kind: "text", text: next.title || businessName,
+              free: { x: next.headerAlign === "left" ? 0 : 50, y: next.subtitle ? 35 : 50, width: 75, size: next.titleSize ?? 72, color: next.accent },
+            };
+            const subtitle: MenuBlock[] = next.subtitle && blocks.length < 19
+              ? [{ id: crypto.randomUUID(), kind: "text", text: next.subtitle, free: { x: 50, y: 70, width: 80, size: 36, color: next.foreground } }]
+              : [];
+            if (!next.subtitle || subtitle.length) {
+              setDesign({ ...next, canvasHeight: 35, blocks: [...blocks, title, ...subtitle] });
+            } else setDesign(next);
+          } else setDesign(next);
+          setMessage("Plantilla aplicada al diseño. Podés editarla antes de guardar o publicar.");
+        }} />}
 
       {view === "design" ? (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
@@ -236,7 +271,10 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                   )}
                 </section>
               ))}
-              <button type="button" className={button} disabled={design.blocks.length >= 20} onClick={() => update("blocks", [...design.blocks, { id: crypto.randomUUID(), kind: "text", text: "" }])}>Agregar texto</button>
+              <button type="button" className={button} disabled={design.blocks.length >= 20} onClick={() => update("blocks", [...design.blocks, {
+                id: crypto.randomUUID(), kind: "text", text: design.canvasHeight ? "Tu texto" : "",
+                free: design.canvasHeight ? { x: 50, y: 50, width: 60, size: 48, color: design.foreground } : undefined,
+              }])}>Agregar texto</button>
               <label className="block text-sm font-semibold">Agregar imagen<input className={field} type="file" accept="image/png,image/jpeg,image/webp" disabled={design.blocks.length >= 20} onChange={(e) => { const file = e.target.files?.[0]; e.currentTarget.value = ""; if (file) upload(file); }} /></label>
             </div>
             {categories.length > 0 && (
@@ -263,9 +301,11 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
           </fieldset>
           <section className="min-w-0 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold">Vista previa</h2>
+              <h2 className="font-bold">{design.canvasHeight ? "Editar portada" : "Vista previa"}</h2>
+              <button type="button" className={button} disabled={pending || !history.length} onClick={undo}>Deshacer</button>
               <button type="button" className={button} onClick={() => setMobile(!mobile)}>{mobile ? "Ver en ancho completo" : "Ver como en celular"}</button>
             </div>
+            {design.canvasHeight && <p className="mb-3 text-sm text-muted-foreground">Tocá un elemento para seleccionarlo. Arrastralo para moverlo o usá las esquinas para cambiar su tamaño.</p>}
             <div className={`mx-auto max-h-[72vh] overflow-auto rounded-xl border border-border ${mobile ? "max-w-[390px]" : "w-full"}`}>
               <MenuDesignCanvas design={design} businessName={businessName} items={menuItems} onChange={(blocks) => update("blocks", blocks)} disabled={pending} />
             </div>

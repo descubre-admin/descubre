@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 
 import { saveBusinessMenuDesign, saveBusinessMenuPrices, uploadBusinessMenuDesignImage } from "@/actions/businessMenuDesignActions";
-import { orderMenuCategories, type BusinessMenuDesign, type MenuBlock } from "@/lib/businessMenuDesign";
+import { orderMenuCategories, type BusinessMenuDesign, type MenuBlock, type MenuCanvasZone } from "@/lib/businessMenuDesign";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
 import { BusinessMenuTemplateGallery } from "./BusinessMenuTemplateGallery";
@@ -44,6 +44,8 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
       return previous ? { design: previous, history: current.history.slice(0, -1) } : current;
     });
   }
+  const [preferredZone, setNewZone] = useState<MenuCanvasZone>("cover");
+  const newZone = design.footerHeight && (!design.canvasHeight || preferredZone === "footer") ? "footer" : "cover";
   const [view, setView] = useState<"design" | "prices">("design");
   const [mobile, setMobile] = useState(true);
   const [pending, start] = useTransition();
@@ -91,7 +93,7 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
         else {
           const image: MenuBlock = {
             id: crypto.randomUUID(), kind: "image", url, alt: "", width: 100, height: 0, position: 50,
-            free: design.canvasHeight ? { x: 50, y: 50, width: 40, size: 48, color: design.foreground } : undefined,
+            free: (newZone === "footer" ? design.footerHeight : design.canvasHeight) ? { zone: newZone, x: 50, y: 50, width: 40, size: 48, color: design.foreground } : undefined,
           };
           setDesign((current) => ({ ...current, blocks: [...current.blocks, image] }));
         }
@@ -145,8 +147,14 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
 
       {view === "design" && <BusinessMenuTemplateGallery design={design} items={menuItems} businessName={businessName}
         onSelect={(next) => {
-          const blocks = next.blocks;
-          if (!next.canvasHeight && blocks.length < 20 && !blocks.some((block) => block.kind !== "menu" && block.free)
+          const blocks = [...next.blocks];
+          if (next.footerHeight && !design.footerHeight && blocks.length < 20 && !blocks.some((block) => block.kind !== "menu" && block.free?.zone === "footer")) {
+            blocks.push({ id: crypto.randomUUID(), kind: "text", text: "Gracias por tu visita", free: {
+              zone: "footer", x: 50, y: 50, width: 78, size: 48, color: next.accent,
+            } });
+            next = { ...next, blocks };
+          }
+          if (!next.canvasHeight && blocks.length < 20 && !blocks.some((block) => block.kind !== "menu" && block.free && block.free.zone !== "footer")
             && !blocks.some((block) => block.kind === "image" && block.placement)) {
             const title: MenuBlock = {
               id: crypto.randomUUID(), kind: "text", text: next.title || businessName,
@@ -194,6 +202,26 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                 <input className="block w-full" type="range" min={25} max={150} value={design.canvasHeight} onChange={(e) => update("canvasHeight", Number(e.target.value))} />
               </label>
             )}
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" checked={Boolean(design.footerHeight)} onChange={(e) => {
+                update("footerHeight", e.target.checked ? 32 : undefined);
+                if (!e.target.checked) setNewZone("cover");
+              }} /> Agregar lienzo para el pie
+            </label>
+            {design.footerHeight && (
+              <div className="space-y-2">
+                <label className="block text-sm font-semibold">Altura del pie · {design.footerHeight}%
+                  <input className="block w-full" type="range" min={25} max={150} value={design.footerHeight} onChange={(e) => update("footerHeight", Number(e.target.value))} />
+                </label>
+                <label className="block text-sm font-semibold">Fondo del pie
+                  <input className="mt-1 block h-9 w-16" type="color" value={design.footerColor ?? design.background} onChange={(e) => update("footerColor", e.target.value)} />
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={Boolean(design.footerBeforeMenu)} onChange={(e) => update("footerBeforeMenu", e.target.checked)} />
+                  Mostrar este lienzo antes de los platos
+                </label>
+              </div>
+            )}
             <label className="block text-sm font-semibold">Tamaño del título · {design.titleSize ?? 32}px
               <input className="block w-full" type="range" min={28} max={124} value={design.titleSize ?? 32} onChange={(e) => update("titleSize", Number(e.target.value))} />
             </label>
@@ -227,16 +255,24 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                       {block.kind !== "menu" && <button type="button" className={button} onClick={() => update("blocks", design.blocks.filter((entry) => entry.id !== block.id))}>Quitar</button>}
                     </div>
                   </div>
-                  {design.canvasHeight && block.kind !== "menu" && (
+                  {(design.canvasHeight || design.footerHeight) && block.kind !== "menu" && (
                     <div className="space-y-2 text-sm">
                       <label className="flex items-center gap-2">
                         <input type="checkbox" checked={Boolean(block.free)} onChange={(event) => changeBlock({
                           ...block, ...(block.kind === "image" ? { placement: undefined } : {}),
-                          free: event.target.checked ? { x: 50, y: 50, width: block.kind === "image" ? block.width : 60, size: 48, color: design.foreground } : undefined,
+                          free: event.target.checked ? { zone: design.canvasHeight ? "cover" : "footer", x: 50, y: 50, width: block.kind === "image" ? block.width : 60, size: 48, color: design.foreground } : undefined,
                         })} /> Colocar en el lienzo
                       </label>
                       {block.free && (
                         <>
+                          <label className="block">Lienzo
+                            <select className={field} value={block.free.zone ?? "cover"} onChange={(event) => {
+                              if (block.free) changeBlock({ ...block, free: { ...block.free, zone: event.target.value as MenuCanvasZone } });
+                            }}>
+                              <option value="cover" disabled={!design.canvasHeight}>Portada</option>
+                              <option value="footer" disabled={!design.footerHeight}>Pie de carta</option>
+                            </select>
+                          </label>
                           {([["x", "Horizontal", 0, 100], ["y", "Vertical", 0, 100], ["width", "Ancho", 10, 100], ...(block.kind === "text" ? [["size", "Tamaño del texto", 12, 120] as const] : [])] as const).map(([key, label, min, max]) => (
                             <label key={key} className="block">{label} · {block.free?.[key]}
                               <input className="block w-full" type="range" min={min} max={max} value={block.free?.[key]}
@@ -271,9 +307,14 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                   )}
                 </section>
               ))}
+              {design.footerHeight && <label className="block text-sm font-semibold">Agregar elementos a
+                <select className={field} value={design.canvasHeight ? newZone : "footer"} onChange={(event) => setNewZone(event.target.value as MenuCanvasZone)}>
+                  <option value="cover" disabled={!design.canvasHeight}>Portada</option><option value="footer">Pie de carta</option>
+                </select>
+              </label>}
               <button type="button" className={button} disabled={design.blocks.length >= 20} onClick={() => update("blocks", [...design.blocks, {
-                id: crypto.randomUUID(), kind: "text", text: design.canvasHeight ? "Tu texto" : "",
-                free: design.canvasHeight ? { x: 50, y: 50, width: 60, size: 48, color: design.foreground } : undefined,
+                id: crypto.randomUUID(), kind: "text", text: design.canvasHeight || design.footerHeight ? "Tu texto" : "",
+                free: (newZone === "footer" ? design.footerHeight : design.canvasHeight) ? { zone: newZone, x: 50, y: 50, width: 60, size: 48, color: design.foreground } : undefined,
               }])}>Agregar texto</button>
               <label className="block text-sm font-semibold">Agregar imagen<input className={field} type="file" accept="image/png,image/jpeg,image/webp" disabled={design.blocks.length >= 20} onChange={(e) => { const file = e.target.files?.[0]; e.currentTarget.value = ""; if (file) upload(file); }} /></label>
             </div>
@@ -301,11 +342,11 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
           </fieldset>
           <section className="min-w-0 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold">{design.canvasHeight ? "Editar portada" : "Vista previa"}</h2>
+              <h2 className="font-bold">{design.canvasHeight || design.footerHeight ? "Editar carta" : "Vista previa"}</h2>
               <button type="button" className={button} disabled={pending || !history.length} onClick={undo}>Deshacer</button>
               <button type="button" className={button} onClick={() => setMobile(!mobile)}>{mobile ? "Ver en ancho completo" : "Ver como en celular"}</button>
             </div>
-            {design.canvasHeight && <p className="mb-3 text-sm text-muted-foreground">Tocá un elemento para seleccionarlo. Arrastralo para moverlo o usá las esquinas para cambiar su tamaño.</p>}
+            {(design.canvasHeight || design.footerHeight) && <p className="mb-3 text-sm text-muted-foreground">Tocá un elemento para seleccionarlo. Arrastralo para moverlo o usá las esquinas para cambiar su tamaño.</p>}
             <div className={`mx-auto max-h-[72vh] overflow-auto rounded-xl border border-border ${mobile ? "max-w-[390px]" : "w-full"}`}>
               <MenuDesignCanvas design={design} businessName={businessName} items={menuItems} onChange={(blocks) => update("blocks", blocks)} disabled={pending} />
             </div>

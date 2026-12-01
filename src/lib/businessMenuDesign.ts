@@ -1,4 +1,6 @@
-export type MenuPosition = { x: number; y: number; width: number; size: number; color: string };
+export type MenuCanvasZone = "cover" | "footer";
+
+export type MenuPosition = { zone?: MenuCanvasZone; x: number; y: number; width: number; size: number; color: string };
 
 export type MenuBlock =
   | { id: string; kind: "menu" }
@@ -18,6 +20,9 @@ export type BusinessMenuDesign = {
   headerAlign?: "left" | "center";
   photoStyle?: "none" | "side" | "wide";
   canvasHeight?: number;
+  footerHeight?: number;
+  footerColor?: string;
+  footerBeforeMenu?: boolean;
   titleSize?: number;
   coverColor?: string;
   rays?: boolean;
@@ -59,7 +64,10 @@ export function validateMenuDesign(design: BusinessMenuDesign, imageBase: string
     || (design.appearance !== undefined && !["plain", "lines", "cards"].includes(design.appearance))
     || (design.headerAlign !== undefined && !["left", "center"].includes(design.headerAlign))
     || (design.photoStyle !== undefined && !["none", "side", "wide"].includes(design.photoStyle))
-    || (design.canvasHeight !== undefined && (!Number.isInteger(design.canvasHeight) || design.canvasHeight < 25 || design.canvasHeight > 150))
+    || [design.canvasHeight, design.footerHeight].some((height) =>
+      height !== undefined && (!Number.isInteger(height) || height < 25 || height > 150))
+    || (design.footerColor !== undefined && (typeof design.footerColor !== "string" || !color.test(design.footerColor)))
+    || (design.footerBeforeMenu !== undefined && typeof design.footerBeforeMenu !== "boolean")
     || (design.titleSize !== undefined && (!Number.isInteger(design.titleSize) || design.titleSize < 28 || design.titleSize > 124))
     || (design.coverColor !== undefined && (typeof design.coverColor !== "string" || !color.test(design.coverColor)))
     || (design.rays !== undefined && typeof design.rays !== "boolean")
@@ -78,7 +86,7 @@ export function validateMenuDesign(design: BusinessMenuDesign, imageBase: string
       if (block.kind === "menu") return true;
       if (block.free !== undefined) {
         const free = block.free;
-        if (!free || !range(free.x, 0, 100) || !range(free.y, 0, 100) || !range(free.width, 10, 100)
+        if (!free || (free.zone !== undefined && free.zone !== "cover" && free.zone !== "footer") || !range(free.x, 0, 100) || !range(free.y, 0, 100) || !range(free.width, 10, 100)
           || !range(free.size, 12, 120) || typeof free.color !== "string" || !color.test(free.color)) return false;
         if (block.kind === "image" && block.placement) return false;
       }

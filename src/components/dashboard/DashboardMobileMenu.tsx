@@ -57,6 +57,11 @@ export function DashboardMobileMenu({
     ...(isAdmin || allowedCategories.includes("accommodations")
       ? [
           {
+            href: "/dashboard/traveler-requests",
+            label: "Solicitudes de viajeros",
+            icon: CalendarDays,
+          },
+          {
             href: "/dashboard?section=alojamientos",
             label: "Mis alojamientos",
             icon: BedDouble,

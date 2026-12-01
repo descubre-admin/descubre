@@ -117,6 +117,12 @@ const navigation: NavigationEntry[] = [
     section: "ALOJAMIENTOS",
     items: [
       {
+        label: "Solicitudes de viajeros",
+        href: "/dashboard/traveler-requests",
+        icon: CalendarDays,
+        section: "traveler-requests",
+      },
+      {
         label: "Mis alojamientos",
         href: "/dashboard?section=alojamientos",
         icon: BedDouble,

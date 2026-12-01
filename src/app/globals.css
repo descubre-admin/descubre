@@ -470,7 +470,23 @@
 }
 
 .descubre-map-card-popup {
-  width: 286px;
+  width: min(340px, calc(100vw - 32px));
+}
+
+/* La tarjeta aporta su propia superficie. Google Maps conserva el anclaje al pin. */
+.gm-style .gm-style-iw-c:has(.descubre-map-card-popup) {
+  padding: 0 !important;
+  border-radius: 20px;
+  background-color: #fff;
+}
+
+.gm-style .gm-style-iw-d:has(.descubre-map-card-popup) {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+.gm-style .gm-style-iw-t:has(.descubre-map-card-popup) .gm-style-iw-tc::after {
+  background-color: #fff;
 }
 
 

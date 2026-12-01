@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { MapPin, X } from "lucide-react";
+import { MapPin } from "lucide-react";
 
 import { AccommodationCard } from "@/components/accommodation/AccommodationCard";
 import {
@@ -150,7 +150,7 @@ function GoogleAccommodationMap({ accommodations }: GoogleAccommodationMapProps)
 
           const infoWindow = new googleMaps.InfoWindow({
             content: popupContainer,
-            maxWidth: 310,
+            maxWidth: 340,
             headerDisabled: true,
           });
 
@@ -244,14 +244,20 @@ function GoogleAccommodationMap({ accommodations }: GoogleAccommodationMapProps)
 
       {popupPortals.map(({ id, container, accommodation, close }) =>
         createPortal(
-          <div className="relative pt-8">
+          <div className="relative">
             <button
               type="button"
               onClick={close}
               aria-label="Cerrar ficha del alojamiento"
-              className="absolute right-1 top-1 z-20 inline-flex size-7 items-center justify-center rounded-full border border-border bg-white text-foreground shadow-sm transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="absolute right-2 top-2 z-20 inline-flex size-11 items-center justify-center rounded-full border border-white/80 bg-[#fff] text-[#0D2B45] shadow-md transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
-              <X className="size-4" aria-hidden />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none select-none font-sans text-[28px] font-bold leading-none"
+                style={{ color: "#0D2B45" }}
+              >
+                ×
+              </span>
             </button>
             <AccommodationCard accommodation={accommodation} variant="map" />
           </div>,

@@ -1,100 +1,152 @@
 "use client";
 
-import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type Konva from "konva";
+import { Group, Image, Layer, Line, Rect, Stage, Text, Transformer } from "react-konva";
 
-import type { MenuPosition } from "@/lib/businessMenuDesign";
+import { menuFonts, type BusinessMenuDesign, type MenuBlock, type MenuPosition } from "@/lib/businessMenuDesign";
 
-type Gesture = {
-  id: string; pointer: number; left: number; top: number;
-  initial: MenuPosition; corner?: string; elementHeight: number;
-};
+type PositionedBlock = Exclude<MenuBlock, { kind: "menu" }> & { free: MenuPosition };
+const clamp = (value: number, min = 0, max = 100) => Math.round(Math.min(max, Math.max(min, value)));
 
-const clamp = (value: number, min = 0, max = 100) => Math.round(Math.max(min, Math.min(max, value)));
-
-export function MenuFreeCanvas({ children, positions, onPreview, onCommit, onSelect, disabled }: {
-  children: ReactNode;
-  onSelect: (id: string | null) => void;
-  positions: Record<string, MenuPosition>;
-  onPreview: (change: { id: string; position: MenuPosition } | null) => void;
-  onCommit: (id: string, position: MenuPosition) => void;
+function CanvasBlock({ block, width, height, font, disabled, selected, onSelect, onCommit }: {
+  block: PositionedBlock;
+  width: number;
+  height: number;
+  font: string;
   disabled: boolean;
+  selected: boolean;
+  onSelect: () => void;
+  onCommit: (id: string, position: MenuPosition) => void;
 }) {
-  const drag = useRef<Gesture | null>(null);
+  const group = useRef<Konva.Group>(null);
+  const transform = useRef<Konva.Transformer>(null);
+  const textNode = useRef<Konva.Text>(null);
+  const [image, setImage] = useState<{ url: string; data: HTMLImageElement } | null>(null);
+  const [textHeight, setTextHeight] = useState(0);
   const [guides, setGuides] = useState({ x: false, y: false });
+  const url = block.kind === "image" ? block.url : null;
 
-  function finish() {
-    drag.current = null;
-    onPreview(null);
-    setGuides({ x: false, y: false });
-  }
+  useEffect(() => {
+    if (!url) return;
+    const next = new window.Image();
+    next.onload = () => setImage({ url, data: next });
+    next.src = url;
+    return () => { next.onload = null; };
+  }, [url]);
 
-  function calculate(event: PointerEvent<HTMLDivElement>) {
-    const start = drag.current;
-    if (!start || start.pointer !== event.pointerId) return null;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const dx = event.clientX - start.left;
-    const dy = event.clientY - start.top;
-    if (!rect.width || !rect.height || Math.hypot(dx, dy) < 3) return null;
-    const original = start.initial;
+  const currentImage = image?.url === url ? image.data : null;
+  const position = block.free;
+  const itemWidth = width * position.width / 100;
+  const fontSize = Math.min(position.size, Math.max(12, position.size * width / 800));
+  const itemHeight = block.kind === "text" ? textHeight || fontSize
+    : currentImage ? itemWidth * currentImage.naturalHeight / currentImage.naturalWidth : itemWidth * 2 / 3;
+  const x = (width - itemWidth) * position.x / 100;
+  const y = height * position.y / 100;
 
-    if (start.corner) {
-      const left = start.corner.endsWith("w");
-      const top = start.corner.startsWith("n");
-      const oldLeft = original.x * (100 - original.width) / 100;
-      const anchorX = left ? oldLeft + original.width : oldLeft;
-      const available = left ? anchorX : 100 - anchorX;
-      const width = clamp(original.width + dx * 100 / rect.width * (left ? -1 : 1), 10, available);
-      const nextLeft = left ? anchorX - width : anchorX;
-      const halfHeightChange = (start.elementHeight * (width / original.width - 1) / 2) * 100 / rect.height;
-      return { id: start.id, position: {
-        ...original, width,
-        x: width === 100 ? 50 : clamp(nextLeft * 100 / (100 - width)),
-        y: clamp(original.y + halfHeightChange * (top ? -1 : 1)),
-        size: clamp(original.size * width / original.width, 12, 120),
-      }, guides: { x: false, y: false } };
+  useLayoutEffect(() => {
+    if (textNode.current) {
+      const next = textNode.current.height();
+      setTextHeight((current) => current === next ? current : next);
     }
+  }, [block, font, fontSize, itemWidth]);
 
-    const travel = rect.width * (1 - original.width / 100);
-    const rawX = travel > 0 ? original.x + dx * 100 / travel : 50;
-    const rawY = original.y + dy * 100 / rect.height;
-    const x = travel > 0 && Math.abs((rawX - 50) * travel / 100) <= 7;
-    const y = Math.abs((rawY - 50) * rect.height / 100) <= 7;
-    return { id: start.id, position: { ...original, x: x ? 50 : clamp(rawX), y: y ? 50 : clamp(rawY) }, guides: { x, y } };
+  useLayoutEffect(() => {
+    if (selected && group.current && transform.current) {
+      transform.current.nodes([group.current]);
+      transform.current.forceUpdate();
+    }
+  }, [selected, itemHeight, itemWidth]);
+
+  function commit(node: Konva.Group, resized: boolean) {
+    const scale = resized ? node.scaleX() : 1;
+    const nextWidth = clamp(position.width * scale, 10, 100);
+    const travel = width * (1 - nextWidth / 100);
+    const nextPosition = {
+      ...position,
+      width: nextWidth,
+      x: travel <= 0 ? 50 : clamp(node.x() * 100 / travel),
+      y: clamp(node.y() * 100 / height),
+      size: resized && block.kind === "text" ? clamp(position.size * scale, 12, 120) : position.size,
+    };
+    const changed = nextPosition.width !== position.width || nextPosition.size !== position.size
+      || nextPosition.x !== position.x || nextPosition.y !== position.y;
+    node.scale({ x: 1, y: 1 });
+    node.position({
+      x: width * (1 - nextPosition.width / 100) * nextPosition.x / 100,
+      y: height * nextPosition.y / 100,
+    });
+    setGuides({ x: false, y: false });
+    if (changed) onCommit(block.id, nextPosition);
   }
 
   return (
-    <div className="relative select-none overflow-hidden [&_[data-free-block]]:cursor-move [&_[data-free-block]]:touch-none"
-      onPointerDown={(event) => {
-        if (disabled || event.button !== 0 || drag.current || !(event.target instanceof Element)) return;
-        const element = event.target.closest<HTMLElement>("[data-free-block]");
-        const id = element?.dataset.freeBlock;
-        onSelect(id ?? null);
-        if (!element || !id || !positions[id]) return;
-        drag.current = {
-          id, pointer: event.pointerId, left: event.clientX, top: event.clientY, initial: positions[id],
-          corner: event.target.closest<HTMLElement>("[data-menu-corner]")?.dataset.menuCorner,
-          elementHeight: element.getBoundingClientRect().height,
-        };
-        event.currentTarget.setPointerCapture(event.pointerId);
-      }}
-      onPointerMove={(event) => {
-        const change = calculate(event);
-        if (!change) return;
-        setGuides(change.guides);
-        onPreview({ id: change.id, position: change.position });
-      }}
-      onPointerUp={(event) => {
-        if (drag.current?.pointer !== event.pointerId) return;
-        const change = calculate(event);
-        if (change) onCommit(change.id, change.position);
-        finish();
-      }}
-      onLostPointerCapture={finish}
-      onPointerCancel={finish}
-    >
-      {children}
-      {guides.x && <div aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 z-40 w-px bg-fuchsia-500" />}
-      {guides.y && <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 z-40 h-px bg-fuchsia-500" />}
+    <>
+      <Group ref={group} x={x} y={y} offsetY={itemHeight / 2}
+        draggable={!disabled} onPointerDown={onSelect} onDragStart={onSelect}
+        onDragMove={(event) => {
+          const node = event.target;
+          const travel = width - itemWidth;
+          const snapX = travel > 0 && Math.abs(node.x() - travel / 2) <= 7;
+          const snapY = Math.abs(node.y() - height / 2) <= 7;
+          node.x(snapX ? travel / 2 : Math.max(0, Math.min(travel, node.x())));
+          node.y(snapY ? height / 2 : Math.max(0, Math.min(height, node.y())));
+          setGuides({ x: snapX, y: snapY });
+        }}
+        onDragEnd={() => { if (group.current) commit(group.current, false); }}
+        onTransformEnd={() => { if (group.current) commit(group.current, true); }}>
+        {block.kind === "text"
+          ? <Text ref={textNode} text={block.text || " "} width={itemWidth} align="center" fontFamily={font}
+              fontStyle="bold" fontSize={fontSize} lineHeight={1.25} fill={position.color} wrap="word" />
+          : currentImage
+            ? <Image image={currentImage} width={itemWidth} height={itemHeight} />
+            : <Rect width={itemWidth} height={itemHeight} fill="#909090" />}
+      </Group>
+      {selected && !disabled && (
+        <Transformer ref={transform} rotateEnabled={false} keepRatio flipEnabled={false} ignoreStroke
+          enabledAnchors={["top-left", "top-right", "bottom-left", "bottom-right"]}
+          borderStroke="#6366f1" anchorStroke="#6366f1" anchorFill="#ffffff" anchorSize={14} padding={2}
+          boundBoxFunc={(oldBox, nextBox) => nextBox.width < width / 10 || nextBox.width > width ? oldBox : nextBox} />
+      )}
+      {guides.x && <Line points={[width / 2, 0, width / 2, height]} stroke="#d946ef" listening={false} />}
+      {guides.y && <Line points={[0, height / 2, width, height / 2]} stroke="#d946ef" listening={false} />}
+    </>
+  );
+}
+
+export function MenuFreeCanvas({ design, disabled, onCommit }: {
+  design: BusinessMenuDesign;
+  disabled: boolean;
+  onCommit: (id: string, position: MenuPosition) => void;
+}) {
+  const container = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const height = width * (design.canvasHeight ?? 65) / 100;
+
+  useEffect(() => {
+    const node = container.current;
+    if (!node) return;
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={container} className="relative w-full" aria-label="Lienzo de la portada"
+      style={{ aspectRatio: `100 / ${design.canvasHeight ?? 65}`, backgroundColor: design.coverColor }}>
+      {width > 0 && (
+        <Stage width={width} height={height}
+          onPointerDown={(event) => { if (event.target === event.target.getStage()) setSelected(null); }}>
+          <Layer>
+            {design.blocks.map((block) => block.kind !== "menu" && block.free && (
+              <CanvasBlock key={block.id} block={{ ...block, free: block.free }} width={width} height={height}
+                font={menuFonts[design.font]} disabled={disabled} selected={selected === block.id}
+                onSelect={() => { if (!disabled) setSelected(block.id); }} onCommit={onCommit} />
+            ))}
+          </Layer>
+        </Stage>
+      )}
     </div>
   );
 }

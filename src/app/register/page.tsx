@@ -15,10 +15,8 @@ import { register } from "@/actions/authActions";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import {
   getCustomModuleLabel,
-  getCustomModulePrice,
+  getCustomModuleAnnualPrice,
   getCustomPlanAnnual,
-  getCustomPlanMonthly,
-  isCustomBillingPeriod,
   parseCustomPlan,
   serializeCustomPlan,
 } from "@/lib/customPlan";
@@ -42,17 +40,12 @@ export default async function RegisterPage({
 }: RegisterPageProps) {
   const { error, config: configParam, billing: billingParam } = await searchParams;
   const selectedModules = parseCustomPlan(configParam);
-  const billingPeriod = isCustomBillingPeriod(billingParam)
-    ? billingParam
-    : undefined;
-
-  if (!selectedModules || !billingPeriod) {
+  if (!selectedModules || billingParam !== "annual") {
     redirect("/pricing#planes");
   }
 
-  const monthlyPrice = getCustomPlanMonthly(selectedModules);
-  const annualPrice = getCustomPlanAnnual(selectedModules);
-  const selectedPrice = billingPeriod === "annual" ? annualPrice : monthlyPrice;
+  const billingPeriod = "annual";
+  const selectedPrice = getCustomPlanAnnual(selectedModules);
   const serializedPlan = serializeCustomPlan(selectedModules);
   const formatPrice = (value: number) =>
     new Intl.NumberFormat("es-AR", {
@@ -155,7 +148,7 @@ export default async function RegisterPage({
                   <p className="font-bold text-foreground">
                     {formatPrice(selectedPrice)}
                     <span className="ml-1 text-xs font-medium text-muted-foreground">
-                      /{billingPeriod === "annual" ? "año" : "mes"}
+                      /año
                     </span>
                   </p>
                 </div>
@@ -171,17 +164,12 @@ export default async function RegisterPage({
                         {module.units > 1 ? ` · ${module.units} unidades` : ""}
                       </span>
                       <span className="font-semibold text-foreground">
-                        {formatPrice(getCustomModulePrice(module))}
+                        {formatPrice(getCustomModuleAnnualPrice(module))}
                       </span>
                     </div>
                   ))}
                 </div>
 
-                {billingPeriod === "annual" && (
-                  <p className="mt-3 rounded-lg bg-primary/5 px-3 py-2 text-xs font-medium text-primary">
-                    Pagás 8 meses y usás Descubre durante 12.
-                  </p>
-                )}
 
                 <Link
                   href={`/pricing?${new URLSearchParams({

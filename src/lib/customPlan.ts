@@ -102,8 +102,30 @@ export function getCustomPlanMonthly(modules: CustomPlanModule[]): number {
   );
 }
 
+export function getCustomModuleAnnualPrice(module: CustomPlanModule): number {
+  const extraUnits = Math.max(module.units - 1, 0);
+  switch (module.type) {
+    case "individual":
+      return module.individualLocation === "same" && module.units === 2
+        ? 120_000
+        : module.units * 80_000;
+    case "complex":
+      return 150_000 + Math.max(module.units - 3, 0) * 20_000;
+    case "business":
+      return module.businessRelation === "same-brand"
+        ? 65_000 + extraUnits * 30_000
+        : module.units * 65_000;
+    case "service":
+      return module.serviceRelation === "same-provider"
+        ? 45_000 + extraUnits * 20_000
+        : module.units * 45_000;
+    case "camping":
+      return getCustomModulePrice(module) * 8;
+  }
+}
+
 export function getCustomPlanAnnual(modules: CustomPlanModule[]): number {
-  return getCustomPlanMonthly(modules) * 8;
+  return modules.reduce((total, module) => total + getCustomModuleAnnualPrice(module), 0);
 }
 
 export function serializeCustomPlan(modules: CustomPlanModule[]): string {

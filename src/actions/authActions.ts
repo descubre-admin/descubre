@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { getSafeRedirectPath } from "@/lib/authRedirect";
 import {
   getLegacyPlanIdForCustomPlan,
-  isCustomBillingPeriod,
   parseCustomPlan,
   serializeCustomPlan,
 } from "@/lib/customPlan";
@@ -76,9 +75,7 @@ export async function register(
   const legalAccepted = getFormValue(formData, "legalAccepted") === "yes";
 
   const selectedModules = parseCustomPlan(configValue);
-  const billingPeriod = isCustomBillingPeriod(billingValue)
-    ? billingValue
-    : undefined;
+  const billingPeriod = billingValue === "annual" ? billingValue : undefined;
 
   if (!selectedModules || !billingPeriod) {
     redirect("/pricing#planes");

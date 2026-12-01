@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type Konva from "konva";
 import { Group, Image, Layer, Line, Rect, Stage, Text, Transformer } from "react-konva";
 
-import { menuFonts, type BusinessMenuDesign, type MenuBlock, type MenuPosition } from "@/lib/businessMenuDesign";
+import { menuFonts, type BusinessMenuDesign, type MenuBlock, type MenuCanvasZone, type MenuPosition } from "@/lib/businessMenuDesign";
 
 type PositionedBlock = Exclude<MenuBlock, { kind: "menu" }> & { free: MenuPosition };
 const clamp = (value: number, min = 0, max = 100) => Math.round(Math.min(max, Math.max(min, value)));
@@ -114,15 +114,17 @@ function CanvasBlock({ block, width, height, font, disabled, selected, onSelect,
   );
 }
 
-export function MenuFreeCanvas({ design, disabled, onCommit }: {
+export function MenuFreeCanvas({ design, zone, disabled, onCommit }: {
   design: BusinessMenuDesign;
+  zone: MenuCanvasZone;
   disabled: boolean;
   onCommit: (id: string, position: MenuPosition) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
-  const height = width * (design.canvasHeight ?? 65) / 100;
+  const ratio = (zone === "footer" ? design.footerHeight : design.canvasHeight) ?? 65;
+  const height = width * ratio / 100;
 
   useEffect(() => {
     const node = container.current;
@@ -133,13 +135,13 @@ export function MenuFreeCanvas({ design, disabled, onCommit }: {
   }, []);
 
   return (
-    <div ref={container} className="relative w-full" aria-label="Lienzo de la portada"
-      style={{ aspectRatio: `100 / ${design.canvasHeight ?? 65}`, backgroundColor: design.coverColor }}>
+    <div ref={container} className="relative w-full" aria-label={zone === "footer" ? "Lienzo del pie" : "Lienzo de la portada"}
+      style={{ aspectRatio: `100 / ${ratio}`, backgroundColor: zone === "footer" ? design.footerColor : design.coverColor }}>
       {width > 0 && (
         <Stage width={width} height={height}
           onPointerDown={(event) => { if (event.target === event.target.getStage()) setSelected(null); }}>
           <Layer>
-            {design.blocks.map((block) => block.kind !== "menu" && block.free && (
+            {design.blocks.map((block) => block.kind !== "menu" && block.free && (block.free.zone ?? "cover") === zone && (
               <CanvasBlock key={block.id} block={{ ...block, free: block.free }} width={width} height={height}
                 font={menuFonts[design.font]} disabled={disabled} selected={selected === block.id}
                 onSelect={() => { if (!disabled) setSelected(block.id); }} onCommit={onCommit} />

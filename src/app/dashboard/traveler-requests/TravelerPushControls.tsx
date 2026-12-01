@@ -1,5 +1,6 @@
 "use client";
 
+import { Smartphone } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
 import { removeTravelerPush } from "@/actions/travelerFollowupActions";
@@ -34,7 +35,7 @@ export function TravelerPushControls() {
           return;
         }
         if (result === "denied") {
-          setMessage("Los avisos del panel siguen disponibles. Podés permitir las notificaciones desde la configuración del navegador.");
+          setMessage("Para recibir avisos en el celular, permití las notificaciones de Descubre en los ajustes del dispositivo o del navegador.");
           return;
         }
         setActive(true);
@@ -64,11 +65,16 @@ export function TravelerPushControls() {
   }
 
   return (
-    <div>
-      <button type="button" disabled={pending} onClick={active ? deactivate : activate} className="rounded-xl border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50">
-        {pending ? "Guardando…" : active ? "Desactivar avisos en este dispositivo" : "Activar avisos en este dispositivo"}
+    <section aria-labelledby="traveler-push-settings" className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center gap-2">
+        <Smartphone className="size-4 shrink-0 text-primary" aria-hidden />
+        <h2 id="traveler-push-settings" className="text-base font-bold">Notificaciones del celular</h2>
+      </div>
+      <p className="mt-1 text-sm text-muted-foreground">{active ? "Activadas en este dispositivo" : "Desactivadas en este dispositivo"}</p>
+      <button type="button" disabled={pending} onClick={active ? deactivate : activate} className="mt-3 min-h-10 rounded-xl border border-border px-3 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-50">
+        {pending ? "Guardando…" : active ? "Desactivar notificaciones" : "Activar notificaciones"}
       </button>
-      <p aria-live="polite" className="mt-1 text-sm text-muted-foreground">{message}</p>
-    </div>
+      <p aria-live="polite" className={message ? "mt-2 text-sm text-muted-foreground" : "sr-only"}>{message}</p>
+    </section>
   );
 }

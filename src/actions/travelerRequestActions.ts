@@ -6,6 +6,7 @@ import { notifyMatchingOwners } from "@/lib/travelerRequestNotices";
 import { redirect } from "next/navigation";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getBrowserTravelerRequests, rememberTravelerRequest } from "@/lib/travelerRequestBrowser";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { matchesTravelerRequest, travelDateLabel } from "@/lib/travelerRequestMatching";
 import { getOpenRequest, getOwnedAccommodationListings, getRequestOwner, hashRequestToken } from "@/lib/travelerRequestsServer";
@@ -29,11 +30,14 @@ function validDate(date: string) {
 }
 
 export async function submitTravelerRequest(form: FormData) {
+  const name = value(form, "travelerName");
   const arrival = value(form, "arrival");
   const departure = value(form, "departure");
   const guests = Number(value(form, "guests"));
   const budget = Number(value(form, "budget"));
   const whatsapp = value(form, "whatsapp").replace(/[+ ().-]/g, "");
+
+  if (!name || name.length > 80) formError(travelerPath, "Ingresá tu nombre.");
 
   if (!validDate(arrival) || !validDate(departure) || departure <= arrival
     || Date.parse(departure) - Date.parse(arrival) > 90 * 86400000
@@ -45,7 +49,7 @@ export async function submitTravelerRequest(form: FormData) {
   }
 
   const token = randomBytes(32).toString("hex");
-  const { data: requestId, error } = await createAdminClient().rpc("create_traveler_request", {
+  const { data: requestId, error } = await createAdminClient().rpc("create_named_traveler_request", {
     request_token_hash: hashRequestToken(token),
     request_arrival: arrival,
     request_departure: departure,
@@ -53,26 +57,31 @@ export async function submitTravelerRequest(form: FormData) {
     request_budget: budget,
     request_has_pet: value(form, "pet") === "yes",
     request_whatsapp: whatsapp,
+    request_name: name,
   });
   if (error) {
     if (error.message.includes("INVALID_TRAVEL_DATES")) formError(travelerPath, "Elegí una fecha de entrada entre hoy y los próximos 365 días.");
     if (error.message.includes("TRAVEL_REQUEST_LIMIT")) formError(travelerPath, "Este WhatsApp alcanzó el límite de 10 pedidos en las últimas 24 horas. Podés volver a publicar cuando se libere un cupo.");
     formError(travelerPath, "No pudimos publicar tu pedido. Volvé a intentar.");
   }
-  if (typeof requestId === "string") {
-    after(async () => {
-      try {
-        await notifyMatchingOwners(requestId);
-      } catch {
-        console.error("Could not deliver traveler request notices");
-      }
-    });
-  }
-  redirect(travelerPath + "/manage?key=" + token);
+  if (typeof requestId !== "string") formError(travelerPath, "No pudimos publicar tu pedido. Volvé a intentar.");
+
+  await rememberTravelerRequest(requestId, token);
+  after(async () => {
+    try {
+      await notifyMatchingOwners(requestId);
+    } catch {
+      console.error("Could not deliver traveler request notices");
+    }
+  });
+  redirect(travelerPath + "/manage?id=" + requestId);
 }
 
 export async function manageTravelerRequest(form: FormData) {
-  const token = value(form, "key");
+  const id = value(form, "id");
+  const token = id
+    ? (await getBrowserTravelerRequests()).find((entry) => entry.id === id)?.token ?? ""
+    : value(form, "key");
   const hash = hashRequestToken(token);
   const operation = value(form, "operation");
   if (!hash || (operation !== "close" && operation !== "more")) redirect(travelerPath);
@@ -81,7 +90,7 @@ export async function manageTravelerRequest(form: FormData) {
     request_token_hash: hash,
     request_operation: operation,
   });
-  const params = new URLSearchParams({ key: token });
+  const params = new URLSearchParams(id ? { id } : { key: token });
   if (error || data !== true) params.set("error", "No pudimos actualizar el pedido. Revisá si sigue abierto.");
   redirect(travelerPath + "/manage?" + params);
 }

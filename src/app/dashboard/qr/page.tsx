@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { DashboardQrGenerator } from "@/components/qr/DashboardQrGenerator";
@@ -118,6 +119,10 @@ export default async function DashboardQrPage() {
             Generá un QR para tu portafolio, comercio, menú digital o folleto publicado y usalo en carteles, mesas, mostradores o impresos.
           </p>
         </header>
+
+        <Link href="/dashboard/menu" className="mt-4 inline-flex rounded-xl border border-border px-4 py-2.5 text-sm font-bold text-primary">
+          Crear o editar una carta
+        </Link>
 
         <div className="mt-8">
           <DashboardQrGenerator targets={targets} />

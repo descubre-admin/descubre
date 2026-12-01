@@ -32,86 +32,82 @@ export function AccommodationCard({
 
   if (variant === "map") {
     return (
-      <article className="group w-[286px] overflow-hidden rounded-[22px] bg-white text-left">
+      <article className="group w-full min-w-0 overflow-hidden bg-[#fff] text-left text-[#0d2b45]">
         <Link
           href={publicPath}
           aria-label={`Ver ${accommodation.name}`}
-          className="relative block aspect-[16/9] overflow-hidden bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+          className="relative block aspect-[2.3] overflow-hidden bg-[#edf5f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
         >
           {accommodation.coverImageUrl ? (
             <Image
               src={accommodation.coverImageUrl}
               alt={accommodation.coverImageAlt || accommodation.name}
               fill
-              sizes="286px"
+              sizes="(max-width: 372px) calc(100vw - 32px), 340px"
               quality={75}
               className="object-cover transition duration-300 group-hover:scale-[1.03]"
             />
           ) : (
-            <div className="flex size-full items-center justify-center bg-gradient-to-br from-secondary via-background to-muted">
-              <ImageIcon aria-hidden className="size-8 text-primary" />
+            <div className="flex size-full items-center justify-center bg-[#edf5f5]">
+              <ImageIcon aria-hidden className="size-8 text-[#127d8b]" />
             </div>
           )}
 
-          <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/55 to-transparent" />
-          <span
-            className={[
-              "absolute left-3 top-3 inline-flex min-h-7 items-center rounded-full px-2.5 text-[11px] font-extrabold shadow-sm",
-              accommodation.isAvailable
-                ? "bg-emerald-600 text-white"
-                : "bg-amber-500 text-white",
-            ].join(" ")}
-          >
-            {accommodation.isAvailable ? "Consultar disponibilidad" : "No disponible"}
-          </span>
+          {!accommodation.isAvailable && (
+            <span className="absolute left-2.5 top-2.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-950">
+              No disponible
+            </span>
+          )}
         </Link>
 
-        <div className="p-4">
+        <div className="px-4 pb-4 pt-3">
           <Link
             href={publicPath}
             className="block rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <h3 className="line-clamp-1 text-base font-extrabold tracking-tight text-foreground transition group-hover:text-primary">
+            <h3 className="line-clamp-2 text-[22px] leading-tight font-extrabold tracking-tight text-[#0d2b45] transition group-hover:text-[#127d8b]">
               {accommodation.name}
             </h3>
           </Link>
 
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
-            <MapPin aria-hidden className="size-3.5 shrink-0 text-primary" />
-            <span>Reta, Buenos Aires</span>
-          </div>
-
-          <div className="mt-3 flex items-center gap-3 border-y border-border/60 py-2.5 text-xs text-muted-foreground">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[#4a6173]">
             <span className="inline-flex items-center gap-1">
-              <Users aria-hidden className="size-3.5 text-primary" />
-              <strong className="text-foreground">{accommodation.capacity}</strong> huéspedes
+              <Users aria-hidden className="size-3.5 text-[#127d8b]" />
+              <strong className="text-[#0d2b45]">{accommodation.capacity}</strong> {accommodation.capacity === 1 ? "huésped" : "huéspedes"}
             </span>
             <span className="inline-flex items-center gap-1">
-              <BedDouble aria-hidden className="size-3.5 text-primary" />
-              <strong className="text-foreground">{accommodation.bedrooms}</strong> dorm.
+              <BedDouble aria-hidden className="size-3.5 text-[#127d8b]" />
+              <strong className="text-[#0d2b45]">{accommodation.bedrooms}</strong> {accommodation.bedrooms === 1 ? "dormitorio" : "dormitorios"}
             </span>
           </div>
 
-          <div className="mt-3 flex items-end justify-between gap-3">
+          {accommodation.distanceToBeach !== null && (
+            <p className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-[#127d8b]">
+              <Waves aria-hidden className="size-4 shrink-0" />
+              {formatDistance(accommodation.distanceToBeach)}
+            </p>
+          )}
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t border-[#dce5eb] pt-3">
             <div className="min-w-0">
               {accommodation.pricePerNight !== null ? (
                 <>
-                  <p className="truncate text-lg font-extrabold tracking-tight text-foreground">
+                  <p className="break-words text-2xl leading-none font-extrabold tracking-tight text-[#0d2b45]">
                     {formatPrice(accommodation.pricePerNight, accommodation.currencyCode)}
                   </p>
-                  <p className="text-[11px] text-muted-foreground">por noche</p>
+                  <p className="mt-1 text-xs text-[#4a6173]">por noche</p>
                 </>
               ) : (
-                <p className="text-sm font-extrabold text-foreground">Consultar precio</p>
+                <p className="text-sm font-extrabold text-[#0d2b45]">Consultar precio</p>
               )}
             </div>
 
             <Link
               href={publicPath}
               aria-label={`Ver detalles de ${accommodation.name}`}
-              className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#127d8b] px-3 text-xs font-extrabold text-white! no-underline shadow-sm transition hover:bg-[#0f6c78] hover:text-white! focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#127d8b] focus-visible:ring-offset-2"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-[#127d8b] px-3.5 text-xs font-extrabold text-white! no-underline shadow-sm transition hover:bg-[#0f6c78] hover:text-white! focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#127d8b] focus-visible:ring-offset-2"
             >
-              Ver detalle
+              Ver alojamiento
               <ArrowRight aria-hidden className="size-3.5" />
             </Link>
           </div>

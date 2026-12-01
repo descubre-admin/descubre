@@ -65,3 +65,31 @@ async function cacheFirst(request) {
 
   return response;
 }
+
+
+self.addEventListener("push", (event) => {
+  let data;
+  try {
+    data = event.data?.json();
+  } catch {
+    return;
+  }
+  const id = data?.requestId;
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return;
+
+  event.waitUntil(self.registration.showNotification("Nuevo pedido en Descubre Reta", {
+    body: "Una búsqueda coincide con uno de tus alojamientos. Abrí Descubre para verla.",
+    tag: "traveler-request-" + id,
+    data: { requestId: id },
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  const id = event.notification.data?.requestId;
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) return;
+
+  event.notification.close();
+  const url = new URL("/dashboard/traveler-requests", self.location.origin);
+  url.searchParams.set("pedido", id);
+  event.waitUntil(self.clients.openWindow(url.href));
+});

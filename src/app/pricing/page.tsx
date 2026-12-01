@@ -11,20 +11,18 @@ export const metadata: Metadata = {
 type PricingPageProps = {
   searchParams: Promise<{
     config?: string;
-    billing?: string;
     source?: string;
     legacyChoice?: string;
   }>;
 };
 
 export default async function PricingPage({ searchParams }: PricingPageProps) {
-  const { config, billing, source, legacyChoice } = await searchParams;
+  const { config, source, legacyChoice } = await searchParams;
 
   return (
     <main className="min-h-screen overflow-x-clip bg-background">
       <PricingPlansSection
         initialConfig={config}
-        initialBilling={billing}
         source={source}
         legacyChoice={legacyChoice === "1"}
       />

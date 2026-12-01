@@ -17,7 +17,7 @@ import { AccommodationsSection } from "@/components/dashboard/AccommodationsSect
 import { AvailabilitySection } from "@/components/dashboard/AvailabilitySection";
 import { getAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
 import { getUserCategoryPermissions } from "@/services/categoryPermissionService";
-import { getCustomModuleLabel, getCustomModulePrice } from "@/lib/customPlan";
+import { getCustomModuleLabel } from "@/lib/customPlan";
 import Link from "next/link";
 import { getCurrentCustomPlan } from "@/services/currentCustomPlanService";
 import { getLegacyPlanPrefill } from "@/services/legacyPlanPrefillService";
@@ -276,7 +276,6 @@ export default async function DashboardPage({
                         <p className="font-bold text-foreground">{getCustomModuleLabel(module.type)}</p>
                         <p className="mt-1 text-sm text-muted-foreground">{module.type === "complex" ? `${module.units} unidades contratadas` : `${used} de ${limit} publicaciones utilizadas`}</p>
                       </div>
-                      <p className="font-bold text-foreground">{formatPrice(getCustomModulePrice(module))}<span className="text-xs font-medium text-muted-foreground">/mes</span></p>
                     </div>
                     {module.type !== "complex" ? <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.min((used / Math.max(limit, 1)) * 100, 100)}%` }} /></div> : null}
                   </div>
@@ -289,11 +288,6 @@ export default async function DashboardPage({
             <p className="text-sm font-semibold text-muted-foreground">Total de tu plan</p>
             <p className="mt-2 text-3xl font-black text-primary">{formatPrice(customBilling === "annual" ? annualPrice : monthlyPrice)}</p>
             <p className="mt-1 text-sm text-muted-foreground">{customBilling === "annual" ? "por año" : "por mes"}</p>
-            {customBilling === "annual" ? <p className="mt-4 rounded-xl bg-primary/5 p-3 text-sm font-medium text-primary">Pagás 8 meses y usás Descubre durante 12.</p> : null}
-            <div className="mt-5 border-t border-border pt-5">
-              <p className="text-sm text-muted-foreground">Precio mensual de referencia: <span className="font-bold text-foreground">{formatPrice(monthlyPrice)}</span></p>
-              <p className="mt-2 text-sm text-muted-foreground">Anual: <span className="font-bold text-foreground">{formatPrice(annualPrice)}</span></p>
-            </div>
 
             <div className="mt-5 border-t border-border pt-5">
               <h3 className="text-sm font-bold text-foreground">Fechas de tu suscripción</h3>
@@ -366,4 +360,3 @@ export default async function DashboardPage({
     />
   );
 }
-

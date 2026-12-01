@@ -4,11 +4,9 @@ import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react
 
 import {
   getCustomModuleLabel,
-  getCustomModulePrice,
+  getCustomModuleAnnualPrice,
   getCustomPlanCapacity,
   getCustomPlanChangeKind,
-  getCustomPlanMonthly,
-  isCustomBillingPeriod,
   parseCustomPlan,
   serializeCustomPlan,
 } from "@/lib/customPlan";
@@ -59,7 +57,7 @@ export default async function ReviewPlanChangePage({
 }: ReviewPlanChangePageProps) {
   const { config, billing } = await searchParams;
   const nextModules = parseCustomPlan(config);
-  const nextBilling = isCustomBillingPeriod(billing) ? billing : undefined;
+  const nextBilling = billing === "annual" ? billing : undefined;
 
   if (!nextModules || !nextBilling) {
     redirect("/dashboard?section=plan");
@@ -194,12 +192,10 @@ export default async function ReviewPlanChangePage({
     );
   }
 
-  const currentMonthly = protectedCurrentPlan.monthlyPriceArs;
-  const nextMonthly = getCustomPlanMonthly(nextModules);
-  const currentSelected =
-    currentBilling === "annual" ? currentMonthly * 8 : currentMonthly;
-  const nextSelected =
-    nextBilling === "annual" ? nextMonthly * 8 : nextMonthly;
+  const currentSelected = currentBilling === "annual"
+    ? protectedCurrentPlan.annualPriceArs
+    : protectedCurrentPlan.monthlyPriceArs;
+  const nextSelected = serverQuote.nextAmountArs;
 
   const backParams = new URLSearchParams({
     config: serializeCustomPlan(nextModules),
@@ -247,9 +243,6 @@ export default async function ReviewPlanChangePage({
                   {getCustomModuleLabel(module.type)}
                   {module.units > 1 ? ` · ${module.units}` : ""}
                 </span>
-                <span className="font-semibold text-foreground">
-                  {formatPrice(getCustomModulePrice(module))}
-                </span>
               </div>
             ))}
           </div>
@@ -267,7 +260,7 @@ export default async function ReviewPlanChangePage({
           <p className="mt-2 text-2xl font-black text-primary">
             {formatPrice(nextSelected)}
             <span className="ml-1 text-sm font-medium text-muted-foreground">
-              /{nextBilling === "annual" ? "año" : "mes"}
+              /año
             </span>
           </p>
           <div className="mt-5 space-y-3">
@@ -278,7 +271,7 @@ export default async function ReviewPlanChangePage({
                   {module.units > 1 ? ` · ${module.units}` : ""}
                 </span>
                 <span className="font-semibold text-foreground">
-                  {formatPrice(getCustomModulePrice(module))}
+                  {formatPrice(getCustomModuleAnnualPrice(module))}
                 </span>
               </div>
             ))}
@@ -372,7 +365,6 @@ export default async function ReviewPlanChangePage({
               Tu renovación sigue siendo el {new Intl.DateTimeFormat("es-AR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(serverQuote.currentPeriodEnd))}.
               Desde entonces el plan completo será de <span className="font-bold text-foreground">{formatPrice(serverQuote.nextAmountArs)}</span>/{nextBilling === "annual" ? "año" : "mes"}.
             </p>
-            {nextBilling === "annual" ? <p className="mt-2 text-sm font-semibold text-primary">Conservás el beneficio anual de 12 meses pagando 8.</p> : null}
           </div>
         ) : (
           <p className="mt-2 text-sm leading-6 text-muted-foreground">No hay importe adicional para cobrar ahora. El cambio se reflejará en tu próxima renovación.</p>

@@ -3,7 +3,6 @@
 import { redirect } from "next/navigation";
 
 import {
-  isCustomBillingPeriod,
   parseCustomPlan,
   serializeCustomPlan,
 } from "@/lib/customPlan";
@@ -17,7 +16,7 @@ export async function scheduleCustomPlanChange(formData: FormData): Promise<neve
   const configValue = value(formData, "config");
   const billingValue = value(formData, "billing");
   const modules = parseCustomPlan(configValue);
-  const billing = isCustomBillingPeriod(billingValue) ? billingValue : undefined;
+  const billing = billingValue === "annual" ? billingValue : undefined;
 
   if (!modules || !billing) redirect("/dashboard?section=plan&error=El nuevo plan no es válido.");
 

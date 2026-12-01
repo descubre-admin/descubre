@@ -14,11 +14,10 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { buildCustomPlanRegisterUrl, isCustomBillingPeriod, parseCustomPlan } from "@/lib/customPlan";
+import { buildCustomPlanRegisterUrl, getCustomModuleAnnualPrice, getCustomPlanAnnual, parseCustomPlan } from "@/lib/customPlan";
 import { cn } from "@/lib/utils";
 
 type ModuleType = "individual" | "complex" | "camping" | "business" | "service";
-type BillingPeriod = "monthly" | "annual";
 type IndividualLocation = "same" | "different";
 type BusinessRelation = "same-brand" | "different";
 type ServiceRelation = "same-provider" | "different";
@@ -37,9 +36,9 @@ type ModuleDefinition = {
   id: ModuleType;
   label: string;
   description: string;
-  basePrice: number;
+
   includedUnits: number;
-  extraUnitPrice: number;
+
   unitLabel: string;
   unitHint?: string;
   icon: typeof BedDouble;
@@ -50,9 +49,9 @@ const MODULES: ModuleDefinition[] = [
     id: "individual",
     label: "Alojamiento",
     description: "Una casa, departamento o cabaña individual",
-    basePrice: 7000,
+
     includedUnits: 1,
-    extraUnitPrice: 1500,
+
     unitLabel: "Alojamientos individuales",
     unitHint: "Si publicás más de uno, te preguntamos si están en la misma ubicación.",
     icon: BedDouble,
@@ -61,9 +60,9 @@ const MODULES: ModuleDefinition[] = [
     id: "complex",
     label: "Complejo",
     description: "Varias unidades de alojamiento en un mismo lugar",
-    basePrice: 12000,
+
     includedUnits: 3,
-    extraUnitPrice: 1500,
+
     unitLabel: "Unidades del complejo",
     unitHint: "Las primeras 3 unidades están incluidas.",
     icon: Building2,
@@ -72,9 +71,9 @@ const MODULES: ModuleDefinition[] = [
     id: "camping",
     label: "Camping",
     description: "Camping con parcelas y unidades dentro del predio",
-    basePrice: 12000,
+
     includedUnits: 3,
-    extraUnitPrice: 1500,
+
     unitLabel: "Bungalows, cabañas o unidades",
     unitHint: "Las parcelas están incluidas y no se cobran por cantidad.",
     icon: Building2,
@@ -83,9 +82,9 @@ const MODULES: ModuleDefinition[] = [
     id: "business",
     label: "Negocio",
     description: "Comercio, gastronomía, local o emprendimiento",
-    basePrice: 6000,
+
     includedUnits: 1,
-    extraUnitPrice: 1500,
+
     unitLabel: "Sucursales del mismo negocio",
     unitHint: "Indicá cuántas fichas necesitás. Después te preguntamos si son sucursales de la misma marca o negocios diferentes.",
     icon: Store,
@@ -94,9 +93,9 @@ const MODULES: ModuleDefinition[] = [
     id: "service",
     label: "Servicio",
     description: "Profesional o prestador de servicios",
-    basePrice: 4000,
+
     includedUnits: 1,
-    extraUnitPrice: 2000,
+
     unitLabel: "Perfiles o ubicaciones",
     unitHint: "No cobramos por cantidad de servicios ofrecidos. Indicá sólo si necesitás más de un perfil o ubicación.",
     icon: Wrench,
@@ -115,26 +114,6 @@ const formatPrice = (value: number) =>
 
 function getDefinition(type: ModuleType) {
   return MODULES.find((module) => module.id === type)!;
-}
-
-function getModulePrice(module: PlanModule) {
-  if (module.type === "individual") {
-    if (module.units <= 1) return 7000;
-    if (module.individualLocation === "same") return 10000;
-    return module.units * 7000;
-  }
-  if (module.type === "business") {
-    if (module.units <= 1) return 6000;
-    return module.businessRelation === "same-brand" ? 6000 + (module.units - 1) * 3000 : module.units * 6000;
-  }
-  if (module.type === "service") {
-    if (module.units <= 1) return 4000;
-    return module.serviceRelation === "same-provider" ? 4000 + (module.units - 1) * 2000 : module.units * 4000;
-  }
-
-  const definition = getDefinition(module.type);
-  const extras = Math.max(module.units - definition.includedUnits, 0);
-  return definition.basePrice + extras * definition.extraUnitPrice;
 }
 
 function newModule(type: ModuleType): PlanModule {
@@ -165,21 +144,17 @@ function restoreModules(config?: string): PlanModule[] {
 
 export function PricingPlansSection({
   initialConfig,
-  initialBilling,
   source,
   legacyChoice = false,
 }: {
   initialConfig?: string;
-  initialBilling?: string;
   source?: string;
   legacyChoice?: boolean;
 }) {
   const restoredModules = useMemo(() => restoreModules(initialConfig), [initialConfig]);
   const hasRestoredPlan = restoredModules.length > 0;
 
-  const [billing, setBilling] = useState<BillingPeriod>(
-    isCustomBillingPeriod(initialBilling) ? initialBilling : "monthly",
-  );
+  const billing = "annual";
   const [step, setStep] = useState<FlowStep>(hasRestoredPlan ? "review" : "start");
   const [modules, setModules] = useState<PlanModule[]>(() => restoredModules);
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
@@ -198,13 +173,7 @@ export function PricingPlansSection({
   }, [step, activeModuleId]);
 
   const activeModule = modules.find((module) => module.id === activeModuleId) ?? null;
-  const rawMonthly = useMemo(
-    () => modules.reduce((total, module) => total + getModulePrice(module), 0),
-    [modules],
-  );
-  const monthly = rawMonthly;
-  const annual = monthly * 8;
-  const annualEquivalentMonthly = annual / 12;
+  const annual = getCustomPlanAnnual(modules);
   const availableModules = MODULES.filter(
     (definition) => !modules.some((module) => module.type === definition.id),
   );
@@ -353,7 +322,7 @@ export function PricingPlansSection({
           <div className="sticky top-3 z-30 mb-4 flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-background/95 px-4 py-3 shadow-lg backdrop-blur sm:top-4 sm:px-5">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">Tu plan hasta ahora</p>
-              <p className="mt-0.5 text-xl font-black text-primary sm:text-2xl">{formatPrice(monthly)}<span className="ml-1 text-sm font-semibold text-muted-foreground">/mes</span></p>
+              <p className="mt-0.5 text-xl font-black text-primary sm:text-2xl">{formatPrice(annual)}<span className="ml-1 text-sm font-semibold text-muted-foreground">/año</span></p>
             </div>
             <button type="button" onClick={() => setStep("review")} className="shrink-0 rounded-xl border border-primary px-3 py-2 text-sm font-bold text-primary hover:bg-primary/5 sm:px-4">Ver detalle</button>
           </div>
@@ -393,11 +362,8 @@ export function PricingPlansSection({
           {step === "review" && (
             <ReviewStep
               modules={modules}
-              monthly={monthly}
               annual={annual}
-              billing={billing}
-              onBillingChange={setBilling}
-              annualEquivalentMonthly={annualEquivalentMonthly}
+
               onBack={() => setStep("add")}
               onContinue={continueToRegister}
             />
@@ -519,7 +485,7 @@ function ConfigureModule({
   onContinue: () => void;
 }) {
   const definition = getDefinition(module.type);
-  const price = getModulePrice(module);
+  const price = getCustomModuleAnnualPrice(module);
   const showCounter = true;
 
   return (
@@ -543,7 +509,7 @@ function ConfigureModule({
             <p className="font-bold text-foreground">{definition.label}</p>
             <p className="mt-1 text-sm text-muted-foreground">{definition.description}</p>
           </div>
-          <p className="w-full text-right font-bold text-foreground sm:w-auto sm:shrink-0">{formatPrice(price)}</p>
+          <p className="w-full text-right font-bold text-foreground sm:w-auto sm:shrink-0">{formatPrice(price)} / año</p>
         </div>
       </div>
 
@@ -568,22 +534,22 @@ function ConfigureModule({
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <button type="button" onClick={() => onIndividualLocationChange("same")} className={cn("rounded-xl border p-4 text-left transition", module.individualLocation === "same" ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
               <span className="block font-semibold text-foreground">Sí, misma ubicación</span>
-              <span className="mt-1 block text-sm text-muted-foreground">2 unidades: $10.000. Con 3 o más pasa a Complejo.</span>
+              <span className="mt-1 block text-sm text-muted-foreground">2 unidades: $120.000 al año. Con 3 o más pasa a Complejo.</span>
             </button>
             <button type="button" onClick={() => onIndividualLocationChange("different")} className={cn("rounded-xl border p-4 text-left transition", module.individualLocation === "different" ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
               <span className="block font-semibold text-foreground">No, ubicaciones diferentes</span>
-              <span className="mt-1 block text-sm text-muted-foreground">Cada alojamiento independiente vale $7.000.</span>
+              <span className="mt-1 block text-sm text-muted-foreground">Cada alojamiento independiente vale $80.000.</span>
             </button>
           </div>
         </div>
       )}
 
       {module.type === "business" && module.units > 1 && (
-        <RelationChoice title="¿Son sucursales del mismo negocio o negocios diferentes?" firstLabel="Misma marca / negocio" firstHint="La primera ficha vale $6.000 y cada sucursal adicional $3.000." secondLabel="Negocios diferentes" secondHint="Cada negocio independiente vale $6.000." selected={module.businessRelation === "same-brand" ? "first" : "second"} onFirst={() => onBusinessRelationChange("same-brand")} onSecond={() => onBusinessRelationChange("different")} />
+        <RelationChoice title="¿Son sucursales del mismo negocio o negocios diferentes?" firstLabel="Misma marca / negocio" firstHint="La primera ficha vale $65.000 y cada sucursal adicional $30.000." secondLabel="Negocios diferentes" secondHint="Cada negocio independiente vale $65.000." selected={module.businessRelation === "same-brand" ? "first" : "second"} onFirst={() => onBusinessRelationChange("same-brand")} onSecond={() => onBusinessRelationChange("different")} />
       )}
 
       {module.type === "service" && module.units > 1 && (
-        <RelationChoice title="¿Es el mismo prestador o son prestadores diferentes?" firstLabel="Mismo prestador / empresa" firstHint="El perfil principal vale $4.000 y cada ubicación o equipo adicional $2.000." secondLabel="Prestadores diferentes" secondHint="Cada prestador o empresa independiente vale $4.000." selected={module.serviceRelation === "same-provider" ? "first" : "second"} onFirst={() => onServiceRelationChange("same-provider")} onSecond={() => onServiceRelationChange("different")} />
+        <RelationChoice title="¿Es el mismo prestador o son prestadores diferentes?" firstLabel="Mismo prestador / empresa" firstHint="El perfil principal vale $45.000 y cada ubicación o equipo adicional $20.000." secondLabel="Prestadores diferentes" secondHint="Cada prestador o empresa independiente vale $45.000." selected={module.serviceRelation === "same-provider" ? "first" : "second"} onFirst={() => onServiceRelationChange("same-provider")} onSecond={() => onServiceRelationChange("different")} />
       )}
 
       {module.type === "camping" && (
@@ -652,7 +618,7 @@ function AddMoreStep({
                   {module.units > 1 ? `${module.units} ${definition.unitLabel.toLowerCase()}` : definition.description}
                 </p>
               </div>
-              <p className="hidden font-bold text-foreground sm:block">{formatPrice(getModulePrice(module))}</p>
+              <p className="hidden font-bold text-foreground sm:block">{formatPrice(getCustomModuleAnnualPrice(module))} / año</p>
               <button
                 type="button"
                 onClick={() => onRemove(module.id)}
@@ -711,20 +677,12 @@ function AddMoreStep({
 
 function ReviewStep({
   modules,
-  monthly,
   annual,
-  billing,
-  onBillingChange,
-  annualEquivalentMonthly,
   onBack,
   onContinue,
 }: {
   modules: PlanModule[];
-  monthly: number;
   annual: number;
-  billing: BillingPeriod;
-  onBillingChange: (billing: BillingPeriod) => void;
-  annualEquivalentMonthly: number;
   onBack: () => void;
   onContinue: () => void;
 }) {
@@ -747,29 +705,15 @@ function ReviewStep({
                   {module.units > 1 ? `${module.units} ${definition.unitLabel.toLowerCase()}` : definition.description}
                 </p>
               </div>
-              <p className="ml-auto whitespace-nowrap font-bold text-foreground">{formatPrice(getModulePrice(module))}</p>
+              <p className="ml-auto whitespace-nowrap font-bold text-foreground">{formatPrice(getCustomModuleAnnualPrice(module))} / año</p>
             </div>
           );
         })}
       </div>
 
-      <div className="mt-6">
-        <p className="font-bold text-foreground">¿Cómo preferís pagar?</p>
-        <p className="mt-1 text-sm text-muted-foreground">Elegí la modalidad recién ahora, con tu plan ya armado.</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <button type="button" onClick={() => onBillingChange("monthly")} className={cn("rounded-2xl border p-5 text-left transition", billing === "monthly" ? "border-primary bg-primary/[0.06] ring-1 ring-primary" : "border-border hover:border-primary/40")}>
-            <div className="flex items-center justify-between gap-3"><span className="font-bold text-foreground">Mensual</span>{billing === "monthly" && <Check className="h-5 w-5 text-primary" />}</div>
-            <p className="mt-3 text-2xl font-black text-primary">{formatPrice(monthly)}<span className="text-sm font-semibold text-muted-foreground"> / mes</span></p>
-            <p className="mt-2 text-xs text-muted-foreground">Pagás mes a mes.</p>
-          </button>
-          <button type="button" onClick={() => onBillingChange("annual")} className={cn("relative rounded-2xl border p-5 text-left transition", billing === "annual" ? "border-primary bg-primary/[0.06] ring-1 ring-primary" : "border-border hover:border-primary/40")}>
-            <span className="absolute -top-2.5 right-3 rounded-full bg-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">Recomendado</span>
-            <div className="flex items-center justify-between gap-3"><span className="font-bold text-foreground">Anual</span>{billing === "annual" && <Check className="h-5 w-5 text-primary" />}</div>
-            <p className="mt-3 text-2xl font-black text-primary">{formatPrice(annual)}<span className="text-sm font-semibold text-muted-foreground"> / año</span></p>
-            <p className="mt-2 text-sm font-semibold text-foreground">Pagás 8 meses y usás 12</p>
-            <p className="mt-1 text-xs text-muted-foreground">Ahorrás 4 meses · equivale a {formatPrice(Math.round(annualEquivalentMonthly))}/mes.</p>
-          </button>
-        </div>
+      <div className="mt-6 rounded-2xl border border-primary/30 bg-primary/5 p-5">
+        <p className="font-bold text-foreground">Total anual</p>
+        <p className="mt-2 text-2xl font-black text-primary">{formatPrice(annual)} <span className="text-sm font-semibold text-muted-foreground">/ año</span></p>
       </div>
 
       <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">

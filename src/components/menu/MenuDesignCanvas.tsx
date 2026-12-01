@@ -6,6 +6,7 @@ import { useRef, useState, type PointerEvent } from "react";
 import type { BusinessMenuDesign, MenuBlock } from "@/lib/businessMenuDesign";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
+import { MenuFreeCanvas } from "./MenuFreeCanvas";
 import { DesignedBusinessMenu } from "./DesignedBusinessMenu";
 
 type Drop = { id: string; before: string | null; x?: number; line?: number; centered: boolean };
@@ -65,7 +66,18 @@ export function MenuDesignCanvas({ design, businessName, items, onChange, disabl
 
   return (
     <div ref={canvas} className="relative">
-      <DesignedBusinessMenu businessName={businessName} items={items} design={previewDesign} wrapBlock={(id, content) => {
+      <DesignedBusinessMenu businessName={businessName} items={items} design={previewDesign}
+        wrapFreeCanvas={(content) => (
+          <MenuFreeCanvas disabled={disabled}
+            positions={Object.fromEntries(design.blocks.flatMap((block) =>
+              block.kind !== "menu" && block.free ? [[block.id, block.free] as const] : []
+            ))}
+            onMove={(id, x, y) => onChange(design.blocks.map((block) =>
+              block.id === id && block.kind !== "menu" && block.free ? { ...block, free: { ...block.free, x, y } } : block
+            ))}
+          >{content}</MenuFreeCanvas>
+        )}
+        wrapBlock={(id, content) => {
         const block = design.blocks.find((entry) => entry.id === id);
         if (!block) return content;
         return (

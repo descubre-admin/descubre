@@ -5,9 +5,20 @@ import { redirect } from "next/navigation";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isSupportedPushEndpoint } from "@/lib/travelerRequestNotices";
-import { getRequestOwner } from "@/lib/travelerRequestsServer";
+import { getOwnedAccommodationListings, getRequestOwner } from "@/lib/travelerRequestsServer";
 
 const dashboard = "/dashboard/traveler-requests";
+
+export async function canOfferTravelerPush(endpoint: string | null) {
+  const owner = await getRequestOwner();
+  if (!owner || !(await getOwnedAccommodationListings(owner)).length) return false;
+  if (!endpoint) return true;
+  if (typeof endpoint !== "string" || endpoint.length > 2048 || !isSupportedPushEndpoint(endpoint)) return false;
+
+  const { data, error } = await createAdminClient().from("traveler_push_subscriptions")
+    .select("owner_id").eq("endpoint", endpoint).eq("owner_id", owner).maybeSingle();
+  return !error && !data;
+}
 
 export async function saveTravelerPush(endpoint: string, p256dh: string, authKey: string) {
   const owner = await getRequestOwner();

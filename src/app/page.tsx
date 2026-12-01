@@ -7,6 +7,7 @@ import { Hero } from "@/components/home/Hero";
 import { HomeLocalHighlights } from "@/components/home/HomeLocalHighlights";
 import { HomeTodayOffers } from "@/components/home/HomeTodayOffers";
 import { InstallAppBanner } from "@/components/home/InstallAppBanner";
+import { TravelerPushPrompt } from "@/components/home/TravelerPushPrompt";
 import { BusinessCTA } from "@/components/shared/BusinessCTA";
 import { getFeaturedAccommodations } from "@/services/homeService";
 import { getPublicPromotions } from "@/services/promotionService";
@@ -78,6 +79,8 @@ export default async function HomePage() {
       <InstallAppBanner />
 
       <BusinessCTA />
+
+      <TravelerPushPrompt />
     </main>
   );
 }

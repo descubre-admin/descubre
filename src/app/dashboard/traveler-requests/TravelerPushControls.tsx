@@ -1,10 +1,16 @@
 "use client";
 
+import { Smartphone } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
-import { removeTravelerPush, saveTravelerPush } from "@/actions/travelerFollowupActions";
+import { removeTravelerPush } from "@/actions/travelerFollowupActions";
 
-const publicKey = process.env.NEXT_PUBLIC_TRAVELER_PUSH_PUBLIC_KEY;
+import {
+  activateTravelerPush,
+  getTravelerPushSubscription,
+  supportsTravelerPush,
+  travelerPushPublicKey,
+} from "@/lib/travelerPushClient";
 
 export function TravelerPushControls() {
   const [active, setActive] = useState(false);
@@ -12,32 +18,24 @@ export function TravelerPushControls() {
   const [pending, start] = useTransition();
 
   useEffect(() => {
-    if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
-    void navigator.serviceWorker.getRegistration()
-      .then(async (reg) => setActive(Boolean(await reg?.pushManager.getSubscription())))
+    if (!supportsTravelerPush()) return;
+    void getTravelerPushSubscription()
+      .then((device) => setActive(Boolean(device)))
       .catch(() => undefined);
   }, []);
 
-  if (!publicKey) return null;
+  if (!travelerPushPublicKey) return null;
 
   function activate() {
     start(async () => {
       try {
-        if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
+        const result = await activateTravelerPush();
+        if (result === "unsupported") {
           setMessage("En este dispositivo, usá los avisos del panel. Si estás en iPhone, agregá Descubre a la pantalla de inicio y abrilo desde ahí.");
           return;
         }
-        if (await Notification.requestPermission() !== "granted") {
-          setMessage("Los avisos del panel siguen disponibles. Podés permitir las notificaciones desde la configuración del navegador.");
-          return;
-        }
-        await navigator.serviceWorker.register("/sw.js");
-        const reg = await navigator.serviceWorker.ready;
-        const device = await reg.pushManager.getSubscription()
-          ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
-        const keys = device.toJSON().keys;
-        if (!keys?.p256dh || !keys.auth || !await saveTravelerPush(device.endpoint, keys.p256dh, keys.auth)) {
-          setMessage("No pudimos guardar los avisos para este dispositivo.");
+        if (result === "denied") {
+          setMessage("Para recibir avisos en el celular, permití las notificaciones de Descubre en los ajustes del dispositivo o del navegador.");
           return;
         }
         setActive(true);
@@ -67,11 +65,16 @@ export function TravelerPushControls() {
   }
 
   return (
-    <div>
-      <button type="button" disabled={pending} onClick={active ? deactivate : activate} className="rounded-xl border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50">
-        {pending ? "Guardando…" : active ? "Desactivar avisos en este dispositivo" : "Activar avisos en este dispositivo"}
+    <section aria-labelledby="traveler-push-settings" className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center gap-2">
+        <Smartphone className="size-4 shrink-0 text-primary" aria-hidden />
+        <h2 id="traveler-push-settings" className="text-base font-bold">Notificaciones del celular</h2>
+      </div>
+      <p className="mt-1 text-sm text-muted-foreground">{active ? "Activadas en este dispositivo" : "Desactivadas en este dispositivo"}</p>
+      <button type="button" disabled={pending} onClick={active ? deactivate : activate} className="mt-3 min-h-10 rounded-xl border border-border px-3 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-50">
+        {pending ? "Guardando…" : active ? "Desactivar notificaciones" : "Activar notificaciones"}
       </button>
-      <p aria-live="polite" className="mt-1 text-sm text-muted-foreground">{message}</p>
-    </div>
+      <p aria-live="polite" className={message ? "mt-2 text-sm text-muted-foreground" : "sr-only"}>{message}</p>
+    </section>
   );
 }

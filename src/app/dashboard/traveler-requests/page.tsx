@@ -1,3 +1,4 @@
+import { Bell, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { markTravelerNoticesSeen, saveTravelerOutcome } from "@/actions/travelerFollowupActions";
 import { TravelerPushControls } from "./TravelerPushControls";
@@ -13,6 +14,10 @@ const money = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS
 const field = "mt-1 block w-full rounded-xl border border-border bg-background px-3 py-2";
 
 type OpenRequest = TravelerRequest & { contact_limit: number; contacts_used: number };
+type UnreadNotice = {
+  request_id: string;
+  traveler_requests: Pick<TravelerRequest, "arrival" | "departure" | "guests" | "budget">;
+};
 type Claim = { request_id: string; establishment_id: string; nightly_price: number };
 type MatchOption = { listing: AccommodationListing; match: NonNullable<ReturnType<typeof getTravelerRequestMatch>> };
 type VisibleRequest = { request: OpenRequest; options: MatchOption[]; claim?: Claim };
@@ -92,8 +97,11 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
   const proposalsView = vista === "propuestas" && !focused;
   const [{ matches, hasNext }, { data: unseen }, { data: outcomes }] = await Promise.all([
     proposalsView ? { matches: [], hasNext: false } : loadCompatibleRequests(admin, ownerId, listings, offset, pageSize, focused),
-    admin.from("traveler_request_notices").select("request_id").eq("owner_id", ownerId).is("seen_at", null)
-      .order("created_at", { ascending: false }).limit(10),
+    admin.from("traveler_request_notices")
+      .select("request_id,traveler_requests!inner(arrival,departure,guests,budget)")
+      .eq("owner_id", ownerId).is("seen_at", null)
+      .is("traveler_requests.closed_at", null).gte("traveler_requests.arrival", retaToday())
+      .order("created_at", { ascending: false }).limit(10).returns<UnreadNotice[]>(),
     proposalsView ? admin.from("traveler_request_claims")
       .select("request_id,nightly_price,outcome,traveler_requests(arrival,departure,closed_at),establishments(name)")
       .eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(30) : { data: [] },
@@ -190,17 +198,38 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
               </nav>
             )}
           </section>
-          <aside className="space-y-3 rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-lg font-bold">Avisos de pedidos</h2>
+          <aside className="space-y-3">
+            <section aria-labelledby="unread-notices-heading" className="rounded-2xl border border-border bg-card p-4">
+              <div className="flex items-center gap-2">
+                <Bell className="size-4 shrink-0 text-primary" aria-hidden />
+                <h2 id="unread-notices-heading" className="text-base font-bold">Avisos de pedidos</h2>
+              </div>
+              {unseen?.length ? (
+                <>
+                  <ul className="mt-3 space-y-2">
+                    {unseen.map(({ request_id, traveler_requests: trip }) => (
+                      <li key={request_id}>
+                        <Link
+                          href={`?pedido=${request_id}`}
+                          className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2.5 transition-colors hover:border-primary/50 hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold">{trip.guests} {trip.guests === 1 ? "huésped" : "huéspedes"}</span>
+                            <span className="mt-0.5 block text-xs text-muted-foreground">{travelDateLabel(trip.arrival)} al {travelDateLabel(trip.departure)}</span>
+                            <span className="mt-0.5 block text-xs text-muted-foreground">Hasta {money.format(trip.budget)} por noche</span>
+                          </span>
+                          <ChevronRight className="size-4 shrink-0 text-primary" aria-hidden />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <form action={markTravelerNoticesSeen} className="mt-3">
+                    <button className="min-h-10 text-sm font-semibold text-primary hover:underline">Marcar todos como leídos</button>
+                  </form>
+                </>
+              ) : <p className="mt-2 text-sm text-muted-foreground">No tenés avisos nuevos.</p>}
+            </section>
             <TravelerPushControls />
-            {unseen?.length ? (
-              <>
-                <ul className="divide-y divide-border text-sm">
-                  {unseen.map((item) => <li key={item.request_id} className="py-2"><Link className="font-semibold text-primary" href={`?pedido=${item.request_id}`}>Ver pedido nuevo</Link></li>)}
-                </ul>
-                <form action={markTravelerNoticesSeen}><button className="text-sm font-semibold text-primary">Marcar avisos como leídos</button></form>
-              </>
-            ) : <p className="text-sm text-muted-foreground">No tenés avisos nuevos.</p>}
           </aside>
         </div>
       )}

@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { PwaRegistration } from "@/components/shared/PwaRegistration";
+import { getSiteUrl } from "@/lib/siteUrl";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,12 +19,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-
 export const metadata: Metadata = {
-  ...(configuredSiteUrl
-    ? { metadataBase: new URL(configuredSiteUrl) }
-    : {}),
+  metadataBase: getSiteUrl(),
   title: {
     default: "Descubre Reta",
     template: "%s | Descubre",
@@ -38,16 +35,12 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: [
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
-    ],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
     type: "website",
     locale: "es_AR",
-    siteName: "Descubre Reta",
+    siteName: "Descubre",
   },
 };
 

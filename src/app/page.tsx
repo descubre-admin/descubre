@@ -9,6 +9,7 @@ import { HomeTodayOffers } from "@/components/home/HomeTodayOffers";
 import { InstallAppBanner } from "@/components/home/InstallAppBanner";
 import { TravelerPushPrompt } from "@/components/home/TravelerPushPrompt";
 import { BusinessCTA } from "@/components/shared/BusinessCTA";
+import { getSiteUrl } from "@/lib/siteUrl";
 import { getFeaturedAccommodations } from "@/services/homeService";
 import { getPublicPromotions } from "@/services/promotionService";
 import { findPublicTodayOffers } from "@/repositories/publicTodayOffersRepository";
@@ -17,10 +18,24 @@ import {
   getPublishedServices,
 } from "@/services/publicEstablishmentService";
 
+const title = "Alojamientos en Balneario Reta | Descubre";
+const description =
+  "Encontrá casas, cabañas y departamentos en Balneario Reta. Explorá el mapa y consultá disponibilidad directamente con los alojamientos.";
+const heroImage = "/images/reta-hero.jpg";
+
 export const metadata: Metadata = {
-  title: "Descubrí Balneario Reta",
-  description:
-    "Encontrá alojamientos, negocios, servicios y promociones para disfrutar Balneario Reta.",
+  title: { absolute: title },
+  description,
+  alternates: { canonical: "/" },
+  openGraph: {
+    title,
+    description,
+    url: "/",
+    type: "website",
+    locale: "es_AR",
+    siteName: "Descubre",
+    images: [heroImage],
+  },
 };
 
 export default async function HomePage() {
@@ -50,8 +65,34 @@ export default async function HomePage() {
   const featuredServices =
     publishedServices.slice(0, 3);
 
+  const siteUrl = getSiteUrl();
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "Descubre",
+        url: siteUrl.href,
+      },
+      {
+        "@type": "WebPage",
+        url: siteUrl.href,
+        primaryImageOfPage: {
+          "@type": "ImageObject",
+          contentUrl: new URL(heroImage, siteUrl).href,
+        },
+      },
+    ],
+  };
+
   return (
     <main className="min-h-screen bg-background">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
+      />
       <Hero />
 
       <FeaturedAccommodations

@@ -11,7 +11,6 @@ import {
   Pause,
   Pencil,
   Play,
-  Share2,
   Trash2,
 } from "lucide-react";
 
@@ -28,6 +27,8 @@ import {
   getPublicEstablishmentPath,
   getPublicServicePath,
 } from "@/utils/publicEstablishmentPath";
+import { PromotionActions } from "@/components/promotions/PromotionActions";
+import { formatCurrency } from "@/utils/formatCurrency";
 import { DeletePromotionDialog } from "@/components/promotions/DeletePromotionDialog";
 
 const statusStyles: Record<
@@ -66,10 +67,12 @@ const statusStyles: Record<
 
 type ManagedPromotionCardProps = {
   promotion: ManagedPromotion;
+  siteUrl?: string;
 };
 
 export function ManagedPromotionCard({
   promotion,
+  siteUrl,
 }: ManagedPromotionCardProps) {
   const router = useRouter();
   const [isPending, startTransition] =
@@ -84,7 +87,8 @@ export function ManagedPromotionCard({
     effectiveStatus === "draft" ||
     effectiveStatus === "paused";
   const canPause = effectiveStatus === "active";
-  const canShare = effectiveStatus === "active";
+  const canShare = effectiveStatus === "active" &&
+    (!promotion.startsAt || new Date(promotion.startsAt).getTime() <= Date.now());
   const [
     isDeleteDialogOpen,
     setIsDeleteDialogOpen,
@@ -136,42 +140,6 @@ export function ManagedPromotionCard({
       setMessage(result.message);
       router.refresh();
     });
-  }
-
-  async function sharePromotion(): Promise<void> {
-    const url = new URL(
-      publicPath,
-      window.location.origin,
-    ).toString();
-
-    const shareData = {
-      title: promotion.title,
-      text: `Mirá la promoción “${promotion.title}” de ${promotion.establishmentName} en Descubre.`,
-      url,
-    };
-
-    try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-        return;
-      }
-
-      await navigator.clipboard.writeText(url);
-      setMessage(
-        "Enlace copiado al portapapeles.",
-      );
-    } catch (error) {
-      if (
-        error instanceof DOMException &&
-        error.name === "AbortError"
-      ) {
-        return;
-      }
-
-      setMessage(
-        "No pudimos compartir la promoción.",
-      );
-    }
   }
 
   return (
@@ -259,7 +227,7 @@ export function ManagedPromotionCard({
               className="size-4 shrink-0 text-slate-400"
               aria-hidden
             />
-            <span>{formatPeriod(promotion)}</span>
+            <span>{formatPeriod(promotion) ?? "Sin fecha definida"}</span>
           </div>
         </div>
 
@@ -271,6 +239,29 @@ export function ManagedPromotionCard({
             {message}
           </p>
         ) : null}
+
+        {canShare && siteUrl && (
+          <PromotionActions
+            audience="host"
+            title={promotion.title}
+            establishment={promotion.establishmentName}
+            listingUrl={new URL(publicPath, siteUrl).href}
+            promotionId={promotion.id}
+            price={promotion.promotionalPrice === null
+              ? null
+              : formatCurrency(promotion.promotionalPrice, promotion.currencyCode)}
+            period={formatPeriod(promotion, true)}
+            description={[promotion.description, promotion.shortDescription].filter(Boolean).join("\n")}
+            locality={promotion.citySlug === "reta" ? "Balneario Reta" : promotion.cityName}
+            imageUrl={promotion.imageUrl}
+            coverImageUrl={promotion.coverImageUrl}
+            originalPrice={promotion.originalPrice !== null &&
+              promotion.promotionalPrice !== null &&
+              promotion.originalPrice > promotion.promotionalPrice
+                ? formatCurrency(promotion.originalPrice, promotion.currencyCode)
+                : null}
+          />
+        )}
 
         <div className="mt-auto flex items-center gap-1 border-t border-slate-100 pt-4">
           <Link
@@ -318,20 +309,6 @@ export function ManagedPromotionCard({
             </button>
           ) : null}
 
-          {canShare ? (
-            <button
-              type="button"
-              onClick={sharePromotion}
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-[#127D8B] transition hover:bg-secondary"
-              aria-label="Compartir promoción"
-              title="Compartir"
-            >
-              <Share2
-                className="size-4"
-                aria-hidden
-              />
-            </button>
-          ) : null}
 
           <button
             type="button"
@@ -414,12 +391,13 @@ function getBenefitLabel(
 
 function formatPeriod(
   promotion: ManagedPromotion,
-): string {
+  forStory = false,
+): string | null {
   const formatter = new Intl.DateTimeFormat(
     "es-AR",
     {
       day: "2-digit",
-      month: "short",
+      month: forStory ? "long" : "short",
       timeZone:
         "America/Argentina/Buenos_Aires",
     },
@@ -435,6 +413,13 @@ function formatPeriod(
         new Date(promotion.endsAt),
       )
     : null;
+
+  if (forStory) {
+    if (startsAt && endsAt) return `Promo válida del ${startsAt} al ${endsAt}`;
+    if (startsAt) return `Promo válida desde el ${startsAt}`;
+    if (endsAt) return `Promo válida hasta el ${endsAt}`;
+    return null;
+  }
 
   if (startsAt && endsAt) {
     return `${startsAt} – ${endsAt}`;

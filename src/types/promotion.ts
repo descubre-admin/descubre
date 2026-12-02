@@ -28,6 +28,7 @@ export type Promotion = {
 
 export type ManagedPromotion = Promotion & {
   establishmentName: string;
+  coverImageUrl?: string | null;
   establishmentSlug: string;
   establishmentCategoryName: string;
   establishmentCategorySlug: string;

@@ -199,6 +199,25 @@ export async function findManagedPromotionsByUserId(
     return [];
   }
 
+  const { data: coverImages, error: coverImagesError } = await supabase
+    .from("establishment_images")
+    .select("establishment_id, storage_path, alt_text")
+    .in("establishment_id", establishmentIds)
+    .eq("is_cover", true)
+    .overrideTypes<PromotionCoverImageRow[], { merge: false }>();
+
+  if (coverImagesError) {
+    console.error("Could not load cover images for managed promotions:", coverImagesError.message);
+  }
+
+  const coversByEstablishment = new Map(
+    (coverImages ?? []).map((image) => [
+      image.establishment_id,
+      supabase.storage.from(ESTABLISHMENT_IMAGE_BUCKET).getPublicUrl(image.storage_path)
+        .data.publicUrl,
+    ]),
+  );
+
   const promotionIds = promotions.map(
     (promotion) => promotion.id,
   );
@@ -275,6 +294,7 @@ export async function findManagedPromotionsByUserId(
         citySlug:
           promotion.establishments.cities.slug,
         imageUrl,
+        coverImageUrl: coversByEstablishment.get(promotion.establishment_id) ?? null,
         imageAlt:
           promotionImage?.alt_text ?? promotion.title,
       };

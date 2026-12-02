@@ -24,6 +24,8 @@ import type {
   EstablishmentCategory,
   PricingPlanId,
 } from "@/lib/pricing";
+import { getCustomModuleLabel } from "@/lib/customPlan";
+import type { CurrentCustomPlan } from "@/services/currentCustomPlanService";
 import type { ManagedEstablishment } from "@/types/managedEstablishment";
 import type { Subscription, SubscriptionStatus } from "@/types/subscription";
 
@@ -37,6 +39,8 @@ type DashboardHomeProps = {
   planId: PricingPlanId | null;
   billingPeriod: BillingPeriod | null;
   subscription: Subscription | null;
+  customPlan?: CurrentCustomPlan | null;
+  complexesCount?: number;
   primaryCategoryLimit: number;
   categoryLimits: Record<EstablishmentCategory, number>;
 };
@@ -122,6 +126,8 @@ export function DashboardHome({
   planId,
   billingPeriod,
   subscription,
+  customPlan,
+  complexesCount = 0,
   primaryCategoryLimit,
   categoryLimits,
 }: DashboardHomeProps) {
@@ -148,10 +154,17 @@ export function DashboardHome({
   const usageText = categoryCopy
     ? `${usage.used} de ${usage.limit} ${usage.limit === 1 ? categoryCopy.singular : categoryCopy.plural} ${usage.limit === 1 ? "utilizado" : "utilizados"}`
     : "Elegí un plan para comenzar";
+  const complexModule = customPlan?.modules.find((module) => module.type === "complex");
+  const individualModule = customPlan?.modules.find((module) => module.type === "individual");
+  const campingModule = customPlan?.modules.find((module) => module.type === "camping");
+  const planLabel = customPlan
+    ? customPlan.modules.map((module) => getCustomModuleLabel(module.type)).join(" + ")
+    : getPlanLabel(planId);
+  const effectiveBillingPeriod = customPlan?.billingPeriod ?? billingPeriod;
   const billingLabel =
-    billingPeriod === "annual"
+    effectiveBillingPeriod === "annual"
       ? "Facturación anual"
-      : billingPeriod === "monthly"
+      : effectiveBillingPeriod === "monthly"
         ? "Facturación mensual"
         : null;
   const subscriptionStatusLabel = getSubscriptionStatusLabel(
@@ -161,13 +174,32 @@ export function DashboardHome({
     subscription?.currentPeriodEnd ?? null,
   );
   const categoryCount = currentPlanCount;
-  const accountCapacities = [
+  const accountCapacities: {
+    category: string;
+    label: string;
+    singular: string;
+    used: number;
+    limit: number;
+    icon: LucideIcon;
+    detail?: string;
+  }[] = [
+    ...(complexModule ? [{
+      category: "complex",
+      label: "Complejos",
+      singular: "complejo",
+      used: complexesCount,
+      limit: 1,
+      icon: BedDouble,
+      detail: `Hasta ${complexModule.units} unidades dentro del complejo`,
+    }] : []),
     {
       category: "accommodations" as const,
       label: "Alojamientos",
       singular: "alojamiento",
-      used: accommodationsCount,
-      limit: categoryLimits.accommodations,
+      used: complexModule ? accommodationsCount - complexesCount : accommodationsCount,
+      limit: complexModule
+        ? (individualModule?.units ?? 0) + (campingModule?.units ?? 0)
+        : categoryLimits.accommodations,
       icon: BedDouble,
     },
     {
@@ -205,7 +237,7 @@ export function DashboardHome({
             <div className="flex flex-col gap-2">
               <p className="text-sm font-medium text-slate-500">Plan actual</p>
               <h2 className="text-xl font-bold text-[#0D2B45]">
-                {getPlanLabel(planId)}
+                {planLabel}
               </h2>
               {accountCapacities.length === 0 ? (
                 <p className="text-sm text-slate-600">{usageText}</p>
@@ -245,6 +277,9 @@ export function DashboardHome({
                               ? `Podés crear ${remaining} ${remaining === 1 ? item.singular : item.label.toLowerCase()} más`
                               : "Cupo completo"}
                           </p>
+                          {item.detail ? (
+                            <p className="mt-1 text-xs text-slate-600">{item.detail}</p>
+                          ) : null}
                         </div>
                       );
                     })}

@@ -44,6 +44,9 @@ export function ComplexAccommodationCard({
               <ImageIcon aria-hidden className="size-8 text-primary" />
             </div>
           )}
+          <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-slate-950 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+            Complejo
+          </span>
         </Link>
 
         <div className="pointer-events-auto absolute right-3 top-3 z-20">

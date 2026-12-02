@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import { ManagedPromotionCard } from "@/components/dashboard/ManagedPromotionCard";
+import { getSiteUrl } from "@/lib/siteUrl";
 import type {
   ManagedPromotion,
   PromotionStatus,
@@ -21,6 +22,7 @@ export function PromotionsSection({
   promotions,
 }: PromotionsSectionProps) {
   const counts = getPromotionCounts(promotions);
+  const siteUrl = getSiteUrl().href;
 
   return (
     <main className="min-h-screen bg-[#F6F8FA]">
@@ -81,6 +83,7 @@ export function PromotionsSection({
                 <ManagedPromotionCard
                   key={promotion.id}
                   promotion={promotion}
+                  siteUrl={siteUrl}
                 />
               ))}
             </div>

@@ -6,11 +6,14 @@ import {
   Star,
 } from "lucide-react";
 
+import { PromotionActions } from "@/components/promotions/PromotionActions";
+import { normalizeWhatsappNumber } from "@/lib/whatsapp";
 import type { Promotion } from "@/types/promotion";
 import { formatCurrency } from "@/utils/formatCurrency";
 
 type PublicPromotionListProps = {
   promotions: Promotion[];
+  establishment?: { name: string; whatsapp?: string | null; url: string };
   contextLabel?: "alojamiento" | "negocio" | "servicio";
 };
 
@@ -37,6 +40,7 @@ function formatPromotionPeriod(promotion: Promotion): string | null {
 
 export function PublicPromotionList({
   promotions,
+  establishment,
   contextLabel = "alojamiento",
 }: PublicPromotionListProps) {
   if (promotions.length === 0) return null;
@@ -78,6 +82,7 @@ export function PublicPromotionList({
             return (
               <article
                 key={promotion.id}
+                id={`promo-${promotion.id}`}
                 className="overflow-hidden rounded-2xl border border-emerald-200/80 bg-white shadow-sm shadow-emerald-950/5"
               >
                 <div className="p-4 sm:p-5">
@@ -183,6 +188,21 @@ export function PublicPromotionList({
                       )}
                     </div>
                   </div>
+                )}
+                {establishment && (
+                  <PromotionActions
+                    title={promotion.title}
+                    establishment={establishment.name}
+                    phone={establishment.whatsapp ? normalizeWhatsappNumber(establishment.whatsapp) : ""}
+                    listingUrl={establishment.url}
+                    promotionId={promotion.id}
+                    price={promotion.promotionalPrice === null
+                      ? null
+                      : formatCurrency(promotion.promotionalPrice, promotion.currencyCode)}
+                    period={period}
+                    description={promotion.description || promotion.shortDescription}
+                    terms={promotion.termsAndConditions}
+                  />
                 )}
               </article>
             );

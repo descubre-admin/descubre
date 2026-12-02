@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { BusinessEventTracker } from "@/components/businesses/BusinessEventTracker";
+import { DesignedBusinessMenu } from "@/components/menu/DesignedBusinessMenu";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { BusinessMenuDesign } from "@/lib/businessMenuDesign";
 import { PublicBusinessMenu } from "@/components/menu/PublicBusinessMenu";
 import { createClient } from "@/lib/supabase/server";
 import { findBusinessMenuItems } from "@/repositories/businessMenuRepository";
@@ -32,7 +35,11 @@ export default async function PublicMenuPage({
 
   if (!business) notFound();
 
-  const items = await findBusinessMenuItems(establishmentId);
+  const [items, { data: menuDesign }] = await Promise.all([
+    findBusinessMenuItems(establishmentId),
+    createAdminClient().from("business_menu_designs").select("published")
+      .eq("establishment_id", establishmentId).maybeSingle<{ published: BusinessMenuDesign | null }>(),
+  ]);
   if (!items.length) notFound();
 
   const city = Array.isArray(business.cities)
@@ -60,10 +67,9 @@ export default async function PublicMenuPage({
         </Link>
       </div>
 
-      <PublicBusinessMenu
-        businessName={business.name}
-        items={items}
-      />
+      {menuDesign?.published
+        ? <DesignedBusinessMenu businessName={business.name} items={items} design={menuDesign.published} />
+        : <PublicBusinessMenu businessName={business.name} items={items} />}
 
       <footer className="pb-8 text-center text-[11px] font-bold uppercase tracking-[.16em] text-primary/60">
         Menú creado con Descubre

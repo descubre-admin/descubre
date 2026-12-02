@@ -50,9 +50,9 @@ export function ComplexAmenities({ amenities }: { amenities: PublicAmenity[] }) 
   const canExpand = amenities.length > 4;
 
   return (
-    <section className="border-b border-border/70 py-6 sm:py-10">
+    <section className="border-b border-border/70 py-4 sm:py-5">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl font-black tracking-tight sm:text-3xl">
+        <h2 className="text-lg font-bold tracking-tight sm:text-xl">
           Servicios del complejo
         </h2>
 
@@ -68,7 +68,7 @@ export function ComplexAmenities({ amenities }: { amenities: PublicAmenity[] }) 
         ) : null}
       </div>
 
-      <div className="mt-4 grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+      <div className="mt-3 flex flex-wrap gap-2">
         {visibleAmenities.map((amenity) => (
           <AmenityItem key={amenity.id} amenity={amenity} />
         ))}
@@ -81,11 +81,9 @@ function AmenityItem({ amenity }: { amenity: PublicAmenity }) {
   const Icon = amenity.iconName ? amenityIcons[amenity.iconName] ?? Sparkles : Sparkles;
 
   return (
-    <div className="min-w-0 text-center sm:flex sm:items-center sm:gap-3 sm:rounded-2xl sm:border sm:border-border/70 sm:bg-white sm:px-4 sm:py-3.5 sm:text-left sm:shadow-sm">
-      <span className="mx-auto flex size-10 items-center justify-center rounded-full border border-primary/20 bg-primary/10 text-primary sm:mx-0 sm:size-9 sm:shrink-0 sm:rounded-xl sm:border-0 sm:bg-secondary">
-        <Icon className="size-4" aria-hidden />
-      </span>
-      <span className="mt-1.5 block break-words text-[11px] font-semibold leading-4 text-foreground sm:mt-0 sm:text-sm sm:font-bold">
+    <div className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-card px-3 py-2 text-sm text-card-foreground">
+      <Icon className="size-4 shrink-0 text-primary" aria-hidden />
+      <span className="font-semibold">
         {amenity.name}
       </span>
     </div>

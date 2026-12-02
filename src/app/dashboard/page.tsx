@@ -326,6 +326,24 @@ export default async function DashboardPage({
     );
   }
 
+  const customPlan = await getCurrentCustomPlan(user.id);
+  const complexModule = customPlan?.modules.find((module) => module.type === "complex");
+  let complexesCount = 0;
+
+  if (complexModule && accommodations.length > 0) {
+    const { count, error: complexCountError } = await supabase
+      .from("establishments")
+      .select("id", { count: "exact", head: true })
+      .in("id", accommodations.map(({ id }) => id))
+      .eq("accommodation_mode", "complex");
+
+    if (complexCountError) {
+      console.error("Could not count managed complexes:", complexCountError);
+    } else {
+      complexesCount = count ?? 0;
+    }
+  }
+
   return (
     <DashboardHome
       firstName={firstName}
@@ -339,6 +357,8 @@ export default async function DashboardPage({
       planId={entitlement.planId}
       billingPeriod={entitlement.billingPeriod}
       subscription={subscription}
+      customPlan={customPlan}
+      complexesCount={complexesCount}
       primaryCategoryLimit={primaryCategoryLimit}
       categoryLimits={{
         accommodations: allowedCategories.has("accommodations")

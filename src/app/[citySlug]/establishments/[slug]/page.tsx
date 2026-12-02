@@ -41,9 +41,13 @@ import { PublicPromotionList } from "@/components/promotions/PublicPromotionList
 import { getPublicAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
 import { getPublicEstablishmentByCityAndSlug } from "@/services/publicEstablishmentService";
 import { getPublicEstablishmentPromotions } from "@/services/promotionService";
+import { getSiteUrl } from "@/lib/siteUrl";
+import { formatStoryStay } from "@/utils/createPromotionStory";
+import { formatCurrency } from "@/utils/formatCurrency";
 import { normalizeWhatsappNumber } from "@/lib/whatsapp";
 
 type PublicEstablishmentPageProps = {
+  searchParams: Promise<{ promo?: string | string[] }>;
   params: Promise<{
     citySlug: string;
     slug: string;
@@ -52,6 +56,7 @@ type PublicEstablishmentPageProps = {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PublicEstablishmentPageProps): Promise<Metadata> {
   const { citySlug, slug } = await params;
   const establishment =
@@ -63,9 +68,30 @@ export async function generateMetadata({
     };
   }
 
+  const { promo } = await searchParams;
+  const promotion = typeof promo === "string"
+    ? (await getPublicEstablishmentPromotions(establishment.id)).find(({ id }) => id === promo)
+    : undefined;
+  const promotionTitle = promotion && `${promotion.title} | ${establishment.name}`;
+  const promotionPrice = promotion?.promotionalPrice != null
+    ? formatCurrency(promotion.promotionalPrice, promotion.currencyCode)
+    : null;
+  const stay = promotion && (
+    formatStoryStay(promotion.description) ?? formatStoryStay(promotion.shortDescription)
+  );
+  const promotionDescription = promotion && [
+    promotionPrice && `Precio promocional: ${promotionPrice}`,
+    stay || promotion.shortDescription?.trim() || promotion.description?.trim(),
+    "Consultá disponibilidad en Descubre.",
+  ].filter(Boolean).join(" · ");
   const description =
     establishment.description?.trim() ||
     `Conocé ${establishment.name}, un alojamiento ubicado en ${establishment.cityName}.`;
+  const promotionUrl = new URL(
+    `/${encodeURIComponent(citySlug)}/establishments/${encodeURIComponent(slug)}`,
+    getSiteUrl(),
+  );
+  if (promotion) promotionUrl.searchParams.set("promo", promotion.id);
 
   const coverImage =
     establishment.images.find((image) => image.isCover) ??
@@ -75,8 +101,10 @@ export async function generateMetadata({
     title: `${establishment.name} | ${establishment.cityName}`,
     description,
     openGraph: {
-      title: establishment.name,
-      description,
+      title: promotionTitle || establishment.name,
+      description: promotionDescription || description,
+      url: promotionUrl.href,
+      siteName: "Descubre",
       type: "website",
       images: coverImage
         ? [
@@ -323,7 +351,17 @@ export default async function PublicEstablishmentPage({
               </section>
             )}
 
-            <PublicPromotionList promotions={promotions} />
+            <PublicPromotionList
+              promotions={promotions}
+              establishment={{
+                name: establishment.name,
+                whatsapp: establishment.whatsapp,
+                url: new URL(
+                  `/${encodeURIComponent(citySlug)}/establishments/${encodeURIComponent(slug)}`,
+                  getSiteUrl(),
+                ).href,
+              }}
+            />
 
             {accommodation && (
               <section

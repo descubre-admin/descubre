@@ -469,16 +469,17 @@ export async function findPublicEstablishmentByCityAndSlug(
         altText: image.alt_text, displayOrder: image.display_order, isCover: image.is_cover,
       })),
       amenities: (unit.accommodation_unit_amenities ?? [])
-        .flatMap((item) =>
-          (item.amenities ?? []).map((amenity) => ({
-            id: amenity.id,
-            name: amenity.name,
-            slug: amenity.slug,
-            iconName: amenity.icon_name,
-            category: amenity.category,
-            displayOrder: amenity.display_order,
-          })),
+        .flatMap(({ amenities }) =>
+          Array.isArray(amenities) ? amenities : amenities ? [amenities] : [],
         )
+        .map((amenity) => ({
+          id: amenity.id,
+          name: amenity.name,
+          slug: amenity.slug,
+          iconName: amenity.icon_name,
+          category: amenity.category,
+          displayOrder: amenity.display_order,
+        }))
         .sort((a: PublicAmenity, b: PublicAmenity) => a.displayOrder - b.displayOrder),
       blockedPeriods: (unitBlockedPeriods ?? []).filter((period) => period.unit_id === unit.id).map((period) => ({
         startDate: period.start_date,

@@ -90,7 +90,7 @@ export function AccommodationCard({
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t border-[#dce5eb] pt-3">
             <div className="min-w-0">
-              {accommodation.pricePerNight !== null ? (
+              {accommodation.pricePerNight != null && accommodation.pricePerNight > 0 ? (
                 <>
                   <p className="break-words text-2xl leading-none font-extrabold tracking-tight text-[#0d2b45]">
                     {formatPrice(accommodation.pricePerNight, accommodation.currencyCode)}
@@ -225,7 +225,7 @@ export function AccommodationCard({
 
         <div className="mt-auto flex items-center justify-between gap-4 pt-4">
           <div className="min-w-0">
-            {accommodation.pricePerNight !== null ? (
+            {accommodation.pricePerNight != null && accommodation.pricePerNight > 0 ? (
               <>
                 <p className="truncate text-2xl font-extrabold tracking-tight text-foreground">
                   {formatPrice(accommodation.pricePerNight, accommodation.currencyCode)}

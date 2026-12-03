@@ -144,9 +144,10 @@ export default async function PublicEstablishmentPage({
     ? await getPublicAccommodationBlockedPeriods(establishment.id)
     : [];
 
+  const pricePerNight = accommodation?.pricePerNight;
   const formattedPrice =
-    accommodation?.pricePerNight !== null && accommodation?.pricePerNight !== undefined
-      ? formatPrice(accommodation.pricePerNight, accommodation.currencyCode)
+    accommodation && pricePerNight != null && pricePerNight > 0
+      ? formatPrice(pricePerNight, accommodation.currencyCode)
       : null;
 
   const whatsappHref = establishment.whatsapp

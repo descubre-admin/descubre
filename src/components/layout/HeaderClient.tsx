@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   BedDouble,
   BriefcaseBusiness,
+  CircleHelp,
   LogIn,
   Menu,
   Search,
@@ -196,6 +197,10 @@ export function HeaderClient({
             icon={Sparkles}
           >
             Promociones
+          </NavLink>
+
+          <NavLink href="/como-funciona" icon={CircleHelp}>
+            Cómo funciona
           </NavLink>
 
           <div className="ml-1">

@@ -26,7 +26,7 @@ export default async function ManageTravelerRequestPage({ searchParams }: {
     ? (await getBrowserTravelerRequests()).find((entry) => entry.id === id)?.token
     : key;
   const hash = typeof token === "string" && hashRequestToken(token);
-  if (!hash) notFound();
+  if (!hash || typeof token !== "string") notFound();
 
   const admin = createAdminClient();
   const { data: item, error: readError } = await admin.from("traveler_requests")
@@ -70,12 +70,14 @@ export default async function ManageTravelerRequestPage({ searchParams }: {
           <p className="text-sm text-muted-foreground">{used} de {item.contact_limit} propietarios habilitados para contactarte.</p>
           {open && (
             <>
-              {id ? (
-                <p className="text-sm text-muted-foreground">Volvé a este pedido desde Mis solicitudes en este navegador.</p>
-              ) : <CopyRequestLink />}
+              <CopyRequestLink token={token} />
               <form action={manageTravelerRequest} className="flex flex-wrap gap-2">
                 <input type="hidden" name={id ? "id" : "key"} value={id ?? key} />
-                <button name="operation" value="close" className="rounded-xl border border-border bg-card px-4 py-2 font-semibold">Ya encontré alojamiento</button>
+                <details className="w-full">
+                  <summary className="w-fit cursor-pointer rounded-xl border border-border bg-card px-4 py-2 font-semibold">Cerrar solicitud</summary>
+                  <p className="my-2 text-sm">Si la cerrás, ya no recibirás propuestas para este pedido.</p>
+                  <button name="operation" value="close" className="rounded-xl border border-border bg-card px-4 py-2 font-semibold">Confirmar cierre</button>
+                </details>
                 {used >= item.contact_limit && item.contact_limit < 12 && (
                   <button name="operation" value="more" className="rounded-xl bg-primary px-4 py-2 font-semibold text-primary-foreground">Permitir 3 contactos más</button>
                 )}

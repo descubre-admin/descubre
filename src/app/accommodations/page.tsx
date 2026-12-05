@@ -26,18 +26,36 @@ export default async function AccommodationsPage({
     ? params.search[0] ?? ""
     : params.search ?? "";
 
-  const accommodations =
-    await getPublishedAccommodations("reta");
+  const accommodations = (await getPublishedAccommodations("reta")).map(
+    (accommodation) =>
+      accommodation.slug === "cabana-el-anhelo-c5199e3f"
+        ? {
+            ...accommodation,
+            name: "Cabaña El Anhelo",
+            coverImageUrl: "/accommodations/cabana-el-anhelo.webp",
+            coverImageAlt: "Fachada de Cabaña El Anhelo",
+          }
+        : accommodation,
+  );
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6 lg:px-8">
-        <p className="text-sm text-muted-foreground">¿Querés recibir opciones para tu viaje?</p>
-        <TravelerRequestLinks />
-      </div>
+      <header className="mx-auto max-w-7xl px-4 pb-4 pt-7 sm:px-6 lg:px-8 lg:pb-0 lg:pt-9">
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+          Alojamientos en Balneario Reta
+        </h1>
+      </header>
       <AccommodationExplorer
         accommodations={accommodations}
         initialSearch={initialSearch}
+        requestBanner={
+          <aside className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-primary/10 px-4 py-3 sm:px-5">
+            <p className="text-sm font-semibold text-foreground">
+              ¿Querés que te envíen opciones para tus fechas?
+            </p>
+            <TravelerRequestLinks subtle />
+          </aside>
+        }
       />
     </main>
   );

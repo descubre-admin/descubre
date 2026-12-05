@@ -20,6 +20,15 @@ export async function canOfferTravelerPush(endpoint: string | null) {
   return !error && !data;
 }
 
+export async function hasTravelerPush(endpoint: string) {
+  const owner = await getRequestOwner();
+  if (!owner || typeof endpoint !== "string" || endpoint.length > 2048 || !isSupportedPushEndpoint(endpoint)) return false;
+  const { data, error } = await createAdminClient().from("traveler_push_subscriptions")
+    .select("owner_id").eq("owner_id", owner).eq("endpoint", endpoint).maybeSingle();
+  if (error) throw new Error("Could not check traveler push subscription");
+  return Boolean(data);
+}
+
 export async function saveTravelerPush(endpoint: string, p256dh: string, authKey: string) {
   const owner = await getRequestOwner();
   if (!owner || typeof endpoint !== "string" || typeof p256dh !== "string" || typeof authKey !== "string"

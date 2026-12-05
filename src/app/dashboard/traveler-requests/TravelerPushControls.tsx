@@ -3,7 +3,7 @@
 import { Smartphone } from "lucide-react";
 import { useEffect, useState, useTransition } from "react";
 
-import { removeTravelerPush } from "@/actions/travelerFollowupActions";
+import { hasTravelerPush, removeTravelerPush } from "@/actions/travelerFollowupActions";
 
 import {
   activateTravelerPush,
@@ -20,7 +20,9 @@ export function TravelerPushControls() {
   useEffect(() => {
     if (!supportsTravelerPush()) return;
     void getTravelerPushSubscription()
-      .then((device) => setActive(Boolean(device)))
+      .then(async (device) => {
+        setActive(Boolean(device && Notification.permission === "granted" && await hasTravelerPush(device.endpoint)));
+      })
       .catch(() => undefined);
   }, []);
 

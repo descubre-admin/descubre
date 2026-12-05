@@ -90,7 +90,7 @@ export function AccommodationCard({
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t border-[#dce5eb] pt-3">
             <div className="min-w-0">
-              {accommodation.pricePerNight !== null ? (
+              {accommodation.pricePerNight != null && accommodation.pricePerNight > 0 ? (
                 <>
                   <p className="break-words text-2xl leading-none font-extrabold tracking-tight text-[#0d2b45]">
                     {formatPrice(accommodation.pricePerNight, accommodation.currencyCode)}
@@ -144,22 +144,14 @@ export function AccommodationCard({
             </div>
           )}
 
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
         </Link>
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4">
-          <span
-            className={[
-              "inline-flex min-h-8 items-center rounded-full px-3.5 text-xs font-extrabold shadow-sm backdrop-blur-md",
-              accommodation.isAvailable
-                ? "bg-emerald-600 text-white"
-                : "bg-amber-500 text-white",
-            ].join(" ")}
-          >
-            {accommodation.isAvailable
-              ? "Consultar disponibilidad"
-              : "No disponible"}
-          </span>
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-end gap-3 p-4">
+          {!accommodation.isAvailable && (
+            <span className="mr-auto inline-flex min-h-8 items-center rounded-full bg-amber-100 px-3.5 text-xs font-extrabold text-amber-950 shadow-sm">
+              No disponible
+            </span>
+          )}
 
           <div className="pointer-events-auto">
             <FavoriteButton
@@ -204,10 +196,12 @@ export function AccommodationCard({
 
         <div className="mt-3 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-2 text-xs font-semibold text-muted-foreground">
           {accommodation.distanceToBeach !== null && (
-            <InlineFeature
-              icon={<Waves aria-hidden className="size-3.5" />}
-              text={formatDistance(accommodation.distanceToBeach)}
-            />
+            <span className="text-sm font-bold text-primary">
+              <InlineFeature
+                icon={<Waves aria-hidden className="size-3.5" />}
+                text={formatDistance(accommodation.distanceToBeach)}
+              />
+            </span>
           )}
 
           {accommodation.hasGarage ? (
@@ -225,7 +219,7 @@ export function AccommodationCard({
 
         <div className="mt-auto flex items-center justify-between gap-4 pt-4">
           <div className="min-w-0">
-            {accommodation.pricePerNight !== null ? (
+            {accommodation.pricePerNight != null && accommodation.pricePerNight > 0 ? (
               <>
                 <p className="truncate text-2xl font-extrabold tracking-tight text-foreground">
                   {formatPrice(accommodation.pricePerNight, accommodation.currencyCode)}

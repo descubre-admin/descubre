@@ -1,6 +1,6 @@
 "use client";
 
-import { LayoutGrid, Map } from "lucide-react";
+import { Car, LayoutGrid, Map, Users, Waves } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { AccommodationCard } from "@/components/accommodation/AccommodationCard";
@@ -13,6 +13,34 @@ import { AccommodationMap } from "@/components/maps/AccommodationMap";
 import type { AccommodationListing } from "@/types/accommodationListing";
 
 type AccommodationView = "list" | "map";
+
+const quickFilters = [
+  { id: "nearBeach", label: "Cerca de la playa", icon: Waves },
+  { id: "largeGroup", label: "Para 6 o más", icon: Users },
+  { id: "garage", label: "Con cochera", icon: Car },
+] as const;
+
+type QuickFilter = (typeof quickFilters)[number]["id"];
+
+const initialQuickFilters: Record<QuickFilter, boolean> = {
+  nearBeach: false,
+  largeGroup: false,
+  garage: false,
+};
+
+const nearBeachLimitMeters = 1000;
+
+function matchesQuickFilters(
+  accommodation: AccommodationListing,
+  selected: typeof initialQuickFilters,
+): boolean {
+  const distance = accommodation.distanceToBeach;
+  return (
+    (!selected.nearBeach || (distance != null && distance <= nearBeachLimitMeters)) &&
+    (!selected.largeGroup || accommodation.capacity >= 6) &&
+    (!selected.garage || accommodation.hasGarage)
+  );
+}
 
 function hasDateConflict(
   accommodation: AccommodationListing,
@@ -41,12 +69,14 @@ type AccommodationExplorerProps = {
   accommodations: AccommodationListing[];
   initialView?: AccommodationView;
   initialSearch?: string;
+  requestBanner?: ReactNode;
 };
 
 export function AccommodationExplorer({
   accommodations,
   initialView = "list",
   initialSearch = "",
+  requestBanner,
 }: AccommodationExplorerProps) {
   const normalizedInitialSearch = initialSearch.trim();
   const [query, setQuery] = useState(normalizedInitialSearch);
@@ -55,12 +85,15 @@ export function AccommodationExplorer({
   const [appliedFilters, setAppliedFilters] = useState(
     initialAccommodationFilters,
   );
+  const [selectedQuickFilters, setSelectedQuickFilters] = useState(initialQuickFilters);
   const [view, setView] = useState<AccommodationView>(initialView);
 
   const filteredAccommodations = useMemo(() => {
     const normalizedQuery = appliedQuery.trim().toLocaleLowerCase("es");
 
     return accommodations.filter((accommodation) => {
+      if (!matchesQuickFilters(accommodation, selectedQuickFilters)) return false;
+
       const searchableText = [
         accommodation.name,
         accommodation.description ?? "",
@@ -139,12 +172,14 @@ export function AccommodationExplorer({
 
       return true;
     });
-  }, [accommodations, appliedFilters, appliedQuery]);
+  }, [accommodations, appliedFilters, appliedQuery, selectedQuickFilters]);
 
   const previewResultCount = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase("es");
 
     return accommodations.filter((accommodation) => {
+      if (!matchesQuickFilters(accommodation, selectedQuickFilters)) return false;
+
       const searchableText = [accommodation.name, accommodation.description ?? ""]
         .join(" ")
         .toLocaleLowerCase("es");
@@ -187,7 +222,7 @@ export function AccommodationExplorer({
 
       return true;
     }).length;
-  }, [accommodations, filters, query]);
+  }, [accommodations, filters, query, selectedQuickFilters]);
 
   const activeFilterCount = [
     filters.checkIn !== "" || filters.checkOut !== "",
@@ -213,6 +248,7 @@ export function AccommodationExplorer({
     setFilters(initialAccommodationFilters);
     setAppliedQuery("");
     setAppliedFilters(initialAccommodationFilters);
+    setSelectedQuickFilters(initialQuickFilters);
   }
 
   return (
@@ -231,6 +267,29 @@ export function AccommodationExplorer({
           />
         </div>
       </div>
+
+      {requestBanner && (
+        <div className="mx-auto mt-4 max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
+          <div role="group" aria-label="Filtros rápidos" className="flex flex-wrap gap-2">
+            {quickFilters.map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={selectedQuickFilters[id]}
+                title={id === "nearBeach" ? "Hasta 1 km de la playa" : undefined}
+                onClick={() =>
+                  setSelectedQuickFilters((current) => ({ ...current, [id]: !current[id] }))
+                }
+                className="group inline-flex min-h-10 items-center gap-2 rounded-xl border border-primary/35 bg-card px-3 py-2 text-sm font-semibold text-foreground transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              >
+                <Icon aria-hidden className="size-4 text-primary group-aria-pressed:text-current" />
+                {label}
+              </button>
+            ))}
+          </div>
+          {requestBanner}
+        </div>
+      )}
 
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

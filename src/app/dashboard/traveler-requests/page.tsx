@@ -1,5 +1,6 @@
 import { Bell, ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { openTravelerProposalWhatsApp } from "@/actions/travelerRequestActions";
 import { markTravelerNoticesSeen, saveTravelerOutcome } from "@/actions/travelerFollowupActions";
 import { TravelerPushControls } from "./TravelerPushControls";
 import { redirect } from "next/navigation";
@@ -82,9 +83,9 @@ async function loadCompatibleRequests(
 }
 
 export default async function TravelerRequestsDashboard({ searchParams }: {
-  searchParams: Promise<{ error?: string; page?: string; pedido?: string; vista?: string }>;
+  searchParams: Promise<{ error?: string; page?: string; pedido?: string; vista?: string; publicada?: string }>;
 }) {
-  const { error: notice, page, pedido, vista } = await searchParams;
+  const { error: notice, page, pedido, vista, publicada } = await searchParams;
   const ownerId = await getRequestOwner();
   if (!ownerId) redirect("/dashboard");
 
@@ -95,10 +96,17 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
   const pageNumber = focused ? 1 : Math.min(Math.max(Number.parseInt(page ?? "1", 10) || 1, 1), 1000);
   const offset = (pageNumber - 1) * pageSize;
   const proposalsView = vista === "propuestas" && !focused;
-  const [{ matches, hasNext }, { data: unseen }, { data: outcomes }] = await Promise.all([
+  const today = retaToday();
+  if (focused) {
+    const { error } = await admin.from("traveler_request_notices")
+      .update({ seen_at: new Date().toISOString() })
+      .eq("owner_id", ownerId).eq("request_id", focused).is("seen_at", null);
+    if (error) console.error("Could not mark traveler notice as seen");
+  }
+  const [{ matches, hasNext }, { data: unseen, count: unread }, { data: outcomes }] = await Promise.all([
     proposalsView ? { matches: [], hasNext: false } : loadCompatibleRequests(admin, ownerId, listings, offset, pageSize, focused),
     admin.from("traveler_request_notices")
-      .select("request_id,traveler_requests!inner(arrival,departure,guests,budget)")
+      .select("request_id,traveler_requests!inner(arrival,departure,guests,budget)", { count: "exact" })
       .eq("owner_id", ownerId).is("seen_at", null)
       .is("traveler_requests.closed_at", null).gte("traveler_requests.arrival", retaToday())
       .order("created_at", { ascending: false }).limit(10).returns<UnreadNotice[]>(),
@@ -106,26 +114,28 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
       .select("request_id,nightly_price,outcome,traveler_requests(arrival,departure,closed_at),establishments(name)")
       .eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(30) : { data: [] },
   ]);
-  const today = retaToday();
   const newRequests = new Set((unseen ?? []).map(({ request_id }) => request_id));
 
   return (
     <section className="mx-auto max-w-6xl space-y-5">
       <header className="rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Solicitudes de viajeros</h1>
-        <p className="mt-2 max-w-2xl">Encontrá pedidos para tus alojamientos en Reta y enviá una propuesta por WhatsApp.</p>
+        <p className="mt-2 max-w-2xl">Encontrá pedidos para tus alojamientos en Reta, publicá una propuesta y contactá al viajero.</p>
       </header>
       <nav aria-label="Vistas de solicitudes" className="flex flex-wrap gap-2">
-        <Link href="/dashboard/traveler-requests" aria-current={!proposalsView ? "page" : undefined} className={`rounded-xl px-4 py-2.5 text-sm font-bold ${!proposalsView ? "bg-primary text-primary-foreground" : "border border-border bg-card"}`}>Para responder</Link>
+        <Link href="/dashboard/traveler-requests" aria-current={!proposalsView ? "page" : undefined} className={`rounded-xl px-4 py-2.5 text-sm font-bold ${!proposalsView ? "bg-primary text-primary-foreground" : "border border-border bg-card"}`}>Para responder {Boolean(unread) && <span aria-label={`${unread} avisos sin leer`}>· {unread}</span>}</Link>
         <Link href="?vista=propuestas" aria-current={proposalsView ? "page" : undefined} className={`rounded-xl px-4 py-2.5 text-sm font-bold ${proposalsView ? "bg-primary text-primary-foreground" : "border border-border bg-card"}`}>Mis propuestas</Link>
       </nav>
       {notice && <p role="alert" className="rounded-xl bg-destructive/10 p-3 text-sm text-destructive">{notice}</p>}
+      {publicada === "1" && matches.some(({ claim }) => claim) && (
+        <p role="status" className="rounded-xl bg-primary/10 p-3 text-sm font-semibold text-primary">Tu propuesta ya está visible para el viajero.</p>
+      )}
       {!proposalsView && (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
           <section aria-labelledby="requests-heading" className="min-w-0 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 id="requests-heading" className="text-xl font-bold">{focused ? "Detalle del pedido" : "Pedidos compatibles"}</h2>
-              {focused && <Link href="/dashboard/traveler-requests" className="text-sm font-semibold text-primary">Ver todos los pedidos</Link>}
+              {focused && <Link href="/dashboard/traveler-requests" className="text-sm font-semibold text-primary">Volver a todos los pedidos</Link>}
             </div>
             {!matches.length && (
               <p className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
@@ -163,29 +173,40 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
                           </div>
                           {match.nightly !== null && (
                             <p className="text-muted-foreground">
-                              Tarifa publicada: {money.format(match.nightly)} por noche
-                              {match.kind === "flexible" && <> · Diferencia: {money.format(match.nightly - request.budget)} por noche</>}
+                              Tu tarifa: {money.format(match.nightly)} por noche
                             </p>
                           )}
-                          {match.kind === "flexible" && <p className="font-semibold">Total al presupuesto: {money.format(request.budget * nights)}</p>}
+                          {match.kind === "flexible" && match.nightly !== null && <p className="font-semibold">Tu tarifa supera el presupuesto en {money.format(match.nightly - request.budget)} por noche.</p>}
                         </li>
                       ))}
                     </ul>
                     <p className={`text-sm font-semibold ${claim || remaining > 0 ? "text-primary" : "text-muted-foreground"}`}>
-                      {claim ? "Contacto habilitado" : remaining === 0 ? "Cupos completos" : remaining === 1 ? "Queda 1 cupo de contacto" : `Quedan ${remaining} cupos de contacto`}
+                      {claim ? `Propuesta publicada · ${money.format(claim.nightly_price)} por noche` : remaining === 0 ? "Cupos completos" : remaining === 1 ? "Queda 1 cupo de contacto" : `Quedan ${remaining} cupos de contacto`}
                     </p>
                   </div>
                   {(claim || remaining > 0) && (
-                    <details className="border-t border-border p-5">
-                      <summary className="cursor-pointer text-sm font-bold text-primary">{claim ? "Volver a abrir propuesta" : "Preparar propuesta"}</summary>
-                      <TravelerProposalForm
-                        requestId={request.id}
-                        listings={options.map(({ listing }) => ({ id: listing.id, name: listing.name }))}
-                        budget={request.budget}
-                        nights={nights}
-                        initialPrice={claim?.nightly_price}
-                      />
-                    </details>
+                    <div className="space-y-3 border-t border-border p-5">
+                      {claim && (
+                        <form action={openTravelerProposalWhatsApp}>
+                          <input type="hidden" name="request" value={request.id} />
+                          <button className="min-h-11 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Abrir WhatsApp</button>
+                        </form>
+                      )}
+                      <details>
+                        <summary className={claim
+                          ? "cursor-pointer text-sm font-bold text-primary"
+                          : "w-fit cursor-pointer rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground"}>
+                          {claim ? "Editar precio" : "Preparar propuesta"}
+                        </summary>
+                        <TravelerProposalForm
+                          requestId={request.id}
+                          listings={options.map(({ listing }) => ({ id: listing.id, name: listing.name }))}
+                          budget={request.budget}
+                          nights={nights}
+                          initialPrice={claim?.nightly_price}
+                        />
+                      </details>
+                    </div>
                   )}
                 </article>
               );
@@ -199,17 +220,18 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
             )}
           </section>
           <aside className="space-y-3">
-            <section aria-labelledby="unread-notices-heading" className="rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-center gap-2">
+            <details open={!focused} className="rounded-2xl border border-border bg-card p-4">
+              <summary className="flex cursor-pointer items-center gap-2">
                 <Bell className="size-4 shrink-0 text-primary" aria-hidden />
-                <h2 id="unread-notices-heading" className="text-base font-bold">Avisos de pedidos</h2>
-              </div>
+                <span className="text-base font-bold">Avisos de pedidos{unread ? ` · ${unread} sin leer` : ""}</span>
+              </summary>
               {unseen?.length ? (
                 <>
                   <ul className="mt-3 space-y-2">
                     {unseen.map(({ request_id, traveler_requests: trip }) => (
                       <li key={request_id}>
                         <Link
+                          prefetch={false}
                           href={`?pedido=${request_id}`}
                           className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2.5 transition-colors hover:border-primary/50 hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
                         >
@@ -228,7 +250,7 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
                   </form>
                 </>
               ) : <p className="mt-2 text-sm text-muted-foreground">No tenés avisos nuevos.</p>}
-            </section>
+            </details>
             <TravelerPushControls />
           </aside>
         </div>
@@ -249,7 +271,7 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
                   {trip && <>{travelDateLabel(trip.arrival)} al {travelDateLabel(trip.departure)} · </>}
                   {money.format(item.nightly_price)} por noche
                   {trip && !trip.closed_at && trip.arrival >= today && (
-                    <><br /><Link href={`?pedido=${item.request_id}`} className="font-semibold text-primary">Abrir pedido</Link></>
+                    <><br /><Link prefetch={false} href={`?pedido=${item.request_id}`} className="font-semibold text-primary">Abrir pedido</Link></>
                   )}
                 </p>
                 <label>Resultado

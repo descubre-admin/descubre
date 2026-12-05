@@ -1,10 +1,18 @@
 import { ClipboardList } from "lucide-react";
 import Link from "next/link";
 
-export function TravelerRequestLinks({ inverse = false }: { inverse?: boolean }) {
+export function TravelerRequestLinks({
+  inverse = false,
+  subtle = false,
+}: {
+  inverse?: boolean;
+  subtle?: boolean;
+}) {
   const secondary = inverse
     ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
-    : "border-border bg-card text-foreground hover:bg-muted";
+    : subtle
+      ? "border-transparent text-foreground hover:bg-primary/10 hover:underline"
+      : "border-border bg-card text-foreground hover:bg-muted";
 
   return (
     <div className="flex flex-wrap gap-2">

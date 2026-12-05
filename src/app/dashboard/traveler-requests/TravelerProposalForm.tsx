@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { prepareTravelerProposal } from "@/actions/travelerRequestActions";
+import { publishTravelerProposal } from "@/actions/travelerRequestActions";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 
 const money = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
@@ -20,7 +20,7 @@ export function TravelerProposalForm({ requestId, listings, budget, nights, init
   const validPrice = Number.isInteger(amount) && amount >= 1 && amount <= budget;
 
   return (
-    <form action={prepareTravelerProposal} className="mt-4 max-w-lg space-y-3 text-sm">
+    <form action={publishTravelerProposal} className="mt-4 max-w-lg space-y-3 text-sm">
       <input type="hidden" name="request" value={requestId} />
       <label className="block font-semibold">Alojamiento
         <select name="listing" className={field}>
@@ -37,7 +37,12 @@ export function TravelerProposalForm({ requestId, listings, budget, nights, init
         <input type="checkbox" name="available" value="yes" required className="mt-1" />
         Confirmo que tengo disponibilidad para esas fechas.
       </label>
-      <AuthSubmitButton idleLabel="Guardar propuesta y abrir WhatsApp" pendingLabel="Guardando propuesta…" />
+      <p className="text-muted-foreground">
+        {initialPrice === undefined
+          ? "El viajero verá tu propuesta en Descubre. Una vez publicada, también podés escribirle por WhatsApp."
+          : "El viajero verá el precio actualizado en Descubre."}
+      </p>
+      <AuthSubmitButton idleLabel={initialPrice === undefined ? "Publicar propuesta" : "Guardar nuevo precio"} pendingLabel="Guardando propuesta…" />
     </form>
   );
 }

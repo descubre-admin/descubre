@@ -95,7 +95,7 @@ export async function manageTravelerRequest(form: FormData) {
   redirect(travelerPath + "/manage?" + params);
 }
 
-export async function prepareTravelerProposal(form: FormData) {
+export async function publishTravelerProposal(form: FormData) {
   const ownerId = await getRequestOwner();
   if (!ownerId) redirect("/dashboard");
   const id = value(form, "request");
@@ -110,17 +110,44 @@ export async function prepareTravelerProposal(form: FormData) {
   if (!request || !listing || !matchesTravelerRequest(listing, request) || price > request.budget) {
     formError(ownerPath, "El pedido cambió o la propiedad y el precio ya no coinciden.");
   }
-  const listingUrl = new URL(getPublicEstablishmentPath(listing.citySlug, listing.slug), getSiteUrl());
   const { data, error } = await createAdminClient().rpc("claim_traveler_request", {
     request_id: id,
     acting_owner: ownerId,
     listing_id: listingId,
     offered_price: price,
   });
-  const contact = data as { whatsapp?: string } | null;
-  if (error || typeof contact?.whatsapp !== "string" || !/^[1-9][0-9]{9,14}$/.test(contact.whatsapp)) {
+  if (error || !data) {
     formError(ownerPath, "El pedido se cerró o ya se ocuparon los cupos. Actualizá la bandeja.");
   }
+  redirect(ownerPath + "?" + new URLSearchParams({ pedido: id, publicada: "1" }));
+}
+
+export async function openTravelerProposalWhatsApp(form: FormData) {
+  const ownerId = await getRequestOwner();
+  if (!ownerId) redirect("/dashboard");
+  const id = value(form, "request");
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) redirect(ownerPath);
+
+  const admin = createAdminClient();
+  const [request, listings, saved] = await Promise.all([
+    getOpenRequest(id),
+    getOwnedAccommodationListings(ownerId),
+    admin.from("traveler_request_claims").select("establishment_id,nightly_price")
+      .eq("request_id", id).eq("owner_id", ownerId).maybeSingle(),
+  ]);
+  const proposal = saved.data;
+  const listing = listings.find((item) => item.id === proposal?.establishment_id);
+  if (!request || !listing || !proposal || !matchesTravelerRequest(listing, request)) {
+    formError(ownerPath, "Este pedido ya no está disponible para tu alojamiento.");
+  }
+
+  const { data: contact, error } = await admin.from("traveler_requests").select("whatsapp")
+    .eq("id", id).is("closed_at", null).maybeSingle();
+  if (error || typeof contact?.whatsapp !== "string" || !/^[1-9][0-9]{9,14}$/.test(contact.whatsapp)) {
+    formError(ownerPath, "No pudimos abrir el contacto para este pedido.");
+  }
+  const listingUrl = new URL(getPublicEstablishmentPath(listing.citySlug, listing.slug), getSiteUrl());
+  const price = proposal.nightly_price;
   const amount = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 }).format(price);
   const message = `Hola, vi tu pedido en Descubre Reta. Tengo disponibilidad en ${listing.name} del ${travelDateLabel(request.arrival)} al ${travelDateLabel(request.departure)} para ${request.guests} personas, por $${amount} ARS la noche. ${request.has_pet ? "Aceptamos mascotas. " : ""}Te paso la ficha: ${listingUrl.href}`;
   redirect("https://wa.me/" + contact.whatsapp + "?" + new URLSearchParams({ text: message }));

@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/services",
     "/reta/promotions",
     "/pricing",
+    "/como-funciona",
   ];
 
   return routes.map((route) => ({

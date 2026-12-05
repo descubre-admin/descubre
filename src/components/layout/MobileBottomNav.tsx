@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import {
   BedDouble,
   BriefcaseBusiness,
+  CircleHelp,
   Heart,
   Home,
   Menu,
@@ -24,6 +25,7 @@ const menuItems = [
   { href: "/businesses", label: "Negocios", icon: BriefcaseBusiness },
   { href: "/services", label: "Servicios", icon: Wrench },
   { href: "/reta/promotions", label: "Promociones", icon: Sparkles },
+  { href: "/como-funciona", label: "Cómo funciona", icon: CircleHelp },
   { href: "/pricing#planes", label: "Publicá en Descubre", icon: Store },
 ];
 

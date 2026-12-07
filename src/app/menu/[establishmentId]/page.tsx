@@ -1,6 +1,6 @@
-import Link from "next/link";
+import { MenuFileViewer } from "@/components/menu/MenuFileViewer";
+import { menuFilesBucket } from "@/lib/businessMenuFiles";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 
 import { BusinessEventTracker } from "@/components/businesses/BusinessEventTracker";
 import { DesignedBusinessMenu } from "@/components/menu/DesignedBusinessMenu";
@@ -12,9 +12,6 @@ import { findBusinessMenuItems } from "@/repositories/businessMenuRepository";
 
 type BusinessRow = {
   name: string;
-  slug: string;
-  status: string;
-  cities: { slug: string } | { slug: string }[] | null;
 };
 
 export default async function PublicMenuPage({
@@ -27,7 +24,7 @@ export default async function PublicMenuPage({
 
   const { data: business } = await supabase
     .from("establishments")
-    .select("name,slug,status,cities(slug)")
+    .select("name")
     .eq("id", establishmentId)
     .eq("status", "published")
     .maybeSingle()
@@ -35,20 +32,15 @@ export default async function PublicMenuPage({
 
   if (!business) notFound();
 
-  const [items, { data: menuDesign }] = await Promise.all([
-    findBusinessMenuItems(establishmentId),
-    createAdminClient().from("business_menu_designs").select("published")
-      .eq("establishment_id", establishmentId).maybeSingle<{ published: BusinessMenuDesign | null }>(),
-  ]);
-  if (!items.length) notFound();
-
-  const city = Array.isArray(business.cities)
-    ? business.cities[0]
-    : business.cities;
-
-  const href = city
-    ? `/${city.slug}/businesses/${business.slug}`
-    : "/businesses";
+  const admin = createAdminClient();
+  const { data: original } = await admin.from("business_menu_files").select("paths,is_active")
+    .eq("establishment_id", establishmentId).maybeSingle<{ paths: string[]; is_active: boolean }>();
+  const items = original?.is_active ? [] : await findBusinessMenuItems(establishmentId);
+  const paths = original?.is_active ? original.paths : [];
+  const urls = paths.map((path) => supabase.storage.from(menuFilesBucket).getPublicUrl(path).data.publicUrl);
+  const { data: menuDesign } = items.length ? await admin.from("business_menu_designs").select("published")
+    .eq("establishment_id", establishmentId).maybeSingle<{ published: BusinessMenuDesign | null }>()
+    : { data: null };
 
   return (
     <main className="min-h-screen bg-[#F7F8F9]">
@@ -57,23 +49,19 @@ export default async function PublicMenuPage({
         eventType="menu_view"
       />
 
-      <div className="mx-auto max-w-5xl px-4 pt-5 sm:px-6">
-        <Link
-          href={href}
-          className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground"
-        >
-          <ArrowLeft className="size-4" />
-          Volver a {business.name}
-        </Link>
-      </div>
-
-      {menuDesign?.published
+      {urls.length ? (
+        <section aria-label={`Carta de ${business.name}`} className="mx-auto max-w-5xl">
+          <MenuFileViewer urls={urls} pdf={paths[0].endsWith(".pdf")} onlyPages />
+        </section>
+      ) : !items.length ? (
+        <section className="mx-auto max-w-3xl space-y-3 px-4 py-6">
+          <h1 className="text-3xl font-bold">{business.name}</h1>
+          <p>Carta temporalmente no disponible.</p>
+        </section>
+      ) : menuDesign?.published
         ? <DesignedBusinessMenu businessName={business.name} items={items} design={menuDesign.published} />
         : <PublicBusinessMenu businessName={business.name} items={items} />}
 
-      <footer className="pb-8 text-center text-[11px] font-bold uppercase tracking-[.16em] text-primary/60">
-        Menú creado con Descubre
-      </footer>
     </main>
   );
 }

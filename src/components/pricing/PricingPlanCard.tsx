@@ -81,7 +81,7 @@ export function PricingPlanCard({
           <span className="text-4xl font-black tracking-tight text-foreground xl:text-5xl">{price}</span>
           <span className="mb-1 text-sm text-muted-foreground">/{isAnnual ? "año" : "mes"}</span>
         </div>
-        {isAnnual && (
+        {isAnnual && annualSavings && (
           <p className="mt-2 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
             Ahorrás {annualSavings} al año
           </p>

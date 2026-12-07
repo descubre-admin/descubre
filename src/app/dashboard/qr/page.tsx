@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { DashboardQrGenerator } from "@/components/qr/DashboardQrGenerator";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getAccommodationPortfolio } from "@/services/accommodationPortfolioService";
 
@@ -9,6 +10,7 @@ type BusinessRow = {
   id: string;
   name: string;
   slug: string;
+  status: string;
   cities: { slug: string } | { slug: string }[] | null;
 };
 
@@ -33,7 +35,7 @@ export default async function DashboardQrPage() {
     getAccommodationPortfolio(user.id),
     supabase
       .from("establishments")
-      .select("id, name, slug, cities(slug), categories!inner(slug), establishment_members!inner(user_id, role)")
+      .select("id, name, slug, status, cities(slug), categories!inner(slug), establishment_members!inner(user_id, role)")
       .eq("categories.slug", "businesses")
       .eq("establishment_members.user_id", user.id)
       .in("establishment_members.role", ["owner", "manager"])
@@ -61,8 +63,14 @@ export default async function DashboardQrPage() {
     kind: "portfolio" | "business" | "offer" | "menu";
   }> = [];
 
+  const publishedIds = (businessesResult.data ?? [])
+    .filter((business) => business.status === "published").map(({ id }) => id);
+  const { data: menuFiles } = publishedIds.length
+    ? await createAdminClient().from("business_menu_files").select("establishment_id")
+        .in("establishment_id", publishedIds)
+    : { data: [] };
   const businessIdsWithMenu = new Set(
-    (menuItemsResult.data ?? []).map((item) => item.establishment_id),
+    [...(menuItemsResult.data ?? []), ...(menuFiles ?? [])].map((item) => item.establishment_id),
   );
 
   if (portfolio?.is_public && portfolio.slug) {
@@ -88,7 +96,7 @@ export default async function DashboardQrPage() {
   }
 
   for (const business of businessesResult.data ?? []) {
-    if (!businessIdsWithMenu.has(business.id)) continue;
+    if (business.status !== "published" || !businessIdsWithMenu.has(business.id)) continue;
     targets.push({
       id: `menu-${business.id}`,
       label: `${business.name} · Menú`,

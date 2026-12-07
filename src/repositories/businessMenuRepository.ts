@@ -1,3 +1,4 @@
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
@@ -122,9 +123,7 @@ export async function updateBusinessMenuItem(
   establishmentId: string,
   input: {
     category: string;
-    name: string;
     description: string | null;
-    price: number | null;
     imagePath?: string;
   },
 ): Promise<void> {
@@ -134,9 +133,7 @@ export async function updateBusinessMenuItem(
     .from("business_menu_items")
     .update({
       category: input.category,
-      name: input.name,
       description: input.description,
-      price: input.price,
       ...(input.imagePath !== undefined
         ? { image_path: input.imagePath }
         : {}),
@@ -242,4 +239,15 @@ export async function deleteBusinessMenuImage(
   if (error) {
     throw new Error(`Could not delete menu image: ${error.message}`);
   }
+}
+
+export async function hasPublicBusinessMenu(establishmentId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const [items, file] = await Promise.all([
+    supabase.from("business_menu_items").select("id").eq("establishment_id", establishmentId)
+      .limit(1).maybeSingle(),
+    createAdminClient().from("business_menu_files").select("establishment_id")
+      .eq("establishment_id", establishmentId).eq("is_active", true).maybeSingle(),
+  ]);
+  return !!(items.data || file.data);
 }

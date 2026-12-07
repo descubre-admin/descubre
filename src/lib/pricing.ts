@@ -80,8 +80,8 @@ export const pricingPlans: PricingPlan[] = [
     title: "Negocios",
     description: "Para comercios que quieren ganar visibilidad y llegar a turistas y residentes.",
     monthlyPrice: "$6.000",
-    annualPrice: "$60.000",
-    annualSavings: "$12.000",
+    annualPrice: "$100.000",
+    annualSavings: "",
     spaces: "1 negocio",
     color: "purple",
     icon: Store,
@@ -89,6 +89,7 @@ export const pricingPlans: PricingPlan[] = [
     maxEstablishments: 1,
     features: [
       "1 negocio publicado",
+      "Carta digital con QR",
       "Perfil público del negocio",
       "Ubicación y horarios",
       "Promociones ilimitadas",

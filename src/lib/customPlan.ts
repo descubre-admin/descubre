@@ -102,6 +102,8 @@ export function getCustomPlanMonthly(modules: CustomPlanModule[]): number {
   );
 }
 
+export const BUSINESS_ANNUAL_PRICE = 100_000;
+
 export function getCustomModuleAnnualPrice(module: CustomPlanModule): number {
   const extraUnits = Math.max(module.units - 1, 0);
   switch (module.type) {
@@ -112,9 +114,7 @@ export function getCustomModuleAnnualPrice(module: CustomPlanModule): number {
     case "complex":
       return 150_000 + Math.max(module.units - 3, 0) * 20_000;
     case "business":
-      return module.businessRelation === "same-brand"
-        ? 65_000 + extraUnits * 30_000
-        : module.units * 65_000;
+      return module.units * BUSINESS_ANNUAL_PRICE;
     case "service":
       return module.serviceRelation === "same-provider"
         ? 45_000 + extraUnits * 20_000

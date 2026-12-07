@@ -4,12 +4,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type Konva from "konva";
 import { Group, Image, Layer, Line, Rect, Stage, Text, Transformer } from "react-konva";
 
-import { menuFonts, type BusinessMenuDesign, type MenuBlock, type MenuCanvasZone, type MenuPosition } from "@/lib/businessMenuDesign";
+import { menuFonts, menuPhotoBackground, type BusinessMenuDesign, type MenuBlock, type MenuCanvasZone, type MenuPosition } from "@/lib/businessMenuDesign";
 
 type PositionedBlock = Exclude<MenuBlock, { kind: "menu" }> & { free: MenuPosition };
 const clamp = (value: number, min = 0, max = 100) => Math.round(Math.min(max, Math.max(min, value)));
 
-function CanvasBlock({ block, width, height, font, fontScale, disabled, selected, onSelect, onCommit }: {
+function CanvasBlock({ block, width, height, font, fontScale, disabled, selected, onSelect, onCommit, centerGuides }: {
   block: PositionedBlock;
   width: number;
   height: number;
@@ -17,6 +17,7 @@ function CanvasBlock({ block, width, height, font, fontScale, disabled, selected
   fontScale: number;
   disabled: boolean;
   selected: boolean;
+  centerGuides: boolean;
   onSelect: () => void;
   onCommit: (id: string, position: MenuPosition) => void;
 }) {
@@ -42,7 +43,8 @@ function CanvasBlock({ block, width, height, font, fontScale, disabled, selected
   const fontSize = Math.min(position.size, Math.max(12, position.size * width / fontScale));
   const itemHeight = block.kind === "text" ? textHeight || fontSize
     : currentImage ? itemWidth * currentImage.naturalHeight / currentImage.naturalWidth : itemWidth * 2 / 3;
-  const x = (width - itemWidth) * position.x / 100;
+  const x = (width - itemWidth) * position.x / 100 + itemWidth / 2;
+  const locked = disabled || Boolean(position.locked);
   const y = height * position.y / 100;
 
   useLayoutEffect(() => {
@@ -57,7 +59,7 @@ function CanvasBlock({ block, width, height, font, fontScale, disabled, selected
       transform.current.nodes([group.current]);
       transform.current.forceUpdate();
     }
-  }, [selected, itemHeight, itemWidth]);
+  }, [selected, locked, itemHeight, itemWidth]);
 
   function commit(node: Konva.Group, resized: boolean) {
     const scale = resized ? node.scaleX() : 1;
@@ -66,15 +68,19 @@ function CanvasBlock({ block, width, height, font, fontScale, disabled, selected
     const nextPosition = {
       ...position,
       width: nextWidth,
-      x: travel <= 0 ? 50 : clamp(node.x() * 100 / travel),
+      x: travel <= 0 ? 50 : clamp((node.x() - width * nextWidth / 200) * 100 / travel),
+      rotation: clamp(((node.rotation() % 360) + 540) % 360 - 180, -180, 180),
       y: clamp(node.y() * 100 / height),
       size: resized && block.kind === "text" ? clamp(position.size * scale, 12, 120) : position.size,
     };
     const changed = nextPosition.width !== position.width || nextPosition.size !== position.size
-      || nextPosition.x !== position.x || nextPosition.y !== position.y;
+      || nextPosition.x !== position.x || nextPosition.y !== position.y
+      || nextPosition.rotation !== (position.rotation ?? 0);
     node.scale({ x: 1, y: 1 });
+    node.rotation(nextPosition.rotation);
+    node.offsetX(width * nextPosition.width / 200);
     node.position({
-      x: width * (1 - nextPosition.width / 100) * nextPosition.x / 100,
+      x: width * (1 - nextPosition.width / 100) * nextPosition.x / 100 + width * nextPosition.width / 200,
       y: height * nextPosition.y / 100,
     });
     setGuides({ x: false, y: false });
@@ -83,31 +89,32 @@ function CanvasBlock({ block, width, height, font, fontScale, disabled, selected
 
   return (
     <>
-      <Group ref={group} x={x} y={y} offsetY={itemHeight / 2}
-        draggable={!disabled} onPointerDown={onSelect} onDragStart={onSelect}
+      <Group ref={group} x={x} y={y} offsetX={itemWidth / 2} offsetY={itemHeight / 2}
+        rotation={position.rotation ?? 0} opacity={(position.opacity ?? 100) / 100}
+        draggable={!locked} onPointerDown={onSelect} onDragStart={onSelect}
         onDragMove={(event) => {
           const node = event.target;
           const travel = width - itemWidth;
-          const snapX = travel > 0 && Math.abs(node.x() - travel / 2) <= 7;
-          const snapY = Math.abs(node.y() - height / 2) <= 7;
-          node.x(snapX ? travel / 2 : Math.max(0, Math.min(travel, node.x())));
+          const snapX = centerGuides && travel > 0 && Math.abs(node.x() - width / 2) <= 7;
+          const snapY = centerGuides && Math.abs(node.y() - height / 2) <= 7;
+          node.x(snapX ? width / 2 : Math.max(itemWidth / 2, Math.min(width - itemWidth / 2, node.x())));
           node.y(snapY ? height / 2 : Math.max(0, Math.min(height, node.y())));
           setGuides({ x: snapX, y: snapY });
         }}
         onDragEnd={() => { if (group.current) commit(group.current, false); }}
         onTransformEnd={() => { if (group.current) commit(group.current, true); }}>
         {block.kind === "text"
-          ? <Text ref={textNode} text={block.text || " "} width={itemWidth} align="center" fontFamily={font}
-              fontStyle="bold" fontSize={fontSize} lineHeight={1.25} fill={position.color} wrap="word" />
+          ? <Text ref={textNode} text={block.text || " "} width={itemWidth} align={position.align ?? "center"} fontFamily={font}
+              fontStyle={position.weight ?? "bold"} fontSize={fontSize} lineHeight={1.25} fill={position.color} wrap="word" />
           : currentImage
             ? <Image image={currentImage} width={itemWidth} height={itemHeight} />
             : <Rect width={itemWidth} height={itemHeight} fill="#909090" />}
       </Group>
-      {selected && !disabled && (
-        <Transformer ref={transform} rotateEnabled={false} keepRatio flipEnabled={false} ignoreStroke
+      {selected && !locked && (
+        <Transformer ref={transform} rotateEnabled centeredScaling keepRatio flipEnabled={false} ignoreStroke
           enabledAnchors={["top-left", "top-right", "bottom-left", "bottom-right"]}
           borderStroke="#6366f1" anchorStroke="#6366f1" anchorFill="#ffffff" anchorSize={14} padding={2}
-          boundBoxFunc={(oldBox, nextBox) => nextBox.width < width / 10 || nextBox.width > width ? oldBox : nextBox} />
+          rotationSnaps={[0, 90, 180, 270]} rotationSnapTolerance={5} />
       )}
       {guides.x && <Line points={[width / 2, 0, width / 2, height]} stroke="#d946ef" listening={false} />}
       {guides.y && <Line points={[0, height / 2, width, height / 2]} stroke="#d946ef" listening={false} />}
@@ -115,15 +122,17 @@ function CanvasBlock({ block, width, height, font, fontScale, disabled, selected
   );
 }
 
-export function MenuFreeCanvas({ design, zone, disabled, onCommit }: {
+export function MenuFreeCanvas({ design, zone, disabled, selected, onSelect, centerGuides, onCommit }: {
   design: BusinessMenuDesign;
   zone: MenuCanvasZone;
   disabled: boolean;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  centerGuides: boolean;
   onCommit: (id: string, position: MenuPosition) => void;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null);
   const ratio = (zone === "footer" ? design.footerHeight : design.canvasHeight) ?? 65;
   const height = width * ratio / 100;
 
@@ -137,16 +146,16 @@ export function MenuFreeCanvas({ design, zone, disabled, onCommit }: {
 
   return (
     <div ref={container} className={`relative w-full overflow-hidden ${design.skin === "crustaceo" ? zone === "footer" ? "rounded-t-[12%]" : "rounded-b-[12%]" : ""}`} aria-label={zone === "footer" ? "Lienzo del pie" : "Lienzo de la portada"}
-      style={{ aspectRatio: `100 / ${ratio}`, backgroundColor: zone === "footer" ? design.footerColor : design.coverColor }}>
+      style={{ aspectRatio: `100 / ${ratio}`, backgroundColor: zone === "footer" ? design.footerColor : design.coverColor, ...(zone === "cover" ? menuPhotoBackground(design, "cover") : {}) }}>
       {width > 0 && (
         <Stage width={width} height={height}
-          onPointerDown={(event) => { if (event.target === event.target.getStage()) setSelected(null); }}>
+          onPointerDown={(event) => { if (event.target === event.target.getStage()) onSelect(null); }}>
           <Layer>
             {design.blocks.map((block) => block.kind !== "menu" && block.free && (block.free.zone ?? "cover") === zone && (
               <CanvasBlock key={block.id} block={{ ...block, free: block.free }} width={width} height={height}
                 font={design.skin === "crustaceo" && ["heading", "good-meal"].includes(block.id) ? "Impact, Arial Black, sans-serif" : menuFonts[design.font]}
                 fontScale={design.skin === "crustaceo" ? 600 : 800} disabled={disabled} selected={selected === block.id}
-                onSelect={() => { if (!disabled) setSelected(block.id); }} onCommit={onCommit} />
+                onSelect={() => { if (!disabled) onSelect(block.id); }} onCommit={onCommit} centerGuides={centerGuides} />
             ))}
           </Layer>
         </Stage>

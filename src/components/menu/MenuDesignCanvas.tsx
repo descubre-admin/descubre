@@ -13,12 +13,15 @@ const MenuFreeCanvas = dynamic(() => import("./MenuFreeCanvas").then((module) =>
 
 type Drop = { id: string; before: string | null; x?: number; line?: number; centered: boolean };
 
-export function MenuDesignCanvas({ design, businessName, items, onChange, disabled }: {
+export function MenuDesignCanvas({ design, businessName, items, onChange, disabled, selected, onSelect, centerGuides }: {
   design: BusinessMenuDesign;
   businessName: string;
   items: BusinessMenuItem[];
   onChange: (blocks: MenuBlock[]) => void;
   disabled: boolean;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  centerGuides: boolean;
 }) {
   const canvas = useRef<HTMLDivElement>(null);
   const gesture = useRef<{ id: string; pointer: number; startX: number; startY: number } | null>(null);
@@ -73,7 +76,7 @@ export function MenuDesignCanvas({ design, businessName, items, onChange, disabl
     <div ref={canvas} className="relative">
       <DesignedBusinessMenu businessName={businessName} items={items} design={displayedDesign}
         wrapFreeCanvas={(_, zone) => (
-          <MenuFreeCanvas design={design} zone={zone} disabled={disabled}
+          <MenuFreeCanvas design={design} zone={zone} disabled={disabled} selected={selected} onSelect={onSelect} centerGuides={centerGuides}
             onCommit={(id, position) => onChange(design.blocks.map((block) =>
               block.id === id && block.kind !== "menu" && block.free ? { ...block, free: position } : block
             ))}

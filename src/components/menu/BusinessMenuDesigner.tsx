@@ -3,16 +3,22 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
-import { prepareCrustaceoMenu, saveBusinessMenuDesign, saveBusinessMenuPrices, uploadBusinessMenuDesignImage } from "@/actions/businessMenuDesignActions";
-import { orderMenuCategories, type BusinessMenuDesign, type MenuBlock, type MenuCanvasZone } from "@/lib/businessMenuDesign";
+import { saveBusinessMenuDesign, uploadBusinessMenuDesignImage } from "@/actions/businessMenuDesignActions";
+import { orderMenuCategories, type BusinessMenuDesign, type MenuBlock, type MenuCanvasZone, type MenuPosition } from "@/lib/businessMenuDesign";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
-import { isCrustaceoBusiness } from "@/lib/crustaceoMenuDesign";
+import { DesignedBusinessMenu } from "./DesignedBusinessMenu";
 import { MenuDesignCanvas } from "./MenuDesignCanvas";
 
 const field = "mt-1 block w-full rounded-xl border border-border bg-background px-3 py-2 text-foreground";
 const button = "rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold disabled:opacity-50";
 const primary = "rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50";
+
+const quickStyles = [
+  { label: "Claro", background: "#fffaf1", foreground: "#173734", accent: "#175c55" },
+  { label: "Cálido", background: "#fff1df", foreground: "#392719", accent: "#a3442b" },
+  { label: "Oscuro", background: "#25272d", foreground: "#ffefd7", accent: "#ffc575" },
+] as const;
 
 function move<T>(list: T[], index: number, step: number) {
   const next = [...list];
@@ -22,38 +28,78 @@ function move<T>(list: T[], index: number, step: number) {
   return next;
 }
 
-export function BusinessMenuDesigner({ id, businessName, items, initialDesign }: {
+export function BusinessMenuDesigner({ id, businessName, items, initialDesign, fileActive = false }: {
   id: string;
   businessName: string;
   items: BusinessMenuItem[];
   initialDesign: BusinessMenuDesign;
+  fileActive?: boolean;
 }) {
-  const [editor, setEditor] = useState({ design: initialDesign, history: [] as BusinessMenuDesign[] });
-  const { design, history } = editor;
+  const [editor, setEditor] = useState({ design: initialDesign, history: [] as BusinessMenuDesign[], future: [] as BusinessMenuDesign[] });
+  const { design, history, future } = editor;
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [centerGuides, setCenterGuides] = useState(true);
+  const layers = design.blocks.filter((block) => block.kind !== "menu" && block.free
+    && (block.free.zone === "footer" ? design.footerHeight : design.canvasHeight));
+  const selectedLayer = layers.find((block) => block.id === selectedId);
 
   function setDesign(next: BusinessMenuDesign | ((current: BusinessMenuDesign) => BusinessMenuDesign)) {
     setEditor((current) => ({
       design: typeof next === "function" ? next(current.design) : next,
       history: [...current.history.slice(-29), current.design],
+      future: [],
     }));
   }
 
   function undo() {
     setEditor((current) => {
       const previous = current.history.at(-1);
-      return previous ? { design: previous, history: current.history.slice(0, -1) } : current;
+      return previous ? { design: previous, history: current.history.slice(0, -1), future: [current.design, ...current.future] } : current;
     });
+  }
+  function redo() {
+    setEditor((current) => {
+      const next = current.future[0];
+      return next ? { design: next, history: [...current.history, current.design], future: current.future.slice(1) } : current;
+    });
+  }
+
+  function changeLayer(position: Partial<MenuPosition>) {
+    if (!selectedLayer || selectedLayer.kind === "menu" || !selectedLayer.free) return;
+    changeBlock({ ...selectedLayer, free: { ...selectedLayer.free, ...position } });
+  }
+
+  function arrangeLayer(direction: "front" | "back") {
+    if (!selectedLayer || selectedLayer.kind === "menu" || !selectedLayer.free) return;
+    const zone = selectedLayer.free.zone ?? "cover";
+    const peers = design.blocks.filter((block) => block.kind !== "menu" && block.free && (block.free.zone ?? "cover") === zone);
+    const target = direction === "front" ? peers.at(-1) : peers[0];
+    if (!target || target.id === selectedLayer.id) return;
+    const next = design.blocks.filter((block) => block.id !== selectedLayer.id);
+    next.splice(next.indexOf(target) + (direction === "front" ? 1 : 0), 0, selectedLayer);
+    update("blocks", next);
+  }
+
+  function duplicateLayer() {
+    if (!selectedLayer || selectedLayer.kind === "menu" || !selectedLayer.free || design.blocks.length >= 20) return;
+    const next: MenuBlock = {
+      ...selectedLayer, id: crypto.randomUUID(),
+      free: { ...selectedLayer.free, x: Math.min(100, selectedLayer.free.x + 4), y: Math.min(100, selectedLayer.free.y + 4), locked: false },
+    };
+    update("blocks", [...design.blocks, next]);
+    setSelectedId(next.id);
   }
   const [preferredZone, setNewZone] = useState<MenuCanvasZone>("cover");
   const newZone = design.footerHeight && (!design.canvasHeight || preferredZone === "footer") ? "footer" : "cover";
-  const [view, setView] = useState<"design" | "prices">("design");
   const [mobile, setMobile] = useState(true);
+  const [customerPreview, setCustomerPreview] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
+  const isEditingCanvas = advanced && !customerPreview;
+  const coverTexts = design.canvasHeight ? design.blocks.filter((block) => block.kind === "text"
+    && block.free && (block.free.zone ?? "cover") === "cover").slice(0, 3) : [];
   const [pending, start] = useTransition();
   const [message, setMessage] = useState("");
-  const [prices, setPrices] = useState<Record<string, string>>({});
-  const [menuItems, setMenuItems] = useState(items);
-  const categories = orderMenuCategories(design.categories, menuItems.map((item) => item.category));
-  const [category, setCategory] = useState(categories[0] ?? "");
+  const categories = orderMenuCategories(design.categories, items.map((item) => item.category));
 
   function update<K extends keyof BusinessMenuDesign>(key: K, value: BusinessMenuDesign[K]) {
     setDesign((current) => ({ ...current, [key]: value }));
@@ -70,7 +116,7 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
       setMessage("");
       try {
         const result = await saveBusinessMenuDesign(id, design, publish);
-        setMessage(result.error ?? (publish ? "Diseño publicado. El QR conserva la misma dirección." : "Borrador guardado."));
+        setMessage(result.error ?? (publish ? (fileActive ? "Diseño publicado para la carta editable. El QR sigue mostrando el archivo." : "Diseño publicado.") : "Borrador guardado."));
       } catch {
         setMessage("No pudimos guardar el diseño. Volvé a intentar.");
       }
@@ -104,29 +150,23 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
     });
   }
 
-  function savePrices() {
-    const changes = Object.entries(prices).map(([itemId, value]) => ({
-      id: itemId, price: value.trim() === "" ? null : Number(value.replace(",", ".")),
-    }));
-    if (changes.some(({ price }) => price !== null && (!Number.isFinite(price) || price < 0 || price > 99999999.99))) {
-      setMessage("Revisá los precios ingresados.");
-      return;
-    }
+  function uploadBackground(file: File) {
     start(async () => {
-      setMessage("");
+      const form = new FormData();
+      form.set("image", file);
       try {
-        const result = await saveBusinessMenuPrices(id, changes);
-        if (result.error) {
-          setMessage(result.error);
+        const result = await uploadBusinessMenuDesignImage(id, form);
+        if (!result.url) {
+          setMessage(result.error ?? "No pudimos subir el fondo.");
           return;
         }
-        const changesById = new Map(changes.map((entry) => [entry.id, entry.price]));
-        setMenuItems((current) => current.map((item) => changesById.has(item.id)
-          ? { ...item, price: changesById.get(item.id) ?? null } : item));
-        setPrices({});
-        setMessage("Precios actualizados en la carta.");
+        const url = result.url;
+        setDesign((current) => ({ ...current, backgroundPhoto: {
+          url, scope: current.backgroundPhoto?.scope ?? "page", veil: current.backgroundPhoto?.veil ?? 65,
+        } }));
+        setMessage("Foto de fondo cargada.");
       } catch {
-        setMessage("No pudimos actualizar los precios.");
+        setMessage("No pudimos subir el fondo.");
       }
     });
   }
@@ -137,41 +177,89 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
         <p className="text-sm font-semibold text-primary">Editor de cartas</p>
         <h1 className="mt-1 text-3xl font-black">{businessName}</h1>
         <nav aria-label="Editor de la carta" className="mt-3 flex flex-wrap gap-2">
-          <button type="button" className={view === "design" ? primary : button} onClick={() => setView("design")}>Diseño e imágenes</button>
-          <Link className={button} href={`/dashboard/menu/${id}`}>Platos</Link>
-          <button type="button" className={view === "prices" ? primary : button} onClick={() => setView("prices")}>Precios</button>
-          <Link className={button} href="/dashboard/qr">Mi QR</Link>
-          {menuItems.length > 0 && <Link className={button} href={`/menu/${id}`} target="_blank" rel="noreferrer">Ver carta pública</Link>}
+          <Link className={button} href={`/dashboard/menu/${id}#editar-nombres-y-precios`}>Editar nombres y precios</Link>
+          <Link className={button} href={`/dashboard/menu/${id}`}>Volver a Menú digital</Link>
         </nav>
       </header>
 
-      {view === "design" && isCrustaceoBusiness(businessName) && (
-        <section className="rounded-2xl border border-border bg-card p-5">
-          <h2 className="text-lg font-bold">Carta del Crustáceo Cascarudo</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Cargá el diseño ilustrado y los platos que faltan de la carta original. Los precios que ya cargaste se conservan.</p>
-          <button type="button" disabled={pending} className={`${primary} mt-3`} onClick={() => start(async () => {
-            setMessage("");
-            try {
-              const result = await prepareCrustaceoMenu(id);
-              if (!result.items || !result.design) {
-                setMessage(result.error ?? "No pudimos cargar la carta.");
-                return;
-              }
-              setDesign(result.design);
-              setMenuItems(result.items);
-              setCategory(orderMenuCategories(result.design.categories, result.items.map((item) => item.category))[0] ?? "");
-              setMessage(`Carta cargada. ${result.added} platos nuevos. Revisá el diseño y publicalo cuando esté listo.`);
-            } catch {
-              setMessage("No pudimos cargar la carta. Volvé a intentar.");
-            }
-          })}>Cargar carta original</button>
-        </section>
-      )}
+      {fileActive && <p className="rounded-xl border border-border bg-card p-4 text-sm">
+        Tu QR muestra el archivo. Para que se vea este diseño, publicalo y activá la carta editable en{" "}
+        <Link className="font-semibold text-primary" href={`/dashboard/menu/${id}`}>Menú digital</Link>.
+      </p>}
 
-      {view === "design" ? (
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
           <fieldset disabled={pending} className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-5">
-            <h2 className="text-xl font-bold">Estilo de la carta</h2>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold">Estilo de la carta</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{advanced ? "Ajustá el lienzo, las capas y la presentación de los platos." : "Elegí los colores, editá la portada y mirá cómo queda."}</p>
+              </div>
+              <button type="button" aria-pressed={advanced} className={button} onClick={() => {
+                setAdvanced(!advanced);
+                setCustomerPreview(false);
+              }}>{advanced ? "Volver al modo simple" : "Modo avanzado"}</button>
+            </div>
+            {!advanced && (
+              <div className="flex flex-wrap gap-2">
+                {quickStyles.map(({ label, ...colors }) => (
+                  <button key={label} type="button" className={button}
+                    aria-pressed={design.background === colors.background && design.foreground === colors.foreground && design.accent === colors.accent}
+                    onClick={() => setDesign((current) => ({ ...current, ...colors }))}>
+                    <span aria-hidden className="mr-1 inline-block size-2.5 rounded-full" style={{ backgroundColor: colors.accent }} />{label}
+                  </button>
+                ))}
+              </div>
+            )}
+            {(!design.canvasHeight || advanced) && (
+              <div className="space-y-3">
+            <label className="block text-sm font-semibold">Título<input className={field} maxLength={120} placeholder={businessName} value={design.title} onChange={(e) => update("title", e.target.value)} /></label>
+            <label className="block text-sm font-semibold">Texto de portada<textarea className={field} maxLength={300} value={design.subtitle} onChange={(e) => update("subtitle", e.target.value)} /></label>
+              </div>
+            )}
+            {!advanced && coverTexts.length > 0 && (
+              <fieldset className="space-y-2 rounded-xl border border-border p-3">
+                <legend className="px-1 text-sm font-semibold">Textos de la portada</legend>
+                {coverTexts.map((block, index) => block.kind === "text" && (
+                  <label key={block.id} className="block text-xs font-semibold">
+                    {block.id === "restaurant" ? "Nombre del local" : block.id === "heading" ? "Título" : block.id === "subtitle" ? "Subtítulo" : `Texto ${index + 1}`}
+                    <textarea className={field} maxLength={500} value={block.text} onChange={(event) => changeBlock({ ...block, text: event.target.value })} />
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            <div className="flex flex-wrap gap-4">
+              {([["background", "Fondo"], ["foreground", "Texto"], ["accent", "Acento"]] as const).map(([key, label]) => (
+                <label className="text-sm font-semibold" key={key}>{label}<input className="mt-1 block h-9 w-16" type="color" value={design[key]} onChange={(e) => update(key, e.target.value)} /></label>
+              ))}
+            </div>
+            <div className="space-y-2 rounded-xl border border-border p-3 text-sm">
+              <label className="block font-semibold">Foto de fondo
+                <input className={field} type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.currentTarget.value = "";
+                  if (file) uploadBackground(file);
+                }} />
+              </label>
+              {design.backgroundPhoto && <>
+                <label className="block">Aplicar a
+                  <select className={field} value={design.backgroundPhoto.scope} onChange={(event) => {
+                    const photo = design.backgroundPhoto;
+                    if (photo) update("backgroundPhoto", { ...photo, scope: event.target.value === "cover" ? "cover" : "page" });
+                  }}>
+                    <option value="page">Toda la carta</option><option value="cover">Solo la portada</option>
+                  </select>
+                </label>
+                <label className="block">Velo para leer el texto
+                  <input type="range" min={0} max={100} value={design.backgroundPhoto.veil} className="block w-full" onChange={(event) => {
+                    const photo = design.backgroundPhoto;
+                    if (photo) update("backgroundPhoto", { ...photo, veil: Number(event.target.value) });
+                  }} />
+                </label>
+                <button type="button" className={button} onClick={() => update("backgroundPhoto", undefined)}>Quitar foto</button>
+              </>}
+            </div>
+            {advanced && (
+              <div className="space-y-4 border-t border-border pt-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-semibold">Estilo de platos
                 <select className={field} value={design.appearance ?? (design.editorial ? "lines" : "cards")} onChange={(event) => update("appearance", event.target.value as BusinessMenuDesign["appearance"])}>
@@ -189,8 +277,6 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                 </select>
               </label>
             </div>
-            <label className="block text-sm font-semibold">Título<input className={field} maxLength={120} placeholder={businessName} value={design.title} onChange={(e) => update("title", e.target.value)} /></label>
-            <label className="block text-sm font-semibold">Texto de portada<textarea className={field} maxLength={300} value={design.subtitle} onChange={(e) => update("subtitle", e.target.value)} /></label>
             <label className="flex items-center gap-2 text-sm font-semibold">
               <input type="checkbox" checked={Boolean(design.canvasHeight)} onChange={(e) => update("canvasHeight", e.target.checked ? 65 : undefined)} />
               Diseñar portada en lienzo libre
@@ -224,11 +310,6 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
               <input className="block w-full" type="range" min={28} max={124} value={design.titleSize ?? 32} onChange={(e) => update("titleSize", Number(e.target.value))} />
             </label>
             <div className="flex flex-wrap gap-4">
-              {([["background", "Fondo"], ["foreground", "Texto"], ["accent", "Acento"]] as const).map(([key, label]) => (
-                <label className="text-sm font-semibold" key={key}>{label}<input className="mt-1 block h-9 w-16" type="color" value={design[key]} onChange={(e) => update(key, e.target.value)} /></label>
-              ))}
-            </div>
-            <div className="flex flex-wrap gap-4">
               <label className="text-sm font-semibold">Fondo de portada
                 <input className="mt-1 block h-9 w-16" type="color" value={design.coverColor ?? design.background} onChange={(e) => update("coverColor", e.target.value)} />
               </label>
@@ -256,7 +337,7 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                   {(design.canvasHeight || design.footerHeight) && block.kind !== "menu" && (
                     <div className="space-y-2 text-sm">
                       <label className="flex items-center gap-2">
-                        <input type="checkbox" checked={Boolean(block.free)} onChange={(event) => changeBlock({
+                        <input type="checkbox" checked={Boolean(block.free)} disabled={block.free?.locked} onChange={(event) => changeBlock({
                           ...block, ...(block.kind === "image" ? { placement: undefined } : {}),
                           free: event.target.checked ? { zone: design.canvasHeight ? "cover" : "footer", x: 50, y: 50, width: block.kind === "image" ? block.width : 60, size: 48, color: design.foreground } : undefined,
                         })} /> Colocar en el lienzo
@@ -264,7 +345,7 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                       {block.free && (
                         <>
                           <label className="block">Lienzo
-                            <select className={field} value={block.free.zone ?? "cover"} onChange={(event) => {
+                            <select className={field} value={block.free.zone ?? "cover"} disabled={block.free.locked} onChange={(event) => {
                               if (block.free) changeBlock({ ...block, free: { ...block.free, zone: event.target.value as MenuCanvasZone } });
                             }}>
                               <option value="cover" disabled={!design.canvasHeight}>Portada</option>
@@ -273,7 +354,7 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                           </label>
                           {([["x", "Horizontal", 0, 100], ["y", "Vertical", 0, 100], ["width", "Ancho", 10, 100], ...(block.kind === "text" ? [["size", "Tamaño del texto", 12, 120] as const] : [])] as const).map(([key, label, min, max]) => (
                             <label key={key} className="block">{label} · {block.free?.[key]}
-                              <input className="block w-full" type="range" min={min} max={max} value={block.free?.[key]}
+                              <input className="block w-full" type="range" min={min} max={max} value={block.free?.[key]} disabled={block.free?.locked}
                                 onChange={(event) => { if (block.free) changeBlock({ ...block, free: { ...block.free, [key]: Number(event.target.value) } }); }} />
                             </label>
                           ))}
@@ -318,11 +399,20 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
             </div>
             {categories.length > 0 && (
               <details className="border-t border-border pt-4">
-                <summary className="cursor-pointer font-semibold">Orden de categorías</summary>
+                <summary className="cursor-pointer font-semibold">Visibilidad y orden de categorías</summary>
+                <label className="mt-2 flex items-center gap-2 text-sm">
+                  <input type="checkbox" checked={!design.hideCategoryTitles} onChange={(event) => update("hideCategoryTitles", !event.target.checked)} />
+                  Mostrar títulos de categorías
+                </label>
                 <ol className="mt-2 divide-y divide-border">
                   {categories.map((name, index) => (
                     <li className="flex items-center justify-between gap-2 py-2 text-sm" key={name}>
-                      <span>{name}</span>
+                      <label className="flex items-center gap-2">
+                        <input type="checkbox" checked={!design.hiddenCategories?.includes(name)} onChange={(event) => update("hiddenCategories", event.target.checked
+                          ? (design.hiddenCategories ?? []).filter((entry) => entry !== name)
+                          : [...(design.hiddenCategories ?? []), name])} />
+                        {name}
+                      </label>
                       <span className="flex gap-1">
                         <button type="button" className={button} disabled={index === 0} aria-label={`Subir ${name}`} onClick={() => update("categories", move(categories, index, -1))}>Subir</button>
                         <button type="button" className={button} disabled={index === categories.length - 1} aria-label={`Bajar ${name}`} onClick={() => update("categories", move(categories, index, 1))}>Bajar</button>
@@ -332,7 +422,9 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
                 </ol>
               </details>
             )}
-            <div className="flex flex-wrap gap-2 border-t border-border pt-4">
+              </div>
+            )}
+            <div className="sticky bottom-0 z-10 flex flex-wrap gap-2 border-t border-border bg-card py-3">
               <button type="button" className={button} onClick={() => save(false)}>Guardar borrador</button>
               <button type="button" className={primary} onClick={() => save(true)}>Publicar diseño</button>
             </div>
@@ -340,36 +432,87 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign }:
           </fieldset>
           <section className="min-w-0 rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-bold">{design.canvasHeight || design.footerHeight ? "Editar carta" : "Vista previa"}</h2>
-              <button type="button" className={button} disabled={pending || !history.length} onClick={undo}>Deshacer</button>
+              <h2 className="font-bold">{isEditingCanvas && (design.canvasHeight || design.footerHeight) ? "Editar carta" : "Vista previa"}</h2>
+              <div className="flex flex-wrap gap-1">
+                <button type="button" className={button} disabled={pending || !history.length} onClick={undo}>Deshacer</button>
+                <button type="button" className={button} disabled={pending || !future.length} onClick={redo}>Rehacer</button>
+              </div>
+              {advanced && <button type="button" aria-pressed={customerPreview} className={button} onClick={() => setCustomerPreview(!customerPreview)}>
+                {customerPreview ? "Volver a editar" : "Vista cliente"}
+              </button>}
               <button type="button" className={button} onClick={() => setMobile(!mobile)}>{mobile ? "Ver en ancho completo" : "Ver como en celular"}</button>
             </div>
-            {(design.canvasHeight || design.footerHeight) && <p className="mb-3 text-sm text-muted-foreground">Tocá un elemento para seleccionarlo. Arrastralo para moverlo o usá las esquinas para cambiar su tamaño.</p>}
+            {isEditingCanvas && (design.canvasHeight || design.footerHeight) && <p className="mb-3 text-sm text-muted-foreground">Tocá un elemento para seleccionarlo. Arrastralo para moverlo o usá las esquinas para cambiar su tamaño.</p>}
+            {isEditingCanvas && layers.length > 0 && (
+              <fieldset className="mb-3 space-y-2 rounded-xl border border-border bg-muted/30 p-3" disabled={pending}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold">Capas del lienzo</h3>
+                  <label className="flex items-center gap-1 text-xs">
+                    <input type="checkbox" checked={centerGuides} onChange={(event) => setCenterGuides(event.target.checked)} />
+                    Guías de centrado
+                  </label>
+                </div>
+                <label className="block text-xs font-semibold">Elemento seleccionado
+                  <select className={field} value={selectedLayer?.id ?? ""} onChange={(event) => setSelectedId(event.target.value || null)}>
+                    <option value="">Elegí un elemento o tocalo en la carta</option>
+                    {layers.map((layer, index) => layer.kind !== "menu" && (
+                      <option key={layer.id} value={layer.id}>
+                        {layer.free?.zone === "footer" ? "Pie" : "Portada"} · {layer.kind === "text" ? layer.text.slice(0, 42) || "Texto" : layer.alt || `Imagen ${index + 1}`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {selectedLayer && selectedLayer.kind !== "menu" && selectedLayer.free && (
+                  <>
+                    <div className="flex flex-wrap gap-1">
+                      <button type="button" className={button} disabled={selectedLayer.free.locked} onClick={() => arrangeLayer("front")}>Traer al frente</button>
+                      <button type="button" className={button} disabled={selectedLayer.free.locked} onClick={() => arrangeLayer("back")}>Enviar al fondo</button>
+                      <button type="button" className={button} disabled={design.blocks.length >= 20} onClick={duplicateLayer}>Duplicar</button>
+                    </div>
+                    <label className="flex items-center gap-1 text-xs">
+                      <input type="checkbox" checked={Boolean(selectedLayer.free.locked)} onChange={(event) => changeLayer({ locked: event.target.checked })} />
+                      Bloquear posición y tamaño
+                    </label>
+                    {selectedLayer.kind === "text" && (
+                      <label className="block text-xs font-semibold">Texto
+                        <textarea className={field} maxLength={500} value={selectedLayer.text}
+                          onChange={(event) => changeBlock({ ...selectedLayer, text: event.target.value })} />
+                      </label>
+                    )}
+                    <div className="grid grid-cols-2 gap-2">
+                      <label className="text-xs font-semibold">Giro · {selectedLayer.free.rotation ?? 0}°
+                        <input className="block w-full" type="range" min={-180} max={180} disabled={selectedLayer.free.locked}
+                          value={selectedLayer.free.rotation ?? 0} onChange={(event) => changeLayer({ rotation: Number(event.target.value) })} />
+                      </label>
+                      <label className="text-xs font-semibold">Opacidad · {selectedLayer.free.opacity ?? 100} %
+                        <input className="block w-full" type="range" min={10} max={100} value={selectedLayer.free.opacity ?? 100}
+                          onChange={(event) => changeLayer({ opacity: Number(event.target.value) })} />
+                      </label>
+                      {selectedLayer.kind === "text" && <>
+                        <label className="text-xs font-semibold">Alineación
+                          <select className={field} value={selectedLayer.free.align ?? "center"} onChange={(event) => changeLayer({ align: event.target.value as MenuPosition["align"] })}>
+                            <option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option>
+                          </select>
+                        </label>
+                        <label className="text-xs font-semibold">Grosor
+                          <select className={field} value={selectedLayer.free.weight ?? "bold"} onChange={(event) => changeLayer({ weight: event.target.value === "bold" ? "bold" : "normal" })}>
+                            <option value="normal">Normal</option><option value="bold">Negrita</option>
+                          </select>
+                        </label>
+                      </>}
+                    </div>
+                  </>
+                )}
+              </fieldset>
+            )}
             <div className={`mx-auto max-h-[72vh] overflow-auto rounded-xl border border-border ${mobile ? "max-w-[390px]" : "w-full"}`}>
-              <MenuDesignCanvas design={design} businessName={businessName} items={menuItems} onChange={(blocks) => update("blocks", blocks)} disabled={pending} />
+              {!isEditingCanvas
+                ? <DesignedBusinessMenu design={design} businessName={businessName} items={items} />
+                : <MenuDesignCanvas design={design} businessName={businessName} items={items} onChange={(blocks) => update("blocks", blocks)}
+                  disabled={pending} selected={selectedId} onSelect={setSelectedId} centerGuides={centerGuides} />}
             </div>
           </section>
         </div>
-      ) : (
-        <fieldset disabled={pending} className="space-y-4 rounded-2xl border border-border bg-card p-5">
-          <h2 className="text-xl font-bold">Precios por categoría</h2>
-          {categories.length ? (
-            <>
-              <label className="block max-w-sm text-sm font-semibold">Categoría<select className={field} value={category} onChange={(e) => setCategory(e.target.value)}>{categories.map((name) => <option key={name}>{name}</option>)}</select></label>
-              <p className="text-sm text-muted-foreground">Dejá el precio vacío para mostrar «Consultar» en el diseño personalizado.</p>
-              <div className="max-w-2xl divide-y divide-border">
-                {menuItems.filter((item) => item.category === category).map((item) => (
-                  <label key={item.id} className="grid grid-cols-[minmax(0,1fr)_8rem] items-center gap-3 py-2 text-sm">
-                    {item.name}<input inputMode="decimal" className={field} value={prices[item.id] ?? item.price?.toString() ?? ""} onChange={(e) => setPrices({ ...prices, [item.id]: e.target.value })} />
-                  </label>
-                ))}
-              </div>
-              <button type="button" className={primary} disabled={!Object.keys(prices).length} onClick={savePrices}>Guardar precios ({Object.keys(prices).length})</button>
-            </>
-          ) : <Link className={button} href={`/dashboard/menu/${id}`}>Agregar platos</Link>}
-          <p role="status" className="text-sm">{message}</p>
-        </fieldset>
-      )}
     </main>
   );
 }

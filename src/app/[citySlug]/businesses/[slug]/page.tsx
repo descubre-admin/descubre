@@ -28,7 +28,7 @@ import {
 import { getPublicEstablishmentPromotions } from "@/services/promotionService";
 import { getPublicBusinessCatalog } from "@/services/businessCatalogService";
 import { getBusinessWhatsappSettings } from "@/services/businessWhatsappSettingsService";
-import { findBusinessMenuItems } from "@/repositories/businessMenuRepository";
+import { hasPublicBusinessMenu } from "@/repositories/businessMenuRepository";
 import {
   formatBusinessHoursDay,
   getBusinessDayLabel,
@@ -120,12 +120,12 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
     notFound();
   }
 
-  const [promotions, allBusinesses, catalogItems, whatsappSettings, menuItems] = await Promise.all([
+  const [promotions, allBusinesses, catalogItems, whatsappSettings, hasMenu] = await Promise.all([
     getPublicEstablishmentPromotions(business.id),
     getPublishedBusinesses(citySlug),
     getPublicBusinessCatalog(business.id),
     getBusinessWhatsappSettings(business.id),
-    findBusinessMenuItems(business.id),
+    hasPublicBusinessMenu(business.id),
   ]);
 
   const relatedBusinesses = allBusinesses
@@ -234,7 +234,7 @@ export default async function BusinessPage({ params }: BusinessPageProps) {
               </div>
 
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                {menuItems.length > 0 ? (
+                {hasMenu ? (
                   <Link href={`/menu/${business.id}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#0D2B45] px-5 font-bold text-white shadow-sm transition hover:bg-[#123a59]">
                     <Utensils className="size-5" />
                     Ver menú

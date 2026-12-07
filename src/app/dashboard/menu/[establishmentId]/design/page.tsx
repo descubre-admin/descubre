@@ -16,14 +16,16 @@ export default async function MenuDesignPage({ params }: { params: Promise<{ est
     .in("role", ["owner", "manager"]).maybeSingle();
   if (!member) notFound();
 
-  const [{ data: business }, items, { data: design, error }] = await Promise.all([
+  const [{ data: business }, items, { data: design, error }, { data: file }] = await Promise.all([
     supabase.from("establishments").select("name").eq("id", establishmentId).maybeSingle(),
     findBusinessMenuItems(establishmentId),
     createAdminClient().from("business_menu_designs").select("draft").eq("establishment_id", establishmentId)
       .maybeSingle<{ draft: BusinessMenuDesign }>(),
+    createAdminClient().from("business_menu_files").select("establishment_id")
+      .eq("establishment_id", establishmentId).eq("is_active", true).maybeSingle(),
   ]);
   if (!business) notFound();
   if (error) throw new Error("Could not load menu design");
 
-  return <BusinessMenuDesigner id={establishmentId} businessName={business.name} items={items} initialDesign={design?.draft ?? defaultBusinessMenuDesign} />;
+  return <BusinessMenuDesigner id={establishmentId} businessName={business.name} items={items} fileActive={!!file} initialDesign={design?.draft ?? defaultBusinessMenuDesign} />;
 }

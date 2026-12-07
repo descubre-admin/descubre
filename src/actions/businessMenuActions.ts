@@ -203,8 +203,11 @@ export async function updateBusinessMenuItemAction(
       throw new Error("No encontramos ese plato.");
     }
 
-    const fields = validateTextFields(formData);
-    const price = parsePrice(formData);
+    const category = value(formData, "category");
+    const description = value(formData, "description");
+    if (!category || category.length > 80 || description.length > 500) {
+      throw new Error("Revisá la categoría y la descripción.");
+    }
     const image = getImage(formData);
 
     if (image) {
@@ -224,8 +227,8 @@ export async function updateBusinessMenuItemAction(
       itemId,
       establishmentId,
       {
-        ...fields,
-        price,
+        category,
+        description: description || null,
         ...(newlyUploadedPath
           ? { imagePath: newlyUploadedPath }
           : {}),

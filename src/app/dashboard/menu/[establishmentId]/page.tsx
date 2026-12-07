@@ -1,5 +1,11 @@
+import { BusinessMenuQuickEdit } from "@/components/menu/BusinessMenuQuickEdit";
+import { menuFilesBucket } from "@/lib/businessMenuFiles";
+import { UploadOriginalMenu } from "@/components/menu/UploadOriginalMenu";
+import { createAdminClient } from "@/lib/supabase/admin";
 import Image from "next/image";
-import Link from "next/link";
+import { PublicBusinessMenu } from "@/components/menu/PublicBusinessMenu";
+import { DesignedBusinessMenu } from "@/components/menu/DesignedBusinessMenu";
+import type { BusinessMenuDesign } from "@/lib/businessMenuDesign";
 import { notFound, redirect } from "next/navigation";
 import { Pencil, Utensils } from "lucide-react";
 
@@ -41,17 +47,33 @@ export default async function MenuAdminPage({
 
   if (!member) notFound();
 
-  const [{ data: business }, items] = await Promise.all([
+  const [{ data: business }, items, { data: original }] = await Promise.all([
     supabase
       .from("establishments")
-      .select("name")
+      .select("name,status")
       .eq("id", establishmentId)
       .single(),
     findBusinessMenuItems(establishmentId),
+    createAdminClient().from("business_menu_files").select("paths,is_active,base_pdf_path,pdf_prices")
+      .eq("establishment_id", establishmentId).maybeSingle<{ paths: string[]; is_active: boolean; base_pdf_path: string | null; pdf_prices: Record<string, string> }>(),
   ]);
 
   if (!business) notFound();
 
+  const showsFile = original?.is_active === true;
+  const pdfPath = original?.paths.find((path) => path.endsWith(".pdf"));
+  const publishedPdf = pdfPath ? supabase.storage.from(menuFilesBucket).getPublicUrl(pdfPath).data.publicUrl : undefined;
+
+  const sourcePdfPath = original?.base_pdf_path ?? pdfPath;
+  const sourcePdf = sourcePdfPath ? supabase.storage.from(menuFilesBucket).getPublicUrl(sourcePdfPath).data.publicUrl : undefined;
+
+  const fileUrls = (original?.paths ?? []).map((path) => supabase.storage.from(menuFilesBucket).getPublicUrl(path).data.publicUrl);
+  const { data: design } = showsFile && items.length ? await createAdminClient().from("business_menu_designs")
+    .select("published").eq("establishment_id", establishmentId).maybeSingle<{ published: BusinessMenuDesign | null }>()
+    : { data: null };
+  const editablePreview = items.length ? (design?.published
+    ? <DesignedBusinessMenu businessName={business.name} items={items} design={design.published} />
+    : <PublicBusinessMenu businessName={business.name} items={items} />) : undefined;
   const categories = Array.from(
     new Set(items.map((item) => item.category)),
   );
@@ -65,15 +87,12 @@ export default async function MenuAdminPage({
         <h1 className="mt-2 text-3xl font-black">
           {business.name}
         </h1>
-        <p className="mt-2 text-muted-foreground">
-          Administrá platos, precios y disponibilidad. Las fotos son
-          opcionales.
-        </p>
-
-        <nav aria-label="Herramientas de la carta" className="mt-4 flex flex-wrap gap-3">
-          <Link className="rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground" href={`/dashboard/menu/${establishmentId}/design`}>Diseñar carta</Link>
-          <Link className="rounded-xl border border-border px-4 py-2.5 text-sm font-bold" href="/dashboard/qr">Mi QR</Link>
-        </nav>
+        <UploadOriginalMenu establishmentId={establishmentId} published={showsFile} hasFile={!!original} publishedPdf={publishedPdf} pdfPath={pdfPath}
+          sourcePdf={sourcePdf} pdfPrices={original?.pdf_prices}
+          itemCount={items.length} businessPublished={business.status === "published"}
+          fileUrls={fileUrls} editablePreview={editablePreview}>
+        {items.length > 0 && <BusinessMenuQuickEdit establishmentId={establishmentId}
+          items={items.map(({ id, name, category, price }) => ({ id, name, category, price }))} />}
 
         {message ? (
           <div className="mt-5 rounded-xl bg-secondary p-4 text-sm font-bold text-primary">
@@ -181,7 +200,9 @@ export default async function MenuAdminPage({
           </form>
         </details>
 
-        <div className="mt-8 space-y-7">
+        {items.length > 0 && <details className="mt-6 rounded-2xl border border-border bg-card p-4">
+          <summary className="cursor-pointer font-black">Fotos, descripciones y disponibilidad</summary>
+          <div className="mt-4 space-y-7">
           {categories.map((category) => (
             <section key={category}>
               <div className="mb-3 flex items-center gap-2">
@@ -288,19 +309,6 @@ export default async function MenuAdminPage({
                           <div className="grid gap-3 sm:grid-cols-2">
                             <div>
                               <label className="text-xs font-semibold">
-                                Nombre
-                              </label>
-                              <input
-                                name="name"
-                                required
-                                maxLength={120}
-                                defaultValue={item.name}
-                                className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="text-xs font-semibold">
                                 Categoría
                               </label>
                               <input
@@ -323,20 +331,6 @@ export default async function MenuAdminPage({
                               rows={2}
                               maxLength={500}
                               defaultValue={item.description ?? ""}
-                              className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
-                            />
-                          </div>
-
-                          <div>
-                            <label className="text-xs font-semibold">
-                              Precio
-                            </label>
-                            <input
-                              name="price"
-                              type="number"
-                              min="0"
-                              step=".01"
-                              defaultValue={item.price ?? ""}
                               className="mt-1 w-full rounded-lg border px-3 py-2 text-sm"
                             />
                           </div>
@@ -369,7 +363,9 @@ export default async function MenuAdminPage({
               </div>
             </section>
           ))}
-        </div>
+          </div>
+        </details>}
+        </UploadOriginalMenu>
       </section>
     </main>
   );

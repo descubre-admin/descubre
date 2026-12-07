@@ -14,7 +14,7 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { buildCustomPlanRegisterUrl, getCustomModuleAnnualPrice, getCustomPlanAnnual, parseCustomPlan } from "@/lib/customPlan";
+import { BUSINESS_ANNUAL_PRICE, buildCustomPlanRegisterUrl, getCustomModuleAnnualPrice, getCustomPlanAnnual, parseCustomPlan } from "@/lib/customPlan";
 import { cn } from "@/lib/utils";
 
 type ModuleType = "individual" | "complex" | "camping" | "business" | "service";
@@ -85,8 +85,8 @@ const MODULES: ModuleDefinition[] = [
 
     includedUnits: 1,
 
-    unitLabel: "Sucursales del mismo negocio",
-    unitHint: "Indicá cuántas fichas necesitás. Después te preguntamos si son sucursales de la misma marca o negocios diferentes.",
+    unitLabel: "Negocios",
+    unitHint: `${formatPrice(BUSINESS_ANNUAL_PRICE)} al año por negocio, con carta QR incluida.`,
     icon: Store,
   },
   {
@@ -105,12 +105,13 @@ const MODULES: ModuleDefinition[] = [
 const STEP_ORDER: FlowStep[] = ["start", "configure", "add", "review"];
 const STEP_LABELS = ["Empezá", "Configurá", "Agregá", "Revisá"];
 
-const formatPrice = (value: number) =>
-  new Intl.NumberFormat("es-AR", {
+function formatPrice(value: number) {
+  return new Intl.NumberFormat("es-AR", {
     style: "currency",
     currency: "ARS",
     maximumFractionDigits: 0,
   }).format(value);
+}
 
 function getDefinition(type: ModuleType) {
   return MODULES.find((module) => module.id === type)!;
@@ -210,11 +211,6 @@ export function PricingPlansSection({
         return { ...module, individualLocation: location };
       }),
     );
-  };
-
-  const updateBusinessRelation = (relation: BusinessRelation) => {
-    if (!activeModuleId) return;
-    setModules((current) => current.map((module) => module.id === activeModuleId && module.type === "business" ? { ...module, businessRelation: relation } : module));
   };
 
   const updateServiceRelation = (relation: ServiceRelation) => {
@@ -342,7 +338,6 @@ export function PricingPlansSection({
               module={activeModule}
               onUnitsChange={updateActiveUnits}
               onIndividualLocationChange={updateIndividualLocation}
-              onBusinessRelationChange={updateBusinessRelation}
               onServiceRelationChange={updateServiceRelation}
               onBack={goBackFromConfigure}
               onContinue={continueFromConfigure}
@@ -471,7 +466,6 @@ function ConfigureModule({
   module,
   onUnitsChange,
   onIndividualLocationChange,
-  onBusinessRelationChange,
   onServiceRelationChange,
   onBack,
   onContinue,
@@ -479,7 +473,6 @@ function ConfigureModule({
   module: PlanModule;
   onUnitsChange: (units: number) => void;
   onIndividualLocationChange: (location: IndividualLocation) => void;
-  onBusinessRelationChange: (relation: BusinessRelation) => void;
   onServiceRelationChange: (relation: ServiceRelation) => void;
   onBack: () => void;
   onContinue: () => void;
@@ -542,10 +535,6 @@ function ConfigureModule({
             </button>
           </div>
         </div>
-      )}
-
-      {module.type === "business" && module.units > 1 && (
-        <RelationChoice title="¿Son sucursales del mismo negocio o negocios diferentes?" firstLabel="Misma marca / negocio" firstHint="La primera ficha vale $65.000 y cada sucursal adicional $30.000." secondLabel="Negocios diferentes" secondHint="Cada negocio independiente vale $65.000." selected={module.businessRelation === "same-brand" ? "first" : "second"} onFirst={() => onBusinessRelationChange("same-brand")} onSecond={() => onBusinessRelationChange("different")} />
       )}
 
       {module.type === "service" && module.units > 1 && (

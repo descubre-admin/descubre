@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   BedDouble,
   BriefcaseBusiness,
   CircleHelp,
+  ChevronDown,
   LogIn,
   Menu,
   Search,
@@ -23,19 +24,31 @@ import { DashboardTransitionLink } from "@/components/layout/DashboardTransition
 import { FavoritesNavLink } from "@/components/favorites/FavoritesNavLink";
 import { PwaInstallButton } from "@/components/shared/PwaInstallButton";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import { getLocalityNavHref, getNavigationLocality, getLocalitySwitchHref, isAccommodationListingPath } from "./localityNavigation";
+import type { PublicLocality } from "@/services/localityService";
 import { cn } from "@/lib/utils";
 
 type HeaderClientProps = {
   isAuthenticated: boolean;
+  localities?: PublicLocality[];
 };
 
-export function HeaderClient({
+export function HeaderClient(props: HeaderClientProps) {
+  return <Suspense><HeaderContent {...props} /></Suspense>;
+}
+
+function HeaderContent({
   isAuthenticated,
+  localities = [],
 }: HeaderClientProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isAccommodationOverlayOpen, setIsAccommodationOverlayOpen] = useState(false);
   const [detailHeaderPrice, setDetailHeaderPrice] = useState<string | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
+  const citySlug = getNavigationLocality(pathname, useSearchParams().get("localidad"));
+  const locality = localities.find(({ slug }) => slug === citySlug);
+  const navHref = (href: string) => getLocalityNavHref(href, locality?.slug);
 
   useEffect(() => {
     function handleOverlayState(event: Event): void {
@@ -56,7 +69,7 @@ export function HeaderClient({
       window.removeEventListener("descubre:detail-header-price", handleDetailHeaderPrice);
     };
   }, []);
-  const isAccommodationsPage = pathname === "/accommodations";
+  const isAccommodationsPage = isAccommodationListingPath(pathname);
   const isEstablishmentDetailPage = /^\/[^/]+\/establishments\/[^/]+\/?$/.test(pathname);
 
   async function shareCurrentPage(): Promise<void> {
@@ -85,20 +98,51 @@ export function HeaderClient({
     setIsMenuOpen(false);
   }
 
+  function brandWithLocality(className: string) {
+    const homeHref = locality ? `/localidades/${encodeURIComponent(locality.slug)}` : "/";
+    return <div className={cn("shrink-0", className)}>
+      {locality ? <div className="flex items-center gap-2">
+        <Link href={homeHref} aria-label="Ir al inicio de la localidad" onClick={closeMenu}>
+          <BrandLogo compact markClassName="size-8 sm:size-9" />
+        </Link>
+        <div className="flex min-w-0 flex-col items-start">
+          <Link href={homeHref} onClick={closeMenu}
+            className="font-heading text-base font-bold uppercase leading-none tracking-[0.12em] text-[#0D2B45] sm:text-lg">
+            Descubre
+          </Link>
+          <label className="relative inline-flex max-w-32 items-center gap-0.5 rounded-sm text-[10px] font-bold uppercase leading-tight tracking-wider text-[#168E8A] focus-within:ring-2 focus-within:ring-primary">
+            <span aria-hidden="true" className="truncate">{locality.name}</span>
+            <ChevronDown aria-hidden="true" className="size-3 shrink-0" />
+            <select aria-label="Cambiar localidad" value={locality.slug} onChange={(event) => {
+              closeMenu();
+              router.push(getLocalitySwitchHref(pathname, event.target.value));
+            }} className="absolute inset-0 size-full cursor-pointer opacity-0">
+              {localities.map(({ id, name, slug }) => <option key={id} value={slug}>{name}</option>)}
+            </select>
+          </label>
+        </div>
+      </div> : <Link href={homeHref} aria-label="Ir al inicio" onClick={closeMenu}>
+        <BrandLogo showLocality={false} />
+      </Link>}
+    </div>;
+  }
+
+  if (pathname === "/") return <header className="border-b border-border bg-card">
+    <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
+      {brandWithLocality("")}
+      <Link href={isAuthenticated ? "/dashboard" : "/login"} className="text-sm font-bold text-primary">
+        {isAuthenticated ? "Mi panel" : "Ingresar"}
+      </Link>
+    </div>
+  </header>;
+
   return (
     <header className={cn("sticky top-0 z-50 border-b border-[#0D2B45]/10 bg-white/95 shadow-sm shadow-[#0D2B45]/5 backdrop-blur-xl", isAccommodationOverlayOpen && "hidden lg:block")}>
       <div className="mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         {isAccommodationsPage ? (
           <>
             <div className="flex min-w-0 flex-1 items-center gap-2 lg:hidden">
-              <Link
-                href="/"
-                onClick={closeMenu}
-                className="shrink-0"
-                aria-label="Ir al inicio"
-              >
-                <BrandLogo compact markClassName="size-9" />
-              </Link>
+              {brandWithLocality("")}
 
               <button
                 type="button"
@@ -120,25 +164,11 @@ export function HeaderClient({
               </button>
             </div>
 
-            <Link
-              href="/"
-              onClick={closeMenu}
-              className="hidden shrink-0 lg:block"
-              aria-label="Ir al inicio"
-            >
-              <BrandLogo />
-            </Link>
+            {brandWithLocality("hidden shrink-0 lg:block")}
           </>
         ) : (
           <>
-            <Link
-              href="/"
-              onClick={closeMenu}
-              className="shrink-0"
-              aria-label="Ir al inicio"
-            >
-              <BrandLogo />
-            </Link>
+            {brandWithLocality("shrink-0")}
 
             {isEstablishmentDetailPage ? (
               <div className="ml-auto flex shrink-0 items-center gap-2 xl:hidden">
@@ -172,28 +202,28 @@ export function HeaderClient({
         {/* Desktop */}
         <nav className="hidden items-center gap-0.5 xl:flex">
           <NavLink
-            href="/accommodations"
+            href={navHref("/accommodations")}
             icon={BedDouble}
           >
             Alojamientos
           </NavLink>
 
           <NavLink
-            href="/businesses"
+            href={navHref("/businesses")}
             icon={BriefcaseBusiness}
           >
             Negocios
           </NavLink>
 
           <NavLink
-            href="/services"
+            href={navHref("/services")}
             icon={Wrench}
           >
             Servicios
           </NavLink>
 
           <NavLink
-            href="/reta/promotions"
+            href={navHref("/reta/promotions")}
             icon={Sparkles}
           >
             Promociones
@@ -267,7 +297,7 @@ export function HeaderClient({
         <div className="hidden">
           <nav className="mx-auto flex w-full max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6">
             <MobileNavLink
-              href="/accommodations"
+              href={navHref("/accommodations")}
               icon={BedDouble}
               onClick={closeMenu}
             >
@@ -275,7 +305,7 @@ export function HeaderClient({
             </MobileNavLink>
 
             <MobileNavLink
-              href="/businesses"
+              href={navHref("/businesses")}
               icon={BriefcaseBusiness}
               onClick={closeMenu}
             >
@@ -283,7 +313,7 @@ export function HeaderClient({
             </MobileNavLink>
 
             <MobileNavLink
-              href="/services"
+              href={navHref("/services")}
               icon={Wrench}
               onClick={closeMenu}
             >
@@ -291,7 +321,7 @@ export function HeaderClient({
             </MobileNavLink>
 
             <MobileNavLink
-              href="/reta/promotions"
+              href={navHref("/reta/promotions")}
               icon={Sparkles}
               onClick={closeMenu}
             >

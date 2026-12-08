@@ -16,11 +16,13 @@ import type { PublicPromotionListing } from "@/types/promotion";
 type FeaturedPromotionsProps = {
   promotions: PublicPromotionListing[];
   citySlug: string;
+  localityName?: string;
 };
 
 export function FeaturedPromotions({
   promotions,
   citySlug,
+  localityName = "Balneario Reta",
 }: FeaturedPromotionsProps) {
   const carouselRef =
     useRef<HTMLDivElement>(null);
@@ -83,7 +85,7 @@ export function FeaturedPromotions({
               Descuentos, beneficios y
               promociones publicadas por
               alojamientos, negocios y servicios de
-              Balneario Reta.
+              {localityName}.
             </p>
           </div>
 

@@ -379,7 +379,9 @@ export async function findPublicPromotions(
     .eq(
       "establishments.status",
       "published",
-    );
+    )
+    .eq("establishments.cities.is_active", true)
+    .eq("establishments.cities.is_public", true);
 
   if (citySlug) {
     query = query.eq(

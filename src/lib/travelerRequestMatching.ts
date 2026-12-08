@@ -2,6 +2,7 @@ import type { AccommodationListing } from "@/types/accommodationListing";
 
 export type TravelerRequest = {
   id: string;
+  city_slug: string;
   arrival: string;
   departure: string;
   guests: number;
@@ -25,7 +26,7 @@ export function retaToday() {
 const maxPriceDifferencePercent = 10;
 
 export function getTravelerRequestMatch(listing: AccommodationListing, request: TravelerRequest) {
-  if (!listing.isAvailable || (request.has_pet && !listing.allowsPets)) return null;
+  if (listing.citySlug !== request.city_slug || !listing.isAvailable || (request.has_pet && !listing.allowsPets)) return null;
 
   const units = listing.units?.length ? listing.units : [listing];
   const eligible = units.filter((unit) =>

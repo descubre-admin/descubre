@@ -71,6 +71,8 @@ export async function findFeaturedAccommodations(
     .eq("cities.slug", citySlug)
     .eq("categories.slug", "accommodations")
     .eq("status", "published")
+    .eq("cities.is_active", true)
+    .eq("cities.is_public", true)
     .eq("accommodations.is_available", true)
     .order("updated_at", {
       ascending: false,

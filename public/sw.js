@@ -79,7 +79,7 @@ self.addEventListener("push", (event) => {
 
   const title = typeof data.title === "string" && data.title.trim()
     ? data.title.slice(0, 120)
-    : "Nuevo pedido en Descubre Reta";
+    : "Nuevo pedido en Descubre";
   const body = typeof data.body === "string" && data.body.trim()
     ? data.body.slice(0, 240)
     : "Una búsqueda coincide con uno de tus alojamientos. Abrí Descubre para verla.";
@@ -88,6 +88,7 @@ self.addEventListener("push", (event) => {
     body,
     icon: "/icons/icon-192.png",
     tag: "traveler-request-" + id,
+    renotify: false,
     data: { requestId: id },
   }));
 });

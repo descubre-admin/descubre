@@ -117,6 +117,8 @@ export async function findPublishedAccommodationsByCity(
     `)
     .eq("cities.slug", citySlug)
     .eq("status", "published")
+    .eq("cities.is_active", true)
+    .eq("cities.is_public", true)
     .order("created_at", {
       ascending: false,
     })

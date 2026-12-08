@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getBrowserTravelerRequests } from "@/lib/travelerRequestBrowser";
+import { getActiveLocalities } from "@/services/localityService";
 import { retaToday, travelDateLabel } from "@/lib/travelerRequestMatching";
 import { hashRequestToken } from "@/lib/travelerRequestsServer";
 
@@ -17,7 +18,7 @@ export default async function MyTravelerRequestsPage() {
   const hashes = entries.flatMap(({ token }) => hashRequestToken(token) ?? []);
   const { data, error } = hashes.length
     ? await createAdminClient().from("traveler_requests")
-      .select("id,token_hash,arrival,departure,guests,closed_at")
+      .select("id,city_slug,token_hash,arrival,departure,guests,closed_at")
       .in("token_hash", hashes)
       .order("created_at", { ascending: false })
     : { data: [], error: null };
@@ -25,6 +26,7 @@ export default async function MyTravelerRequestsPage() {
 
   const idByHash = new Map(entries.map(({ id, token }) => [hashRequestToken(token), id]));
   const requests = (data ?? []).filter((item) => idByHash.get(item.token_hash) === item.id);
+  const localityNames = new Map((await getActiveLocalities()).map(({ slug, name }) => [slug, name]));
   const today = retaToday();
 
   return (
@@ -41,10 +43,10 @@ export default async function MyTravelerRequestsPage() {
               <div>
                 <h2 className="font-semibold">{travelDateLabel(item.arrival)} al {travelDateLabel(item.departure)}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {item.guests} {item.guests === 1 ? "huésped" : "huéspedes"} · {item.closed_at ? "Cerrada" : item.arrival < today ? "Vencida" : "Publicada"}
+                  {localityNames.get(item.city_slug) ?? item.city_slug} · {item.guests} {item.guests === 1 ? "huésped" : "huéspedes"} · {item.closed_at ? "Cerrada" : item.arrival < today ? "Vencida" : "Publicada"}
                 </p>
               </div>
-              <Link href={`/accommodations/request/manage?id=${item.id}`} className="text-sm font-bold text-primary">Ver solicitud</Link>
+              <Link href={`/accommodations/request/manage?${new URLSearchParams({ id: item.id, localidad: item.city_slug })}`} className="text-sm font-bold text-primary">Ver solicitud</Link>
             </li>
           ))}
         </ul>

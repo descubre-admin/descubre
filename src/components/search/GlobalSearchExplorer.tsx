@@ -16,6 +16,7 @@ type Item = {
 };
 
 type Props = {
+  localityName?: string;
   initialQuery?: string;
   accommodations: Item[];
   businesses: Item[];
@@ -137,7 +138,7 @@ export function GlobalSearchExplorer(props: Props) {
     <main className="min-h-[calc(100dvh-150px)] bg-[#f7fafb] pb-28 dark:bg-background xl:pb-12">
       <section className="border-b border-[#0D2B45]/8 bg-white dark:border-border dark:bg-card">
         <div className="mx-auto max-w-7xl px-4 pb-6 pt-7 sm:px-6 sm:pb-8 sm:pt-10 lg:px-8">
-          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#168E8A]">Descubre Reta</p>
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#168E8A]">Descubre {props.localityName ?? "Reta"}</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight text-[#13283f] dark:text-foreground sm:text-4xl">¿Qué querés encontrar?</h1>
           <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 dark:text-muted-foreground">Buscá alojamientos, comercios, servicios y promociones en un solo lugar.</p>
 

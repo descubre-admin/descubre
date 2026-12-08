@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { getLocalityNavHref, getNavigationLocality, isAccommodationListingPath } from "./localityNavigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import {
   BedDouble,
   BriefcaseBusiness,
@@ -30,7 +31,13 @@ const menuItems = [
 ];
 
 export function MobileBottomNav() {
+  return <Suspense><MobileNavigation /></Suspense>;
+}
+
+function MobileNavigation() {
   const pathname = usePathname();
+  const citySlug = getNavigationLocality(pathname, useSearchParams().get("localidad"));
+  const navHref = (href: string) => getLocalityNavHref(href, citySlug);
   const [open, setOpen] = useState(false);
   const [isAccommodationOverlayOpen, setIsAccommodationOverlayOpen] = useState(false);
 
@@ -49,7 +56,7 @@ export function MobileBottomNav() {
   const baseItem =
     "relative flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2 text-[10px] font-semibold transition-colors";
 
-  if (isAccommodationOverlayOpen && pathname === "/accommodations") {
+  if (isAccommodationOverlayOpen && isAccommodationListingPath(pathname)) {
     return null;
   }
 
@@ -69,7 +76,7 @@ export function MobileBottomNav() {
           {menuItems.map(({ href, label, icon: Icon }, index) => (
             <Link
               key={href}
-              href={href}
+              href={navHref(href)}
               onClick={() => setOpen(false)}
               className="flex min-h-12 w-full max-w-[280px] items-center gap-4 rounded-full bg-white px-5 py-3 font-semibold text-[#0D2B45] shadow-[0_8px_24px_rgba(0,0,0,.18)] transition hover:text-[#168E8A] dark:bg-card dark:text-foreground dark:ring-1 dark:ring-border/70 animate-[menuRise_.28s_ease-out_both]"
               style={{ animationDelay: `${index * 35}ms` }}
@@ -87,7 +94,7 @@ export function MobileBottomNav() {
       >
         <div className="mx-auto grid min-h-[74px] max-w-lg grid-cols-5 px-1">
           <Link
-            href="/"
+            href={citySlug ? `/localidades/${encodeURIComponent(citySlug)}` : "/"}
             onClick={() => setOpen(false)}
             className={cn(
               baseItem,
@@ -99,7 +106,7 @@ export function MobileBottomNav() {
           </Link>
 
           <Link
-            href="/search"
+            href={navHref("/search")}
             onClick={() => setOpen(false)}
             className={cn(
               baseItem,

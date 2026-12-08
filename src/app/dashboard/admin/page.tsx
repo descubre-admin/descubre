@@ -13,6 +13,7 @@ import {
   Users,
   WalletCards,
   Lightbulb,
+  MapPin,
   AlertCircle,
 } from "lucide-react";
 
@@ -114,6 +115,7 @@ export default async function AdminDashboardPage() {
           { href: "/dashboard/admin/accounts", title: "Cuentas", text: "Verificar, suspender y revisar planes.", icon: Users },
           { href: "/dashboard/admin/transfers", title: "Transferencias", text: "Confirmar o rechazar pagos informados.", icon: Banknote },
           { href: "/dashboard/admin/subscriptions", title: "Suscripciones", text: "Montos, vencimientos, medios de pago y estados.", icon: WalletCards },
+          { href: "/dashboard/admin/localidades", title: "Localidades", text: "Agregar localidades al catálogo público.", icon: MapPin },
           { href: "/dashboard/admin/rubrics", title: "Rubros", text: "Administrar categorías de publicaciones.", icon: Tags },
         ].map(({ href, title, text, icon: Icon }) => (
           <Link key={href} href={href} className="group rounded-2xl border border-border bg-card p-5 shadow-sm transition hover:border-primary/40">

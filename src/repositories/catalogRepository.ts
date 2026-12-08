@@ -40,6 +40,7 @@ export async function findActiveCityBySlug(
     .select("id, name, slug")
     .eq("slug", citySlug)
     .eq("is_active", true)
+    .eq("is_public", true)
     .maybeSingle()
     .overrideTypes<
       CatalogRow | null,

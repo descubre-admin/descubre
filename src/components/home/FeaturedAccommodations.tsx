@@ -6,11 +6,15 @@ import { SectionHeader } from "@/components/layout/SectionHeader";
 import type { FeaturedAccommodation } from "@/types/featuredAccommodation";
 
 type FeaturedAccommodationsProps = {
+  localityName?: string;
+  href?: string;
   accommodations: FeaturedAccommodation[];
 };
 
 export function FeaturedAccommodations({
   accommodations,
+  localityName = "Balneario Reta",
+  href = "/accommodations",
 }: FeaturedAccommodationsProps) {
   if (accommodations.length === 0) {
     return null;
@@ -22,9 +26,9 @@ export function FeaturedAccommodations({
         <SectionHeader
           eyebrow="Dónde hospedarte"
           title="Alojamientos destacados"
-          description="Encontrá el lugar ideal para descansar y disfrutar tu estadía en Balneario Reta."
+          description={`Encontrá el lugar ideal para descansar y disfrutar tu estadía en ${localityName}.`}
           actionLabel="Ver todos"
-          actionHref="/accommodations"
+          actionHref={href}
         />
 
         <div

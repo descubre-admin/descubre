@@ -229,7 +229,7 @@ function HeaderContent({
             Promociones
           </NavLink>
 
-          <NavLink href="/como-funciona" icon={CircleHelp}>
+          <NavLink href={navHref("/como-funciona")} icon={CircleHelp}>
             Cómo funciona
           </NavLink>
 
@@ -326,6 +326,10 @@ function HeaderContent({
               onClick={closeMenu}
             >
               Promociones
+            </MobileNavLink>
+
+            <MobileNavLink href={navHref("/como-funciona")} icon={CircleHelp} onClick={closeMenu}>
+              Cómo funciona
             </MobileNavLink>
 
             <div

@@ -17,10 +17,9 @@ import {
 import type { AccommodationListing } from "@/types/accommodationListing";
 import { formatCurrency } from "@/utils/formatCurrency";
 
-const RETA_CENTER = { lat: -38.8945, lng: -60.3478 };
-
 type AccommodationMapProps = {
   accommodations: AccommodationListing[];
+  localityName?: string;
 };
 
 type PopupPortal = {
@@ -30,7 +29,7 @@ type PopupPortal = {
   close: () => void;
 };
 
-export function AccommodationMap({ accommodations }: AccommodationMapProps) {
+export function AccommodationMap({ accommodations, localityName }: AccommodationMapProps) {
   const mappedAccommodations = useMemo(
     () =>
       accommodations.filter(
@@ -54,7 +53,7 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
 
   return (
     <div>
-      <GoogleAccommodationMap accommodations={mappedAccommodations} />
+      <GoogleAccommodationMap accommodations={mappedAccommodations} localityName={localityName} />
 
       <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-2">
@@ -70,9 +69,10 @@ export function AccommodationMap({ accommodations }: AccommodationMapProps) {
 
 type GoogleAccommodationMapProps = {
   accommodations: AccommodationListing[];
+  localityName?: string;
 };
 
-function GoogleAccommodationMap({ accommodations }: GoogleAccommodationMapProps) {
+function GoogleAccommodationMap({ accommodations, localityName }: GoogleAccommodationMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<GoogleMapInstance | null>(null);
   const markersRef = useRef<GoogleAdvancedMarkerInstance[]>([]);
@@ -92,8 +92,10 @@ function GoogleAccommodationMap({ accommodations }: GoogleAccommodationMapProps)
         const googleMaps = await loadGoogleMaps();
         if (cancelled || !containerRef.current) return;
 
+        const first = accommodations.find(({ latitude, longitude }) => latitude !== null && longitude !== null);
+        if (!first || first.latitude === null || first.longitude === null) return;
         const map = new googleMaps.Map(containerRef.current, {
-          center: RETA_CENTER,
+          center: { lat: first.latitude, lng: first.longitude },
           zoom: 14,
           mapTypeId: googleMaps.MapTypeId.ROADMAP,
           streetViewControl: false,
@@ -238,7 +240,7 @@ function GoogleAccommodationMap({ accommodations }: GoogleAccommodationMapProps)
         <div
           ref={containerRef}
           className="h-[520px] w-full sm:h-[580px] lg:h-[680px]"
-          aria-label="Mapa de alojamientos filtrados en Balneario Reta"
+          aria-label={localityName ? `Mapa de alojamientos en ${localityName}` : "Mapa de alojamientos filtrados"}
         />
       </div>
 

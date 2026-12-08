@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Descubre Reta",
+    name: "Descubre",
     short_name: "Descubre",
     description:
-      "Alojamientos, negocios, servicios y promociones de Balneario Reta.",
+      "Alojamientos, negocios, servicios y promociones en tu próximo destino.",
     start_url: "/",
     scope: "/",
     display: "standalone",

@@ -1,3 +1,4 @@
+import { getActiveLocalities } from "@/services/localityService";
 import { Bell, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { markTravelerNoticesSeen, saveTravelerOutcome } from "@/actions/travelerFollowupActions";
@@ -16,7 +17,7 @@ const field = "mt-1 block w-full rounded-xl border border-border bg-background p
 type OpenRequest = TravelerRequest & { contact_limit: number; contacts_used: number };
 type UnreadNotice = {
   request_id: string;
-  traveler_requests: Pick<TravelerRequest, "arrival" | "departure" | "guests" | "budget">;
+  traveler_requests: Pick<TravelerRequest, "city_slug" | "arrival" | "departure" | "guests" | "budget">;
 };
 type Claim = { request_id: string; establishment_id: string; nightly_price: number };
 type MatchOption = { listing: AccommodationListing; match: NonNullable<ReturnType<typeof getTravelerRequestMatch>> };
@@ -34,11 +35,12 @@ async function loadCompatibleRequests(
   const batchSize = 100;
   const visible: VisibleRequest[] = [];
   if (!listings.length) return { matches: visible, hasNext: false };
+  const listingCities = [...new Set(listings.map(({ citySlug }) => citySlug))];
   let toSkip = offset;
 
   for (let start = 0; ; start += batchSize) {
     let query = admin.from("traveler_requests")
-      .select(`${requestColumns},contact_limit,contacts_used`)
+      .select(`${requestColumns},contact_limit,contacts_used`).in("city_slug", listingCities)
       .is("closed_at", null).gte("arrival", today)
       .order("created_at", { ascending: false }).order("id");
     if (focused) query = query.eq("id", focused);
@@ -89,6 +91,8 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
   if (!ownerId) redirect("/dashboard");
 
   const listings = await getOwnedAccommodationListings(ownerId);
+  const listingCities = [...new Set(listings.map(({ citySlug }) => citySlug))];
+  const localityNames = new Map((await getActiveLocalities()).map(({ slug, name }) => [slug, name]));
   const admin = createAdminClient();
   const pageSize = 12;
   const focused = typeof pedido === "string" && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(pedido) ? pedido : null;
@@ -97,11 +101,11 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
   const proposalsView = vista === "propuestas" && !focused;
   const [{ matches, hasNext }, { data: unseen }, { data: outcomes }] = await Promise.all([
     proposalsView ? { matches: [], hasNext: false } : loadCompatibleRequests(admin, ownerId, listings, offset, pageSize, focused),
-    admin.from("traveler_request_notices")
-      .select("request_id,traveler_requests!inner(arrival,departure,guests,budget)")
-      .eq("owner_id", ownerId).is("seen_at", null)
+    listingCities.length ? admin.from("traveler_request_notices")
+      .select("request_id,traveler_requests!inner(city_slug,arrival,departure,guests,budget)")
+      .eq("owner_id", ownerId).is("seen_at", null).in("traveler_requests.city_slug", listingCities)
       .is("traveler_requests.closed_at", null).gte("traveler_requests.arrival", retaToday())
-      .order("created_at", { ascending: false }).limit(10).returns<UnreadNotice[]>(),
+      .order("created_at", { ascending: false }).limit(10).returns<UnreadNotice[]>() : { data: [] },
     proposalsView ? admin.from("traveler_request_claims")
       .select("request_id,nightly_price,outcome,traveler_requests(arrival,departure,closed_at),establishments(name)")
       .eq("owner_id", ownerId).order("created_at", { ascending: false }).limit(30) : { data: [] },
@@ -113,7 +117,7 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
     <section className="mx-auto max-w-6xl space-y-5">
       <header className="rounded-3xl bg-primary p-6 text-primary-foreground sm:p-8">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Solicitudes de viajeros</h1>
-        <p className="mt-2 max-w-2xl">Encontrá pedidos para tus alojamientos en Reta y enviá una propuesta por WhatsApp.</p>
+        <p className="mt-2 max-w-2xl">Encontrá pedidos para tus alojamientos y enviá una propuesta por WhatsApp.</p>
       </header>
       <nav aria-label="Vistas de solicitudes" className="flex flex-wrap gap-2">
         <Link href="/dashboard/traveler-requests" aria-current={!proposalsView ? "page" : undefined} className={`rounded-xl px-4 py-2.5 text-sm font-bold ${!proposalsView ? "bg-primary text-primary-foreground" : "border border-border bg-card"}`}>Para responder</Link>
@@ -140,7 +144,7 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
                 <article key={request.id} className="overflow-hidden rounded-2xl border border-border bg-card">
                   <div className="space-y-4 p-5">
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <h3 className="text-xl font-bold">{request.guests} {request.guests === 1 ? "huésped" : "huéspedes"}</h3>
+                      <h3 className="text-xl font-bold">{localityNames.get(request.city_slug) ?? request.city_slug} · {request.guests} {request.guests === 1 ? "huésped" : "huéspedes"}</h3>
                       {newRequests.has(request.id) && <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Nuevo</span>}
                     </div>
                     <dl className="grid gap-3 rounded-xl bg-muted p-3 text-sm sm:grid-cols-2">
@@ -214,7 +218,7 @@ export default async function TravelerRequestsDashboard({ searchParams }: {
                           className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2.5 transition-colors hover:border-primary/50 hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
                         >
                           <span className="min-w-0">
-                            <span className="block text-sm font-semibold">{trip.guests} {trip.guests === 1 ? "huésped" : "huéspedes"}</span>
+                            <span className="block text-sm font-semibold">{localityNames.get(trip.city_slug) ?? trip.city_slug} · {trip.guests} {trip.guests === 1 ? "huésped" : "huéspedes"}</span>
                             <span className="mt-0.5 block text-xs text-muted-foreground">{travelDateLabel(trip.arrival)} al {travelDateLabel(trip.departure)}</span>
                             <span className="mt-0.5 block text-xs text-muted-foreground">Hasta {money.format(trip.budget)} por noche</span>
                           </span>

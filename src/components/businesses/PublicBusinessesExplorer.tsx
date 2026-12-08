@@ -15,6 +15,7 @@ import type { PublicEstablishment } from "@/repositories/publicEstablishmentRepo
 import { getBusinessOpenStatus } from "@/utils/businessHours";
 
 type PublicBusinessesExplorerProps = {
+  localityName?: string;
   businesses: PublicEstablishment[];
 };
 
@@ -27,8 +28,13 @@ function normalizeSearchValue(value: string): string {
 
 export function PublicBusinessesExplorer({
   businesses,
+  localityName = "Reta",
 }: PublicBusinessesExplorerProps) {
   const [search, setSearch] = useState("");
+  const [rubric, setRubric] = useState("");
+  const rubrics = useMemo(() => Array.from(new Map(businesses.flatMap((business) =>
+    (business.rubrics ?? []).map(({ slug, name }) => [slug, name] as const))).entries())
+    .sort((a, b) => a[1].localeCompare(b[1], "es")), [businesses]);
   const [openNowOnly, setOpenNowOnly] = useState(false);
 
   const filteredBusinesses = useMemo(() => {
@@ -43,6 +49,7 @@ export function PublicBusinessesExplorer({
           business.categoryName,
           business.cityName,
           business.address ?? "",
+          ...(business.rubrics ?? []).map(({ name }) => name),
         ].some((value) =>
           normalizeSearchValue(value).includes(normalizedSearch),
         );
@@ -50,16 +57,17 @@ export function PublicBusinessesExplorer({
       const matchesOpenNow =
         !openNowOnly || getBusinessOpenStatus(business.businessHours).isOpen;
 
-      return matchesSearch && matchesOpenNow;
+      return matchesSearch && matchesOpenNow && (!rubric || (business.rubrics ?? []).some(({ slug }) => slug === rubric));
     });
-  }, [businesses, openNowOnly, search]);
+  }, [businesses, openNowOnly, rubric, search]);
 
   const hasActiveFilters =
-    search.trim().length > 0 || openNowOnly;
+    search.trim().length > 0 || openNowOnly || Boolean(rubric);
 
 
   function clearFilters() {
     setSearch("");
+    setRubric("");
     setOpenNowOnly(false);
   }
 
@@ -70,7 +78,7 @@ export function PublicBusinessesExplorer({
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h1 className="text-3xl font-black tracking-tight text-[#13283f] sm:text-4xl">
-                Negocios en Reta
+                Negocios en {localityName}
               </h1>
             </div>
 
@@ -120,6 +128,14 @@ export function PublicBusinessesExplorer({
             </label>
           </div>
 
+          {rubrics.length > 0 && <label className="mt-3 flex w-fit flex-wrap items-center gap-2 text-sm font-semibold">
+            Rubro
+            <select value={rubric} onChange={(event) => setRubric(event.target.value)}
+              className="min-h-10 rounded-xl border border-border bg-card px-3">
+              <option value="">Todos los rubros</option>
+              {rubrics.map(([slug, name]) => <option key={slug} value={slug}>{name}</option>)}
+            </select>
+          </label>}
           {hasActiveFilters ? (
             <div className="mt-4 flex justify-end">
               <button
@@ -193,7 +209,7 @@ export function PublicBusinessesExplorer({
                   ¿Sos dueño de un negocio?
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  Sumá tu negocio a Descubre Reta y llegá a más personas.
+                  Sumá tu negocio a Descubre en {localityName} y llegá a más personas.
                 </p>
                 <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-emerald-700 sm:hidden">
                   <Check className="size-4" aria-hidden />

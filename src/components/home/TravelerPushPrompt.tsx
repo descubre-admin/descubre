@@ -74,7 +74,7 @@ export function TravelerPushPrompt() {
           <Bell className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
           <div>
             <h2 id="traveler-push-title" className="text-lg font-bold">Recibí avisos de viajeros</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Te avisamos cuando alguien busca alojamiento en Reta y su pedido coincide con una de tus propiedades o tiene un presupuesto cercano a tu tarifa.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Te avisamos cuando alguien busca alojamiento en la localidad de tu alojamiento y su pedido coincide con una de tus propiedades o tiene un presupuesto cercano a tu tarifa.</p>
           </div>
         </div>
         {message && <p role="status" className="mt-3 text-sm font-semibold">{message}</p>}

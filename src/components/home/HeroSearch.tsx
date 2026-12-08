@@ -4,10 +4,10 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search } from "lucide-react";
 
-export function HeroSearch() {
+export function HeroSearch({ basePath = "/search", initialSearch = "" }: { basePath?: string; initialSearch?: string } = {}) {
   const router = useRouter();
   const [searchTerm, setSearchTerm] =
-    useState("");
+    useState(initialSearch);
 
   function handleSubmit(
     event: FormEvent<HTMLFormElement>,
@@ -18,7 +18,7 @@ export function HeroSearch() {
       searchTerm.trim();
 
     if (!normalizedSearchTerm) {
-      router.push("/search");
+      router.push(basePath);
       return;
     }
 
@@ -26,7 +26,7 @@ export function HeroSearch() {
       q: normalizedSearchTerm,
     });
 
-    router.push(`/search?${searchParams.toString()}`);
+    router.push(`${basePath}?${searchParams.toString()}`);
   }
 
   return (

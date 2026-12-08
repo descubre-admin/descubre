@@ -14,6 +14,7 @@ import type { PublicEstablishment } from "@/repositories/publicEstablishmentRepo
 import { getBusinessOpenStatus } from "@/utils/businessHours";
 
 type PublicServicesExplorerProps = {
+  localityName?: string;
   services: PublicEstablishment[];
 };
 
@@ -26,6 +27,7 @@ function normalizeSearchValue(value: string): string {
 
 export function PublicServicesExplorer({
   services,
+  localityName = "Reta",
 }: PublicServicesExplorerProps) {
   const [search, setSearch] = useState("");
   const [openNowOnly, setOpenNowOnly] = useState(false);
@@ -82,7 +84,7 @@ export function PublicServicesExplorer({
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h1 className="text-3xl font-black tracking-tight text-[#13283f] sm:text-4xl">
-                Servicios en Reta
+                Servicios en {localityName}
               </h1>
             </div>
 
@@ -205,7 +207,7 @@ export function PublicServicesExplorer({
                   ¿Brindás un servicio?
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                  Sumalo a Descubre Reta para que turistas y vecinos puedan encontrarte.
+                  Sumalo a Descubre en {localityName} para que turistas y vecinos puedan encontrarte.
                 </p>
                 <div className="mt-3 flex items-center gap-2 text-xs font-semibold text-sky-700 sm:hidden">
                   <Check className="size-4" aria-hidden />

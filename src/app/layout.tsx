@@ -22,16 +22,16 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
   title: {
-    default: "Descubre Reta",
+    default: "Descubre",
     template: "%s | Descubre",
   },
   description:
-    "Encontrá alojamientos, negocios, servicios y promociones en Balneario Reta.",
-  applicationName: "Descubre Reta",
+    "Encontrá alojamientos, negocios, servicios y promociones en tu próximo destino.",
+  applicationName: "Descubre",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Descubre Reta",
+    title: "Descubre",
     statusBarStyle: "default",
   },
   icons: {

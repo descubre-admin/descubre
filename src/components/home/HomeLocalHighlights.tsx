@@ -14,12 +14,16 @@ type HighlightItem = {
 };
 
 type HomeLocalHighlightsProps = {
+  localityName?: string;
+  citySlug?: string;
   businesses: PublicEstablishment[];
   services: PublicEstablishment[];
 };
 
 export function HomeLocalHighlights({
   businesses,
+  localityName = "Reta",
+  citySlug,
   services,
 }: HomeLocalHighlightsProps) {
   const items = interleaveHighlights(businesses, services);
@@ -34,7 +38,7 @@ export function HomeLocalHighlights({
         <div className="flex items-end justify-between gap-4">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-primary">
-              Descubrí Reta
+              Descubrí {localityName}
             </p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
               Negocios y servicios destacados
@@ -42,8 +46,8 @@ export function HomeLocalHighlights({
           </div>
 
           <div className="hidden items-center gap-2 sm:flex">
-            <HeaderLink href="/businesses" label="Negocios" />
-            <HeaderLink href="/services" label="Servicios" />
+            <HeaderLink href={citySlug ? `/localidades/${encodeURIComponent(citySlug)}/negocios` : "/businesses"} label="Negocios" />
+            <HeaderLink href={citySlug ? `/localidades/${encodeURIComponent(citySlug)}/servicios` : "/services"} label="Servicios" />
           </div>
         </div>
 
@@ -58,8 +62,8 @@ export function HomeLocalHighlights({
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-3 sm:hidden">
-          <MobileSectionLink href="/businesses" label="Ver negocios" />
-          <MobileSectionLink href="/services" label="Ver servicios" />
+          <MobileSectionLink href={citySlug ? `/localidades/${encodeURIComponent(citySlug)}/negocios` : "/businesses"} label="Ver negocios" />
+          <MobileSectionLink href={citySlug ? `/localidades/${encodeURIComponent(citySlug)}/servicios` : "/services"} label="Ver servicios" />
         </div>
       </Container>
     </Section>

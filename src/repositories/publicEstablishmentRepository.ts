@@ -312,6 +312,8 @@ export async function findPublicEstablishmentByCityAndSlug(
     .eq("cities.slug", citySlug)
     .eq("slug", slug)
     .eq("status", "published")
+    .eq("cities.is_active", true)
+    .eq("cities.is_public", true)
     .maybeSingle()
     .overrideTypes<
       PublicEstablishmentRow | null,
@@ -527,6 +529,8 @@ export async function findPublicEstablishmentsByIds(
     .select(PUBLIC_ESTABLISHMENT_SELECT)
     .in("id", uniqueEstablishmentIds)
     .eq("status", "published")
+    .eq("cities.is_active", true)
+    .eq("cities.is_public", true)
     .overrideTypes<
       PublicEstablishmentRow[],
       { merge: false }
@@ -639,6 +643,8 @@ export async function findPublishedBusinesses(
     .from("establishments")
     .select(PUBLIC_ESTABLISHMENT_SELECT)
     .eq("status", "published")
+    .eq("cities.is_active", true)
+    .eq("cities.is_public", true)
     .eq(
       "categories.slug",
       "businesses",
@@ -744,6 +750,8 @@ export async function findPublishedServices(
     .from("establishments")
     .select(PUBLIC_ESTABLISHMENT_SELECT)
     .eq("status", "published")
+    .eq("cities.is_active", true)
+    .eq("cities.is_public", true)
     .eq(
       "categories.slug",
       "services",

@@ -1,14 +1,14 @@
 import { ClipboardList } from "lucide-react";
 import Link from "next/link";
 
-export function TravelerRequestLinks({ inverse = false }: { inverse?: boolean }) {
+export function TravelerRequestLinks({ inverse = false, citySlug = "reta" }: { inverse?: boolean; citySlug?: string }) {
   const secondary = inverse
     ? "border-white/40 bg-white/10 text-white hover:bg-white/20"
     : "border-border bg-card text-foreground hover:bg-muted";
 
   return (
     <div className="flex flex-wrap gap-2">
-      <Link href="/accommodations/request" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">
+      <Link href={`/accommodations/request?localidad=${encodeURIComponent(citySlug)}`} className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">
         Solicitar alojamiento
       </Link>
       <Link href="/accommodations/request/mine" className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors ${secondary}`}>

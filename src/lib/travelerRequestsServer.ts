@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getPublishedAccommodations } from "@/services/accommodationService";
 import { retaToday, type TravelerRequest } from "@/lib/travelerRequestMatching";
 
-export const requestColumns = "id,arrival,departure,guests,budget,has_pet";
+export const requestColumns = "id,city_slug,arrival,departure,guests,budget,has_pet";
 
 export function hashRequestToken(token: string) {
   return /^[0-9a-f]{64}$/.test(token) ? createHash("sha256").update(token).digest("hex") : null;
@@ -22,12 +22,15 @@ export async function getRequestOwner() {
 
 export async function getOwnedAccommodationListings(ownerId: string) {
   const admin = createAdminClient();
-  const { data, error } = await admin.from("establishment_members").select("establishment_id")
-    .eq("user_id", ownerId).eq("role", "owner");
+  const { data, error } = await admin.from("establishment_members").select("establishment_id,establishments!inner(cities!inner(slug))")
+    .eq("user_id", ownerId).eq("role", "owner")
+    .returns<{ establishment_id: string; establishments: { cities: { slug: string } } }[]>();
   if (error) throw new Error("Could not read accommodation memberships");
   const ids = new Set((data ?? []).map((row) => row.establishment_id));
   if (!ids.size) return [];
-  return (await getPublishedAccommodations("reta")).filter((listing) => ids.has(listing.id));
+  const cities = [...new Set((data ?? []).map(({ establishments }) => establishments.cities.slug))];
+  const listings = await Promise.all(cities.map(getPublishedAccommodations));
+  return listings.flat().filter((listing) => ids.has(listing.id));
 }
 
 export async function getOpenRequest(id: string) {

@@ -6,6 +6,7 @@ type BrandLogoProps = {
   textClassName?: string;
   inverse?: boolean;
   compact?: boolean;
+  showLocality?: boolean;
 };
 
 export function BrandLogo({
@@ -14,6 +15,7 @@ export function BrandLogo({
   textClassName,
   inverse = false,
   compact = false,
+  showLocality = true,
 }: BrandLogoProps) {
   return (
     <span className={cn("inline-flex items-center gap-3", className)}>
@@ -52,9 +54,9 @@ export function BrandLogo({
           >
             Descubre
           </span>
-          <span className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.3em] text-[#2CB7B2]">
+          {showLocality && <span className="mt-1 text-[0.65rem] font-bold uppercase tracking-[0.3em] text-[#2CB7B2]">
             Reta
-          </span>
+          </span>}
         </span>
       )}
     </span>

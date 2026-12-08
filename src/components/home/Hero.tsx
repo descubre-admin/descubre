@@ -1,18 +1,20 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 import { HeroContent } from "@/components/home/HeroContent";
 
-export function Hero() {
+export function Hero({ imageUrl = "/images/reta-hero.jpg", children }: { imageUrl?: string | null; children?: ReactNode } = {}) {
   return (
     <section className="relative isolate flex min-h-[560px] flex-col overflow-hidden bg-[#0D2B45] sm:min-h-[620px] lg:min-h-[640px]">
-      <Image
-        src="/images/reta-hero.jpg"
+      {imageUrl && <Image
+        src={imageUrl}
+        unoptimized={imageUrl.startsWith("https://")}
         alt=""
         fill
         priority
         sizes="100vw"
         className="object-cover object-center"
-      />
+      />}
 
       <div
         className="absolute inset-0 bg-gradient-to-b from-[#0D2B45]/65 via-[#0D2B45]/25 to-[#0D2B45]/75"
@@ -29,7 +31,7 @@ export function Hero() {
         aria-hidden
       />
 
-      <HeroContent />
+      {children ?? <HeroContent />}
     </section>
   );
 }

@@ -38,7 +38,10 @@ export async function findPublicTodayOffers(): Promise<PublicTodayOffer[]> {
   const { data, error } = await supabase.from("business_catalog_offers")
     .select(`id,catalog_item_id,offer_price,ends_at,
       business_catalog_items(name,price,image_path,category_override,master_products(category,image_path)),
-      establishments(name,slug,cities(slug))`)
+      establishments!inner(name,slug,cities!inner(slug))`)
+    .eq("establishments.status", "published")
+    .eq("establishments.cities.is_active", true)
+    .eq("establishments.cities.is_public", true)
     .eq("is_active", true).lte("starts_at", now).gte("ends_at", now)
     .order("ends_at", { ascending: true })
     .overrideTypes<Row[], { merge: false }>();

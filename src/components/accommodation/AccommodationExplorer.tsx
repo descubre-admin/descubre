@@ -41,12 +41,14 @@ type AccommodationExplorerProps = {
   accommodations: AccommodationListing[];
   initialView?: AccommodationView;
   initialSearch?: string;
+  localityName?: string;
 };
 
 export function AccommodationExplorer({
   accommodations,
   initialView = "list",
   initialSearch = "",
+  localityName,
 }: AccommodationExplorerProps) {
   const normalizedInitialSearch = initialSearch.trim();
   const [query, setQuery] = useState(normalizedInitialSearch);
@@ -285,7 +287,7 @@ export function AccommodationExplorer({
               )}
             </div>
           ) : (
-            <AccommodationMap accommodations={filteredAccommodations} />
+            <AccommodationMap accommodations={filteredAccommodations} localityName={localityName} />
           )}
         </section>
       ) : (

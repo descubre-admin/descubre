@@ -33,6 +33,11 @@ export async function setEstablishmentPublicationStatusService(
             "Tu cuenta debe estar aprobada antes de publicar.",
           );
 
+        case "Could not update establishment publication status: ESTABLISHMENT_CITY_NOT_PUBLIC":
+          throw new EstablishmentPublicationError(
+            "La localidad todavía está en borrador. Vas a poder publicar cuando esté activa en Descubre.",
+          );
+
         case "Could not update establishment publication status: Establishment name is required":
           throw new EstablishmentPublicationError(
             "El establecimiento debe tener un nombre.",

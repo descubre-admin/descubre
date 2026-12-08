@@ -3,6 +3,9 @@ export function isAccommodationListingPath(pathname: string) {
 }
 
 export function getNavigationLocality(pathname: string, requestLocality?: string | null) {
+  if (pathname === "/como-funciona") {
+    return requestLocality && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestLocality) ? requestLocality : undefined;
+  }
   if (pathname.startsWith("/accommodations/request")) {
     if (requestLocality && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(requestLocality)) return requestLocality;
     return pathname === "/accommodations/request" ? "reta" : undefined;
@@ -14,7 +17,11 @@ export function getNavigationLocality(pathname: string, requestLocality?: string
 }
 
 export function getLocalityNavHref(href: string, slug: string | undefined) {
-  if (!slug || slug === "reta") return href;
+  if (!slug) return href;
+  if (href === "/como-funciona" || href === "/accommodations/request") {
+    return href + "?" + new URLSearchParams({ localidad: slug });
+  }
+  if (slug === "reta") return href;
   const localPage = `/localidades/${encodeURIComponent(slug)}`;
   switch (href) {
     case "/reta/promotions": return `/${encodeURIComponent(slug)}/promotions`;
@@ -33,7 +40,7 @@ export function getLocalitySwitchHref(pathname: string, slug: string) {
   if (isAccommodationListingPath(pathname)) return getLocalityNavHref("/accommodations", slug);
   if (pathname === "/search" || (head === "localidades" && directory === "buscar")) return getLocalityNavHref("/search", slug);
   if (/^\/[^/]+\/promotions\/?$/.test(pathname)) return getLocalityNavHref("/reta/promotions", slug);
-  if (pathname === "/accommodations/request") return `/accommodations/request?localidad=${encodeURIComponent(slug)}`;
+  if (pathname === "/accommodations/request" || pathname === "/como-funciona") return getLocalityNavHref(pathname, slug);
   if (pathname === "/businesses" || (head === "localidades" && directory === "negocios")) {
     return slug === "reta" ? "/businesses" : `${localPage}/negocios`;
   }

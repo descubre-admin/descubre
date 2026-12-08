@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, BedDouble, BriefcaseBusiness, MapPin, Store } from "lucide-react";
 
+import { getLocalityNavHref } from "@/components/layout/localityNavigation";
+import { getActiveLocalities } from "@/services/localityService";
+
 const title = "Cómo funciona Descubre";
-const description = "Encontrá dónde alojarte en Reta y conocé las herramientas para publicar tu alojamiento, comercio o servicio en Descubre.";
+const description = "Elegí tu destino y conocé las herramientas para publicar tu alojamiento, comercio o servicio en Descubre.";
 
 export const metadata: Metadata = {
   title,
@@ -19,11 +22,12 @@ const textLink = "font-semibold text-primary underline decoration-primary/35 und
 type Feature = { label: string; description: string; link?: { href: string; label: string } };
 
 const travelerFeatures: Feature[] = [
+  { label: "Elegí una localidad", description: "Encontrá alojamientos, comercios y servicios del destino. Podés cambiar de localidad desde el menú." },
   { label: "Buscá en el mapa o en la lista", description: "Filtrá por fechas, cantidad de huéspedes y presupuesto. Abrí una ficha para ver fotos, ubicación y comodidades.", link: { href: "/accommodations", label: "Explorar alojamientos" } },
   { label: "Consultá por WhatsApp", description: "Elegí el alojamiento que te interesa y hablá con el dueño para confirmar disponibilidad, precio y condiciones de la estadía." },
-  { label: "Publicá lo que estás buscando", description: "Indicá fechas, cuántas personas viajan y cuánto pueden pagar por noche. Los dueños compatibles pueden enviarte propuestas. Volvé desde Mis solicitudes en el navegador donde hiciste el pedido.", link: { href: "/accommodations/request", label: "Hacer una solicitud" } },
+  { label: "Publicá lo que estás buscando", description: "Elegí tu destino e indicá fechas, cuántas personas viajan y cuánto pueden pagar por noche. Los dueños compatibles pueden enviarte propuestas. Volvé desde Mis solicitudes en el navegador donde hiciste el pedido.", link: { href: "/accommodations/request", label: "Hacer una solicitud" } },
   { label: "Guardá tus favoritos", description: "Guardá alojamientos, comercios o servicios que quieras volver a ver cuando estés organizando el viaje.", link: { href: "/favorites", label: "Ver mis favoritos" } },
-  { label: "Mirá las promociones de Reta", description: "Consultá las promociones publicadas mientras organizás tu estadía.", link: { href: "/reta/promotions", label: "Ver promociones" } },
+  { label: "Mirá las promociones de tu destino", description: "Consultá las promociones publicadas mientras organizás tu estadía.", link: { href: "/reta/promotions", label: "Ver promociones" } },
   { label: "Tené Descubre a mano", description: "Si tu dispositivo ofrece la opción, agregá Descubre a la pantalla de inicio para abrirlo con un toque." },
 ];
 
@@ -39,7 +43,7 @@ const hostFeatures: Feature[] = [
 const businessFeatures: Feature[] = [
   { label: "Ficha del comercio", description: "Mostrá qué ofrecés, dónde estás y cómo pueden contactarte. Tus clientes pueden encontrarte en el directorio y abrir tu ficha." },
   { label: "Catálogo", description: "Organizá los productos que querés mostrar para que el visitante pueda mirar tus opciones antes de consultarte." },
-  { label: "Menú digital", description: "Si tenés un local gastronómico, cargá los platos y bebidas para que tus clientes puedan abrir la carta desde el celular." },
+  { label: "Menú digital", description: "Si tenés un local gastronómico, compartí tu carta con QR y actualizá los precios desde el panel." },
   { label: "Ofertas y promociones", description: "Armá ofertas o folletos y difundí las promociones de tu comercio desde Descubre." },
   { label: "Mi QR", description: "Generá un QR para tu comercio, menú o folleto publicado. Podés descargarlo o imprimirlo para usarlo en mesas, carteles o en el mostrador." },
 ];
@@ -52,8 +56,8 @@ const serviceFeatures: Feature[] = [
 const audiences = [
   { href: "#viajeros", icon: MapPin, label: "Busco alojamiento" },
   { href: "#alojamientos", icon: BedDouble, label: "Tengo un alojamiento" },
-  { href: "#comercios", icon: Store, label: "Tengo un comercio", upcoming: true },
-  { href: "#servicios", icon: BriefcaseBusiness, label: "Ofrezco un servicio", upcoming: true },
+  { href: "#comercios", icon: Store, label: "Tengo un comercio" },
+  { href: "#servicios", icon: BriefcaseBusiness, label: "Ofrezco un servicio" },
 ];
 
 function FeatureList({ features }: { features: Feature[] }) {
@@ -85,41 +89,58 @@ const annualPrice = new Intl.NumberFormat("es-AR", {
 
 const sectionClass = "scroll-mt-28 rounded-3xl border border-border bg-card p-5 sm:p-8";
 
-function UpcomingSection({ id, title, description, features }: {
+function PublishingSection({ id, title, description, features }: {
   id: string;
   title: string;
   description: string;
   features: Feature[];
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-titulo`} className={`${sectionClass} border-dashed bg-muted/50`}>
-      <p className="mb-2 inline-flex rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-foreground">
-        Próximamente
-      </p>
-      <div className="opacity-75 grayscale">
-        <SectionTitle id={`${id}-titulo`} title={title} description={description} />
-        <FeatureList features={features} />
-      </div>
+    <section id={id} aria-labelledby={`${id}-titulo`} className={sectionClass}>
+      <SectionTitle id={`${id}-titulo`} title={title} description={description} />
+      <FeatureList features={features} />
     </section>
   );
 }
 
-export default function HowItWorksPage() {
+export default async function HowItWorksPage({ searchParams }: {
+  searchParams: Promise<{ localidad?: string | string[] }>;
+}) {
+  const { localidad } = await searchParams;
+  const locality = typeof localidad === "string"
+    ? (await getActiveLocalities()).find(({ slug }) => slug === localidad)
+    : undefined;
+  const destinationHref = locality ? `/localidades/${encodeURIComponent(locality.slug)}` : "/";
+  const accommodationHref = locality ? getLocalityNavHref("/accommodations", locality.slug) : "/";
+  const features = travelerFeatures.map((feature) => {
+    if (!feature.link) return feature;
+    const { href, label } = feature.link;
+    if (!locality && (href === "/accommodations" || href === "/reta/promotions")) {
+      return { ...feature, link: undefined };
+    }
+    return {
+      ...feature,
+      link: {
+        label,
+        href: href === "/accommodations/request" && !locality
+          ? "/accommodations/request?localidad="
+          : getLocalityNavHref(href, locality?.slug),
+      },
+    };
+  });
+
   return (
     <main className="bg-background text-foreground">
       <div className="mx-auto max-w-6xl space-y-6 px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
         <header className="overflow-hidden rounded-3xl border border-border bg-secondary/60">
           <div className="p-6 sm:p-9">
             <h1 className="max-w-xl text-4xl font-black tracking-tight sm:text-5xl">{title}</h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">Encontrá dónde quedarte en Reta o publicá lo que ofrecés para que los viajeros puedan conocerte y contactarte.</p>
+            <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground">Elegí un destino para encontrar dónde quedarte, dónde comer y qué servicios hay. También podés publicar lo que ofrecés para que vecinos y viajeros te encuentren.</p>
+            <Link href={destinationHref} className={`mt-5 ${primary}`}>
+              {locality ? `Explorar ${locality.name}` : "Elegir una localidad"} <ArrowRight className="size-4" aria-hidden />
+            </Link>
             <nav aria-label="Elegí qué querés hacer" className="mt-6 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {audiences.map(({ label, href, icon: Icon, upcoming }) => upcoming ? (
-                <div key={href} className="flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-border bg-muted/80 px-3 py-2 text-sm font-semibold text-muted-foreground">
-                  <Icon className="size-4 shrink-0" aria-hidden />
-                  <span className="flex-1">{label}</span>
-                  <span className="text-xs">Próximamente</span>
-                </div>
-              ) : (
+              {audiences.map(({ label, href, icon: Icon }) => (
                 <Link key={href} href={href} className="flex min-h-11 items-center gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm font-semibold transition hover:bg-muted">
                   <Icon className="size-4 shrink-0 text-primary" aria-hidden />
                   <span className="flex-1">{label}</span>
@@ -131,10 +152,10 @@ export default function HowItWorksPage() {
         </header>
 
         <section id="viajeros" aria-labelledby="viajeros-titulo" className={sectionClass}>
-          <SectionTitle id="viajeros-titulo" title="Si estás organizando un viaje" description="Encontrá opciones en Reta y coordiná tu estadía con el dueño." />
-          <FeatureList features={travelerFeatures} />
+          <SectionTitle id="viajeros-titulo" title="Si estás organizando un viaje" description="Encontrá opciones en tu destino y coordiná tu estadía con el dueño." />
+          <FeatureList features={features} />
           <div className="mt-5 flex flex-wrap gap-2">
-            <Link href="/accommodations" className={primary}>Buscar alojamiento <ArrowRight className="size-4" aria-hidden /></Link>
+            <Link href={accommodationHref} className={primary}>{locality ? "Buscar alojamiento" : "Elegir destino para buscar alojamiento"} <ArrowRight className="size-4" aria-hidden /></Link>
             <Link href="/accommodations/request/mine" className={secondary}>Mis solicitudes</Link>
           </div>
         </section>
@@ -167,16 +188,16 @@ export default function HowItWorksPage() {
           </div>
         </section>
 
-        <UpcomingSection
+        <PublishingSection
           id="comercios"
           title="Si tenés un comercio o local gastronómico"
-          description="Podrás mostrar lo que vendés desde una ficha, un catálogo o un menú digital."
+          description="Podés mostrar lo que vendés desde una ficha, un catálogo o un menú digital."
           features={businessFeatures}
         />
-        <UpcomingSection
+        <PublishingSection
           id="servicios"
           title="Si ofrecés un servicio"
-          description="Podrás mostrar lo que hacés para que vecinos y viajeros puedan encontrarte."
+          description="Podés mostrar lo que hacés para que vecinos y viajeros puedan encontrarte."
           features={serviceFeatures}
         />
 

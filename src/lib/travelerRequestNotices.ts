@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import webPush from "web-push";
 
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getPublishedAccommodations } from "@/services/accommodationService";
+import { findPublishedAccommodationsByCity } from "@/repositories/accommodationRepository";
 import { getTravelerRequestMatch, travelDateLabel, type TravelerRequest } from "@/lib/travelerRequestMatching";
 import { getActiveLocalities } from "@/services/localityService";
 import { getOpenRequest } from "@/lib/travelerRequestsServer";
@@ -58,7 +58,7 @@ async function deliverMatchingOwnerNotices(requestId: string) {
   const request: TravelerRequest | null = await getOpenRequest(requestId);
   if (!request) return;
 
-  const [listings, localities] = await Promise.all([getPublishedAccommodations(request.city_slug), getActiveLocalities()]);
+  const [listings, localities] = await Promise.all([findPublishedAccommodationsByCity(request.city_slug), getActiveLocalities()]);
   const locality = localities.find(({ slug }) => slug === request.city_slug);
   const admin = createAdminClient();
   const ownerMatches = new Map<string, { name: string; flexible: boolean }[]>();

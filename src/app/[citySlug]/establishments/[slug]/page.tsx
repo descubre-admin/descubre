@@ -41,6 +41,7 @@ import { PublicPromotionList } from "@/components/promotions/PublicPromotionList
 import { getPublicAccommodationBlockedPeriods } from "@/services/accommodationBlockedPeriodService";
 import { getPublicEstablishmentByCityAndSlug } from "@/services/publicEstablishmentService";
 import { getPublicEstablishmentPromotions } from "@/services/promotionService";
+import { bookedSeasonLabel, formatBookedSummerSeason, getBookedSummerSeason } from "@/lib/accommodationSeason";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { formatStoryStay } from "@/utils/createPromotionStory";
 import { formatCurrency } from "@/utils/formatCurrency";
@@ -144,6 +145,13 @@ export default async function PublicEstablishmentPage({
     ? await getPublicAccommodationBlockedPeriods(establishment.id)
     : [];
 
+  const bookedSeason = accommodation?.isAvailable
+    ? getBookedSummerSeason(blockedPeriods)
+    : null;
+  const availabilityLabel = bookedSeason
+    ? bookedSeasonLabel
+    : accommodation?.isAvailable ? "Consultar disponibilidad" : "No disponible";
+
   const pricePerNight = accommodation?.pricePerNight;
   const formattedPrice =
     accommodation && pricePerNight != null && pricePerNight > 0
@@ -186,15 +194,13 @@ export default async function PublicEstablishmentPage({
               {accommodation && (
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                    accommodation.isAvailable
+                    accommodation.isAvailable && !bookedSeason
                       ? "bg-emerald-50 text-emerald-700"
                       : "bg-amber-50 text-amber-700"
                   }`}
                 >
                   <CheckCircle2 className="size-3.5" aria-hidden />
-                  {accommodation.isAvailable
-                    ? "Consultar disponibilidad"
-                    : "No disponible"}
+                  {availabilityLabel}
                 </span>
               )}
             </div>
@@ -202,6 +208,12 @@ export default async function PublicEstablishmentPage({
             <h1 className="mt-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
               {establishment.name}
             </h1>
+
+            {bookedSeason && (
+              <p className="mt-2 text-sm text-muted-foreground">
+                {formatBookedSummerSeason(bookedSeason)}
+              </p>
+            )}
 
             <div className="mt-3">
               <PublicRubricBadges rubrics={establishment.rubrics} />
@@ -445,15 +457,13 @@ export default async function PublicEstablishmentPage({
                 {accommodation && (
                   <div
                     className={`mt-5 flex items-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold ${
-                      accommodation.isAvailable
+                      accommodation.isAvailable && !bookedSeason
                         ? "bg-emerald-50 text-emerald-700"
                         : "bg-amber-50 text-amber-700"
                     }`}
                   >
                     <CheckCircle2 className="size-5" aria-hidden />
-                    {accommodation.isAvailable
-                      ? "Consultar disponibilidad"
-                      : "No disponible temporalmente"}
+                    {availabilityLabel}
                   </div>
                 )}
 
@@ -461,7 +471,7 @@ export default async function PublicEstablishmentPage({
                   href="#availability"
                   className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-primary px-5 text-center font-bold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
-                  Consultar disponibilidad
+                  {bookedSeason ? "Ver otras fechas" : "Consultar disponibilidad"}
                 </a>
 
                 {whatsappHref && (
@@ -513,7 +523,8 @@ export default async function PublicEstablishmentPage({
       {accommodation && (
         <MobileAccommodationInquiryCta
           formattedPrice={formattedPrice}
-          isAvailable={accommodation.isAvailable}
+          availabilityLabel={availabilityLabel}
+          actionLabel={bookedSeason ? "Ver fechas" : "Consultar"}
         />
       )}
 

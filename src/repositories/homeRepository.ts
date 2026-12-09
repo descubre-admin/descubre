@@ -1,10 +1,12 @@
 import { ESTABLISHMENT_IMAGE_BUCKET } from "@/constants/establishmentImages";
 import { createPublicClient } from "@/lib/supabase/public";
 
+import { findPublicBlockedPeriodsByAccommodation } from "@/repositories/accommodationRepository";
 import type { FeaturedAccommodation } from "@/types/featuredAccommodation";
 
 type FeaturedAccommodationRow = {
   id: string;
+  accommodation_mode: "individual" | "complex" | null;
   slug: string;
   name: string;
   description: string | null;
@@ -45,6 +47,7 @@ export async function findFeaturedAccommodations(
     .from("establishments")
     .select(`
       id,
+      accommodation_mode,
       slug,
       name,
       description,
@@ -125,6 +128,12 @@ export async function findFeaturedAccommodations(
     ]),
   );
 
+  const blockedPeriods = await findPublicBlockedPeriodsByAccommodation(
+    establishments
+      .filter((establishment) => establishment.accommodation_mode !== "complex")
+      .map((establishment) => establishment.id),
+  );
+
   return establishments.map((establishment) => {
     const accommodation =
       establishment.accommodations;
@@ -164,6 +173,7 @@ export async function findFeaturedAccommodations(
         accommodation.allows_pets,
       isAvailable:
         accommodation.is_available,
+      blockedPeriods: blockedPeriods.get(establishment.id),
       coverImageUrl,
       coverImageAlt:
         coverImage?.alt_text ??

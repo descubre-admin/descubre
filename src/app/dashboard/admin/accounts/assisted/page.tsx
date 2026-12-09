@@ -53,9 +53,9 @@ export default async function AssistedAccountPage({ searchParams }: {
               <input name="units" type="number" min={1} max={999} defaultValue={1} required className={field} />
               <span className="mt-1 block text-xs font-normal text-muted-foreground">Para un complejo, indicá al menos 3 unidades en el primero.</span>
             </label>
-            <label className={label}>Unidades del segundo complejo (opcional)
-              <input name="secondComplexUnits" type="number" min={3} max={999} className={field} />
-              <span className="mt-1 block text-xs font-normal text-muted-foreground">Con la categoría Complejo, el segundo tiene una base de $120.000 al año.</span>
+            <label className={label}>Unidades de los complejos adicionales (opcional)
+              <input name="additionalComplexUnits" type="text" placeholder="Ej. 3, 5" className={field} />
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">Separá por comas las unidades de cada complejo adicional. Cada uno tiene una base de $120.000 al año.</span>
             </label>
           </>
         )}

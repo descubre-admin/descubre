@@ -103,7 +103,6 @@ export function getCustomPlanMonthly(modules: CustomPlanModule[]): number {
 }
 
 export const BUSINESS_ANNUAL_PRICE = 100_000;
-export const MAX_COMPLEXES_PER_PLAN = 2;
 export const ADDITIONAL_COMPLEX_ANNUAL_BASE = 120_000;
 
 export function getCustomModuleAnnualPrice(module: CustomPlanModule, additionalComplex = false): number {
@@ -147,13 +146,9 @@ export function parseCustomPlan(
 ): CustomPlanModule[] | undefined {
   if (!value) return undefined;
 
-  const entries = value.split(",").filter(Boolean);
-  if (entries.length === 0 || entries.length > 3 + MAX_COMPLEXES_PER_PLAN) {
-    return undefined;
-  }
+  const entries = value.split(",");
 
   const seen = new Set<CustomModuleType>();
-  let complexes = 0;
   const modules: CustomPlanModule[] = [];
 
   for (const entry of entries) {
@@ -168,10 +163,7 @@ export function parseCustomPlan(
       return undefined;
     }
 
-    if (type === "complex") {
-      complexes += 1;
-      if (units < 3 || complexes > MAX_COMPLEXES_PER_PLAN) return undefined;
-    }
+    if (type === "complex" && units < 3) return undefined;
 
     let individualLocation: "same" | "different" | undefined;
     let businessRelation: "same-brand" | "different" | undefined;

@@ -14,7 +14,7 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { ADDITIONAL_COMPLEX_ANNUAL_BASE, BUSINESS_ANNUAL_PRICE, MAX_COMPLEXES_PER_PLAN, buildCustomPlanRegisterUrl, getCustomModuleAnnualPrice, getCustomPlanAnnual, getCustomPlanAnnualPrices, parseCustomPlan } from "@/lib/customPlan";
+import { ADDITIONAL_COMPLEX_ANNUAL_BASE, BUSINESS_ANNUAL_PRICE, buildCustomPlanRegisterUrl, getCustomModuleAnnualPrice, getCustomPlanAnnual, getCustomPlanAnnualPrices, parseCustomPlan } from "@/lib/customPlan";
 import { cn } from "@/lib/utils";
 
 type ModuleType = "individual" | "complex" | "camping" | "business" | "service";
@@ -175,17 +175,13 @@ export function PricingPlansSection({
 
   const activeModule = modules.find((module) => module.id === activeModuleId) ?? null;
   const annual = getCustomPlanAnnual(modules);
-  const complexCount = modules.filter((module) => module.type === "complex").length;
-  const canAddComplex = complexCount < MAX_COMPLEXES_PER_PLAN;
   const annualPrices = getCustomPlanAnnualPrices(modules);
   const availableModules = MODULES.filter(
-    (definition) => definition.id === "complex"
-      ? canAddComplex
-      : !modules.some((module) => module.type === definition.id),
+    (definition) => definition.id === "complex" || !modules.some((module) => module.type === definition.id),
   );
 
   const chooseModule = (type: ModuleType) => {
-    if (type === "camping" || (type === "complex" && !canAddComplex)) return;
+    if (type === "camping") return;
     const created = newModule(type);
     setModules((current) => [...current, created]);
     setActiveModuleId(created.id);
@@ -198,9 +194,7 @@ export function PricingPlansSection({
       current.map((module) => {
         if (module.id !== activeModuleId) return module;
         if (module.type === "individual" && module.individualLocation === "same" && units >= 3) {
-          return canAddComplex
-            ? { ...module, type: "complex" as ModuleType, units, individualLocation: undefined }
-            : module;
+          return { ...module, type: "complex" as ModuleType, units, individualLocation: undefined };
         }
         return { ...module, units };
       }),
@@ -213,9 +207,7 @@ export function PricingPlansSection({
       current.map((module) => {
         if (module.id !== activeModuleId || module.type !== "individual") return module;
         if (location === "same" && module.units >= 3) {
-          return canAddComplex
-            ? { ...module, type: "complex" as ModuleType, individualLocation: undefined }
-            : module;
+          return { ...module, type: "complex" as ModuleType, individualLocation: undefined };
         }
         return { ...module, individualLocation: location };
       }),
@@ -346,7 +338,6 @@ export function PricingPlansSection({
             <ConfigureModule
               module={activeModule}
               price={annualPrices[modules.indexOf(activeModule)] ?? getCustomModuleAnnualPrice(activeModule)}
-              canAddComplex={canAddComplex}
               onUnitsChange={updateActiveUnits}
               onIndividualLocationChange={updateIndividualLocation}
               onServiceRelationChange={updateServiceRelation}
@@ -476,7 +467,6 @@ function ModulePicker({
 function ConfigureModule({
   module,
   price,
-  canAddComplex,
   onUnitsChange,
   onIndividualLocationChange,
   onServiceRelationChange,
@@ -485,7 +475,6 @@ function ConfigureModule({
 }: {
   module: PlanModule;
   price: number;
-  canAddComplex: boolean;
   onUnitsChange: (units: number) => void;
   onIndividualLocationChange: (location: IndividualLocation) => void;
   onServiceRelationChange: (relation: ServiceRelation) => void;
@@ -527,7 +516,6 @@ function ConfigureModule({
             hint={definition.unitHint}
             value={module.units}
             min={module.type === "complex" || module.type === "camping" ? definition.includedUnits : 1}
-            max={module.type === "individual" && module.individualLocation === "same" && !canAddComplex ? 2 : 999}
             onChange={onUnitsChange}
           />
         </div>
@@ -540,9 +528,9 @@ function ConfigureModule({
             Esto define cómo calculamos el precio. Dos unidades en el mismo lugar tienen una tarifa especial.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <button type="button" onClick={() => onIndividualLocationChange("same")} disabled={!canAddComplex && module.units >= 3} className={cn("rounded-xl border p-4 text-left transition", module.individualLocation === "same" ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
+            <button type="button" onClick={() => onIndividualLocationChange("same")} className={cn("rounded-xl border p-4 text-left transition", module.individualLocation === "same" ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
               <span className="block font-semibold text-foreground">Sí, misma ubicación</span>
-              <span className="mt-1 block text-sm text-muted-foreground">{canAddComplex ? "2 unidades: $120.000 al año. Con 3 o más pasa a Complejo." : "2 unidades: $120.000 al año. Tu plan ya incluye dos complejos."}</span>
+              <span className="mt-1 block text-sm text-muted-foreground">2 unidades: $120.000 al año. Con 3 o más pasa a Complejo.</span>
             </button>
             <button type="button" onClick={() => onIndividualLocationChange("different")} className={cn("rounded-xl border p-4 text-left transition", module.individualLocation === "different" ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
               <span className="block font-semibold text-foreground">No, ubicaciones diferentes</span>
@@ -654,7 +642,7 @@ function AddMoreStep({
                   <Plus className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-foreground">{definition.id === "complex" && hasComplex ? "Agregar segundo complejo" : definition.label}</p>{definition.id === "camping" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Próximamente</span>}</div>
+                  <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-foreground">{definition.id === "complex" && hasComplex ? "Agregar otro complejo" : definition.label}</p>{definition.id === "camping" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Próximamente</span>}</div>
                   <p className="text-xs text-muted-foreground">{definition.id === "complex" && hasComplex ? `Desde ${formatPrice(ADDITIONAL_COMPLEX_ANNUAL_BASE)} al año en la misma cuenta.` : definition.description}</p>
                 </div>
               </button>

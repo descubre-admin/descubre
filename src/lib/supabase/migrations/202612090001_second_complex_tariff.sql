@@ -82,7 +82,6 @@ begin
         if detail is not null then raise exception 'INVALID_COMPLEX_DETAIL'; end if;
         if units < 3 then raise exception 'COMPLEX_REQUIRES_THREE_UNITS'; end if;
 
-        if result_complexes >= 2 then raise exception 'COMPLEX_PLAN_LIMIT'; end if;
         result_complexes := result_complexes + 1;
         result_complex_units := result_complex_units + units;
         result_monthly := result_monthly + 12000 + greatest(units - 3, 0) * 1500;
@@ -150,14 +149,14 @@ begin
     when 'business' then units * 100000
     when 'service' then
       case when parts[3] = 'same-provider' then 45000 + (units - 1) * 20000 else units * 45000 end
-  end)::integer
+  end)::integer - greatest(count(*) filter (where parts[1] = 'complex') - 1, 0)::integer * 30000
   into price
   from unnest(string_to_array(plan_config, ',')) as entry(value)
   cross join lateral (select string_to_array(trim(entry.value), ':') as parts) as parsed
   cross join lateral (select parts[2]::integer as units) as quantity
   where trim(entry.value) <> '';
 
-  return price - case when (select count(*) from unnest(string_to_array(plan_config, ',')) as entries(module) where split_part(module, ':', 1) = 'complex') = 2 then 30000 else 0 end;
+  return price;
 end;
 $$;
 

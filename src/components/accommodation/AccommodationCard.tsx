@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 import { FavoriteButton } from "@/components/favorites/FavoriteButton";
-import { bookedSeasonLabel, getBookedSummerSeason } from "@/lib/accommodationSeason";
+import { getSummerAvailability } from "@/lib/accommodationSeason";
 import type { AccommodationListing } from "@/types/accommodationListing";
 import { getPublicEstablishmentPath } from "@/utils/publicEstablishmentPath";
 
@@ -31,12 +31,11 @@ export function AccommodationCard({
     accommodation.slug,
   );
 
-  const bookedSeason = !accommodation.unitCount && accommodation.isAvailable
-    ? getBookedSummerSeason(accommodation.blockedPeriods)
+  const summerLabel = !accommodation.unitCount && accommodation.isAvailable
+    ? getSummerAvailability(accommodation.blockedPeriods).label
     : null;
-  const availabilityLabel = bookedSeason
-    ? bookedSeasonLabel
-    : accommodation.isAvailable ? "Consultar disponibilidad" : "No disponible";
+  const availabilityLabel = summerLabel ??
+    (accommodation.isAvailable ? "Consultar disponibilidad" : "No disponible");
 
   if (variant === "map") {
     return (
@@ -61,7 +60,7 @@ export function AccommodationCard({
             </div>
           )}
 
-          {(bookedSeason || !accommodation.isAvailable) && (
+          {(summerLabel || !accommodation.isAvailable) && (
             <span className="absolute left-2.5 top-2.5 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-950">
               {availabilityLabel}
             </span>
@@ -159,7 +158,7 @@ export function AccommodationCard({
           <span
             className={[
               "inline-flex min-h-8 items-center rounded-full px-3.5 text-xs font-extrabold shadow-sm backdrop-blur-md",
-              accommodation.isAvailable && !bookedSeason
+              accommodation.isAvailable && !summerLabel
                 ? "bg-emerald-600 text-white"
                 : "bg-amber-500 text-white",
             ].join(" ")}

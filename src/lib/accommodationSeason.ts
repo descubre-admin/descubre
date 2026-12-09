@@ -2,36 +2,58 @@ import { retaToday } from "@/lib/travelerRequestMatching";
 
 type BlockedPeriod = { startDate: string; endDate: string };
 
-export const bookedSeasonLabel = "Enero y febrero ocupados";
-
-export function getBookedSummerSeason(
-  blockedPeriods: readonly BlockedPeriod[] = [],
-  today = retaToday(),
-): BlockedPeriod | null {
-  const year = Number(today.slice(0, 4));
-  const summerYear = today >= `${year}-03-01` ? year + 1 : year;
-  const startDate = `${summerYear}-01-01`;
-  const endDate = new Date(Date.UTC(summerYear, 2, 0)).toISOString().slice(0, 10);
-
-  let nextUncoveredDay = startDate;
-  const sortedPeriods = [...blockedPeriods].sort((first, second) =>
-    first.startDate.localeCompare(second.startDate),
-  );
-
-  for (const period of sortedPeriods) {
-    if (period.endDate < nextUncoveredDay) continue;
-    if (period.startDate > nextUncoveredDay) return null;
-    if (period.endDate >= endDate) return { startDate, endDate };
-
-    const nextDay = new Date(`${period.endDate}T00:00:00Z`);
-    nextDay.setUTCDate(nextDay.getUTCDate() + 1);
-    nextUncoveredDay = nextDay.toISOString().slice(0, 10);
-  }
-
-  return null;
+function nextDay(date: string) {
+  const day = new Date(`${date}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + 1);
+  return day.toISOString().slice(0, 10);
 }
 
-export function formatBookedSummerSeason({ startDate, endDate }: BlockedPeriod) {
+export function getSummerAvailability(
+  blockedPeriods: readonly BlockedPeriod[] = [],
+  today = retaToday(),
+) {
+  const year = Number(today.slice(0, 4));
+  const summerYear = today >= `${year}-03-01` ? year + 1 : year;
+  const januaryStart = `${summerYear}-01-01`;
+  const januaryEnd = `${summerYear}-01-31`;
+  const februaryStart = `${summerYear}-02-01`;
+  const februaryEnd = new Date(Date.UTC(summerYear, 2, 0)).toISOString().slice(0, 10);
+
+  const sortedPeriods = blockedPeriods
+    .filter(({ startDate, endDate }) => startDate <= februaryEnd && endDate >= januaryStart)
+    .map(({ startDate, endDate }) => ({
+      startDate: startDate < januaryStart ? januaryStart : startDate,
+      endDate: endDate > februaryEnd ? februaryEnd : endDate,
+    }))
+    .sort((first, second) => first.startDate.localeCompare(second.startDate));
+
+  const periods: BlockedPeriod[] = [];
+  for (const period of sortedPeriods) {
+    const previous = periods.at(-1);
+    if (!previous || period.startDate > nextDay(previous.endDate)) {
+      periods.push(period);
+    } else if (period.endDate > previous.endDate) {
+      previous.endDate = period.endDate;
+    }
+  }
+
+  const januaryOccupied = periods.some(({ startDate, endDate }) =>
+    startDate === januaryStart && endDate >= januaryEnd,
+  );
+  const februaryOccupied = periods.some(({ startDate, endDate }) =>
+    startDate <= februaryStart && endDate === februaryEnd,
+  );
+
+  const label = januaryOccupied && februaryOccupied
+    ? "Enero y febrero ocupados"
+    : januaryOccupied
+      ? "Enero ocupado"
+      : februaryOccupied ? "Febrero ocupado" : null;
+
+  return { label, periods };
+}
+
+export function formatSummerBlockedPeriod({ startDate, endDate }: BlockedPeriod) {
   const formatter = new Intl.DateTimeFormat("es-AR", {
     day: "numeric",
     month: "long",

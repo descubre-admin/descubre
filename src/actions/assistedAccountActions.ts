@@ -45,11 +45,17 @@ export async function createAssistedAccount(form: FormData): Promise<never> {
   const type = String(form.get("type") ?? "");
   const units = String(form.get("units") ?? "").trim();
   const [category, relation] = type.split(":");
+  const additionalUnits = String(form.get("additionalComplexUnits") ?? "").trim();
+  const additionalComplexes = additionalUnits ? additionalUnits.split(",").map((units) => units.trim()) : [];
+  if (additionalComplexes.length > 0 && (type !== "complex" || additionalComplexes.some((units) => !/^[0-9]{1,3}$/.test(units)))) {
+    back("Para agregar complejos, elegí la categoría Complejo e ingresá sus unidades separadas por comas.");
+  }
   if (type === "individual:same" && units !== "2") back("Para alojamientos en la misma ubicación, elegí 2 unidades.");
-  const modules = parseCustomPlan([category, units, relation].filter(Boolean).join(":"));
+  const firstModule = [category, units, relation].filter(Boolean).join(":");
+  const modules = parseCustomPlan([firstModule, ...additionalComplexes.map((units) => `complex:${units}`)].join(","));
   if (!username) back("El usuario debe tener entre 3 y 32 caracteres. Usá letras sin tildes, números, guion o guion bajo.");
   if (!firstName || !lastName || firstName.length > 80 || lastName.length > 80) back("Ingresá el nombre y el apellido.");
-  if (!/^[0-9]{1,3}$/.test(units) || !modules || modules.length !== 1) back("Revisá la categoría y la cantidad de publicaciones.");
+  if (!/^[0-9]{1,3}$/.test(units) || !modules || modules.length !== 1 + additionalComplexes.length) back("Revisá la categoría y la cantidad de publicaciones.");
 
   const { error } = await createAdminClient().auth.admin.createUser({
     email: getAssistedLoginEmail(username),

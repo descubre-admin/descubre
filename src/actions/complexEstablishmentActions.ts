@@ -161,8 +161,19 @@ export async function createComplexDraft(
   });
 
   if (modeError) {
+    const { error: cleanupError } = await supabase.rpc("delete_establishment", {
+      target_establishment_id: establishmentId,
+      confirmation_name: name,
+    });
+    if (cleanupError) {
+      console.error("Could not remove incomplete complex draft:", cleanupError);
+      return { error: "No pudimos activar el complejo. Revisá el borrador en tu panel." };
+    }
+    if (modeError.message === "CUSTOM_COMPLEX_COUNT_REACHED") {
+      return { error: "Alcanzaste la cantidad de complejos que permite tu plan." };
+    }
     console.error("Could not mark establishment as complex:", modeError);
-    return { error: "El complejo se creó como borrador, pero no pudimos activar el modo complejo. Revisá la migración de Supabase." };
+    return { error: "No pudimos activar el complejo. Volvé a intentar." };
   }
 
   return { error: null, establishmentId };

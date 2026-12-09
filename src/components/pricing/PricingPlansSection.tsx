@@ -14,7 +14,7 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { BUSINESS_ANNUAL_PRICE, buildCustomPlanRegisterUrl, getCustomModuleAnnualPrice, getCustomPlanAnnual, parseCustomPlan } from "@/lib/customPlan";
+import { ADDITIONAL_COMPLEX_ANNUAL_BASE, BUSINESS_ANNUAL_PRICE, buildCustomPlanRegisterUrl, getCustomModuleAnnualPrice, getCustomPlanAnnual, getCustomPlanAnnualPrices, parseCustomPlan } from "@/lib/customPlan";
 import { cn } from "@/lib/utils";
 
 type ModuleType = "individual" | "complex" | "camping" | "business" | "service";
@@ -175,8 +175,9 @@ export function PricingPlansSection({
 
   const activeModule = modules.find((module) => module.id === activeModuleId) ?? null;
   const annual = getCustomPlanAnnual(modules);
+  const annualPrices = getCustomPlanAnnualPrices(modules);
   const availableModules = MODULES.filter(
-    (definition) => !modules.some((module) => module.type === definition.id),
+    (definition) => definition.id === "complex" || !modules.some((module) => module.type === definition.id),
   );
 
   const chooseModule = (type: ModuleType) => {
@@ -193,7 +194,7 @@ export function PricingPlansSection({
       current.map((module) => {
         if (module.id !== activeModuleId) return module;
         if (module.type === "individual" && module.individualLocation === "same" && units >= 3) {
-          return { ...module, type: "complex" as ModuleType, units: Math.max(3, units), individualLocation: undefined };
+          return { ...module, type: "complex" as ModuleType, units, individualLocation: undefined };
         }
         return { ...module, units };
       }),
@@ -206,7 +207,7 @@ export function PricingPlansSection({
       current.map((module) => {
         if (module.id !== activeModuleId || module.type !== "individual") return module;
         if (location === "same" && module.units >= 3) {
-          return { ...module, type: "complex" as ModuleType, units: module.units, individualLocation: undefined };
+          return { ...module, type: "complex" as ModuleType, individualLocation: undefined };
         }
         return { ...module, individualLocation: location };
       }),
@@ -336,6 +337,7 @@ export function PricingPlansSection({
           {step === "configure" && activeModule && (
             <ConfigureModule
               module={activeModule}
+              price={annualPrices[modules.indexOf(activeModule)] ?? getCustomModuleAnnualPrice(activeModule)}
               onUnitsChange={updateActiveUnits}
               onIndividualLocationChange={updateIndividualLocation}
               onServiceRelationChange={updateServiceRelation}
@@ -464,6 +466,7 @@ function ModulePicker({
 
 function ConfigureModule({
   module,
+  price,
   onUnitsChange,
   onIndividualLocationChange,
   onServiceRelationChange,
@@ -471,6 +474,7 @@ function ConfigureModule({
   onContinue,
 }: {
   module: PlanModule;
+  price: number;
   onUnitsChange: (units: number) => void;
   onIndividualLocationChange: (location: IndividualLocation) => void;
   onServiceRelationChange: (relation: ServiceRelation) => void;
@@ -478,7 +482,6 @@ function ConfigureModule({
   onContinue: () => void;
 }) {
   const definition = getDefinition(module.type);
-  const price = getCustomModuleAnnualPrice(module);
   const showCounter = true;
 
   return (
@@ -581,6 +584,8 @@ function AddMoreStep({
   onRemove: (id: string) => void;
   onReview: () => void;
 }) {
+  const prices = getCustomPlanAnnualPrices(modules);
+  const hasComplex = modules.some((module) => module.type === "complex");
   return (
     <div>
       <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">Paso 3</p>
@@ -590,7 +595,7 @@ function AddMoreStep({
       </p>
 
       <div className="mt-7 space-y-3">
-        {modules.map((module) => {
+        {modules.map((module, index) => {
           const definition = getDefinition(module.type);
           return (
             <div key={module.id} className="flex min-w-0 items-center gap-3 rounded-2xl border border-border p-3.5 sm:gap-4 sm:p-4">
@@ -607,7 +612,7 @@ function AddMoreStep({
                   {module.units > 1 ? `${module.units} ${definition.unitLabel.toLowerCase()}` : definition.description}
                 </p>
               </div>
-              <p className="hidden font-bold text-foreground sm:block">{formatPrice(getCustomModuleAnnualPrice(module))} / año</p>
+              <p className="hidden font-bold text-foreground sm:block">{formatPrice(prices[index])} / año</p>
               <button
                 type="button"
                 onClick={() => onRemove(module.id)}
@@ -623,7 +628,7 @@ function AddMoreStep({
 
       {availableModules.length > 0 ? (
         <div className="mt-8">
-          <p className="font-bold text-foreground">Agregar otro tipo de publicación</p>
+          <p className="font-bold text-foreground">Agregar otra publicación</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {availableModules.map((definition) => (
               <button
@@ -637,8 +642,8 @@ function AddMoreStep({
                   <Plus className="h-4 w-4" />
                 </div>
                 <div>
-                  <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-foreground">{definition.label}</p>{definition.id === "camping" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Próximamente</span>}</div>
-                  <p className="text-xs text-muted-foreground">{definition.description}</p>
+                  <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-foreground">{definition.id === "complex" && hasComplex ? "Agregar otro complejo" : definition.label}</p>{definition.id === "camping" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Próximamente</span>}</div>
+                  <p className="text-xs text-muted-foreground">{definition.id === "complex" && hasComplex ? `Desde ${formatPrice(ADDITIONAL_COMPLEX_ANNUAL_BASE)} al año en la misma cuenta.` : definition.description}</p>
                 </div>
               </button>
             ))}
@@ -675,6 +680,7 @@ function ReviewStep({
   onBack: () => void;
   onContinue: () => void;
 }) {
+  const prices = getCustomPlanAnnualPrices(modules);
   return (
     <div>
       <p className="text-sm font-bold uppercase tracking-[0.16em] text-primary">Paso 4</p>
@@ -684,7 +690,7 @@ function ReviewStep({
       </p>
 
       <div className="mt-5 divide-y divide-border rounded-2xl border border-border">
-        {modules.map((module) => {
+        {modules.map((module, index) => {
           const definition = getDefinition(module.type);
           return (
             <div key={module.id} className="flex min-w-0 flex-wrap items-center gap-3 p-4 sm:flex-nowrap sm:gap-4 sm:p-4">
@@ -694,7 +700,7 @@ function ReviewStep({
                   {module.units > 1 ? `${module.units} ${definition.unitLabel.toLowerCase()}` : definition.description}
                 </p>
               </div>
-              <p className="ml-auto whitespace-nowrap font-bold text-foreground">{formatPrice(getCustomModuleAnnualPrice(module))} / año</p>
+              <p className="ml-auto whitespace-nowrap font-bold text-foreground">{formatPrice(prices[index])} / año</p>
             </div>
           );
         })}
@@ -734,12 +740,14 @@ function Counter({
   hint,
   value,
   min,
+  max = 999,
   onChange,
 }: {
   label: string;
   hint?: string;
   value: number;
   min: number;
+  max?: number;
   onChange: (value: number) => void;
 }) {
   return (
@@ -762,7 +770,8 @@ function Counter({
         <button
           type="button"
           aria-label={`Agregar ${label}`}
-          onClick={() => onChange(value + 1)}
+          onClick={() => onChange(Math.min(max, value + 1))}
+          disabled={value >= max}
           className="flex h-9 w-9 items-center justify-center rounded-full border border-border"
         >
           <Plus className="h-4 w-4" />

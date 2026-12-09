@@ -45,11 +45,16 @@ export async function createAssistedAccount(form: FormData): Promise<never> {
   const type = String(form.get("type") ?? "");
   const units = String(form.get("units") ?? "").trim();
   const [category, relation] = type.split(":");
+  const secondComplexUnits = String(form.get("secondComplexUnits") ?? "").trim();
+  if (secondComplexUnits && (type !== "complex" || !/^[0-9]{1,3}$/.test(secondComplexUnits))) {
+    back("Para agregar un segundo complejo, elegí la categoría Complejo e ingresá sus unidades.");
+  }
   if (type === "individual:same" && units !== "2") back("Para alojamientos en la misma ubicación, elegí 2 unidades.");
-  const modules = parseCustomPlan([category, units, relation].filter(Boolean).join(":"));
+  const firstModule = [category, units, relation].filter(Boolean).join(":");
+  const modules = parseCustomPlan(secondComplexUnits ? `${firstModule},complex:${secondComplexUnits}` : firstModule);
   if (!username) back("El usuario debe tener entre 3 y 32 caracteres. Usá letras sin tildes, números, guion o guion bajo.");
   if (!firstName || !lastName || firstName.length > 80 || lastName.length > 80) back("Ingresá el nombre y el apellido.");
-  if (!/^[0-9]{1,3}$/.test(units) || !modules || modules.length !== 1) back("Revisá la categoría y la cantidad de publicaciones.");
+  if (!/^[0-9]{1,3}$/.test(units) || !modules) back("Revisá la categoría y la cantidad de publicaciones.");
 
   const { error } = await createAdminClient().auth.admin.createUser({
     email: getAssistedLoginEmail(username),

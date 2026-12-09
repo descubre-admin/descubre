@@ -15,7 +15,7 @@ import { register } from "@/actions/authActions";
 import { AuthSubmitButton } from "@/components/auth/AuthSubmitButton";
 import {
   getCustomModuleLabel,
-  getCustomModuleAnnualPrice,
+  getCustomPlanAnnualPrices,
   getCustomPlanAnnual,
   parseCustomPlan,
   serializeCustomPlan,
@@ -53,6 +53,8 @@ export default async function RegisterPage({
       currency: "ARS",
       maximumFractionDigits: 0,
     }).format(value);
+
+  const annualPrices = getCustomPlanAnnualPrices(selectedModules);
 
   return (
     <section className="bg-background px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
@@ -154,9 +156,9 @@ export default async function RegisterPage({
                 </div>
 
                 <div className="mt-3 space-y-2">
-                  {selectedModules.map((module) => (
+                  {selectedModules.map((module, index) => (
                     <div
-                      key={module.type}
+                      key={`${module.type}-${index}`}
                       className="flex items-center justify-between gap-3 text-sm"
                     >
                       <span className="text-muted-foreground">
@@ -164,7 +166,7 @@ export default async function RegisterPage({
                         {module.units > 1 ? ` · ${module.units} unidades` : ""}
                       </span>
                       <span className="font-semibold text-foreground">
-                        {formatPrice(getCustomModuleAnnualPrice(module))}
+                        {formatPrice(annualPrices[index])}
                       </span>
                     </div>
                   ))}

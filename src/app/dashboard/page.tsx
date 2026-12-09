@@ -265,12 +265,12 @@ export default async function DashboardPage({
           <div className="rounded-3xl border border-border bg-card p-6 shadow-sm">
             <h2 className="text-lg font-bold text-foreground">Capacidad contratada</h2>
             <div className="mt-5 space-y-3">
-              {customModules.map((module) => {
+              {customModules.map((module, index) => {
                 const category = module.type === "business" ? "businesses" : module.type === "service" ? "services" : "accommodations";
                 const used = counts[category];
                 const limit = module.type === "complex" ? 1 : module.units;
                 return (
-                  <div key={module.type} className="rounded-2xl border border-border bg-muted/40 p-4">
+                  <div key={`${module.type}-${index}`} className="rounded-2xl border border-border bg-muted/40 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <p className="font-bold text-foreground">{getCustomModuleLabel(module.type)}</p>

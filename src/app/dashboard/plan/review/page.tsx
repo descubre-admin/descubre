@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react
 
 import {
   getCustomModuleLabel,
-  getCustomModuleAnnualPrice,
+  getCustomPlanAnnualPrices,
   getCustomPlanCapacity,
   getCustomPlanChangeKind,
   parseCustomPlan,
@@ -203,6 +203,8 @@ export default async function ReviewPlanChangePage({
     source: "dashboard",
   });
 
+  const annualPrices = getCustomPlanAnnualPrices(nextModules);
+
   return (
     <section className="mx-auto max-w-5xl py-4">
       <Link
@@ -237,8 +239,8 @@ export default async function ReviewPlanChangePage({
             </span>
           </p>
           <div className="mt-5 space-y-3">
-            {currentModules.map((module) => (
-              <div key={module.type} className="flex items-center justify-between gap-3 text-sm">
+            {currentModules.map((module, index) => (
+              <div key={`${module.type}-${index}`} className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted-foreground">
                   {getCustomModuleLabel(module.type)}
                   {module.units > 1 ? ` · ${module.units}` : ""}
@@ -264,14 +266,14 @@ export default async function ReviewPlanChangePage({
             </span>
           </p>
           <div className="mt-5 space-y-3">
-            {nextModules.map((module) => (
-              <div key={module.type} className="flex items-center justify-between gap-3 text-sm">
+            {nextModules.map((module, index) => (
+              <div key={`${module.type}-${index}`} className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted-foreground">
                   {getCustomModuleLabel(module.type)}
                   {module.units > 1 ? ` · ${module.units}` : ""}
                 </span>
                 <span className="font-semibold text-foreground">
-                  {formatPrice(getCustomModuleAnnualPrice(module))}
+                  {formatPrice(annualPrices[index])}
                 </span>
               </div>
             ))}

@@ -154,7 +154,9 @@ export function DashboardHome({
   const usageText = categoryCopy
     ? `${usage.used} de ${usage.limit} ${usage.limit === 1 ? categoryCopy.singular : categoryCopy.plural} ${usage.limit === 1 ? "utilizado" : "utilizados"}`
     : "Elegí un plan para comenzar";
-  const complexModule = customPlan?.modules.find((module) => module.type === "complex");
+  const complexModules = customPlan?.modules.filter((module) => module.type === "complex") ?? [];
+  const hasComplex = complexModules.length > 0;
+  const complexUnits = complexModules.reduce((sum, module) => sum + module.units, 0);
   const individualModule = customPlan?.modules.find((module) => module.type === "individual");
   const campingModule = customPlan?.modules.find((module) => module.type === "camping");
   const planLabel = customPlan
@@ -183,21 +185,21 @@ export function DashboardHome({
     icon: LucideIcon;
     detail?: string;
   }[] = [
-    ...(complexModule ? [{
+    ...(hasComplex ? [{
       category: "complex",
       label: "Complejos",
       singular: "complejo",
       used: complexesCount,
-      limit: 1,
+      limit: complexModules.length,
       icon: BedDouble,
-      detail: `Hasta ${complexModule.units} unidades dentro del complejo`,
+      detail: `${complexUnits} unidades contratadas en total`,
     }] : []),
     {
       category: "accommodations" as const,
       label: "Alojamientos",
       singular: "alojamiento",
-      used: complexModule ? accommodationsCount - complexesCount : accommodationsCount,
-      limit: complexModule
+      used: hasComplex ? accommodationsCount - complexesCount : accommodationsCount,
+      limit: hasComplex
         ? (individualModule?.units ?? 0) + (campingModule?.units ?? 0)
         : categoryLimits.accommodations,
       icon: BedDouble,

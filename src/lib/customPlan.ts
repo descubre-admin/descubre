@@ -103,8 +103,10 @@ export function getCustomPlanMonthly(modules: CustomPlanModule[]): number {
 }
 
 export const BUSINESS_ANNUAL_PRICE = 100_000;
+export const MAX_COMPLEXES_PER_PLAN = 2;
+export const ADDITIONAL_COMPLEX_ANNUAL_BASE = 120_000;
 
-export function getCustomModuleAnnualPrice(module: CustomPlanModule): number {
+export function getCustomModuleAnnualPrice(module: CustomPlanModule, additionalComplex = false): number {
   const extraUnits = Math.max(module.units - 1, 0);
   switch (module.type) {
     case "individual":
@@ -112,7 +114,7 @@ export function getCustomModuleAnnualPrice(module: CustomPlanModule): number {
         ? 120_000
         : module.units * 80_000;
     case "complex":
-      return 150_000 + Math.max(module.units - 3, 0) * 20_000;
+      return (additionalComplex ? ADDITIONAL_COMPLEX_ANNUAL_BASE : 150_000) + Math.max(module.units - 3, 0) * 20_000;
     case "business":
       return module.units * BUSINESS_ANNUAL_PRICE;
     case "service":
@@ -124,8 +126,13 @@ export function getCustomModuleAnnualPrice(module: CustomPlanModule): number {
   }
 }
 
+export function getCustomPlanAnnualPrices(modules: CustomPlanModule[]): number[] {
+  const firstComplex = modules.findIndex((module) => module.type === "complex");
+  return modules.map((module, index) => getCustomModuleAnnualPrice(module, index > firstComplex));
+}
+
 export function getCustomPlanAnnual(modules: CustomPlanModule[]): number {
-  return modules.reduce((total, module) => total + getCustomModuleAnnualPrice(module), 0);
+  return getCustomPlanAnnualPrices(modules).reduce((total, price) => total + price, 0);
 }
 
 export function serializeCustomPlan(modules: CustomPlanModule[]): string {
@@ -141,11 +148,12 @@ export function parseCustomPlan(
   if (!value) return undefined;
 
   const entries = value.split(",").filter(Boolean);
-  if (entries.length === 0 || entries.length > MODULE_TYPES.size) {
+  if (entries.length === 0 || entries.length > 3 + MAX_COMPLEXES_PER_PLAN) {
     return undefined;
   }
 
   const seen = new Set<CustomModuleType>();
+  let complexes = 0;
   const modules: CustomPlanModule[] = [];
 
   for (const entry of entries) {
@@ -153,15 +161,16 @@ export function parseCustomPlan(
     if (rest.length > 0 || !rawType || !rawUnits) return undefined;
 
     const type = rawType as CustomModuleType;
-    if (!MODULE_TYPES.has(type) || seen.has(type)) return undefined;
+    if (!MODULE_TYPES.has(type) || (type !== "complex" && seen.has(type))) return undefined;
 
     const units = Number(rawUnits);
     if (!Number.isInteger(units) || units < 1 || units > 999) {
       return undefined;
     }
 
-    if (type === "complex" && units < 3) {
-      return undefined;
+    if (type === "complex") {
+      complexes += 1;
+      if (units < 3 || complexes > MAX_COMPLEXES_PER_PLAN) return undefined;
     }
 
     let individualLocation: "same" | "different" | undefined;

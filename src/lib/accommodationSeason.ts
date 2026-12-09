@@ -2,7 +2,7 @@ import { retaToday } from "@/lib/travelerRequestMatching";
 
 type BlockedPeriod = { startDate: string; endDate: string };
 
-export const bookedSeasonLabel = "Alquilada toda la temporada";
+export const bookedSeasonLabel = "Enero y febrero ocupados";
 
 export function getBookedSummerSeason(
   blockedPeriods: readonly BlockedPeriod[] = [],

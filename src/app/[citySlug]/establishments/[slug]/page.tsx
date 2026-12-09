@@ -9,6 +9,7 @@ import {
   AirVent,
   ArrowLeft,
   BedDouble,
+  CalendarDays,
   Car,
   Check,
   CheckCircle2,
@@ -191,10 +192,10 @@ export default async function PublicEstablishmentPage({
                 {establishment.categoryName}
               </span>
 
-              {accommodation && (
+              {accommodation && !bookedSeason && (
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
-                    accommodation.isAvailable && !bookedSeason
+                    accommodation.isAvailable
                       ? "bg-emerald-50 text-emerald-700"
                       : "bg-amber-50 text-amber-700"
                   }`}
@@ -210,9 +211,21 @@ export default async function PublicEstablishmentPage({
             </h1>
 
             {bookedSeason && (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {formatBookedSummerSeason(bookedSeason)}
-              </p>
+              <div className="mt-4 flex max-w-md items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-amber-950 sm:p-4 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+                <CalendarDays className="mt-0.5 size-5 shrink-0" aria-hidden />
+                <div className="min-w-0">
+                  <p className="text-base font-bold leading-snug">{bookedSeasonLabel}</p>
+                  <p className="mt-1 text-base font-semibold leading-snug">
+                    {formatBookedSummerSeason(bookedSeason)}
+                  </p>
+                  <a
+                    href="#availability"
+                    className="mt-1 inline-flex min-h-11 items-center rounded-sm text-sm font-bold underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+                  >
+                    Consultar otras fechas
+                  </a>
+                </div>
+              </div>
             )}
 
             <div className="mt-3">
@@ -471,7 +484,7 @@ export default async function PublicEstablishmentPage({
                   href="#availability"
                   className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-2xl bg-primary px-5 text-center font-bold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
-                  {bookedSeason ? "Ver otras fechas" : "Consultar disponibilidad"}
+                  {bookedSeason ? "Consultar otras fechas" : "Consultar disponibilidad"}
                 </a>
 
                 {whatsappHref && (
@@ -524,7 +537,7 @@ export default async function PublicEstablishmentPage({
         <MobileAccommodationInquiryCta
           formattedPrice={formattedPrice}
           availabilityLabel={availabilityLabel}
-          actionLabel={bookedSeason ? "Ver fechas" : "Consultar"}
+          actionLabel={bookedSeason ? "Otras fechas" : "Consultar"}
         />
       )}
 

@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 
 type MobileAccommodationInquiryCtaProps = {
   formattedPrice: string | null;
-  isAvailable: boolean;
+  availabilityLabel: string;
+  actionLabel: string;
 };
 
 export function MobileAccommodationInquiryCta({
   formattedPrice,
-  isAvailable,
+  availabilityLabel,
+  actionLabel,
 }: MobileAccommodationInquiryCtaProps) {
   const [shouldHide, setShouldHide] = useState(false);
 
@@ -68,7 +70,7 @@ export function MobileAccommodationInquiryCta({
           )}
 
           <p className="text-xs text-muted-foreground">
-            {isAvailable ? "Consultar disponibilidad" : "No disponible"}
+            {availabilityLabel}
           </p>
         </div>
 
@@ -76,7 +78,7 @@ export function MobileAccommodationInquiryCta({
           href="#availability"
           className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-2xl bg-primary px-6 text-sm font-bold text-white shadow-sm transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          Consultar
+          {actionLabel}
         </a>
       </div>
     </div>

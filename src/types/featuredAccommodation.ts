@@ -15,6 +15,7 @@ export type FeaturedAccommodation = {
   hasGarage: boolean;
   allowsPets: boolean;
   isAvailable: boolean;
+  blockedPeriods?: Array<{ startDate: string; endDate: string }>;
   coverImageUrl: string | null;
   coverImageAlt: string;
 };

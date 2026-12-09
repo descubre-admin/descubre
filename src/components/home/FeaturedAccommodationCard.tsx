@@ -29,6 +29,7 @@ export function FeaturedAccommodationCard({
     hasGarage: accommodation.hasGarage,
     allowsPets: accommodation.allowsPets,
     isAvailable: accommodation.isAvailable,
+    blockedPeriods: accommodation.blockedPeriods,
     coverImageUrl: accommodation.coverImageUrl,
     coverImageAlt: accommodation.coverImageAlt,
     amenities: [],

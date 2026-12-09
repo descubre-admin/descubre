@@ -137,10 +137,7 @@ export async function findPublishedAccommodationsByCity(
     (establishment) => establishment.id,
   );
 
-  const blockedPeriodsByAccommodationId = new Map<
-    string,
-    Array<{ startDate: string; endDate: string }>
-  >();
+  const blockedPeriodsByAccommodationId = await findPublicBlockedPeriodsByAccommodation(establishmentIds);
   const unitsByEstablishmentId = new Map<
     string,
     AccommodationUnitSummaryRow[]
@@ -189,36 +186,6 @@ export async function findPublishedAccommodationsByCity(
         currentPeriods.push({ startDate: period.start_date, endDate: period.end_date });
         blockedPeriodsByUnitId.set(period.unit_id, currentPeriods);
       }
-    }
-
-    const { data: blockedPeriods, error: blockedPeriodsError } =
-      await supabase
-        .from("public_accommodation_blocked_periods")
-        .select("accommodation_id, start_date, end_date")
-        .in("accommodation_id", establishmentIds)
-        .returns<PublicBlockedPeriodRow[]>();
-
-    if (blockedPeriodsError) {
-      throw new Error(
-        `Could not load public accommodation availability: ${blockedPeriodsError.message}`,
-      );
-    }
-
-    for (const period of blockedPeriods ?? []) {
-      const currentPeriods =
-        blockedPeriodsByAccommodationId.get(
-          period.accommodation_id,
-        ) ?? [];
-
-      currentPeriods.push({
-        startDate: period.start_date,
-        endDate: period.end_date,
-      });
-
-      blockedPeriodsByAccommodationId.set(
-        period.accommodation_id,
-        currentPeriods,
-      );
     }
   }
 
@@ -358,4 +325,47 @@ export async function findPublishedAccommodationsByCity(
       ): accommodation is AccommodationListing =>
         accommodation !== null,
     );
+}
+
+export async function findPublicBlockedPeriodsByAccommodation(
+  establishmentIds: string[],
+) {
+  const blockedPeriodsByAccommodationId = new Map<
+    string,
+    Array<{ startDate: string; endDate: string }>
+  >();
+  if (establishmentIds.length === 0) return blockedPeriodsByAccommodationId;
+
+  const supabase = createPublicClient();
+  const { data: blockedPeriods, error: blockedPeriodsError } =
+    await supabase
+      .from("public_accommodation_blocked_periods")
+      .select("accommodation_id, start_date, end_date")
+      .in("accommodation_id", establishmentIds)
+      .returns<PublicBlockedPeriodRow[]>();
+
+  if (blockedPeriodsError) {
+    throw new Error(
+      `Could not load public accommodation availability: ${blockedPeriodsError.message}`,
+    );
+  }
+
+  for (const period of blockedPeriods ?? []) {
+    const currentPeriods =
+      blockedPeriodsByAccommodationId.get(
+        period.accommodation_id,
+      ) ?? [];
+
+    currentPeriods.push({
+      startDate: period.start_date,
+      endDate: period.end_date,
+    });
+
+    blockedPeriodsByAccommodationId.set(
+      period.accommodation_id,
+      currentPeriods,
+    );
+  }
+
+  return blockedPeriodsByAccommodationId;
 }

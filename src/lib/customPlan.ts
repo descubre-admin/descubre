@@ -102,18 +102,27 @@ export function getCustomPlanMonthly(modules: CustomPlanModule[]): number {
   );
 }
 
+export const INDIVIDUAL_ANNUAL_PRICE = 60_000;
 export const BUSINESS_ANNUAL_PRICE = 100_000;
-export const ADDITIONAL_COMPLEX_ANNUAL_BASE = 120_000;
+export const SMALL_COMPLEX_ANNUAL_PRICE = 100_000;
+export const LARGE_COMPLEX_ANNUAL_PRICE = 150_000;
+export const EXTRA_COMPLEX_UNIT_ANNUAL_PRICE = 20_000;
+export const ADDITIONAL_COMPLEX_DISCOUNT_PERCENT = 10;
+export const MIN_COMPLEX_UNITS = 2;
 
 export function getCustomModuleAnnualPrice(module: CustomPlanModule, additionalComplex = false): number {
   const extraUnits = Math.max(module.units - 1, 0);
   switch (module.type) {
     case "individual":
       return module.individualLocation === "same" && module.units === 2
-        ? 120_000
-        : module.units * 80_000;
-    case "complex":
-      return (additionalComplex ? ADDITIONAL_COMPLEX_ANNUAL_BASE : 150_000) + Math.max(module.units - 3, 0) * 20_000;
+        ? SMALL_COMPLEX_ANNUAL_PRICE
+        : module.units * INDIVIDUAL_ANNUAL_PRICE;
+    case "complex": {
+      const price = module.units <= 3
+        ? SMALL_COMPLEX_ANNUAL_PRICE
+        : LARGE_COMPLEX_ANNUAL_PRICE + Math.max(module.units - 5, 0) * EXTRA_COMPLEX_UNIT_ANNUAL_PRICE;
+      return additionalComplex ? price * (100 - ADDITIONAL_COMPLEX_DISCOUNT_PERCENT) / 100 : price;
+    }
     case "business":
       return module.units * BUSINESS_ANNUAL_PRICE;
     case "service":
@@ -163,7 +172,7 @@ export function parseCustomPlan(
       return undefined;
     }
 
-    if (type === "complex" && units < 3) return undefined;
+    if (type === "complex" && units < MIN_COMPLEX_UNITS) return undefined;
 
     let individualLocation: "same" | "different" | undefined;
     let businessRelation: "same-brand" | "different" | undefined;

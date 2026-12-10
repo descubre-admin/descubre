@@ -14,7 +14,7 @@ import {
   Wrench,
 } from "lucide-react";
 
-import { ADDITIONAL_COMPLEX_ANNUAL_BASE, BUSINESS_ANNUAL_PRICE, buildCustomPlanRegisterUrl, getCustomModuleAnnualPrice, getCustomPlanAnnual, getCustomPlanAnnualPrices, parseCustomPlan } from "@/lib/customPlan";
+import { ADDITIONAL_COMPLEX_DISCOUNT_PERCENT, BUSINESS_ANNUAL_PRICE, EXTRA_COMPLEX_UNIT_ANNUAL_PRICE, INDIVIDUAL_ANNUAL_PRICE, LARGE_COMPLEX_ANNUAL_PRICE, MIN_COMPLEX_UNITS, SMALL_COMPLEX_ANNUAL_PRICE, buildCustomPlanRegisterUrl, getCustomModuleAnnualPrice, getCustomPlanAnnual, getCustomPlanAnnualPrices, parseCustomPlan } from "@/lib/customPlan";
 import { cn } from "@/lib/utils";
 
 type ModuleType = "individual" | "complex" | "camping" | "business" | "service";
@@ -61,10 +61,10 @@ const MODULES: ModuleDefinition[] = [
     label: "Complejo",
     description: "Varias unidades de alojamiento en un mismo lugar",
 
-    includedUnits: 3,
+    includedUnits: MIN_COMPLEX_UNITS,
 
     unitLabel: "Unidades del complejo",
-    unitHint: "Las primeras 3 unidades están incluidas.",
+    unitHint: `De 2 a 3 unidades, ${formatPrice(SMALL_COMPLEX_ANNUAL_PRICE)} al año. De 4 a 5, ${formatPrice(LARGE_COMPLEX_ANNUAL_PRICE)} al año. Desde la sexta, ${formatPrice(EXTRA_COMPLEX_UNIT_ANNUAL_PRICE)} por unidad adicional.`,
     icon: Building2,
   },
   {
@@ -193,7 +193,7 @@ export function PricingPlansSection({
     setModules((current) =>
       current.map((module) => {
         if (module.id !== activeModuleId) return module;
-        if (module.type === "individual" && module.individualLocation === "same" && units >= 3) {
+        if (module.type === "individual" && module.individualLocation === "same" && units >= MIN_COMPLEX_UNITS) {
           return { ...module, type: "complex" as ModuleType, units, individualLocation: undefined };
         }
         return { ...module, units };
@@ -206,7 +206,7 @@ export function PricingPlansSection({
     setModules((current) =>
       current.map((module) => {
         if (module.id !== activeModuleId || module.type !== "individual") return module;
-        if (location === "same" && module.units >= 3) {
+        if (location === "same" && module.units >= MIN_COMPLEX_UNITS) {
           return { ...module, type: "complex" as ModuleType, individualLocation: undefined };
         }
         return { ...module, individualLocation: location };
@@ -525,16 +525,16 @@ function ConfigureModule({
         <div className="mt-5 rounded-2xl border border-border bg-primary/5 p-4">
           <p className="font-semibold text-foreground">¿Están en la misma ubicación?</p>
           <p className="mt-1 text-sm leading-6 text-muted-foreground">
-            Esto define cómo calculamos el precio. Dos unidades en el mismo lugar tienen una tarifa especial.
+            Si están en el mismo lugar, podés publicarlos juntos como complejo.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <button type="button" onClick={() => onIndividualLocationChange("same")} className={cn("rounded-xl border p-4 text-left transition", module.individualLocation === "same" ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
               <span className="block font-semibold text-foreground">Sí, misma ubicación</span>
-              <span className="mt-1 block text-sm text-muted-foreground">2 unidades: $120.000 al año. Con 3 o más pasa a Complejo.</span>
+              <span className="mt-1 block text-sm text-muted-foreground">Publicalos como complejo desde {formatPrice(SMALL_COMPLEX_ANNUAL_PRICE)} al año.</span>
             </button>
             <button type="button" onClick={() => onIndividualLocationChange("different")} className={cn("rounded-xl border p-4 text-left transition", module.individualLocation === "different" ? "border-primary bg-primary/10" : "border-border hover:border-primary/40")}>
               <span className="block font-semibold text-foreground">No, ubicaciones diferentes</span>
-              <span className="mt-1 block text-sm text-muted-foreground">Cada alojamiento independiente vale $80.000.</span>
+              <span className="mt-1 block text-sm text-muted-foreground">Cada alojamiento independiente vale {formatPrice(INDIVIDUAL_ANNUAL_PRICE)} al año.</span>
             </button>
           </div>
         </div>
@@ -643,7 +643,7 @@ function AddMoreStep({
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2"><p className="font-semibold text-foreground">{definition.id === "complex" && hasComplex ? "Agregar otro complejo" : definition.label}</p>{definition.id === "camping" && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">Próximamente</span>}</div>
-                  <p className="text-xs text-muted-foreground">{definition.id === "complex" && hasComplex ? `Desde ${formatPrice(ADDITIONAL_COMPLEX_ANNUAL_BASE)} al año en la misma cuenta.` : definition.description}</p>
+                  <p className="text-xs text-muted-foreground">{definition.id === "complex" && hasComplex ? `${ADDITIONAL_COMPLEX_DISCOUNT_PERCENT}% de descuento en cada complejo adicional de la misma cuenta.` : definition.description}</p>
                 </div>
               </button>
             ))}

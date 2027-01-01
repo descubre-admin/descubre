@@ -34,8 +34,8 @@ export function MenuSwitcher({ menus, selectedId }: { menus: BusinessMenu[]; sel
       const selected = menu.id === selectedId;
       return <li key={menu.id} className="min-w-fit flex-1">
         <Link href={publicMenuPath(menu.establishmentId, menu.id)} aria-current={selected ? "page" : undefined}
-          style={selected ? { color } : undefined}
-          className={`flex h-11 items-center justify-center whitespace-nowrap rounded-xl px-4 font-bold ${selected ? "bg-white" : "text-white"}`}>
+          style={selected ? { color, backgroundColor: "#fff" } : undefined}
+          className={`flex h-11 items-center justify-center whitespace-nowrap rounded-xl px-4 font-bold ${selected ? "" : "text-white"}`}>
           {menu.name}
         </Link>
       </li>;

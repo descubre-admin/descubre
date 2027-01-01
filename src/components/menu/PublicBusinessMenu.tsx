@@ -21,8 +21,8 @@ export function PublicBusinessMenu({ businessName, items, design }: { businessNa
   return <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
     {!design && <div className="text-center"><p className="text-xs font-black uppercase tracking-[.18em] text-primary">Menú digital</p><h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">{businessName}</h1></div>}
     <div className="sticky top-[var(--menu-bar-height,0px)] z-20 mt-6 bg-background/95 py-3 backdrop-blur" style={surface}>
-      <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input aria-label="Buscar en el menú" style={surface} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar en el menú..." className="w-full rounded-xl border border-border bg-white py-3 pl-10 pr-4 outline-none focus:border-primary"/></div>
-      {!design?.hideCategoryTitles && <div className="mt-3 flex gap-2 overflow-x-auto pb-1"><button style={design ? { ...surface, border: category === "Todas" ? `2px solid ${design.accent}` : undefined } : undefined} onClick={()=>setCategory("Todas")} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${category==="Todas"?"bg-primary text-white":"border border-border bg-white"}`}>Todas</button>{categories.map(c=><button key={c} style={design ? { ...surface, border: category === c ? `2px solid ${design.accent}` : undefined } : undefined} onClick={()=>setCategory(c)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${category===c?"bg-primary text-white":"border border-border bg-white"}`}>{c}</button>)}</div>}
+      <div className="relative"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"/><input aria-label="Buscar en el menú" style={surface} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar en el menú..." className={"w-full rounded-xl border border-border py-3 pl-10 pr-4 outline-none focus:border-primary"+(design ? "" : " bg-card")}/></div>
+      {!design?.hideCategoryTitles && <div className="mt-3 flex gap-2 overflow-x-auto pb-1"><button style={design ? { ...surface, border: category === "Todas" ? `2px solid ${design.accent}` : undefined } : undefined} onClick={()=>setCategory("Todas")} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${category==="Todas"?"bg-primary text-primary-foreground":`border border-border ${design ? "" : "bg-card"}`}`}>Todas</button>{categories.map(c=><button key={c} style={design ? { ...surface, border: category === c ? `2px solid ${design.accent}` : undefined } : undefined} onClick={()=>setCategory(c)} className={`shrink-0 rounded-full px-4 py-2 text-sm font-bold ${category===c?"bg-primary text-primary-foreground":`border border-border ${design ? "" : "bg-card"}`}`}>{c}</button>)}</div>}
     </div>
     <div className={design?.editorial ? "mt-5 gap-8 @2xl:columns-2" : "mt-5 space-y-8"}>{categories.filter(c=>category==="Todas"||c===category).map(c=>{
       const categoryItems=visible.filter(i=>i.category===c);if(!categoryItems.length)return null;
@@ -30,7 +30,7 @@ export function PublicBusinessMenu({ businessName, items, design }: { businessNa
         const imageUrl = design?.photoStyle === "none" ? null : item.imageUrl;
         const wide = design?.photoStyle === "wide";
         const appearance = design?.appearance ?? (design?.editorial ? "lines" : "cards");
-        const frame = appearance === "cards" ? "rounded-2xl border border-current/15 overflow-hidden bg-white"
+        const frame = appearance === "cards" ? "rounded-2xl border border-current/15 overflow-hidden" + (design ? "" : " bg-card")
           : appearance === "lines" ? "border-b border-current/20" : "";
         return <article style={appearance === "cards" ? surface : undefined} key={item.id} className={`${frame} ${!item.isAvailable ? "opacity-60" : ""}`}>
           {imageUrl ? (
@@ -44,7 +44,7 @@ export function PublicBusinessMenu({ businessName, items, design }: { businessNa
         </article>;
       })}</div></section>
     })}</div>
-    {!visible.length?<div className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">No encontramos opciones con esa búsqueda.</div>:null}
+    {!visible.length?<div style={surface} className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">No encontramos opciones con esa búsqueda.</div>:null}
   </section>;
 }
 function MenuText({item,design}:{item:BusinessMenuItem;design?:BusinessMenuDesign}){

@@ -57,6 +57,28 @@ export async function readPdfPrices(url: string) {
   }
 }
 
+/** Pasa los precios editados en el PDF a los platos leídos del original. Devuelve los que no encontró. */
+export function applyPdfPrices(items: { name: string; category: string; price: number | null }[], spots: PdfPrice[], changes: PdfPriceChanges) {
+  const used = new Set<number>();
+  const missing: string[] = [];
+  const key = (value: string) => value.toLocaleLowerCase("es").replace(/[\s.]+/g, " ").trim();
+  for (const spot of spots) {
+    const original = /^consultar$/i.test(spot.text) ? null
+      : Number(spot.text.replace(/^(?:\$|ARS)\s*/i, "").replaceAll(".", "").replace(",", "."));
+    const matches = items.flatMap((item, index) => !used.has(index) && item.price === original
+      && key(item.name) === key(spot.name) ? [index] : []);
+    const index = matches.find((entry) => items[entry].category === spot.category) ?? matches[0];
+    const changed = Object.hasOwn(changes, spot.id);
+    if (index === undefined) {
+      if (changed) missing.push(spot.name);
+      continue;
+    }
+    used.add(index);
+    if (changed) items[index].price = changes[spot.id] === "" ? null : Number(changes[spot.id].replace(",", "."));
+  }
+  return missing;
+}
+
 function replacePrice(context: CanvasRenderingContext2D, spot: PdfPrice, value: string, page: PDFPageProxy, scale: number) {
   const viewport = page.getViewport({ scale });
   const [x, baseline] = viewport.convertToViewportPoint(spot.x, spot.y);

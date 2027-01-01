@@ -76,9 +76,9 @@ export default async function PublicMenuPage({
     : { data: null };
 
   return (
-    <main className="min-h-screen bg-[#F7F8F9]" style={switcher ? { "--menu-bar-height": "60px" } as CSSProperties : undefined}>
+    <main className="min-h-screen bg-background" style={switcher ? { "--menu-bar-height": "60px" } as CSSProperties : undefined}>
       {previewing ? (
-        <p className="bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-950">
+        <p className="bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-900">
           Vista previa de «{menu?.name}». Está oculta: solo la ve quien administra el negocio.
         </p>
       ) : (

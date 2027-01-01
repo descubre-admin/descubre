@@ -225,7 +225,7 @@ export function UploadOriginalMenu({ establishmentId, menuId, severalMenus = fal
         {convert && !pdf && !publishedPdf && <p className="text-sm">Elegí un PDF en el selector de arriba.</p>}
         <div hidden={!convert}>
           {openedConverter && <ImportEditor establishmentId={establishmentId} menuId={menuId}
-            selectedPdf={pdf ? files[0] : undefined} publishedPdf={publishedPdf} useParentPicker />}
+            selectedPdf={pdf ? files[0] : undefined} publishedPdf={sourcePdf ?? publishedPdf} publishedPrices={pdfPrices} useParentPicker />}
         </div>
       </div>}
     </div>

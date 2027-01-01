@@ -55,7 +55,7 @@ export default async function AssistedAccountPage({ searchParams }: {
             </label>
             <label className={label}>Unidades de los complejos adicionales (opcional)
               <input name="additionalComplexUnits" type="text" placeholder="Ej. 3, 5" className={field} />
-              <span className="mt-1 block text-xs font-normal text-muted-foreground">Separá por comas las unidades de cada complejo adicional. Cada uno tiene una base de $120.000 al año.</span>
+              <span className="mt-1 block text-xs font-normal text-muted-foreground">Separá por comas las unidades de cada complejo adicional. Cada complejo adicional tiene un 10% de descuento sobre su tarifa anual.</span>
             </label>
           </>
         )}

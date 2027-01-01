@@ -1,3 +1,4 @@
+import { BusinessMenusManager } from "@/components/menu/BusinessMenusManager";
 import { BusinessMenuQuickEdit } from "@/components/menu/BusinessMenuQuickEdit";
 import { menuFilesBucket } from "@/lib/businessMenuFiles";
 import { UploadOriginalMenu } from "@/components/menu/UploadOriginalMenu";
@@ -17,6 +18,7 @@ import {
 import { DeleteMenuItemButton } from "@/components/menu/DeleteMenuItemButton";
 import { MenuImageInput } from "@/components/menu/MenuImageInput";
 import { createClient } from "@/lib/supabase/server";
+import { findBusinessMenus } from "@/repositories/businessMenusRepository";
 import { findBusinessMenuItems } from "@/repositories/businessMenuRepository";
 import { formatCurrency } from "@/utils/formatCurrency";
 
@@ -25,10 +27,10 @@ export default async function MenuAdminPage({
   searchParams,
 }: {
   params: Promise<{ establishmentId: string }>;
-  searchParams: Promise<{ message?: string; error?: string }>;
+  searchParams: Promise<{ message?: string; error?: string; carta?: string | string[] }>;
 }) {
   const { establishmentId } = await params;
-  const { message, error } = await searchParams;
+  const { message, error, carta } = await searchParams;
   const supabase = await createClient();
 
   const {
@@ -46,6 +48,9 @@ export default async function MenuAdminPage({
     .maybeSingle();
 
   if (!member) notFound();
+  const menus = await findBusinessMenus(establishmentId);
+  const menu = menus.find(({ id }) => id === (carta ?? establishmentId));
+  if (!menu) notFound();
 
   const [{ data: business }, items, { data: original }] = await Promise.all([
     supabase
@@ -53,9 +58,9 @@ export default async function MenuAdminPage({
       .select("name,status")
       .eq("id", establishmentId)
       .single(),
-    findBusinessMenuItems(establishmentId),
+    findBusinessMenuItems(establishmentId, menu.id),
     createAdminClient().from("business_menu_files").select("paths,is_active,base_pdf_path,pdf_prices")
-      .eq("establishment_id", establishmentId).maybeSingle<{ paths: string[]; is_active: boolean; base_pdf_path: string | null; pdf_prices: Record<string, string> }>(),
+      .eq("menu_id", menu.id).maybeSingle<{ paths: string[]; is_active: boolean; base_pdf_path: string | null; pdf_prices: Record<string, string> }>(),
   ]);
 
   if (!business) notFound();
@@ -69,7 +74,7 @@ export default async function MenuAdminPage({
 
   const fileUrls = (original?.paths ?? []).map((path) => supabase.storage.from(menuFilesBucket).getPublicUrl(path).data.publicUrl);
   const { data: design } = showsFile && items.length ? await createAdminClient().from("business_menu_designs")
-    .select("published").eq("establishment_id", establishmentId).maybeSingle<{ published: BusinessMenuDesign | null }>()
+    .select("published").eq("menu_id", menu.id).maybeSingle<{ published: BusinessMenuDesign | null }>()
     : { data: null };
   const editablePreview = items.length ? (design?.published
     ? <DesignedBusinessMenu businessName={business.name} items={items} design={design.published} />
@@ -87,13 +92,7 @@ export default async function MenuAdminPage({
         <h1 className="mt-2 text-3xl font-black">
           {business.name}
         </h1>
-        <UploadOriginalMenu establishmentId={establishmentId} published={showsFile} hasFile={!!original} publishedPdf={publishedPdf} pdfPath={pdfPath}
-          sourcePdf={sourcePdf} pdfPrices={original?.pdf_prices}
-          itemCount={items.length} businessPublished={business.status === "published"}
-          fileUrls={fileUrls} editablePreview={editablePreview}>
-        {items.length > 0 && <BusinessMenuQuickEdit establishmentId={establishmentId}
-          items={items.map(({ id, name, category, price }) => ({ id, name, category, price }))} />}
-
+        <div role="status">
         {message ? (
           <div className="mt-5 rounded-xl bg-secondary p-4 text-sm font-bold text-primary">
             {message}
@@ -105,6 +104,14 @@ export default async function MenuAdminPage({
             {error}
           </div>
         ) : null}
+        </div>
+        <BusinessMenusManager key={`${menu.id}:${menus.length}`} establishmentId={establishmentId} menus={menus} selectedId={menu.id} businessPublished={business.status === "published"} />
+        <UploadOriginalMenu key={menu.id} establishmentId={establishmentId} menuId={menu.id} severalMenus={menus.length > 1} menuVisible={menu.isVisible} published={showsFile} hasFile={!!original} publishedPdf={publishedPdf} pdfPath={pdfPath}
+          sourcePdf={sourcePdf} pdfPrices={original?.pdf_prices}
+          itemCount={items.length} businessPublished={business.status === "published"}
+          fileUrls={fileUrls} editablePreview={editablePreview}>
+        {items.length > 0 && <BusinessMenuQuickEdit establishmentId={establishmentId} menuId={menu.id}
+          items={items.map(({ id, name, category, price }) => ({ id, name, category, price }))} />}
 
         <details className="mt-7 rounded-2xl border border-border bg-white shadow-sm">
           <summary className="cursor-pointer list-none p-5 font-black">
@@ -120,6 +127,7 @@ export default async function MenuAdminPage({
               name="establishmentId"
               value={establishmentId}
             />
+            <input type="hidden" name="menuId" value={menu.id} />
             <input
               type="hidden"
               name="displayOrder"
@@ -258,6 +266,7 @@ export default async function MenuAdminPage({
                               name="establishmentId"
                               value={establishmentId}
                             />
+                            <input type="hidden" name="menuId" value={menu.id} />
                             <input
                               type="hidden"
                               name="itemId"
@@ -300,6 +309,7 @@ export default async function MenuAdminPage({
                             name="establishmentId"
                             value={establishmentId}
                           />
+                          <input type="hidden" name="menuId" value={menu.id} />
                           <input
                             type="hidden"
                             name="itemId"
@@ -353,6 +363,7 @@ export default async function MenuAdminPage({
                         <div className="mt-3">
                           <DeleteMenuItemButton
                             establishmentId={establishmentId}
+                            menuId={menu.id}
                             itemId={item.id}
                             itemName={item.name}
                           />

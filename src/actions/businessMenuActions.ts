@@ -16,6 +16,7 @@ import {
   updateBusinessMenuItem,
   uploadBusinessMenuImage,
 } from "@/repositories/businessMenuRepository";
+import { menuBelongsToBusiness } from "@/repositories/businessMenusRepository";
 import {
   getEstablishmentImageExtension,
   validateEstablishmentImage,
@@ -27,9 +28,11 @@ function value(formData: FormData, key: string): string {
 
 function menuUrl(
   establishmentId: string,
+  menuId: string,
   params?: { message?: string; error?: string },
 ): string {
   const search = new URLSearchParams();
+  if (menuId !== establishmentId) search.set("carta", menuId);
   if (params?.message) search.set("message", params.message);
   if (params?.error) search.set("error", params.error);
   return `/dashboard/menu/${establishmentId}${search.size ? `?${search}` : ""}`;
@@ -114,6 +117,7 @@ export async function createBusinessMenuItemAction(
   formData: FormData,
 ) {
   const establishmentId = value(formData, "establishmentId");
+  const menuId = value(formData, "menuId") || establishmentId;
   if (!establishmentId) redirect("/dashboard/menu");
 
   let createdItemId: string | null = null;
@@ -125,9 +129,13 @@ export async function createBusinessMenuItemAction(
     const fields = validateTextFields(formData);
     const price = parsePrice(formData);
     const image = getImage(formData);
+    if (!(await menuBelongsToBusiness(establishmentId, menuId))) {
+      throw new Error("No encontramos esa carta.");
+    }
 
     createdItemId = await createBusinessMenuItem({
       establishmentId,
+      menuId,
       category: fields.category,
       name: fields.name,
       description: fields.description,
@@ -170,11 +178,11 @@ export async function createBusinessMenuItemAction(
         ? error.message
         : "No pudimos agregar el plato.";
 
-    redirect(menuUrl(establishmentId, { error: message }));
+    redirect(menuUrl(establishmentId, menuId, { error: message }));
   }
 
   redirect(
-    menuUrl(establishmentId, {
+    menuUrl(establishmentId, menuId, {
       message: "Plato agregado.",
     }),
   );
@@ -184,6 +192,7 @@ export async function updateBusinessMenuItemAction(
   formData: FormData,
 ) {
   const establishmentId = value(formData, "establishmentId");
+  const menuId = value(formData, "menuId") || establishmentId;
   const itemId = value(formData, "itemId");
 
   if (!establishmentId || !itemId) {
@@ -258,11 +267,11 @@ export async function updateBusinessMenuItemAction(
         ? error.message
         : "No pudimos actualizar el plato.";
 
-    redirect(menuUrl(establishmentId, { error: message }));
+    redirect(menuUrl(establishmentId, menuId, { error: message }));
   }
 
   redirect(
-    menuUrl(establishmentId, {
+    menuUrl(establishmentId, menuId, {
       message: "Plato actualizado.",
     }),
   );
@@ -272,6 +281,7 @@ export async function toggleBusinessMenuAvailabilityAction(
   formData: FormData,
 ) {
   const establishmentId = value(formData, "establishmentId");
+  const menuId = value(formData, "menuId") || establishmentId;
   const itemId = value(formData, "itemId");
   const available = value(formData, "available") === "true";
 
@@ -290,19 +300,20 @@ export async function toggleBusinessMenuAvailabilityAction(
     revalidatePath(`/menu/${establishmentId}`);
   } catch {
     redirect(
-      menuUrl(establishmentId, {
+      menuUrl(establishmentId, menuId, {
         error: "No pudimos cambiar la disponibilidad.",
       }),
     );
   }
 
-  redirect(`/dashboard/menu/${establishmentId}`);
+  redirect(menuUrl(establishmentId, menuId));
 }
 
 export async function deleteBusinessMenuItemAction(
   formData: FormData,
 ) {
   const establishmentId = value(formData, "establishmentId");
+  const menuId = value(formData, "menuId") || establishmentId;
   const itemId = value(formData, "itemId");
 
   if (!establishmentId || !itemId) {
@@ -333,11 +344,11 @@ export async function deleteBusinessMenuItemAction(
         ? error.message
         : "No pudimos eliminar el plato.";
 
-    redirect(menuUrl(establishmentId, { error: message }));
+    redirect(menuUrl(establishmentId, menuId, { error: message }));
   }
 
   redirect(
-    menuUrl(establishmentId, {
+    menuUrl(establishmentId, menuId, {
       message: "Plato eliminado.",
     }),
   );

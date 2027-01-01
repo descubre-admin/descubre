@@ -6,10 +6,12 @@ import { deleteBusinessMenuItemAction } from "@/actions/businessMenuActions";
 
 export function DeleteMenuItemButton({
   establishmentId,
+  menuId,
   itemId,
   itemName,
 }: {
   establishmentId: string;
+  menuId: string;
   itemId: string;
   itemName: string;
 }) {
@@ -37,6 +39,7 @@ export function DeleteMenuItemButton({
         name="establishmentId"
         value={establishmentId}
       />
+      <input type="hidden" name="menuId" value={menuId} />
       <input type="hidden" name="itemId" value={itemId} />
       <span className="text-xs text-muted-foreground">
         ¿Eliminar {itemName}?

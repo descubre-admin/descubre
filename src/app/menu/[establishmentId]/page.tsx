@@ -1,3 +1,7 @@
+import type { CSSProperties } from "react";
+import { MenuChooser, MenuSwitcher } from "@/components/menu/MenuChooser";
+import { publicMenus } from "@/lib/businessMenus";
+import { findBusinessMenus } from "@/repositories/businessMenusRepository";
 import { MenuFileViewer } from "@/components/menu/MenuFileViewer";
 import { menuFilesBucket } from "@/lib/businessMenuFiles";
 import { notFound } from "next/navigation";
@@ -14,12 +18,24 @@ type BusinessRow = {
   name: string;
 };
 
+async function canManage(supabase: Awaited<ReturnType<typeof createClient>>, establishmentId: string) {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return false;
+  const { data } = await supabase.from("establishment_members").select("role")
+    .eq("establishment_id", establishmentId).eq("user_id", user.id)
+    .in("role", ["owner", "manager"]).maybeSingle();
+  return !!data;
+}
+
 export default async function PublicMenuPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ establishmentId: string }>;
+  searchParams: Promise<{ carta?: string | string[] }>;
 }) {
   const { establishmentId } = await params;
+  const { carta } = await searchParams;
   const supabase = await createClient();
 
   const { data: business } = await supabase
@@ -32,22 +48,46 @@ export default async function PublicMenuPage({
 
   if (!business) notFound();
 
+  const allMenus = await findBusinessMenus(establishmentId);
+  const menus = publicMenus(allMenus);
+  let menu = menus.find(({ id }) => id === carta) ?? (menus.length === 1 ? menus[0] : undefined);
+  const hidden = allMenus.find(({ id, content }) => id === carta && id !== menu?.id && content !== "empty"
+    && !menus.some((entry) => entry.id === id));
+  const previewing = !!hidden && await canManage(supabase, establishmentId);
+  if (previewing) menu = hidden;
+
+  if (!menu && menus.length > 1) return (
+    <main className="min-h-screen bg-background">
+      <BusinessEventTracker establishmentId={establishmentId} eventType="menu_view" />
+      <MenuChooser businessName={business.name} menus={menus} />
+    </main>
+  );
+
+  const menuId = menu?.id ?? establishmentId;
+  const switcher = !previewing && menus.length > 1;
   const admin = createAdminClient();
   const { data: original } = await admin.from("business_menu_files").select("paths,is_active")
-    .eq("establishment_id", establishmentId).maybeSingle<{ paths: string[]; is_active: boolean }>();
-  const items = original?.is_active ? [] : await findBusinessMenuItems(establishmentId);
-  const paths = original?.is_active ? original.paths : [];
+    .eq("menu_id", menuId).maybeSingle<{ paths: string[]; is_active: boolean }>();
+  const items = !menu || original?.is_active ? [] : await findBusinessMenuItems(establishmentId, menuId);
+  const paths = menu && original?.is_active ? original.paths : [];
   const urls = paths.map((path) => supabase.storage.from(menuFilesBucket).getPublicUrl(path).data.publicUrl);
   const { data: menuDesign } = items.length ? await admin.from("business_menu_designs").select("published")
-    .eq("establishment_id", establishmentId).maybeSingle<{ published: BusinessMenuDesign | null }>()
+    .eq("menu_id", menuId).maybeSingle<{ published: BusinessMenuDesign | null }>()
     : { data: null };
 
   return (
-    <main className="min-h-screen bg-[#F7F8F9]">
-      <BusinessEventTracker
-        establishmentId={establishmentId}
-        eventType="menu_view"
-      />
+    <main className="min-h-screen bg-[#F7F8F9]" style={switcher ? { "--menu-bar-height": "60px" } as CSSProperties : undefined}>
+      {previewing ? (
+        <p className="bg-amber-100 px-4 py-3 text-center text-sm font-semibold text-amber-950">
+          Vista previa de «{menu?.name}». Está oculta: solo la ve quien administra el negocio.
+        </p>
+      ) : (
+        <BusinessEventTracker
+          establishmentId={establishmentId}
+          eventType="menu_view"
+        />
+      )}
+      {switcher && <MenuSwitcher menus={menus} selectedId={menuId} />}
 
       {urls.length ? (
         <section aria-label={`Carta de ${business.name}`} className="mx-auto max-w-5xl">

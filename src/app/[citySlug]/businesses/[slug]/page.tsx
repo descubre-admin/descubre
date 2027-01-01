@@ -28,7 +28,7 @@ import {
 import { getPublicEstablishmentPromotions } from "@/services/promotionService";
 import { getPublicBusinessCatalog } from "@/services/businessCatalogService";
 import { getBusinessWhatsappSettings } from "@/services/businessWhatsappSettingsService";
-import { hasPublicBusinessMenu } from "@/repositories/businessMenuRepository";
+import { hasPublicBusinessMenu } from "@/repositories/businessMenusRepository";
 import {
   formatBusinessHoursDay,
   getBusinessDayLabel,

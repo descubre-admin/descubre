@@ -1,4 +1,3 @@
-import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import type { BusinessMenuItem } from "@/types/businessMenu";
 
@@ -43,6 +42,7 @@ function menuImagePublicUrl(
 
 export async function findBusinessMenuItems(
   establishmentId: string,
+  menuId: string,
 ): Promise<BusinessMenuItem[]> {
   const supabase = await createClient();
 
@@ -52,6 +52,7 @@ export async function findBusinessMenuItems(
       "id,establishment_id,category,name,description,price,image_path,is_available,display_order",
     )
     .eq("establishment_id", establishmentId)
+    .eq("menu_id", menuId)
     .order("category")
     .order("display_order")
     .overrideTypes<Row[], { merge: false }>();
@@ -91,7 +92,7 @@ export async function findBusinessMenuItem(
 }
 
 export async function createBusinessMenuItem(
-  input: Omit<BusinessMenuItem, "id" | "imagePath" | "imageUrl">,
+  input: Omit<BusinessMenuItem, "id" | "imagePath" | "imageUrl"> & { menuId: string },
 ): Promise<string> {
   const supabase = await createClient();
 
@@ -99,6 +100,7 @@ export async function createBusinessMenuItem(
     .from("business_menu_items")
     .insert({
       establishment_id: input.establishmentId,
+      menu_id: input.menuId,
       category: input.category,
       name: input.name,
       description: input.description,
@@ -239,15 +241,4 @@ export async function deleteBusinessMenuImage(
   if (error) {
     throw new Error(`Could not delete menu image: ${error.message}`);
   }
-}
-
-export async function hasPublicBusinessMenu(establishmentId: string): Promise<boolean> {
-  const supabase = await createClient();
-  const [items, file] = await Promise.all([
-    supabase.from("business_menu_items").select("id").eq("establishment_id", establishmentId)
-      .limit(1).maybeSingle(),
-    createAdminClient().from("business_menu_files").select("establishment_id")
-      .eq("establishment_id", establishmentId).eq("is_active", true).maybeSingle(),
-  ]);
-  return !!(items.data || file.data);
 }

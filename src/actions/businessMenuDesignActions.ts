@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { validateMenuDesign, type BusinessMenuDesign } from "@/lib/businessMenuDesign";
+import { menuUuid } from "@/lib/businessMenuImport";
+import { menuBelongsToBusiness } from "@/repositories/businessMenusRepository";
 import { uploadBusinessMenuImage } from "@/repositories/businessMenuRepository";
 import { getEstablishmentImageExtension, validateEstablishmentImage } from "@/utils/establishmentImages";
 
@@ -22,13 +24,16 @@ async function getEditor(id: string) {
   return member && profile?.account_status === "active" ? supabase : null;
 }
 
-export async function saveBusinessMenuDesign(id: string, design: BusinessMenuDesign, publish: boolean) {
+export async function saveBusinessMenuDesign(id: string, menuId: string, design: BusinessMenuDesign, publish: boolean) {
   const supabase = await getEditor(id);
-  if (!supabase) return { error: "No tenés permiso para editar esta carta." };
+  if (!supabase || typeof menuId !== "string" || !menuUuid.test(menuId) || !(await menuBelongsToBusiness(id, menuId))) {
+    return { error: "No tenés permiso para editar esta carta." };
+  }
   const imageBase = supabase.storage.from("business-menu-images").getPublicUrl(`${id}/design/`).data.publicUrl;
   if (!validateMenuDesign(design, imageBase)) return { error: "Revisá los datos del diseño." };
 
   const { error } = await createAdminClient().from("business_menu_designs").upsert({
+    menu_id: menuId,
     establishment_id: id,
     draft: design,
     ...(publish === true ? { published: design } : {}),

@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { importBusinessMenuItems } from "@/actions/importBusinessMenu";
+import { menuDashboardPath } from "@/lib/businessMenus";
 import { analyzeMenuFile } from "@/lib/analyzeMenuFile";
 import type { ImportedMenuItem } from "@/lib/businessMenuImport";
 
 const input = "mt-1 block w-full rounded-lg border border-border bg-background px-2.5 py-2";
 const button = "rounded-lg border border-border bg-card px-3 py-2 font-semibold disabled:opacity-50";
 
-export function BusinessMenuImportEditor({ establishmentId, selectedPdf, publishedPdf, useParentPicker = false }: { establishmentId: string; selectedPdf?: File; publishedPdf?: string; useParentPicker?: boolean }) {
+export function BusinessMenuImportEditor({ establishmentId, menuId, selectedPdf, publishedPdf, useParentPicker = false }: { establishmentId: string; menuId: string; selectedPdf?: File; publishedPdf?: string; useParentPicker?: boolean }) {
   const router = useRouter();
   const [rows, setRows] = useState<ImportedMenuItem[]>([]);
   const [review, setReview] = useState<string[]>([]);
@@ -23,7 +24,7 @@ export function BusinessMenuImportEditor({ establishmentId, selectedPdf, publish
   const [progress, setProgress] = useState("");
   const [confirming, setConfirming] = useState(false);
   const disabled = pending || importing;
-  const draftKey = `descubre:menu-import:${establishmentId}`;
+  const draftKey = `descubre:menu-import:${menuId}`;
   const [restoredKey, setRestoredKey] = useState<string>();
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export function BusinessMenuImportEditor({ establishmentId, selectedPdf, publish
   function save() {
     start(async () => {
       try {
-        const result = await importBusinessMenuItems(establishmentId, rows);
+        const result = await importBusinessMenuItems(establishmentId, menuId, rows);
         if (result.error) {
           setMessage(result.error);
           return;
@@ -201,7 +202,7 @@ export function BusinessMenuImportEditor({ establishmentId, selectedPdf, publish
               </div>
             )}
           </form>
-          <Link href={`/dashboard/menu/${establishmentId}#editar-nombres-y-precios`} className="inline-block text-sm font-semibold text-primary">Ir a nombres y precios</Link>
+          <Link href={`${menuDashboardPath(establishmentId, menuId)}#editar-nombres-y-precios`} className="inline-block text-sm font-semibold text-primary">Ir a nombres y precios</Link>
         </section>
       </div>
     </div>

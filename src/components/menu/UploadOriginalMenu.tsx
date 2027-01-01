@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { MenuFileViewer } from "@/components/menu/MenuFileViewer";
+import { menuDashboardPath, publicMenuPath } from "@/lib/businessMenus";
 import { menuFileLimit, validMenuFileSelection } from "@/lib/businessMenuFiles";
 import type { PdfPriceChanges } from "@/lib/menuPdfPriceEditor";
 import { optimizeCatalogImage } from "@/utils/catalogImageOptimization";
@@ -11,8 +12,11 @@ import { optimizeCatalogImage } from "@/utils/catalogImageOptimization";
 const PdfPriceEditor = dynamic(() => import("./EditPublishedPdfPrices").then((module) => module.EditPublishedPdfPrices));
 const ImportEditor = dynamic(() => import("./BusinessMenuImportEditor").then((module) => module.BusinessMenuImportEditor));
 
-export function UploadOriginalMenu({ establishmentId, published, hasFile = published, publishedPdf, pdfPath, sourcePdf, pdfPrices, itemCount = 0, businessPublished = true, fileUrls = [], editablePreview, children }: {
+export function UploadOriginalMenu({ establishmentId, menuId, severalMenus = false, menuVisible = true, published, hasFile = published, publishedPdf, pdfPath, sourcePdf, pdfPrices, itemCount = 0, businessPublished = true, fileUrls = [], editablePreview, children }: {
   establishmentId: string;
+  menuId: string;
+  severalMenus?: boolean;
+  menuVisible?: boolean;
   published: boolean;
   hasFile?: boolean;
   publishedPdf?: string;
@@ -41,6 +45,7 @@ export function UploadOriginalMenu({ establishmentId, published, hasFile = publi
   const mode = publication?.key === publicationKey
     ? publication.mode : (published ? (publishedPdf ? "pdf" : "photos") : "editable");
   const live = mode !== "editable";
+  const shows = severalMenus ? "Esta carta muestra" : "Tu QR muestra";
   const empty = !live && !itemCount;
   const pdf = files[0]?.type === "application/pdf";
   const primary = "inline-flex rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50";
@@ -81,7 +86,7 @@ export function UploadOriginalMenu({ establishmentId, published, hasFile = publi
     const upload = action === "upload";
     if (upload) files.forEach((file) => form.append("files", file));
     try {
-      const response = await fetch(`/api/menu-archivo/${establishmentId}`, {
+      const response = await fetch(`/api/menu-archivo/${establishmentId}?carta=${menuId}`, {
         method: upload ? "POST" : "PATCH",
         headers: upload ? undefined : { "Content-Type": "application/json" },
         body: upload ? form : JSON.stringify({ showFile: action === "file" }),
@@ -96,7 +101,7 @@ export function UploadOriginalMenu({ establishmentId, published, hasFile = publi
       setUploadOpen(false);
       setConvert(false);
       setSwitchTo(undefined);
-      setMessage(action !== "editable" ? "Tu QR ya abre esta carta." : "Tu QR vuelve a mostrar los platos de la carta editable.");
+      setMessage(!menuVisible ? "Listo. Los clientes la van a ver cuando muestres esta carta." : action !== "editable" ? "Tu QR ya abre esta carta." : "Tu QR vuelve a mostrar los platos de la carta editable.");
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No pudimos guardar el cambio.");
@@ -111,14 +116,14 @@ export function UploadOriginalMenu({ establishmentId, published, hasFile = publi
     form.append("files", file);
     form.append("expectedPdf", pdfPath);
     form.append("pdfPrices", JSON.stringify(changes));
-    const response = await fetch(`/api/menu-archivo/${establishmentId}`, { method: "POST", body: form });
+    const response = await fetch(`/api/menu-archivo/${establishmentId}?carta=${menuId}`, { method: "POST", body: form });
     if (!response.ok) {
       const result = await response.json().catch(() => null);
       throw new Error(result?.error ?? "No pudimos publicar el PDF actualizado.");
     }
     setEditingPdf(false);
     setPublication({ key: publicationKey, mode: "pdf" });
-    setMessage("El mismo QR ya abre el PDF actualizado.");
+    setMessage(menuVisible ? "El mismo QR ya abre el PDF actualizado." : "PDF actualizado. Los clientes lo van a ver cuando muestres esta carta.");
     router.refresh();
   }
 
@@ -130,11 +135,11 @@ export function UploadOriginalMenu({ establishmentId, published, hasFile = publi
         : "text-lg font-black"}>
         {editingPdf && mode === "pdf" && businessPublished && <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />}
         {!businessPublished ? "Tu negocio aún no está publicado" :
-          mode === "pdf" ? (editingPdf ? "PDF publicado" : "Tu QR muestra: PDF") :
-          mode === "photos" ? "Tu QR muestra: fotos de la carta" :
-          itemCount ? "Tu QR muestra: carta editable" : "Tu QR todavía no tiene una carta"}
+          mode === "pdf" ? (editingPdf ? "PDF publicado" : `${shows}: PDF`) :
+          mode === "photos" ? `${shows}: fotos de la carta` :
+          itemCount ? `${shows}: carta editable` : severalMenus ? "Esta carta todavía está vacía" : "Tu QR todavía no tiene una carta"}
       </h2>
-      {editingPdf && businessPublished && live && <a className={button} href={`/menu/${establishmentId}`} target="_blank" rel="noopener noreferrer">Ver carta publicada</a>}
+      {editingPdf && businessPublished && live && <a className={button} href={publicMenuPath(establishmentId, severalMenus ? menuId : undefined)} target="_blank" rel="noopener noreferrer">Ver carta publicada</a>}
       </div>
       {!editingPdf && <div className="mt-3 flex flex-wrap items-start gap-2">
         {mode === "pdf" && sourcePdf && pdfPath ? (
@@ -147,9 +152,9 @@ export function UploadOriginalMenu({ establishmentId, published, hasFile = publi
           </button>
         )}
         {empty && !createOpen && <button type="button" className={button} onClick={() => setCreateOpen(true)}>Crear carta desde cero</button>}
-        {!empty && businessPublished && <a className={button} href={`/menu/${establishmentId}`}
+        {!empty && businessPublished && <a className={button} href={publicMenuPath(establishmentId, severalMenus ? menuId : undefined)}
           target="_blank" rel="noopener noreferrer">Ver carta</a>}
-        {!live && itemCount > 0 && <a className={button} href={`/dashboard/menu/${establishmentId}/design`}>Personalizar diseño</a>}
+        {!live && itemCount > 0 && <a className={button} href={menuDashboardPath(establishmentId, menuId, "/design")}>Personalizar diseño</a>}
         {mode === "pdf" && sourcePdf && <button type="button" className={button} disabled={busy} onClick={() => setUploadOpen(true)}>Reemplazar PDF</button>}
         {(!empty || hasFile) && <details>
           <summary className={button + " cursor-pointer"}>Más opciones</summary>
@@ -219,7 +224,7 @@ export function UploadOriginalMenu({ establishmentId, published, hasFile = publi
         </button>
         {convert && !pdf && !publishedPdf && <p className="text-sm">Elegí un PDF en el selector de arriba.</p>}
         <div hidden={!convert}>
-          {openedConverter && <ImportEditor establishmentId={establishmentId}
+          {openedConverter && <ImportEditor establishmentId={establishmentId} menuId={menuId}
             selectedPdf={pdf ? files[0] : undefined} publishedPdf={publishedPdf} useParentPicker />}
         </div>
       </div>}

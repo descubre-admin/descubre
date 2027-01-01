@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight, BedDouble, BriefcaseBusiness, MapPin, Store } from "lucide-react";
 
 import { getLocalityNavHref } from "@/components/layout/localityNavigation";
+import { INDIVIDUAL_ANNUAL_PRICE } from "@/lib/customPlan";
 import { getActiveLocalities } from "@/services/localityService";
 
 const title = "Cómo funciona Descubre";
@@ -85,7 +86,7 @@ function SectionTitle({ id, title: heading, description: detail }: { id: string;
 
 const annualPrice = new Intl.NumberFormat("es-AR", {
   style: "currency", currency: "ARS", maximumFractionDigits: 0,
-}).format(80_000);
+}).format(INDIVIDUAL_ANNUAL_PRICE);
 
 const sectionClass = "scroll-mt-28 rounded-3xl border border-border bg-card p-5 sm:p-8";
 

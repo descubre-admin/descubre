@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 
+import { menuDashboardPath } from "@/lib/businessMenus";
 import { saveBusinessMenuDesign, uploadBusinessMenuDesignImage } from "@/actions/businessMenuDesignActions";
 import { orderMenuCategories, type BusinessMenuDesign, type MenuBlock, type MenuCanvasZone, type MenuPosition } from "@/lib/businessMenuDesign";
 import type { BusinessMenuItem } from "@/types/businessMenu";
@@ -28,8 +29,10 @@ function move<T>(list: T[], index: number, step: number) {
   return next;
 }
 
-export function BusinessMenuDesigner({ id, businessName, items, initialDesign, fileActive = false }: {
+export function BusinessMenuDesigner({ id, menuId, menuName, businessName, items, initialDesign, fileActive = false }: {
   id: string;
+  menuId: string;
+  menuName?: string;
   businessName: string;
   items: BusinessMenuItem[];
   initialDesign: BusinessMenuDesign;
@@ -115,7 +118,7 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign, f
     start(async () => {
       setMessage("");
       try {
-        const result = await saveBusinessMenuDesign(id, design, publish);
+        const result = await saveBusinessMenuDesign(id, menuId, design, publish);
         setMessage(result.error ?? (publish ? (fileActive ? "Diseño publicado para la carta editable. El QR sigue mostrando el archivo." : "Diseño publicado.") : "Borrador guardado."));
       } catch {
         setMessage("No pudimos guardar el diseño. Volvé a intentar.");
@@ -175,16 +178,16 @@ export function BusinessMenuDesigner({ id, businessName, items, initialDesign, f
     <main className="mx-auto max-w-7xl space-y-5">
       <header className="rounded-2xl border border-border bg-card p-5">
         <p className="text-sm font-semibold text-primary">Editor de cartas</p>
-        <h1 className="mt-1 text-3xl font-black">{businessName}</h1>
+        <h1 className="mt-1 text-3xl font-black">{menuName ? `${businessName} · ${menuName}` : businessName}</h1>
         <nav aria-label="Editor de la carta" className="mt-3 flex flex-wrap gap-2">
-          <Link className={button} href={`/dashboard/menu/${id}#editar-nombres-y-precios`}>Editar nombres y precios</Link>
-          <Link className={button} href={`/dashboard/menu/${id}`}>Volver a Menú digital</Link>
+          <Link className={button} href={`${menuDashboardPath(id, menuId)}#editar-nombres-y-precios`}>Editar nombres y precios</Link>
+          <Link className={button} href={menuDashboardPath(id, menuId)}>Volver a Menú digital</Link>
         </nav>
       </header>
 
       {fileActive && <p className="rounded-xl border border-border bg-card p-4 text-sm">
         Tu QR muestra el archivo. Para que se vea este diseño, publicalo y activá la carta editable en{" "}
-        <Link className="font-semibold text-primary" href={`/dashboard/menu/${id}`}>Menú digital</Link>.
+        <Link className="font-semibold text-primary" href={menuDashboardPath(id, menuId)}>Menú digital</Link>.
       </p>}
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">

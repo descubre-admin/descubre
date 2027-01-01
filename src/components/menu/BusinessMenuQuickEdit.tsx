@@ -9,7 +9,7 @@ type Item = Pick<BusinessMenuItem, "id" | "name" | "category" | "price">;
 type Draft = Record<string, { name?: string; price?: string }>;
 const field = "w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2";
 
-export function BusinessMenuQuickEdit({ establishmentId, items, fileActive = false }: { establishmentId: string; items: Item[]; fileActive?: boolean }) {
+export function BusinessMenuQuickEdit({ establishmentId, menuId, items, fileActive = false }: { establishmentId: string; menuId: string; items: Item[]; fileActive?: boolean }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState<Draft>({});
@@ -52,7 +52,7 @@ export function BusinessMenuQuickEdit({ establishmentId, items, fileActive = fal
     }
     start(async () => {
       try {
-        const result = await updateBusinessMenuQuickly(establishmentId, changes);
+        const result = await updateBusinessMenuQuickly(establishmentId, menuId, changes);
         if (result.error) {
           setMessage(result.error);
           return;

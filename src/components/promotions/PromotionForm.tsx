@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   CalendarClock,
   CircleAlert,
@@ -13,9 +13,9 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
-import { useFormStatus } from "react-dom";
 import { PromotionImageField } from "@/components/promotions/PromotionImageField";
 import { PromotionPreview } from "@/components/promotions/PromotionPreview";
+import { maxPromotionsPerMenu } from "@/lib/menuPromotions";
 import type { PromotionActionState } from "@/actions/promotionActions";
 import type { Promotion, PromotionStatus } from "@/types/promotion";
 
@@ -28,6 +28,9 @@ type PromotionFormProps = {
   establishment: PromotionFormEstablishment;
   initialImageUrl?: string | null;
   promotion?: Promotion;
+  /** Cartas del menú QR con contenido. */
+  menus?: { id: string; name: string }[];
+  initialMenuIds?: string[];
 };
 
 type PromotionFormEstablishment = {
@@ -74,11 +77,12 @@ const publicationOptions: Array<{
 function SubmitButton({
   isEditing,
   publicationMode,
+  pending,
 }: {
   isEditing: boolean;
+  pending: boolean;
   publicationMode: PublicationMode;
 }) {
-  const { pending } = useFormStatus();
   const label = isEditing
     ? "Guardar cambios"
     : publicationMode === "active"
@@ -134,11 +138,36 @@ export function PromotionForm({
   establishment,
   initialImageUrl = null,
   promotion,
+  menus = [],
+  initialMenuIds,
 }: PromotionFormProps) {
   const isEditing = Boolean(promotion);
   const initialMode = getInitialPublicationMode(promotion?.status);
 
-  const [state, formAction] = useActionState(action, initialActionState);
+  const [state, setState] = useState(initialActionState);
+  const [saving, setSaving] = useState(false);
+
+  // Con useActionState la pantalla a veces quedaba en «Guardando…» con la promoción ya guardada.
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (saving) return;
+    const form = new FormData(event.currentTarget);
+    setSaving(true);
+    try {
+      const result = await action(initialActionState, form);
+      if (result.redirectTo) {
+        window.location.assign(result.redirectTo);
+        return;
+      }
+      setState(result);
+      if (result.error) window.scrollTo({ top: 0 });
+    } catch {
+      setState({ ...initialActionState, error: "No pudimos confirmar si se guardó. Revisá tus promociones antes de volver a intentar." });
+      window.scrollTo({ top: 0 });
+    }
+    setSaving(false);
+  }
+
   const [title, setTitle] = useState(promotion?.title ?? "");
   const [shortDescription, setShortDescription] = useState(
     promotion?.shortDescription ?? "",
@@ -160,6 +189,8 @@ export function PromotionForm({
   const [endsAt, setEndsAt] = useState(formatDateTimeLocal(promotion?.endsAt));
   const [publicationMode, setPublicationMode] =
     useState<PublicationMode>(initialMode);
+  const [menuIds, setMenuIds] = useState(promotion?.menuIds ?? initialMenuIds ?? []);
+  const inMenu = menus.some(({ id }) => menuIds.includes(id));
   const [isFeatured, setIsFeatured] = useState(promotion?.isFeatured ?? false);
   const [
     previewImageUrl,
@@ -297,7 +328,7 @@ export function PromotionForm({
           "Precio promocional",
       };
   return (
-    <form action={formAction} className="space-y-8" noValidate={false}>
+    <form onSubmit={submit} className="space-y-8" noValidate={false}>
       <input type="hidden" name="establishmentId" value={establishmentId} />
       <input type="hidden" name="status" value={selectedStatus} />
       {promotion && (
@@ -428,6 +459,35 @@ export function PromotionForm({
             </div>
           </section>
 
+          {menus.length > 0 && (
+            <section className="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
+              <SectionHeading
+                eyebrow="Menú QR"
+                title="¿La mostramos arriba de tu carta?"
+                description={`La ven quienes escanean tu QR. Necesita un precio promocional. Cada carta muestra hasta ${maxPromotionsPerMenu}: primero las destacadas y las que terminan antes.`}
+              />
+              <input type="hidden" name="menuSelection" value="1" />
+              <fieldset className="mt-5 grid gap-3">
+                <legend className="sr-only">Cartas en las que se muestra</legend>
+                {menus.map((menu) => (
+                  <label key={menu.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-foreground">
+                    <input
+                      type="checkbox"
+                      name="menuIds"
+                      value={menu.id}
+                      checked={menuIds.includes(menu.id)}
+                      onChange={(event) => setMenuIds((current) => event.target.checked
+                        ? [...current, menu.id]
+                        : current.filter((id) => id !== menu.id))}
+                      className="size-5 rounded border-border text-primary focus:ring-primary"
+                    />
+                    {menus.length > 1 ? `Carta ${menu.name}` : "Mostrar en mi menú QR"}
+                  </label>
+                ))}
+              </fieldset>
+            </section>
+          )}
+
           <section className="rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
             <SectionHeading
               eyebrow="Beneficio"
@@ -457,12 +517,14 @@ export function PromotionForm({
               <Field
                 label={formCopy.promotionalPriceLabel}
                 htmlFor="promotionalPrice"
+                required={inMenu}
               >
                 <input
                   id="promotionalPrice"
                   name="promotionalPrice"
                   type="number"
-                  min="0"
+                  required={inMenu}
+                  min={inMenu ? "0.01" : "0"}
                   step="0.01"
                   inputMode="decimal"
                   value={promotionalPrice}
@@ -676,7 +738,7 @@ export function PromotionForm({
         >
           Cancelar
         </Link>
-        <SubmitButton isEditing={isEditing} publicationMode={publicationMode} />
+        <SubmitButton pending={saving} isEditing={isEditing} publicationMode={publicationMode} />
       </div>
     </form>
   );

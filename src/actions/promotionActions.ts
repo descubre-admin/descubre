@@ -2,7 +2,6 @@
 
 import { randomUUID } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
-import { redirect } from "next/navigation";
 
 import {
   createPromotionService,
@@ -15,6 +14,7 @@ import {
   PromotionImageServiceError,
   uploadPromotionImageService,
 } from "@/services/promotionImageService";
+import { findBusinessMenus } from "@/repositories/businessMenusRepository";
 import type {
   CreatePromotionInput,
   PromotionStatus,
@@ -25,6 +25,8 @@ export type PromotionActionState = {
   success: boolean;
   message: string | null;
   error: string | null;
+  /** Adónde ir después de guardar. Lo abre el formulario: con redirect() a veces quedaba la pantalla anterior. */
+  redirectTo?: string;
 };
 export type PromotionQuickActionResult = {
   success: boolean;
@@ -233,7 +235,15 @@ function revalidatePromotionPaths(establishmentId: string): void {
   updateTag("public-content");
 }
 
-function buildPromotionPayload(formData: FormData) {
+/** Cartas marcadas en el formulario. Sin valor si el formulario no las ofreció. */
+async function getMenuIds(formData: FormData, establishmentId: string): Promise<string[] | undefined> {
+  if (formData.get("menuSelection") !== "1") return undefined;
+  const selected = new Set(formData.getAll("menuIds").map(String));
+  if (!selected.size) return [];
+  return (await findBusinessMenus(establishmentId)).map(({ id }) => id).filter((id) => selected.has(id));
+}
+
+async function buildPromotionPayload(formData: FormData, establishmentId: string) {
   const status = getPromotionStatus(formData);
   const submittedStartsAt = getOptionalIsoDate(
     formData,
@@ -252,6 +262,11 @@ function buildPromotionPayload(formData: FormData) {
 
   validatePromotionDates(status, startsAt, endsAt);
   const discountPercentage = validatePrices(originalPrice, promotionalPrice);
+  let menuIds = await getMenuIds(formData, establishmentId);
+  if (!promotionalPrice) {
+    if (menuIds?.length) throw new Error("Para mostrar la promoción en el menú QR, completá el precio promocional.");
+    menuIds = [];
+  }
 
   return {
     title: getRequiredString(formData, "title", "El título", 120),
@@ -276,6 +291,7 @@ function buildPromotionPayload(formData: FormData) {
     endsAt,
     status,
     isFeatured: formData.get("isFeatured") === "true",
+    menuIds,
   };
 }
 
@@ -301,7 +317,7 @@ export async function createPromotionAction(
     }
 
     const payload =
-      buildPromotionPayload(formData);
+      await buildPromotionPayload(formData, establishmentId);
 
     const input: CreatePromotionInput = {
       establishmentId,
@@ -358,18 +374,14 @@ export async function createPromotionAction(
     imageUploadWarning &&
     createdPromotionId
   ) {
-    redirect(
-      `/dashboard/establishments/${establishmentId}/promotions/${createdPromotionId}/edit?error=${encodeURIComponent(
+    return { success: true, message: null, error: null, redirectTo: `/dashboard/establishments/${establishmentId}/promotions/${createdPromotionId}/edit?error=${encodeURIComponent(
         `La promoción fue creada correctamente, pero ${imageUploadWarning.toLowerCase()} Podés intentarlo nuevamente desde esta pantalla.`,
-      )}`,
-    );
+      )}` };
   }
 
-  redirect(
-    `/dashboard/establishments/${establishmentId}?message=${encodeURIComponent(
+  return { success: true, message: null, error: null, redirectTo: `/dashboard/establishments/${establishmentId}?message=${encodeURIComponent(
       "Promoción creada correctamente",
-    )}`,
-  );
+    )}` };
 }
 
 export async function updatePromotionAction(
@@ -403,7 +415,7 @@ export async function updatePromotionAction(
       "La versión de la promoción",
     );
 
-    const payload = buildPromotionPayload(formData);
+    const payload = await buildPromotionPayload(formData, existingPromotion.establishmentId);
 
     const input: UpdatePromotionInput = {
       id: promotionId,
@@ -424,11 +436,9 @@ export async function updatePromotionAction(
     };
   }
 
-  redirect(
-    `/dashboard/establishments/${redirectEstablishmentId}?message=${encodeURIComponent(
+  return { success: true, message: null, error: null, redirectTo: `/dashboard/establishments/${redirectEstablishmentId}?message=${encodeURIComponent(
       "Promoción actualizada correctamente",
-    )}`,
-  );
+    )}` };
 }
 
 export async function deletePromotionAction(

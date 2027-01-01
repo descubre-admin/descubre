@@ -89,6 +89,7 @@ export function PromotionPreview({
     discountPercentage,
 
     isFeatured,
+    menuIds: [],
 
     createdAt: new Date().toISOString(),
 

@@ -1,5 +1,9 @@
 import type { CSSProperties } from "react";
 import { MenuChooser, MenuSwitcher } from "@/components/menu/MenuChooser";
+import { MenuPromotions } from "@/components/menu/MenuPromotions";
+import { promotionsForMenu } from "@/lib/menuPromotions";
+import { findEstablishmentPublicPromotions } from "@/repositories/promotionRepository";
+import { canManageEstablishment } from "@/lib/establishmentAccess";
 import { publicMenus } from "@/lib/businessMenus";
 import { findBusinessMenus } from "@/repositories/businessMenusRepository";
 import { MenuFileViewer } from "@/components/menu/MenuFileViewer";
@@ -17,15 +21,6 @@ import { findBusinessMenuItems } from "@/repositories/businessMenuRepository";
 type BusinessRow = {
   name: string;
 };
-
-async function canManage(supabase: Awaited<ReturnType<typeof createClient>>, establishmentId: string) {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return false;
-  const { data } = await supabase.from("establishment_members").select("role")
-    .eq("establishment_id", establishmentId).eq("user_id", user.id)
-    .in("role", ["owner", "manager"]).maybeSingle();
-  return !!data;
-}
 
 export default async function PublicMenuPage({
   params,
@@ -48,18 +43,26 @@ export default async function PublicMenuPage({
 
   if (!business) notFound();
 
-  const allMenus = await findBusinessMenus(establishmentId);
+  const [allMenus, promotions] = await Promise.all([
+    findBusinessMenus(establishmentId),
+    // Si fallan las promociones, la carta se muestra igual.
+    findEstablishmentPublicPromotions(establishmentId).catch((error: unknown) => {
+      console.error("Could not load menu promotions:", error);
+      return [];
+    }),
+  ]);
   const menus = publicMenus(allMenus);
   let menu = menus.find(({ id }) => id === carta) ?? (menus.length === 1 ? menus[0] : undefined);
   const hidden = allMenus.find(({ id, content }) => id === carta && id !== menu?.id && content !== "empty"
     && !menus.some((entry) => entry.id === id));
-  const previewing = !!hidden && await canManage(supabase, establishmentId);
+  const previewing = !!hidden && await canManageEstablishment(establishmentId);
   if (previewing) menu = hidden;
 
   if (!menu && menus.length > 1) return (
     <main className="min-h-screen bg-background">
       <BusinessEventTracker establishmentId={establishmentId} eventType="menu_view" />
-      <MenuChooser businessName={business.name} menus={menus} />
+      <MenuChooser businessName={business.name} menus={menus}
+        promotionCounts={menus.map(({ id }) => promotionsForMenu(promotions, id).length)} />
     </main>
   );
 
@@ -88,6 +91,7 @@ export default async function PublicMenuPage({
         />
       )}
       {switcher && <MenuSwitcher menus={menus} selectedId={menuId} />}
+      {menu && <MenuPromotions promotions={promotionsForMenu(promotions, menuId)} menuId={menuId} />}
 
       {urls.length ? (
         <section aria-label={`Carta de ${business.name}`} className="mx-auto max-w-5xl">

@@ -4,27 +4,34 @@ import { ArrowLeft, Megaphone } from "lucide-react";
 
 import { createPromotionAction } from "@/actions/promotionActions";
 import { PromotionForm } from "@/components/promotions/PromotionForm";
+import { canManageEstablishment } from "@/lib/establishmentAccess";
+import { findBusinessMenus } from "@/repositories/businessMenusRepository";
 import { getEstablishmentForEdit } from "@/services/establishmentService";
 
 type NewPromotionPageProps = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<{ carta?: string | string[] }>;
 };
 
 export default async function NewPromotionPage({
   params,
+  searchParams,
 }: NewPromotionPageProps) {
   const { id: establishmentId } = await params;
+  const { carta } = await searchParams;
 
   const establishment =
     await getEstablishmentForEdit(
       establishmentId,
     );
 
-  if (!establishment) {
+  if (!establishment || !(await canManageEstablishment(establishmentId))) {
     notFound();
   }
+
+  const menus = (await findBusinessMenus(establishmentId)).filter(({ content }) => content !== "empty");
 
   return (
     <main className="min-h-screen bg-background">
@@ -67,6 +74,8 @@ export default async function NewPromotionPage({
           <PromotionForm
             action={createPromotionAction}
             establishmentId={establishmentId}
+            menus={menus}
+            initialMenuIds={menus.filter(({ id }) => id === carta).map(({ id }) => id)}
             establishment={{
               name: establishment.name,
               address: establishment.address,

@@ -19,6 +19,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { publicPromotionPath } from "@/lib/menuPromotions";
 import type { PublicPromotionListing } from "@/types/promotion";
 
 const dateFormatter = new Intl.DateTimeFormat(
@@ -38,8 +39,7 @@ type GastronomyPromotionCardProps = {
 export function GastronomyPromotionCard({
   promotion,
 }: GastronomyPromotionCardProps) {
-  const establishmentUrl =
-    `/${promotion.citySlug}/businesses/${promotion.businessSlug}`;
+  const promotionUrl = publicPromotionPath(promotion);
 
   const displayImageUrl =
     promotion.imageUrl ??
@@ -73,7 +73,7 @@ export function GastronomyPromotionCard({
       className="group h-full min-w-0 gap-0 py-0 transition duration-300 hover:-translate-y-0.5 hover:shadow-lg"
     >
       <Link
-        href={establishmentUrl}
+        href={promotionUrl}
         className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <div className="relative aspect-[16/11] overflow-hidden bg-slate-100">

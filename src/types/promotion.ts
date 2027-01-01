@@ -21,6 +21,8 @@ export type Promotion = {
   currencyCode: string;
   discountPercentage: number | null;
   isFeatured: boolean;
+  /** Cartas del menú QR en las que aparece. */
+  menuIds: string[];
   createdAt: string;
   updatedAt: string;
 };
@@ -54,6 +56,7 @@ export type PublicPromotionListing = {
   currencyCode: string;
   discountPercentage: number | null;
   isFeatured: boolean;
+  menuIds: string[];
   createdAt: string;
 
   businessName: string;
@@ -90,6 +93,7 @@ export type CreatePromotionInput = {
   currencyCode?: string;
   discountPercentage?: number;
   isFeatured?: boolean;
+  menuIds?: string[];
 };
 
 export type UpdatePromotionInput = {
@@ -108,4 +112,6 @@ export type UpdatePromotionInput = {
   currencyCode: string;
   discountPercentage?: number;
   isFeatured: boolean;
+  /** Sin valor, se conservan las cartas elegidas. */
+  menuIds?: string[];
 };

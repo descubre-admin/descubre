@@ -29,6 +29,7 @@ type PromotionRow = {
   currency_code: string;
   discount_percentage: number | null;
   is_featured: boolean;
+  menu_ids: string[];
   created_at: string;
   updated_at: string;
 };
@@ -101,6 +102,7 @@ const PROMOTION_SELECT = `
   currency_code,
   discount_percentage,
   is_featured,
+  menu_ids,
   created_at,
   updated_at
 `;
@@ -363,9 +365,18 @@ export async function findPromotionById(
     : null;
 }
 
+export async function findEstablishmentPublicPromotions(establishmentId: string) {
+  return findPublicPromotions(undefined, 100, { establishmentId });
+}
+
+export async function findPublicPromotionById(promotionId: string) {
+  return (await findPublicPromotions(undefined, 1, { promotionId }))[0] ?? null;
+}
+
 export async function findPublicPromotions(
   citySlug?: string,
   limit = 100,
+  only: { establishmentId?: string; promotionId?: string } = {},
 ): Promise<PublicPromotionListing[]> {
   const supabase = createPublicClient();
 
@@ -382,6 +393,9 @@ export async function findPublicPromotions(
     )
     .eq("establishments.cities.is_active", true)
     .eq("establishments.cities.is_public", true);
+
+  if (only.establishmentId) query = query.eq("establishment_id", only.establishmentId);
+  if (only.promotionId) query = query.eq("id", only.promotionId);
 
   if (citySlug) {
     query = query.eq(
@@ -625,6 +639,7 @@ export async function createPromotion(
         input.discountPercentage ?? null,
       is_featured:
         input.isFeatured ?? false,
+      menu_ids: input.menuIds ?? [],
     })
     .select(PROMOTION_SELECT)
     .single()
@@ -675,6 +690,7 @@ export async function updatePromotion(
         input.discountPercentage ?? null,
       is_featured:
         input.isFeatured,
+      ...(input.menuIds && { menu_ids: input.menuIds }),
     })
     .eq("id", input.id)
     .eq("updated_at", input.expectedUpdatedAt)
@@ -922,6 +938,7 @@ function mapPromotionRow(
           )
         : null,
     isFeatured: row.is_featured,
+    menuIds: row.menu_ids,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -971,6 +988,7 @@ function mapPublicPromotionRow(
           )
         : null,
     isFeatured: row.is_featured,
+    menuIds: row.menu_ids,
     createdAt: row.created_at,
 
     businessName:

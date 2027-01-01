@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BusinessMenusManager } from "@/components/menu/BusinessMenusManager";
 import { BusinessMenuQuickEdit } from "@/components/menu/BusinessMenuQuickEdit";
 import { menuFilesBucket } from "@/lib/businessMenuFiles";
@@ -18,6 +19,8 @@ import {
 import { DeleteMenuItemButton } from "@/components/menu/DeleteMenuItemButton";
 import { MenuImageInput } from "@/components/menu/MenuImageInput";
 import { createClient } from "@/lib/supabase/server";
+import { maxPromotionsPerMenu, promotionsForMenu } from "@/lib/menuPromotions";
+import { findEstablishmentPublicPromotions } from "@/repositories/promotionRepository";
 import { findBusinessMenus } from "@/repositories/businessMenusRepository";
 import { findBusinessMenuItems } from "@/repositories/businessMenuRepository";
 import { formatCurrency } from "@/utils/formatCurrency";
@@ -51,6 +54,7 @@ export default async function MenuAdminPage({
   const menus = await findBusinessMenus(establishmentId);
   const menu = menus.find(({ id }) => id === (carta ?? establishmentId));
   if (!menu) notFound();
+  const menuPromotions = promotionsForMenu(await findEstablishmentPublicPromotions(establishmentId), menu.id);
 
   const [{ data: business }, items, { data: original }] = await Promise.all([
     supabase
@@ -106,6 +110,16 @@ export default async function MenuAdminPage({
         ) : null}
         </div>
         <BusinessMenusManager key={`${menu.id}:${menus.length}`} establishmentId={establishmentId} menus={menus} selectedId={menu.id} businessPublished={business.status === "published"} />
+        {menu.content !== "empty" && <section className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-5">
+          <div>
+            <h2 className="font-black">Promos en esta carta: {menuPromotions.length}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Aparecen arriba de los platos, hasta {maxPromotionsPerMenu} a la vez. Cuando terminan, se sacan solas.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link className="inline-flex min-h-11 items-center rounded-xl border border-border px-4 text-sm font-semibold" href={`/dashboard/establishments/${establishmentId}`}>Ver mis promos</Link>
+            <Link className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground" href={`/dashboard/establishments/${establishmentId}/promotions/new?carta=${menu.id}`}>Crear promo</Link>
+          </div>
+        </section>}
         <UploadOriginalMenu key={menu.id} establishmentId={establishmentId} menuId={menu.id} severalMenus={menus.length > 1} menuVisible={menu.isVisible} published={showsFile} hasFile={!!original} publishedPdf={publishedPdf} pdfPath={pdfPath}
           sourcePdf={sourcePdf} pdfPrices={original?.pdf_prices}
           itemCount={items.length} businessPublished={business.status === "published"}

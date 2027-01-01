@@ -23,6 +23,12 @@ export function publicMenus(menus: BusinessMenu[]) {
   return menus.filter((menu) => menu.isVisible && menu.content !== "empty");
 }
 
+const takeaway = /llevar|rotiser|delivery|domicilio|retir|env[ií]o/i;
+
+export function isTakeawayMenu(menu: Pick<BusinessMenu, "name" | "buttonLabel">) {
+  return takeaway.test(`${menu.name} ${menu.buttonLabel}`);
+}
+
 export function adjustMenuPrice(price: number | null, percent: number) {
   if (price === null || !percent) return price;
   const adjusted = price * (1 + percent / 100);

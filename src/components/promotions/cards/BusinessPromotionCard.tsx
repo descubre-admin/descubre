@@ -9,6 +9,7 @@ import {
   Store,
 } from "lucide-react";
 
+import { publicPromotionPath } from "@/lib/menuPromotions";
 import type { PublicPromotionListing } from "@/types/promotion";
 
 const dateFormatter = new Intl.DateTimeFormat(
@@ -28,8 +29,7 @@ type BusinessPromotionCardProps = {
 export function BusinessPromotionCard({
   promotion,
 }: BusinessPromotionCardProps) {
-  const establishmentUrl =
-    `/${promotion.citySlug}/businesses/${promotion.businessSlug}`;
+  const promotionUrl = publicPromotionPath(promotion);
 
   const displayImageUrl =
     promotion.imageUrl ??
@@ -63,7 +63,7 @@ export function BusinessPromotionCard({
   return (
     <article className="group h-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg">
       <Link
-        href={establishmentUrl}
+        href={promotionUrl}
         className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <div className="relative aspect-[16/11] overflow-hidden bg-slate-100">

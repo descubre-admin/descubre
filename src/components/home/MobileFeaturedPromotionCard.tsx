@@ -7,6 +7,7 @@ import {
   Store,
 } from "lucide-react";
 
+import { publicPromotionPath } from "@/lib/menuPromotions";
 import type { PublicPromotionListing } from "@/types/promotion";
 
 type MobileFeaturedPromotionCardProps = {
@@ -16,12 +17,7 @@ type MobileFeaturedPromotionCardProps = {
 export function MobileFeaturedPromotionCard({
   promotion,
 }: MobileFeaturedPromotionCardProps) {
-  const href =
-    promotion.categorySlug === "accommodations"
-      ? `/${promotion.citySlug}/establishments/${promotion.businessSlug}`
-      : promotion.categorySlug === "services"
-        ? `/${promotion.citySlug}/services/${promotion.businessSlug}`
-        : `/${promotion.citySlug}/businesses/${promotion.businessSlug}`;
+  const href = publicPromotionPath(promotion);
 
   const imageUrl =
     promotion.imageUrl ??

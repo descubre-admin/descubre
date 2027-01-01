@@ -13,6 +13,8 @@ import {
   getPromotionImage,
   getPromotionImagePublicUrl,
 } from "@/repositories/promotionImageRepository";
+import { canManageEstablishment } from "@/lib/establishmentAccess";
+import { findBusinessMenus } from "@/repositories/businessMenusRepository";
 import { getPromotion } from "@/services/promotionService";
 import { getEstablishmentForEdit } from "@/services/establishmentService";
 
@@ -64,10 +66,13 @@ export default async function EditPromotionPage({
     !promotion ||
     !establishment ||
     promotion.establishmentId !==
-      establishmentId
+      establishmentId ||
+    !(await canManageEstablishment(establishmentId))
   ) {
     notFound();
   }
+
+  const menus = (await findBusinessMenus(establishmentId)).filter(({ content }) => content !== "empty");
 
   const currentImageUrl =
     promotionImage
@@ -141,6 +146,7 @@ export default async function EditPromotionPage({
             <PromotionForm
               action={updatePromotionAction}
               establishmentId={establishmentId}
+              menus={menus}
               establishment={{
                 name: establishment.name,
                 address: establishment.address,

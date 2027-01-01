@@ -1,17 +1,19 @@
 import Link from "next/link";
 import { ShoppingBag, Utensils } from "lucide-react";
 
-import { menuColor, publicMenuPath } from "@/lib/businessMenus";
+import { isTakeawayMenu, menuColor, publicMenuPath } from "@/lib/businessMenus";
 import type { BusinessMenu } from "@/types/businessMenus";
 
-const takeaway = /llevar|rotiser|delivery|domicilio|retir|env[ií]o/i;
-
-export function MenuChooser({ businessName, menus }: { businessName: string; menus: BusinessMenu[] }) {
+export function MenuChooser({ businessName, menus, promotionCounts }: {
+  businessName: string;
+  menus: BusinessMenu[];
+  promotionCounts: number[];
+}) {
   return <section className="mx-auto flex min-h-screen max-w-md flex-col px-5 pb-8 pt-16">
     <h1 className="break-words text-4xl font-black leading-tight tracking-tight">{businessName}</h1>
     <p className="mt-3 text-lg text-muted-foreground">Elegí qué carta querés ver.</p>
     <ul className="mt-8 space-y-3.5">{menus.map((menu, index) => {
-      const Icon = takeaway.test(`${menu.name} ${menu.buttonLabel}`) ? ShoppingBag : Utensils;
+      const Icon = isTakeawayMenu(menu) ? ShoppingBag : Utensils;
       return <li key={menu.id}>
         <Link href={publicMenuPath(menu.establishmentId, menu.id)} style={{ backgroundColor: menuColor(index) }}
           className="flex min-h-32 items-center gap-5 rounded-3xl p-6 text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-primary">
@@ -19,6 +21,10 @@ export function MenuChooser({ businessName, menus }: { businessName: string; men
           <span className="min-w-0">
             <span className="block break-words text-2xl font-black leading-tight">{menu.buttonLabel}</span>
             <span className="mt-1 block break-words text-base">Carta: {menu.name}</span>
+            {promotionCounts[index] > 0 && <span className="mt-2.5 inline-block rounded-full px-3 py-1 text-sm font-bold"
+              style={{ backgroundColor: "#F2C14E", color: "#0D2B45" }}>
+              {promotionCounts[index] === 1 ? "1 promo" : `${promotionCounts[index]} promos`}
+            </span>}
           </span>
         </Link>
       </li>;

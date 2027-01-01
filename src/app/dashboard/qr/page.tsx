@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { DashboardQrGenerator } from "@/components/qr/DashboardQrGenerator";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { hasPublicBusinessMenu } from "@/repositories/businessMenusRepository";
 import { createClient } from "@/lib/supabase/server";
 import { getAccommodationPortfolio } from "@/services/accommodationPortfolioService";
 
@@ -31,7 +31,7 @@ export default async function DashboardQrPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const [portfolio, businessesResult, flyersResult, menuItemsResult] = await Promise.all([
+  const [portfolio, businessesResult, flyersResult] = await Promise.all([
     getAccommodationPortfolio(user.id),
     supabase
       .from("establishments")
@@ -49,10 +49,6 @@ export default async function DashboardQrPage() {
       .in("establishments.establishment_members.role", ["owner", "manager"])
       .order("created_at", { ascending: false })
       .overrideTypes<FlyerRow[], { merge: false }>(),
-    supabase
-      .from("business_menu_items")
-      .select("establishment_id")
-      .overrideTypes<Array<{ establishment_id: string }>, { merge: false }>(),
   ]);
 
   const targets: Array<{
@@ -63,15 +59,9 @@ export default async function DashboardQrPage() {
     kind: "portfolio" | "business" | "offer" | "menu";
   }> = [];
 
-  const publishedIds = (businessesResult.data ?? [])
-    .filter((business) => business.status === "published").map(({ id }) => id);
-  const { data: menuFiles } = publishedIds.length
-    ? await createAdminClient().from("business_menu_files").select("establishment_id")
-        .in("establishment_id", publishedIds)
-    : { data: [] };
-  const businessIdsWithMenu = new Set(
-    [...(menuItemsResult.data ?? []), ...(menuFiles ?? [])].map((item) => item.establishment_id),
-  );
+  const published = (businessesResult.data ?? []).filter((business) => business.status === "published");
+  const withMenu = await Promise.all(published.map(({ id }) => hasPublicBusinessMenu(id)));
+  const businessIdsWithMenu = new Set(published.filter((_, index) => withMenu[index]).map(({ id }) => id));
 
   if (portfolio?.is_public && portfolio.slug) {
     targets.push({

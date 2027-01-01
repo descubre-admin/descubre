@@ -7,12 +7,13 @@ import { useRouter } from "next/navigation";
 import { importBusinessMenuItems } from "@/actions/importBusinessMenu";
 import { menuDashboardPath } from "@/lib/businessMenus";
 import { analyzeMenuFile } from "@/lib/analyzeMenuFile";
+import { applyPdfPrices, readPdfPrices, type PdfPriceChanges } from "@/lib/menuPdfPriceEditor";
 import type { ImportedMenuItem } from "@/lib/businessMenuImport";
 
 const input = "mt-1 block w-full rounded-lg border border-border bg-background px-2.5 py-2";
 const button = "rounded-lg border border-border bg-card px-3 py-2 font-semibold disabled:opacity-50";
 
-export function BusinessMenuImportEditor({ establishmentId, menuId, selectedPdf, publishedPdf, useParentPicker = false }: { establishmentId: string; menuId: string; selectedPdf?: File; publishedPdf?: string; useParentPicker?: boolean }) {
+export function BusinessMenuImportEditor({ establishmentId, menuId, selectedPdf, publishedPdf, publishedPrices, useParentPicker = false }: { establishmentId: string; menuId: string; selectedPdf?: File; publishedPdf?: string; publishedPrices?: PdfPriceChanges; useParentPicker?: boolean }) {
   const router = useRouter();
   const [rows, setRows] = useState<ImportedMenuItem[]>([]);
   const [review, setReview] = useState<string[]>([]);
@@ -57,14 +58,19 @@ export function BusinessMenuImportEditor({ establishmentId, menuId, selectedPdf,
     return () => { if (source) URL.revokeObjectURL(source.url); };
   }, [source]);
 
-  async function analyze(file: File) {
+  async function analyze(file: File, prices?: PdfPriceChanges) {
     setImporting(true);
     setMessage("");
     setConfirming(false);
     try {
       setProgress("Abriendo el archivo en este dispositivo…");
       const parsed = await analyzeMenuFile(file, setProgress);
-      setSource({ name: file.name, url: URL.createObjectURL(file) });
+      const url = URL.createObjectURL(file);
+      setSource({ name: file.name, url });
+      if (prices && Object.keys(prices).length) {
+        const missing = applyPdfPrices(parsed.items, await readPdfPrices(url), prices);
+        if (missing.length) parsed.warnings.push(`Revisá el precio de: ${missing.join(", ")}. Lo habías cambiado en el PDF y no pudimos pasarlo.`);
+      }
       setWarnings(parsed.warnings);
       if (parsed.items.length) {
         setReview(parsed.review);
@@ -131,7 +137,7 @@ export function BusinessMenuImportEditor({ establishmentId, menuId, selectedPdf,
             try {
               const response = await fetch(publishedPdf!);
               if (!response.ok) throw new Error();
-              await analyze(new File([await response.blob()], "Carta publicada.pdf", { type: "application/pdf" }));
+              await analyze(new File([await response.blob()], "Carta publicada.pdf", { type: "application/pdf" }), publishedPrices);
             } catch {
               setMessage("No pudimos abrir el PDF publicado. Elegí el archivo en este dispositivo.");
               setImporting(false);
@@ -194,7 +200,7 @@ export function BusinessMenuImportEditor({ establishmentId, menuId, selectedPdf,
             </fieldset>
             {rows.length > 0 && (
               <div className="mt-3 space-y-2">
-                {confirming && <p className="text-sm">Se guardarán {rows.length} filas. {review.length ? `Quedan ${review.length} líneas sin incorporar. ` : ""}Los platos que ya existen en la misma categoría se omiten. Si el QR muestra un archivo publicado, usá «Mostrar carta editable en el QR» cuando termines de revisar.</p>}
+                {confirming && <p className="text-sm">Se guardarán {rows.length} filas. {review.length ? `Quedan ${review.length} líneas sin incorporar. ` : ""}Los platos que ya existen en la misma categoría se omiten. Si la carta muestra un PDF o fotos, cuando termines de revisar andá a «Más opciones» y tocá «Cambiar tipo de carta».</p>}
                 <button disabled={disabled} className="rounded-lg bg-primary px-3 py-2 font-semibold text-primary-foreground disabled:opacity-50">
                   {pending ? "Guardando…" : confirming ? "Confirmar importación" : "Agregar platos a la carta"}
                 </button>

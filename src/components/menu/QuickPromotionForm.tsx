@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { createPromotionAction } from "@/actions/promotionActions";
 import { ScheduleFields } from "@/components/promotions/ScheduleFields";
+import { currentPdfPrice, readPdfPrices, type PdfPriceChanges } from "@/lib/menuPdfPriceEditor";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { MenuImageInput } from "./MenuImageInput";
 
@@ -18,13 +19,18 @@ function today() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
 }
 
-export function QuickPromotionForm({ establishmentId, menus, menuId, dishes }: {
+export function QuickPromotionForm({ establishmentId, menus, menuId, dishes: savedDishes, pdf }: {
   establishmentId: string;
   menus: { id: string; name: string }[];
   menuId: string;
   dishes: Dish[];
+  /** Si la carta es un PDF, los platos se leen de ahí, con los precios que el dueño le cambió. */
+  pdf?: { url: string; prices: PdfPriceChanges };
 }) {
-  const [dishId, setDishId] = useState(dishes.length ? "" : other);
+  const [pdfDishes, setPdfDishes] = useState<Dish[]>();
+  const readingPdf = Boolean(pdf) && !pdfDishes;
+  const dishes = pdfDishes ?? savedDishes;
+  const [dishId, setDishId] = useState(savedDishes.length || pdf ? "" : other);
   const [title, setTitle] = useState("");
   const [original, setOriginal] = useState("");
   const [price, setPrice] = useState("");
@@ -35,6 +41,26 @@ export function QuickPromotionForm({ establishmentId, menus, menuId, dishes }: {
   const dish = dishes.find(({ id }) => id === dishId);
   const categories = [...new Set(dishes.map(({ category }) => category))];
   const saves = Number(original) > Number(price) && Number(price) > 0 ? Number(original) - Number(price) : 0;
+
+  const pdfUrl = pdf?.url;
+  const pdfPrices = JSON.stringify(pdf?.prices ?? {});
+  useEffect(() => {
+    if (!pdfUrl) return;
+    let live = true;
+    const prices: PdfPriceChanges = JSON.parse(pdfPrices);
+    readPdfPrices(pdfUrl).then((spots) => spots.map((spot) => ({
+      id: spot.id,
+      name: spot.name,
+      category: spot.category ?? "Otros",
+      price: currentPdfPrice(spot, prices),
+      imageUrl: null,
+    }))).catch(() => []).then((read) => {
+      if (!live) return;
+      setPdfDishes(read);
+      if (!read.length) setDishId(other);
+    });
+    return () => { live = false; };
+  }, [pdfUrl, pdfPrices]);
 
   function pick(id: string) {
     const chosen = dishes.find((entry) => entry.id === id);
@@ -70,8 +96,10 @@ export function QuickPromotionForm({ establishmentId, menus, menuId, dishes }: {
     <input type="hidden" name="currencyCode" value="ARS" />
     <input type="hidden" name="menuSelection" value="1" />
     <input type="hidden" name="returnToMenu" value={menuId} />
-    {dish && <input type="hidden" name="menuItemId" value={dish.id} />}
+    {dish && !pdf && <input type="hidden" name="menuItemId" value={dish.id} />}
 
+    {readingPdf && <p role="status" className="rounded-xl bg-secondary p-4 font-semibold text-secondary-foreground">Leyendo los platos de tu carta…</p>}
+    {pdf && pdfDishes?.length === 0 && <p className="rounded-xl bg-secondary p-4 text-secondary-foreground">No pudimos leer los platos de tu PDF. Escribí el nombre y el precio de la promo.</p>}
     {dishes.length > 0 && <label className={label}>¿Qué ponés en promo?
       <select required value={dishId} onChange={(event) => pick(event.target.value)} className={field}>
         <option value="" disabled>Elegí un plato de tu carta</option>

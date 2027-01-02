@@ -33,7 +33,7 @@ export function MenuPromotionsPanel({ establishmentId, menuId, promotions }: {
         </div>
         <div className="flex items-center gap-3">
           <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${shown.has(promotion.id) ? "bg-emerald-50 text-emerald-800" : "bg-muted text-foreground"}`}>
-            {shown.has(promotion.id) ? "Se ve ahora" : isWithinSchedule(promotion) ? "En espera: ya hay 3" : "Fuera de horario"}
+            {shown.has(promotion.id) ? "Se ve ahora" : isWithinSchedule(promotion) ? `En espera: ya hay ${maxPromotionsPerMenu}` : "Fuera de horario"}
           </span>
           <Link className="inline-flex min-h-11 items-center text-sm font-semibold text-primary" aria-label={`Editar ${promotion.title}`}
             href={`/dashboard/establishments/${establishmentId}/promotions/${promotion.id}/edit`}>Editar</Link>

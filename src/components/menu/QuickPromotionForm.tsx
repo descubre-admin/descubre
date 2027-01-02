@@ -7,13 +7,11 @@ import { createPromotionAction } from "@/actions/promotionActions";
 import { ScheduleFields } from "@/components/promotions/ScheduleFields";
 import { currentPdfPrice, readPdfPrices, type PdfPriceChanges } from "@/lib/menuPdfPriceEditor";
 import { formatCurrency } from "@/utils/formatCurrency";
+import { comboDescription, comboPrice, comboTitle, ComboPicker, type ComboItem, type Dish } from "./ComboPicker";
 import { MenuImageInput } from "./MenuImageInput";
-
-type Dish = { id: string; name: string; category: string; price: number | null; imageUrl: string | null };
 
 const field = "mt-2 block min-h-12 w-full rounded-xl border border-border bg-background px-3.5 font-normal";
 const label = "block font-semibold";
-const other = "other";
 
 function today() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
@@ -30,16 +28,18 @@ export function QuickPromotionForm({ establishmentId, menus, menuId, dishes: sav
   const [pdfDishes, setPdfDishes] = useState<Dish[]>();
   const readingPdf = Boolean(pdf) && !pdfDishes;
   const dishes = pdfDishes ?? savedDishes;
-  const [dishId, setDishId] = useState(savedDishes.length || pdf ? "" : other);
-  const [title, setTitle] = useState("");
-  const [original, setOriginal] = useState("");
+  const [items, setItems] = useState<ComboItem[]>([]);
+  // Sin valor, se completan solos con lo que incluye la promo.
+  const [ownTitle, setOwnTitle] = useState<string>();
+  const [ownOriginal, setOwnOriginal] = useState<string>();
+  const title = ownTitle ?? comboTitle(items);
+  const original = ownOriginal ?? String(comboPrice(items) ?? "");
   const [price, setPrice] = useState("");
   const [when, setWhen] = useState<"today" | "date" | "repeat">("today");
   const [until, setUntil] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const dish = dishes.find(({ id }) => id === dishId);
-  const categories = [...new Set(dishes.map(({ category }) => category))];
+  const dish = items.find(({ imageUrl }) => imageUrl);
   const saves = Number(original) > Number(price) && Number(price) > 0 ? Number(original) - Number(price) : 0;
 
   const pdfUrl = pdf?.url;
@@ -57,17 +57,9 @@ export function QuickPromotionForm({ establishmentId, menus, menuId, dishes: sav
     }))).catch(() => []).then((read) => {
       if (!live) return;
       setPdfDishes(read);
-      if (!read.length) setDishId(other);
     });
     return () => { live = false; };
   }, [pdfUrl, pdfPrices]);
-
-  function pick(id: string) {
-    const chosen = dishes.find((entry) => entry.id === id);
-    setDishId(id);
-    setTitle(chosen?.name ?? "");
-    setOriginal(chosen?.price ? String(chosen.price) : "");
-  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,32 +88,24 @@ export function QuickPromotionForm({ establishmentId, menus, menuId, dishes: sav
     <input type="hidden" name="currencyCode" value="ARS" />
     <input type="hidden" name="menuSelection" value="1" />
     <input type="hidden" name="returnToMenu" value={menuId} />
-    {dish && !pdf && <input type="hidden" name="menuItemId" value={dish.id} />}
+    {dish && <input type="hidden" name="menuItemId" value={dish.id} />}
 
     {readingPdf && <p role="status" className="rounded-xl bg-secondary p-4 font-semibold text-secondary-foreground">Leyendo los platos de tu carta…</p>}
-    {pdf && pdfDishes?.length === 0 && <p className="rounded-xl bg-secondary p-4 text-secondary-foreground">No pudimos leer los platos de tu PDF. Escribí el nombre y el precio de la promo.</p>}
-    {dishes.length > 0 && <label className={label}>¿Qué ponés en promo?
-      <select required value={dishId} onChange={(event) => pick(event.target.value)} className={field}>
-        <option value="" disabled>Elegí un plato de tu carta</option>
-        {categories.map((category) => <optgroup key={category} label={category}>
-          {dishes.filter((entry) => entry.category === category).map((entry) => <option key={entry.id} value={entry.id}>
-            {entry.name}{entry.price ? ` · ${formatCurrency(entry.price)}` : ""}
-          </option>)}
-        </optgroup>)}
-        <option value={other}>Otra cosa, como un combo o un menú del día</option>
-      </select>
-    </label>}
+    {pdf && pdfDishes?.length === 0 && <p className="rounded-xl bg-secondary p-4 text-secondary-foreground">No pudimos leer los platos de tu PDF. Escribí vos lo que incluye la promo.</p>}
+    {!readingPdf && <ComboPicker dishes={dishes} items={items} onChange={setItems} />}
 
-    {dishId && <>
+    {items.length > 0 && <>
+      <input type="hidden" name="description" value={comboDescription(items)} />
       <div className="flex items-end gap-4">
         {dish?.imageUrl && <span className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted">
           <Image src={dish.imageUrl} alt={`Foto de ${dish.name}`} fill sizes="80px" className="object-cover" />
         </span>}
         <label className={`${label} min-w-0 flex-1`}>Nombre de la promo
-          <input name="title" required maxLength={120} value={title} onChange={(event) => setTitle(event.target.value)}
-            placeholder="Menú del día con bebida" className={field} />
+          <input name="title" required maxLength={120} value={title} onChange={(event) => setOwnTitle(event.target.value)}
+            className={field} />
         </label>
       </div>
+      {items.length > 1 && <p className="-mt-4 text-sm text-muted-foreground">Podés ponerle un nombre corto, como «Combo familiar». Lo que incluye se muestra abajo.</p>}
 
       <div>
         <div className="grid grid-cols-2 gap-3">
@@ -131,9 +115,10 @@ export function QuickPromotionForm({ establishmentId, menus, menuId, dishes: sav
           </label>
           <label className={label}>Precio habitual
             <input name="originalPrice" type="number" inputMode="decimal" min="0" step="0.01" value={original}
-              onChange={(event) => setOriginal(event.target.value)} placeholder="Opcional" className={`${field} text-lg`} />
+              onChange={(event) => setOwnOriginal(event.target.value)} placeholder="Opcional" className={`${field} text-lg`} />
           </label>
         </div>
+        {items.some((item) => item.price === null) && ownOriginal === undefined && <p className="mt-2 text-sm text-muted-foreground">No sumamos el precio habitual porque algún producto no tiene precio. Podés escribirlo.</p>}
         {saves > 0 && <p className="mt-2 text-sm font-semibold text-primary">El cliente ahorra {formatCurrency(saves)}.</p>}
       </div>
 

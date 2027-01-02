@@ -1,7 +1,8 @@
 import { isWithinSchedule } from "@/lib/promotionSchedule";
 import type { PublicPromotionListing } from "@/types/promotion";
 
-export const maxPromotionsPerMenu = 3;
+export const maxPromotionsPerMenu = 10;
+export const comboHeading = "Incluye:";
 
 const argentina = { timeZone: "America/Argentina/Buenos_Aires" } as const;
 const dayKey = new Intl.DateTimeFormat("en-CA", argentina);

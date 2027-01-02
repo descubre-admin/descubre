@@ -23,6 +23,9 @@ export type Promotion = {
   isFeatured: boolean;
   /** Cartas del menú QR en las que aparece. */
   menuIds: string[];
+  weekdays: number[];
+  dailyFrom: string | null;
+  dailyUntil: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -57,6 +60,9 @@ export type PublicPromotionListing = {
   discountPercentage: number | null;
   isFeatured: boolean;
   menuIds: string[];
+  weekdays: number[];
+  dailyFrom: string | null;
+  dailyUntil: string | null;
   createdAt: string;
 
   businessName: string;
@@ -94,6 +100,9 @@ export type CreatePromotionInput = {
   discountPercentage?: number;
   isFeatured?: boolean;
   menuIds?: string[];
+  weekdays?: number[];
+  dailyFrom?: string | null;
+  dailyUntil?: string | null;
 };
 
 export type UpdatePromotionInput = {
@@ -114,4 +123,7 @@ export type UpdatePromotionInput = {
   isFeatured: boolean;
   /** Sin valor, se conservan las cartas elegidas. */
   menuIds?: string[];
+  weekdays?: number[];
+  dailyFrom?: string | null;
+  dailyUntil?: string | null;
 };

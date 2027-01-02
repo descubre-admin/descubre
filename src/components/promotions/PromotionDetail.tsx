@@ -5,6 +5,7 @@ import Link from "next/link";
 import { promotionEndLabel, publicPromotionPath } from "@/lib/menuPromotions";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { normalizeWhatsappNumber } from "@/lib/whatsapp";
+import { isWithinSchedule, withSchedule } from "@/lib/promotionSchedule";
 import type { PublicPromotionListing } from "@/types/promotion";
 import { formatCurrency } from "@/utils/formatCurrency";
 import { SharePromotionButton } from "./SharePromotionButton";
@@ -17,7 +18,8 @@ export function PromotionDetail({ promotion, back, canOrder = true, takeaway = f
   takeaway?: boolean;
 }) {
   const image = promotion.imageUrl ?? promotion.coverImageUrl;
-  const ends = promotionEndLabel(promotion.endsAt);
+  const when = withSchedule(promotion, promotionEndLabel(promotion.endsAt));
+  const validNow = isWithinSchedule(promotion);
   const price = promotion.promotionalPrice === null ? null : formatCurrency(promotion.promotionalPrice, promotion.currencyCode);
   const original = promotion.originalPrice !== null && promotion.originalPrice > (promotion.promotionalPrice ?? 0)
     ? formatCurrency(promotion.originalPrice, promotion.currencyCode) : null;
@@ -25,7 +27,7 @@ export function PromotionDetail({ promotion, back, canOrder = true, takeaway = f
   const path = publicPromotionPath(promotion);
   const message = [
     `¡Hola! Vi en Descubre la promo «${promotion.title}»${price ? ` a ${price}` : ""}.`,
-    takeaway ? "Quiero pedirla para llevar." : "¿Sigue disponible?",
+    takeaway && validNow ? "Quiero pedirla para llevar." : "¿Sigue disponible?",
     new URL(path, getSiteUrl()).href,
   ].join("\n\n");
 
@@ -46,7 +48,8 @@ export function PromotionDetail({ promotion, back, canOrder = true, takeaway = f
         <strong className="text-4xl font-black">{price}</strong>
         {original && <s className="text-lg text-muted-foreground">{original}</s>}
       </p>}
-      {ends && <p className="font-semibold">{ends}</p>}
+      {when && <p className="font-semibold">{when}</p>}
+      {!validNow && <p className="rounded-2xl bg-secondary p-4 font-semibold text-secondary-foreground">En este momento no está disponible. Fijate los días y el horario.</p>}
       {[promotion.shortDescription, promotion.description].map((text, index) => text
         && <p key={index} className="whitespace-pre-line break-words leading-7">{text}</p>)}
       {promotion.termsAndConditions && <div>
@@ -57,9 +60,9 @@ export function PromotionDetail({ promotion, back, canOrder = true, takeaway = f
         {phone && <a href={`https://wa.me/${phone}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer"
           style={{ backgroundColor: "#0B6B3A" }}
           className="inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl px-5 text-lg font-bold text-white">
-          <MessageCircle className="size-5" aria-hidden="true" />{takeaway ? "Pedir por WhatsApp" : "Consultar por WhatsApp"}
+          <MessageCircle className="size-5" aria-hidden="true" />{takeaway && validNow ? "Pedir por WhatsApp" : "Consultar por WhatsApp"}
         </a>}
-        {!canOrder && <p className="rounded-2xl bg-secondary p-4 text-center font-semibold text-secondary-foreground">Pedísela a quien te atiende.</p>}
+        {!canOrder && validNow && <p className="rounded-2xl bg-secondary p-4 text-center font-semibold text-secondary-foreground">Pedísela a quien te atiende.</p>}
         <SharePromotionButton title={`${promotion.title} · ${promotion.businessName}`} path={path} />
       </div>
     </div>

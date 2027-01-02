@@ -30,6 +30,9 @@ type PromotionRow = {
   discount_percentage: number | null;
   is_featured: boolean;
   menu_ids: string[];
+  weekdays: number[];
+  daily_from: string | null;
+  daily_until: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -103,6 +106,9 @@ const PROMOTION_SELECT = `
   discount_percentage,
   is_featured,
   menu_ids,
+  weekdays,
+  daily_from,
+  daily_until,
   created_at,
   updated_at
 `;
@@ -640,6 +646,9 @@ export async function createPromotion(
       is_featured:
         input.isFeatured ?? false,
       menu_ids: input.menuIds ?? [],
+      weekdays: input.weekdays ?? [],
+      daily_from: input.dailyFrom ?? null,
+      daily_until: input.dailyUntil ?? null,
     })
     .select(PROMOTION_SELECT)
     .single()
@@ -691,6 +700,9 @@ export async function updatePromotion(
       is_featured:
         input.isFeatured,
       ...(input.menuIds && { menu_ids: input.menuIds }),
+      weekdays: input.weekdays ?? [],
+      daily_from: input.dailyFrom ?? null,
+      daily_until: input.dailyUntil ?? null,
     })
     .eq("id", input.id)
     .eq("updated_at", input.expectedUpdatedAt)
@@ -939,6 +951,9 @@ function mapPromotionRow(
         : null,
     isFeatured: row.is_featured,
     menuIds: row.menu_ids,
+    weekdays: row.weekdays,
+    dailyFrom: row.daily_from?.slice(0, 5) ?? null,
+    dailyUntil: row.daily_until?.slice(0, 5) ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -989,6 +1004,9 @@ function mapPublicPromotionRow(
         : null,
     isFeatured: row.is_featured,
     menuIds: row.menu_ids,
+    weekdays: row.weekdays,
+    dailyFrom: row.daily_from?.slice(0, 5) ?? null,
+    dailyUntil: row.daily_until?.slice(0, 5) ?? null,
     createdAt: row.created_at,
 
     businessName:

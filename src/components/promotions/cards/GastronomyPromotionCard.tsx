@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { publicPromotionPath } from "@/lib/menuPromotions";
+import { withSchedule } from "@/lib/promotionSchedule";
 import type { PublicPromotionListing } from "@/types/promotion";
 
 const dateFormatter = new Intl.DateTimeFormat(
@@ -53,8 +54,7 @@ export function GastronomyPromotionCard({
   const benefitLabel =
     getBenefitLabel(promotion);
 
-  const periodLabel =
-    formatPeriod(promotion);
+  const periodLabel = withSchedule(promotion, formatPeriod(promotion));
 
   const priceLabel =
     formatPromotionPrice(promotion);

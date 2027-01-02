@@ -23,6 +23,7 @@ import {
   setPromotionStatusAction,
 } from "@/actions/promotionActions";
 import { formatCurrency } from "@/utils/formatCurrency";
+import { withSchedule } from "@/lib/promotionSchedule";
 import type { Promotion, PromotionStatus } from "@/types/promotion";
 
 type PromotionListProps = {
@@ -272,7 +273,7 @@ export function PromotionList({
           {promotions.map((promotion) => {
             const effectiveStatus = getEffectiveStatus(promotion);
             const status = promotionStatusConfig[effectiveStatus];
-            const period = getPromotionPeriod(promotion);
+            const period = withSchedule(promotion, getPromotionPeriod(promotion));
             const isThisPromotionPending =
               isPending && pendingPromotionId === promotion.id;
             const canPublish =

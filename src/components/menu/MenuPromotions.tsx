@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { menuPromotionPath, promotionEndLabel } from "@/lib/menuPromotions";
+import { withSchedule } from "@/lib/promotionSchedule";
 import type { PublicPromotionListing } from "@/types/promotion";
 import { formatCurrency } from "@/utils/formatCurrency";
 
@@ -13,7 +14,7 @@ export function MenuPromotions({ promotions, menuId }: { promotions: PublicPromo
       <h2 id="menu-promotions" className="text-xl font-black">{promotions.length === 1 ? "Promo" : "Promos"}</h2>
       <ul className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">{promotions.map((promotion) => {
         const image = promotion.imageUrl ?? promotion.coverImageUrl;
-        const ends = promotionEndLabel(promotion.endsAt);
+        const when = withSchedule(promotion, promotionEndLabel(promotion.endsAt));
         return <li key={promotion.id}>
           <Link href={menuPromotionPath(promotion, menuId)} style={{ backgroundColor: "#FFE9B0", color: "#0D2B45" }}
             className="flex h-full min-h-28 gap-3.5 rounded-2xl p-3 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -27,7 +28,7 @@ export function MenuPromotions({ promotions, menuId }: { promotions: PublicPromo
                 {promotion.originalPrice !== null && promotion.originalPrice > promotion.promotionalPrice!
                   && <s className="text-sm" style={{ color: "#5A4A1E" }}>{formatCurrency(promotion.originalPrice, promotion.currencyCode)}</s>}
               </span>
-              {(ends || promotion.shortDescription) && <span className="line-clamp-1 text-sm" style={{ color: "#4A3D18" }}>{ends ?? promotion.shortDescription}</span>}
+              {(when || promotion.shortDescription) && <span className="line-clamp-2 text-sm" style={{ color: "#4A3D18" }}>{when ?? promotion.shortDescription}</span>}
             </span>
           </Link>
         </li>;

@@ -14,6 +14,7 @@ import {
   Star,
 } from "lucide-react";
 import { PromotionImageField } from "@/components/promotions/PromotionImageField";
+import { ScheduleFields } from "@/components/promotions/ScheduleFields";
 import { PromotionPreview } from "@/components/promotions/PromotionPreview";
 import { maxPromotionsPerMenu } from "@/lib/menuPromotions";
 import type { PromotionActionState } from "@/actions/promotionActions";
@@ -598,6 +599,11 @@ export function PromotionForm({
                 />
               </Field>
             </div>
+
+            <details className="mt-5 rounded-xl border border-border p-4" open={Boolean(promotion?.weekdays.length || promotion?.dailyFrom)}>
+              <summary className="cursor-pointer text-sm font-semibold text-foreground">Solo algunos días u horarios</summary>
+              <div className="mt-4"><ScheduleFields initial={promotion} /></div>
+            </details>
 
             <div className="mt-4 flex items-start gap-3 rounded-xl bg-background px-4 py-3 text-sm leading-6 text-muted-foreground">
               <CalendarClock className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />

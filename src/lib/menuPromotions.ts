@@ -1,3 +1,4 @@
+import { isWithinSchedule } from "@/lib/promotionSchedule";
 import type { PublicPromotionListing } from "@/types/promotion";
 
 export const maxPromotionsPerMenu = 3;
@@ -15,7 +16,8 @@ export function promotionEndLabel(endsAt: string | null, now = new Date()) {
 }
 
 export function promotionsForMenu(promotions: PublicPromotionListing[], menuId: string) {
-  return promotions.filter((promotion) => promotion.promotionalPrice && promotion.menuIds.includes(menuId))
+  return promotions.filter((promotion) => promotion.promotionalPrice && promotion.menuIds.includes(menuId)
+    && isWithinSchedule(promotion))
     .slice(0, maxPromotionsPerMenu);
 }
 

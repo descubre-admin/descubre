@@ -90,6 +90,9 @@ export function PromotionPreview({
 
     isFeatured,
     menuIds: [],
+    weekdays: [],
+    dailyFrom: null,
+    dailyUntil: null,
 
     createdAt: new Date().toISOString(),
 

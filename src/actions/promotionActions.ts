@@ -14,6 +14,9 @@ import {
   PromotionImageServiceError,
   uploadPromotionImageService,
 } from "@/services/promotionImageService";
+import { menuDashboardPath } from "@/lib/businessMenus";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { findBusinessMenuItem } from "@/repositories/businessMenuRepository";
 import { findBusinessMenus } from "@/repositories/businessMenusRepository";
 import type {
   CreatePromotionInput,
@@ -243,6 +246,31 @@ async function getMenuIds(formData: FormData, establishmentId: string): Promise<
   return (await findBusinessMenus(establishmentId)).map(({ id }) => id).filter((id) => selected.has(id));
 }
 
+const dailyTime = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+function getSchedule(formData: FormData) {
+  const weekdays = [...new Set(formData.getAll("weekdays").map(Number))].filter((day) => Number.isInteger(day) && day >= 0 && day <= 6);
+  const dailyFrom = getString(formData, "dailyFrom") || null;
+  const dailyUntil = getString(formData, "dailyUntil") || null;
+  if (!dailyFrom !== !dailyUntil) throw new Error("Completá desde y hasta qué hora vale la promoción.");
+  if (dailyFrom && dailyUntil) {
+    if (!dailyTime.test(dailyFrom) || !dailyTime.test(dailyUntil)) throw new Error("El horario no es válido.");
+    if (dailyFrom === dailyUntil) throw new Error("El horario de inicio y el de fin no pueden ser iguales.");
+  }
+  return { weekdays, dailyFrom, dailyUntil };
+}
+
+/** La foto del plato elegido en la carga rápida, si no se subió otra. */
+async function getDishImage(formData: FormData, establishmentId: string): Promise<File | null> {
+  const itemId = getString(formData, "menuItemId");
+  if (!itemId) return null;
+  const item = await findBusinessMenuItem(itemId, establishmentId);
+  if (!item?.imagePath) return null;
+  const { data, error } = await createAdminClient().storage.from("business-menu-images").download(item.imagePath);
+  if (error) throw new PromotionImageServiceError("UPLOAD_FAILED", "No pudimos usar la foto del plato.");
+  return new File([data], item.imagePath.split("/").pop()!, { type: data.type });
+}
+
 async function buildPromotionPayload(formData: FormData, establishmentId: string) {
   const status = getPromotionStatus(formData);
   const submittedStartsAt = getOptionalIsoDate(
@@ -292,6 +320,7 @@ async function buildPromotionPayload(formData: FormData, establishmentId: string
     status,
     isFeatured: formData.get("isFeatured") === "true",
     menuIds,
+    ...getSchedule(formData),
   };
 }
 
@@ -330,13 +359,12 @@ export async function createPromotionAction(
 
     createdPromotionId = promotion.id;
 
-    const image = formData.get("image");
+    const upload = formData.get("image");
 
-    if (
-      image instanceof File &&
-      image.size > 0
-    ) {
+    if ((upload instanceof File && upload.size > 0) || getString(formData, "menuItemId")) {
       try {
+        const image = upload instanceof File && upload.size > 0 ? upload : await getDishImage(formData, establishmentId);
+        if (image)
         await uploadPromotionImageService({
           promotionId: promotion.id,
           establishmentId,
@@ -377,6 +405,12 @@ export async function createPromotionAction(
     return { success: true, message: null, error: null, redirectTo: `/dashboard/establishments/${establishmentId}/promotions/${createdPromotionId}/edit?error=${encodeURIComponent(
         `La promoción fue creada correctamente, pero ${imageUploadWarning.toLowerCase()} Podés intentarlo nuevamente desde esta pantalla.`,
       )}` };
+  }
+
+  const returnToMenu = getString(formData, "returnToMenu");
+  if (returnToMenu) {
+    const path = menuDashboardPath(establishmentId, returnToMenu);
+    return { success: true, message: null, error: null, redirectTo: `${path}${path.includes("?") ? "&" : "?"}message=${encodeURIComponent("Publicamos la promo.")}` };
   }
 
   return { success: true, message: null, error: null, redirectTo: `/dashboard/establishments/${establishmentId}?message=${encodeURIComponent(

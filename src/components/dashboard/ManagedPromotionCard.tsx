@@ -18,6 +18,7 @@ import {
   deletePromotionAction,
   setPromotionStatusAction,
 } from "@/actions/promotionActions";
+import { withSchedule } from "@/lib/promotionSchedule";
 import type {
   ManagedPromotion,
   PromotionStatus,
@@ -227,7 +228,7 @@ export function ManagedPromotionCard({
               className="size-4 shrink-0 text-slate-400"
               aria-hidden
             />
-            <span>{formatPeriod(promotion) ?? "Sin fecha definida"}</span>
+            <span>{withSchedule(promotion, formatPeriod(promotion)) ?? "Sin fecha definida"}</span>
           </div>
         </div>
 
@@ -250,7 +251,7 @@ export function ManagedPromotionCard({
             price={promotion.promotionalPrice === null
               ? null
               : formatCurrency(promotion.promotionalPrice, promotion.currencyCode)}
-            period={formatPeriod(promotion, true)}
+            period={withSchedule(promotion, formatPeriod(promotion, true))}
             description={[promotion.description, promotion.shortDescription].filter(Boolean).join("\n")}
             locality={promotion.citySlug === "reta" ? "Balneario Reta" : promotion.cityName}
             imageUrl={promotion.imageUrl}

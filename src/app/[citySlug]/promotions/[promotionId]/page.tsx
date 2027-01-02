@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { PromotionDetail, PromotionEnded } from "@/components/promotions/PromotionDetail";
 import { promotionBusinessPath, promotionEndLabel, publicPromotionPath } from "@/lib/menuPromotions";
+import { withSchedule } from "@/lib/promotionSchedule";
 import { findPublicPromotionById } from "@/repositories/promotionRepository";
 import { getActiveCityBySlug } from "@/services/catalogService";
 import { formatCurrency } from "@/utils/formatCurrency";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${promotion.title} · ${promotion.businessName}`;
   const description = [
     promotion.promotionalPrice !== null && formatCurrency(promotion.promotionalPrice, promotion.currencyCode),
-    promotionEndLabel(promotion.endsAt),
+    withSchedule(promotion, promotionEndLabel(promotion.endsAt)),
     promotion.shortDescription,
   ].filter(Boolean).join(" · ") || `Promo de ${promotion.businessName} en ${promotion.cityName}.`;
   const image = promotion.imageUrl ?? promotion.coverImageUrl;

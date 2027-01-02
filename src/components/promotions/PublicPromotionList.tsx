@@ -8,6 +8,7 @@ import {
 
 import { PromotionActions } from "@/components/promotions/PromotionActions";
 import { normalizeWhatsappNumber } from "@/lib/whatsapp";
+import { withSchedule } from "@/lib/promotionSchedule";
 import type { Promotion } from "@/types/promotion";
 import { formatCurrency } from "@/utils/formatCurrency";
 
@@ -72,7 +73,7 @@ export function PublicPromotionList({
 
         <div className="mt-4 space-y-3">
           {promotions.map((promotion) => {
-            const period = formatPromotionPeriod(promotion);
+            const period = withSchedule(promotion, formatPromotionPeriod(promotion));
             const hasPrice = promotion.promotionalPrice !== null;
             const hasOriginalPrice = promotion.originalPrice !== null;
             const hasDiscount =

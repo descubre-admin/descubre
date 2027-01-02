@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 
 import { publicPromotionPath } from "@/lib/menuPromotions";
+import { withSchedule } from "@/lib/promotionSchedule";
 import type { PublicPromotionListing } from "@/types/promotion";
 
 const dateFormatter = new Intl.DateTimeFormat(
@@ -40,8 +41,7 @@ export function DefaultPromotionCard({
   const benefitLabel =
     getBenefitLabel(promotion);
 
-  const periodLabel =
-    formatPeriod(promotion);
+  const periodLabel = withSchedule(promotion, formatPeriod(promotion));
 
   return (
     <article className="group min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-lg">
